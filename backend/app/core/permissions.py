@@ -3,6 +3,7 @@
 Routes must gate on permission keys (`require_permission("manage_notices")`), never on role
 names, so permissions can be recomposed per role or per user without touching route code.
 """
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, status
@@ -318,7 +319,7 @@ async def can(db: AsyncSession, admin: AdminUser, permission_key: str) -> bool:
     return permission_key in effective
 
 
-def require_permission(permission_key: str):
+def require_permission(permission_key: str) -> Callable[..., Awaitable[AdminUser]]:
     """Dependency factory: gate a route by permission key, not role name."""
 
     async def _dependency(
@@ -335,7 +336,7 @@ def require_permission(permission_key: str):
     return _dependency
 
 
-def require_member_permission(permission_key: str):
+def require_member_permission(permission_key: str) -> Callable[..., Awaitable[Member]]:
     """Dependency factory: gate a member-token route by permission key.
 
     Member tokens carry the static member permission set (the same list the

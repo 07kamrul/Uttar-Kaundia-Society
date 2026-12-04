@@ -20,6 +20,7 @@ from app.schemas.payment_account import (
     PAYMENT_ACCOUNT_TYPE_MISMATCH,
     PAYMENT_ACCOUNT_INACTIVE,
     PaymentAccountIn,
+    PaymentAccountPublicOut,
     PaymentAccountUpdateIn,
     mask_number,
 )
@@ -94,7 +95,7 @@ def method_key(account: PaymentAccount) -> str:
     return account.provider if account.provider in ("bkash", "nagad", "rocket") else "other"
 
 
-def to_public_out(account: PaymentAccount):
+def to_public_out(account: PaymentAccount) -> PaymentAccountPublicOut:
     """Public shape with the derived method key filled in."""
     from app.schemas.payment_account import PaymentAccountPublicOut
 

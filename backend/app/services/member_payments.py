@@ -36,7 +36,7 @@ HISTORY_MAX_PAGE_SIZE = 100
 ZERO = Decimal("0")
 
 
-def _dec(value) -> Decimal:
+def _dec(value: Decimal | float | str | None) -> Decimal:
     return Decimal(str(value if value is not None else 0))
 
 

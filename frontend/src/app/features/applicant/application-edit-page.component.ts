@@ -71,7 +71,7 @@ export class ApplicationEditPageComponent extends RegistrationPageComponent impl
       this.router.navigateByUrl(APPLICANT_HOME);
       return;
     }
-    const value = app.formValue as Record<string, any>;
+    const value = app.formValue as Record<string, unknown>;
     rebuildFormArrays(this.form, this.fb, value);
     this.form.patchValue(value);
     this.memberPhotoPreview.set(app.photoUrl ?? '');

@@ -152,7 +152,9 @@ async def upload_picnic_proof(
     return await _attach_proof(db, actor, verification.KIND_PICNIC, payment_id, proof)
 
 
-async def _attach_proof(db, actor, kind: str, payment_id: int, proof) -> dict:
+async def _attach_proof(
+    db: AsyncSession, actor: AccountActor, kind: str, payment_id: int, proof: UploadFile
+) -> dict:
     """Attach a payment screenshot to the caller's own pending row. `kind` picks
     the table (`fee` default, `picnic`) because the two id spaces overlap."""
     _reject_fee_manager(actor)

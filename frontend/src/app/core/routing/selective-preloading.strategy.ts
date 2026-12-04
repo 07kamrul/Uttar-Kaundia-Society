@@ -46,7 +46,7 @@ export class SelectivePreloadingStrategy implements PreloadingStrategy {
   private active = 0;
   private readonly waiting: (() => void)[] = [];
 
-  preload(route: Route, fn: () => Observable<any>): Observable<any> {
+  preload(route: Route, fn: () => Observable<unknown>): Observable<unknown> {
     // data_saver: the user asked for less downloading — preload nothing.
     if (this.dataSaver.enabled()) return of(null);
     if (route.data?.['preload'] === false) return of(null);

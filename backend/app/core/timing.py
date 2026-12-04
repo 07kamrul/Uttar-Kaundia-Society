@@ -9,9 +9,11 @@ import logging
 import time
 from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import Any
 
 from sqlalchemy import event
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine, ExecutionContext
+from sqlalchemy.engine.interfaces import DBAPICursor
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -34,13 +36,13 @@ def install_query_listeners(engine: Engine) -> None:
     """Attach cursor listeners to a sync engine (pass ``async_engine.sync_engine``)."""
 
     @event.listens_for(engine, "before_cursor_execute")
-    def _before(conn, cursor, statement, parameters, context, executemany):  # noqa: ARG001
+    def _before(conn: Connection, cursor: DBAPICursor, statement: str, parameters: Any, context: ExecutionContext, executemany: bool) -> None:  # noqa: ARG001
         stats = _current_stats.get()
         if stats is not None:
             context._perf_started = time.perf_counter()
 
     @event.listens_for(engine, "after_cursor_execute")
-    def _after(conn, cursor, statement, parameters, context, executemany):  # noqa: ARG001
+    def _after(conn: Connection, cursor: DBAPICursor, statement: str, parameters: Any, context: ExecutionContext, executemany: bool) -> None:  # noqa: ARG001
         stats = _current_stats.get()
         started = getattr(context, "_perf_started", None)
         if stats is not None and started is not None:

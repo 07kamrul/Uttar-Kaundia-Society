@@ -1,13 +1,13 @@
 """Dag-unknown workflow helpers shared by every approve path."""
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.property import Property
 
 
-def _needs_dag_clause():
+def _needs_dag_clause() -> tuple[ColumnElement[bool], ...]:
     return (
         Property.dag_unknown.is_(True),
         func.trim(func.coalesce(Property.dag_no_cs, "")) == "",

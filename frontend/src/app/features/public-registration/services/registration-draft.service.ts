@@ -37,28 +37,47 @@ export interface RegistrationDraft {
 
 const TOP_LEVEL_FILE_FIELDS = ['memberPhoto', 'receiptFileDataUrl', 'memberSignature'];
 
+/** A plain (JSON-like) form value object. */
+type FormValue = Record<string, unknown>;
+
+function isFormValue(value: unknown): value is FormValue {
+  return typeof value === 'object' && value !== null;
+}
+
+/** Array entries of `value[key]`, or [] when it is not an array. Indices are preserved. */
+function arrayField(value: unknown, key: string): unknown[] {
+  const field = isFormValue(value) ? value[key] : undefined;
+  return Array.isArray(field) ? field : [];
+}
+
 /** Lists every form path that holds a file data URL. */
-function collectFilePaths(formValue: Record<string, any>): string[] {
-  const paths = TOP_LEVEL_FILE_FIELDS.filter((f) => typeof formValue[f] === 'string' && formValue[f]);
-  const properties = Array.isArray(formValue['properties']) ? formValue['properties'] : [];
-  properties.forEach((property: Record<string, any>, i: number) => {
-    const docs = Array.isArray(property['applicableDocs']) ? property['applicableDocs'] : [];
-    docs.forEach((doc: Record<string, any>, j: number) => {
-      if (doc['fileDataUrl']) paths.push(`properties.${i}.applicableDocs.${j}.fileDataUrl`);
+function collectFilePaths(formValue: FormValue): string[] {
+  const paths = TOP_LEVEL_FILE_FIELDS.filter(
+    (f) => typeof formValue[f] === 'string' && formValue[f],
+  );
+  arrayField(formValue, 'properties').forEach((property, i) => {
+    arrayField(property, 'applicableDocs').forEach((doc, j) => {
+      if (isFormValue(doc) && doc['fileDataUrl']) {
+        paths.push(`properties.${i}.applicableDocs.${j}.fileDataUrl`);
+      }
     });
   });
   return paths;
 }
 
-function getPath(root: Record<string, any>, path: string): string {
-  return path.split('.').reduce<any>((node, part) => node?.[part], root) as string;
+function getChild(node: unknown, part: string): unknown {
+  return isFormValue(node) ? node[part] : undefined;
 }
 
-function setPath(root: Record<string, any>, path: string, value: string): void {
+function getPath(root: FormValue, path: string): string {
+  return path.split('.').reduce<unknown>(getChild, root) as string;
+}
+
+function setPath(root: FormValue, path: string, value: string): void {
   const parts = path.split('.');
   const last = parts.pop() as string;
-  const parent = parts.reduce<any>((node, part) => node?.[part], root);
-  if (parent) parent[last] = value;
+  const parent = parts.reduce<unknown>(getChild, root);
+  if (isFormValue(parent)) parent[last] = value;
 }
 
 /**
@@ -66,28 +85,23 @@ function setPath(root: Record<string, any>, path: string, value: string): void {
  * to match a plain form value, so a following patchValue fills every row.
  * Shared by draft restore and the applicant's "load my application".
  */
-export function rebuildFormArrays(
-  form: FormGroup,
-  fb: FormBuilder,
-  value: Record<string, any>,
-): void {
+export function rebuildFormArrays(form: FormGroup, fb: FormBuilder, value: FormValue): void {
   const properties = propertiesArray(form);
-  const valueProperties = Array.isArray(value['properties']) ? value['properties'] : [];
   properties.clear();
-  valueProperties.forEach((valueProperty: Record<string, any>) => {
+  arrayField(value, 'properties').forEach((valueProperty) => {
     const propertyGroup = buildPropertyGroup(fb);
     const applicableDocs: FormArray = applicableDocsArray(propertyGroup);
-    const docs = Array.isArray(valueProperty['applicableDocs']) ? valueProperty['applicableDocs'] : [];
-    docs.forEach((doc: Record<string, any>) =>
-      applicableDocs.push(buildApplicableDocGroup(fb, doc['type'] ?? '')),
+    arrayField(valueProperty, 'applicableDocs').forEach((doc) =>
+      applicableDocs.push(
+        buildApplicableDocGroup(fb, (getChild(doc, 'type') as string | undefined) ?? ''),
+      ),
     );
     properties.push(propertyGroup);
   });
 
   const nominees = nomineesArray(form);
-  const valueNominees = Array.isArray(value['nominees']) ? value['nominees'] : [];
   nominees.clear();
-  valueNominees.forEach(() => nominees.push(buildNomineeGroup(fb)));
+  arrayField(value, 'nominees').forEach(() => nominees.push(buildNomineeGroup(fb)));
   if (nominees.length === 0) {
     nominees.push(buildNomineeGroup(fb));
   }
@@ -192,7 +206,7 @@ export class RegistrationDraftService {
 
   /** Rebuilds nested FormArrays to match the draft shape, then patches all values onto the form. */
   restore(form: FormGroup, fb: FormBuilder, draft: RegistrationDraft): void {
-    const value = draft.formValue as Record<string, any>;
+    const value = draft.formValue;
 
     // Guard against drafts saved before these fields were excluded from the
     // payload — the live fee settings always win over any stored amount.
@@ -209,7 +223,7 @@ export class RegistrationDraftService {
     if (!store || !draft.fileRefs?.length) return;
     try {
       const files = await store.loadAll();
-      const value = form.getRawValue() as Record<string, any>;
+      const value = form.getRawValue() as FormValue;
       for (const path of draft.fileRefs) {
         const data = files[path];
         if (data) setPath(value, path, data);

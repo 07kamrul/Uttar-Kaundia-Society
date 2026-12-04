@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -40,9 +40,9 @@ export interface AdminUserCreate {
 
 @Injectable({ providedIn: 'root' })
 export class RbacService {
-  private base = `${environment.apiBaseUrl}/admin/rbac`;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private base = `${environment.apiBaseUrl}/admin/rbac`;
 
   listPermissions(): Observable<PermissionDef[]> {
     return this.http.get<PermissionDef[]>(`${this.base}/permissions`);

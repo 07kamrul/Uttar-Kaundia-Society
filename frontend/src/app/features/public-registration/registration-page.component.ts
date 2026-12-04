@@ -16,6 +16,8 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   MAX_PHOTO_BYTES,
   type FormDataModel,
+  type Nominee,
+  type PropertyItem,
   type RegistrationConfig,
 } from '../../core/models/registration.model';
 import { accountsForMethod } from '../../shared/payment-method/payment-methods';
@@ -442,7 +444,7 @@ export class RegistrationPageComponent implements OnInit {
       return errs;
     }
 
-    (v.properties as any[]).forEach((property, i) => {
+    (v.properties as PropertyItem[]).forEach((property, i) => {
       const label = this.translate.instant('registration.validation.propertyLabel', {
         number: i + 1,
       });
@@ -505,7 +507,10 @@ export class RegistrationPageComponent implements OnInit {
     return errs;
   }
 
-  private validateDocs(property: { applicableDocs?: any[] }, label: string): string[] {
+  private validateDocs(
+    property: Partial<Pick<PropertyItem, 'applicableDocs'>>,
+    label: string,
+  ): string[] {
     const docs = property.applicableDocs ?? [];
     if (this.flag('reg_min_one_proof')) {
       // One proof file of any type is enough; empty slots are ignored.
@@ -545,7 +550,7 @@ export class RegistrationPageComponent implements OnInit {
         `${urgentContactLabel}: ${this.translate.instant('registration.validation.mobileInvalid')}`,
       );
 
-    (nominees as any[]).forEach((nominee, i) => {
+    (nominees as Nominee[]).forEach((nominee, i) => {
       const label = this.translate.instant('registration.validation.nomineeLabel', {
         number: i + 1,
       });

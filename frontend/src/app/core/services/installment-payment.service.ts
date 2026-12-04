@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -132,10 +132,10 @@ const toAdminPayment = (api: AdminPaymentApi): AdminInstallmentPayment => ({
 
 @Injectable({ providedIn: 'root' })
 export class InstallmentPaymentService {
+  private readonly http = inject(HttpClient);
+
   private readonly memberBase = `${environment.apiBaseUrl}/member/installment-payments`;
   private readonly adminBase = `${environment.apiBaseUrl}/admin/installment-payments`;
-
-  constructor(private http: HttpClient) {}
 
   getPayable(): Observable<PayableSummary> {
     return this.http.get<PayableSummaryApi>(`${this.memberBase}/payable`).pipe(

@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
-from sqlalchemy import case, func, select
+from sqlalchemy import Select, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -1092,7 +1092,7 @@ async def admin_finance_overview(
     )
 
 
-def _unlinked_condition(linked_type: str):
+def _unlinked_condition(linked_type: str) -> Select[int]:
     return select(FinancialTransaction.id).where(
         FinancialTransaction.linked_payment_type == linked_type,
         FinancialTransaction.is_active == 1,

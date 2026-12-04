@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -71,9 +71,9 @@ export * from './admin-api';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
-  private base = `${environment.apiBaseUrl}/admin`;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private base = `${environment.apiBaseUrl}/admin`;
 
   /** `?a=1&b=2` from the given pairs, skipping empty values; empty string when none. */
   private query(pairs: Array<[string, string | undefined]>): string {

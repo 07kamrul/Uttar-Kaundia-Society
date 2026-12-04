@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, shareReplay, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -50,9 +50,9 @@ export const toAccount = (api: PaymentAccountApi): PaymentAccount => ({
  */
 @Injectable({ providedIn: 'root' })
 export class PaymentAccountsService {
-  private cache$: Observable<PaymentAccount[]> | null = null;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private cache$: Observable<PaymentAccount[]> | null = null;
 
   getActiveAccounts(): Observable<PaymentAccount[]> {
     this.cache$ ??= this.http

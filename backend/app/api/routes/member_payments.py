@@ -195,7 +195,9 @@ async def admin_list_cost_share_payments(
     return [_admin_out(p) for p in result.scalars().unique()]
 
 
-async def _count_pending(db: AsyncSession, model) -> int:
+async def _count_pending(
+    db: AsyncSession, model: type[InstallmentPayment] | type[CostSharePayment]
+) -> int:
     result = await db.execute(select(func.count(model.id)).where(model.status == PAYMENT_STATUS_PENDING))
     return int(result.scalar_one())
 

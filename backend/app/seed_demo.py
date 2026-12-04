@@ -172,7 +172,9 @@ def _build_property(idx: int, *, joint: bool) -> Property:
     return prop
 
 
-async def _create_members(db: AsyncSession, admins: dict[AdminRole, AdminUser], password_hash: str):
+async def _create_members(
+    db: AsyncSession, admins: dict[AdminRole, AdminUser], password_hash: str
+) -> list[Member]:
     reviewer = admins[AdminRole.EXECUTIVE_COMMITTEE].id
     now = _now()
     specs = (
@@ -214,7 +216,9 @@ def _make_installments(member: Member, total: int, paid: int) -> list[Installmen
     return rows
 
 
-async def _create_installments(db: AsyncSession, members: list[Member], admins) -> int:
+async def _create_installments(
+    db: AsyncSession, members: list[Member], admins: dict[AdminRole, AdminUser]
+) -> int:
     older, newer = members[0], members[1]
     older_rows = _make_installments(older, total=12, paid=9)
     newer_rows = _make_installments(newer, total=6, paid=3)
@@ -253,7 +257,9 @@ def _create_other_fees(db: AsyncSession, members: list[Member]) -> None:
     ])
 
 
-async def _create_cost_share(db: AsyncSession, members: list[Member], admins) -> None:
+async def _create_cost_share(
+    db: AsyncSession, members: list[Member], admins: dict[AdminRole, AdminUser]
+) -> None:
     admin_id = admins[AdminRole.EXECUTIVE_COMMITTEE].id
     older, newer = members[0], members[1]
     cost = SocietyCost(
@@ -273,7 +279,9 @@ async def _category_id(db: AsyncSession, category: str) -> int | None:
     return (await db.execute(stmt.limit(1))).scalar_one_or_none()
 
 
-async def _create_content(db: AsyncSession, admins, members: list[Member]) -> None:
+async def _create_content(
+    db: AsyncSession, admins: dict[AdminRole, AdminUser], members: list[Member]
+) -> None:
     admin_id = admins[AdminRole.EXECUTIVE_COMMITTEE].id
     notice_cat = await _category_id(db, "notice_category")
     event_cat = await _category_id(db, "event_category")

@@ -14,6 +14,8 @@ let nextConfirmModalId = 0;
   styleUrl: './confirm-modal.component.scss',
 })
 export class ConfirmModalComponent implements OnChanges {
+  private readonly translate = inject(TranslateService);
+
   @Input() open = false;
   @Input() title = '';
   @Input() message = '';
@@ -33,8 +35,6 @@ export class ConfirmModalComponent implements OnChanges {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private previouslyFocused: HTMLElement | null = null;
-
-  constructor(private translate: TranslateService) {}
 
   /** Moves focus into the dialog on open and hands it back to the trigger on close. */
   ngOnChanges(changes: SimpleChanges): void {

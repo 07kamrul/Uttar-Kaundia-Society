@@ -1,0 +1,8 @@
+# Development-only tooling (not installed by the Docker image).
+# Install: pip install -r requirements.txt -r requirements-dev.txt
+black>=24.10.0
+isort>=5.13.2
+ruff>=0.8.0
+mypy>=1.13.0
+bandit>=1.8.0
+pytest-cov>=6.0.0

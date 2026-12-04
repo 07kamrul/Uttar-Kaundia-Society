@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -197,10 +197,10 @@ function toWelfareRequest(api: WelfareRequestApiModel): WelfareFundRequest {
 
 @Injectable({ providedIn: 'root' })
 export class FundControlsService {
+  private readonly http = inject(HttpClient);
+
   private readonly adminBase = `${environment.apiBaseUrl}/admin`;
   private readonly memberBase = `${environment.apiBaseUrl}/member`;
-
-  constructor(private http: HttpClient) {}
 
   // ----- Settings (fund.manage) -----
 

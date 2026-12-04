@@ -10,6 +10,7 @@ from app.core.permissions import require_permission
 from app.db.session import get_db
 from app.models.admin import AdminUser
 from app.models.fee_payment import FeePayment
+from app.models.member import Member
 from app.models.picnic_payment import PicnicPayment
 from app.schemas.fee_payment import FeePaymentIn, FeePaymentOut, FeeTypeOut
 from app.services.fee_calculation import resolve_active_fee_versions
@@ -30,7 +31,7 @@ def _reject_fee_manager(actor: AccountActor) -> None:
         )
 
 
-def _require_paying_member(actor: AccountActor):
+def _require_paying_member(actor: AccountActor) -> Member:
     if actor.member is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

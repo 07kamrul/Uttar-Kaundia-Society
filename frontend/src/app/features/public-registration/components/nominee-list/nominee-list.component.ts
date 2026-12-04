@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { buildNomineeGroup } from '../../registration-form.builder';
 import { FormBuilder } from '@angular/forms';
@@ -13,13 +13,13 @@ import { PhoneInputComponent } from '../../../../shared/phone-input/phone-input.
   templateUrl: './nominee-list.component.html',
 })
 export class NomineeListComponent {
+  private readonly fb = inject(FormBuilder);
+
   @Input({ required: true }) form!: FormGroup;
   @Input({ required: true }) nominees!: FormArray;
   @Input() submitAttempted = false;
 
   sameAsUrgentContact = false;
-
-  constructor(private fb: FormBuilder) {}
 
   group(index: number): FormGroup {
     return this.nominees.at(index) as FormGroup;

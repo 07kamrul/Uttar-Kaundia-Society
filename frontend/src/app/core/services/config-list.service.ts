@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, map, Observable, of, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -15,11 +15,11 @@ interface ConfigListItemApiModel {
 
 @Injectable({ providedIn: 'root' })
 export class ConfigListService {
+  private readonly http = inject(HttpClient);
+
   private base = `${environment.apiBaseUrl}/public/config-lists`;
   private cache = new Map<string, Observable<string[]>>();
   private itemCache = new Map<string, Observable<ConfigListItem[]>>();
-
-  constructor(private http: HttpClient) {}
 
   /**
    * Active option values for `category`, sorted by sort_order. Falls back to

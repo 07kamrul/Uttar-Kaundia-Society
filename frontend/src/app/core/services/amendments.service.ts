@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -136,11 +136,11 @@ function toVersion(api: VersionApiModel): ConstitutionVersion {
 
 @Injectable({ providedIn: 'root' })
 export class AmendmentsService {
+  private readonly http = inject(HttpClient);
+
   private readonly adminBase = `${environment.apiBaseUrl}/admin`;
   private readonly memberBase = `${environment.apiBaseUrl}/member`;
   private readonly base = `${environment.apiBaseUrl}`;
-
-  constructor(private http: HttpClient) {}
 
   constants(): Observable<AmendmentConstants> {
     return this.http.get<AmendmentConstants>(`${this.base}/amendments/constants`);

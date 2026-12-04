@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
@@ -24,6 +24,8 @@ const DEFAULT_NATIONALITY = 'বাংলাদেশী';
   templateUrl: './member-info.component.html',
 })
 export class MemberInfoComponent implements OnInit {
+  private readonly translate = inject(TranslateService);
+
   @Input({ required: true }) form!: FormGroup;
   @Input() memberPhotoPreview = '';
   @Input() submitAttempted = false;
@@ -38,8 +40,6 @@ export class MemberInfoComponent implements OnInit {
 
   /** reg_hide_nationality: the field only shows once "another country" is ticked. */
   readonly foreignNational = signal(false);
-
-  constructor(private translate: TranslateService) {}
 
   ngOnInit(): void {
     const nationality = (this.form.get('nationality')?.value ?? '').trim();

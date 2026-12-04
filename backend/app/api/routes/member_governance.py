@@ -6,6 +6,7 @@ or the member's land-info access (get_current_member does not consult it).
 """
 
 import json
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -29,7 +30,7 @@ from app.services.audit import record_audit
 router = APIRouter(prefix="/admin/member-governance", tags=["member-governance"])
 
 
-def _get_actor_or_admin_by_either_permission(*keys: str):
+def _get_actor_or_admin_by_either_permission(*keys: str) -> Callable[..., Awaitable[AdminUser]]:
     """Dependency factory: pass when the admin holds ANY of `keys`."""
 
     async def _dependency(

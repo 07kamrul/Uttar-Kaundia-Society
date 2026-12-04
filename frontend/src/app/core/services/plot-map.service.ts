@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -32,7 +32,7 @@ import {
  */
 @Injectable({ providedIn: 'root' })
 export class PlotMapService {
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   private memberUrl(path: string): string {
     return `${environment.apiBaseUrl}/member/${path}`;

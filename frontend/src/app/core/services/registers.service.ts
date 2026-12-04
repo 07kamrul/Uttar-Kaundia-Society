@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -144,10 +144,10 @@ function activityBody(input: Partial<WelfareActivityInput>): Record<string, unkn
 
 @Injectable({ providedIn: 'root' })
 export class RegistersService {
+  private readonly http = inject(HttpClient);
+
   private readonly adminBase = `${environment.apiBaseUrl}/admin`;
   private readonly memberBase = `${environment.apiBaseUrl}/member`;
-
-  constructor(private http: HttpClient) {}
 
   // ----- Society assets (asset_register.manage) -----
 

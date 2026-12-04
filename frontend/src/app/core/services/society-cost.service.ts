@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -180,10 +180,10 @@ export interface CostListFilters {
 
 @Injectable({ providedIn: 'root' })
 export class SocietyCostService {
+  private readonly http = inject(HttpClient);
+
   private adminBase = `${environment.apiBaseUrl}/admin`;
   private memberBase = `${environment.apiBaseUrl}/member`;
-
-  constructor(private http: HttpClient) {}
 
   listCosts(filters: CostListFilters = {}): Observable<SocietyCost[]> {
     const params: Record<string, string> = {};

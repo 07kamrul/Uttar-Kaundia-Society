@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -407,9 +407,9 @@ export function formatFileSize(bytes: number, lang: string): string {
 
 @Injectable({ providedIn: 'root' })
 export class ResolutionBookService {
-  private readonly base = environment.apiBaseUrl;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly base = environment.apiBaseUrl;
 
   listMeetings(params: {
     q?: string;

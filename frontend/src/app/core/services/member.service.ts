@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -387,10 +387,10 @@ export interface SessionTokens {
 
 @Injectable({ providedIn: 'root' })
 export class MemberService {
+  private readonly http = inject(HttpClient);
+
   private base = `${environment.apiBaseUrl}/member`;
   private profileCache: Observable<MemberProfile> | null = null;
-
-  constructor(private http: HttpClient) {}
 
   /** The backend revokes every earlier token on success and returns a fresh pair. */
   changePassword(currentPassword: string, newPassword: string): Observable<SessionTokens> {

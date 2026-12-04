@@ -79,7 +79,7 @@ class AssetOut(BaseModel):
 
     @field_validator("value", mode="before")
     @classmethod
-    def _stringify_money(cls, value):
+    def _stringify_money(cls, value: object) -> str | None:
         return None if value is None else f"{Decimal(str(value)):.2f}"
 
 

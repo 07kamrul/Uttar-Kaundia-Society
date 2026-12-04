@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 
-from sqlalchemy import case, func, select
+from sqlalchemy import ColumnElement, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.cache import CacheName, get_or_load, invalidate_finance, make_key
@@ -132,7 +132,7 @@ def resolve_period(
     return ResolvedPeriod(period_type, start, end, prev_start, prev_end, granularity)
 
 
-def _approved_rows_filter():
+def _approved_rows_filter() -> tuple[ColumnElement[bool], ColumnElement[bool]]:
     return (FinancialTransaction.status == FINANCE_STATUS_APPROVED, FinancialTransaction.is_active == 1)
 
 

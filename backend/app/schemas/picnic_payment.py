@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.services.fee_calculation import PICNIC_MAX_ADDITIONAL_HEADS
 
@@ -32,7 +32,9 @@ class PicnicPaymentIn(BaseModel):
 
     @field_validator("additional_people")
     @classmethod
-    def labels_match_count(cls, value: list[PicnicAdditionalHead], info) -> list[PicnicAdditionalHead]:
+    def labels_match_count(
+        cls, value: list[PicnicAdditionalHead], info: ValidationInfo
+    ) -> list[PicnicAdditionalHead]:
         count = info.data.get("additional_heads")
         if count is not None and len(value) > count:
             raise ValueError("More labels than additional heads")

@@ -15,7 +15,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Literal
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.credential import MemberCredential
@@ -84,7 +84,7 @@ def login_key(raw: str) -> str:
     return resolve(raw).key
 
 
-def _with_credential(*conditions):
+def _with_credential(*conditions: ColumnElement[bool]) -> Select[MemberCredential]:
     return (
         select(MemberCredential)
         .join(Member, Member.id == MemberCredential.member_id)

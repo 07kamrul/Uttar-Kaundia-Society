@@ -192,7 +192,7 @@ class WelfareRequestOut(BaseModel):
 
     @field_validator("amount_requested", "approved_amount", mode="before")
     @classmethod
-    def _stringify_money(cls, value):
+    def _stringify_money(cls, value: object) -> str | None:
         # Money leaves as a fixed 2-decimal string (JSON floats lose cents).
         return None if value is None else f"{Decimal(str(value)):.2f}"
 

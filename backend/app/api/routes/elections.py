@@ -7,6 +7,7 @@ post (DB-unique); ballot content is never exposed through any read endpoint -
 only per-post counts after tabulation.
 """
 
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -264,7 +265,7 @@ def select_winners(post_key: str, candidates: list[dict]) -> tuple[list[dict], i
     return winners, seats - len(winners)
 
 
-async def _member_names(db: AsyncSession, member_ids) -> dict[int, str]:
+async def _member_names(db: AsyncSession, member_ids: Iterable[int]) -> dict[int, str]:
     """One IN query for many member names (avoids N+1)."""
     ids = set(member_ids)
     if not ids:

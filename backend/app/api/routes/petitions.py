@@ -7,6 +7,7 @@ audited; members see their own petitions' progress, admins see all.
 """
 
 import math
+from collections.abc import Iterable
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -100,7 +101,9 @@ def petition_to_dict(petition: SpecialSessionPetition, signer_names: dict[int, s
     }
 
 
-async def _signer_names_for(db: AsyncSession, petitions) -> dict[int, str]:
+async def _signer_names_for(
+    db: AsyncSession, petitions: Iterable[SpecialSessionPetition]
+) -> dict[int, str]:
     """One query for the signer names of every given petition (avoids N+1)."""
     ids = {s["member_id"] for p in petitions for s in (p.signatures or [])}
     if not ids:

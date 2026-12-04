@@ -48,6 +48,7 @@ from app.models.resolution_book import (
 )
 from app.schemas.resolution_book import (
     AttendanceBulkIn,
+    AttendanceEntryIn,
     DashboardOut,
     MeetingCreate,
     MeetingDetailOut,
@@ -56,6 +57,7 @@ from app.schemas.resolution_book import (
     OpenChoiceBulkIn,
     RecordingOut,
     ResolutionCreate,
+    ResolutionIn,
     ResolutionOut,
     ResolutionStatusUpdateOut,
     ResolutionUpdate,
@@ -365,7 +367,9 @@ async def _resolve_members_exist(db: AsyncSession, member_ids: set[int]) -> None
         )
 
 
-async def _apply_attendance(db: AsyncSession, meeting: Meeting, entries, *, replace: bool = False) -> None:
+async def _apply_attendance(
+    db: AsyncSession, meeting: Meeting, entries: list[AttendanceEntryIn], *, replace: bool = False
+) -> None:
     member_ids = {entry.member_id for entry in entries}
     await _resolve_members_exist(db, member_ids)
     if replace:
@@ -384,7 +388,7 @@ async def _apply_attendance(db: AsyncSession, meeting: Meeting, entries, *, repl
 
 
 async def _apply_resolutions(
-    db: AsyncSession, meeting: Meeting, resolutions, present: int
+    db: AsyncSession, meeting: Meeting, resolutions: list[ResolutionIn], present: int
 ) -> None:
     for payload in resolutions:
         total_votes = payload.vote_for + payload.vote_against + payload.vote_neutral

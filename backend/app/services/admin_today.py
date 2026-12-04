@@ -8,7 +8,7 @@ caller holds its permission; otherwise it is None and the client hides that card
 from collections.abc import Collection
 from datetime import date, datetime, timedelta, timezone
 
-from sqlalchemy import and_, case, func, not_, or_, select
+from sqlalchemy import Executable, and_, case, func, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.committee_election import CommitteeTerm
@@ -44,7 +44,7 @@ PERM_PHONE_FIXES = "member.manage"
 _OPEN_COMPLAINT_STATUSES = (COMPLAINT_SUBMITTED, COMPLAINT_ACKNOWLEDGED, COMPLAINT_INVESTIGATING)
 
 
-async def _scalar(db: AsyncSession, statement) -> int:
+async def _scalar(db: AsyncSession, statement: Executable) -> int:
     return int((await db.execute(statement)).scalar_one() or 0)
 
 

@@ -9,11 +9,12 @@ committee_registry.manage); removals require a documented investigation and a
 15-working-day right-to-respond before the final decision.
 """
 
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Row, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import AccountActor, get_account_actor, get_current_member
@@ -111,7 +112,7 @@ class VacancyDecisionIn(BaseModel):
 _BRIEF_COLUMNS = (Member.id, Member.full_name, Member.member_id, Member.member_photo_path)
 
 
-def _brief_from_row(row) -> dict:
+def _brief_from_row(row: Row[int, str, str | None, str | None]) -> dict:
     return {"id": row[0], "full_name": row[1], "member_id": row[2], "photo_path": row[3]}
 
 
@@ -128,7 +129,7 @@ async def _member_brief(db: AsyncSession, member_id: int | None) -> dict | None:
     return _brief_from_row(row)
 
 
-async def _member_briefs(db: AsyncSession, member_ids) -> dict[int, dict]:
+async def _member_briefs(db: AsyncSession, member_ids: Iterable[int | None]) -> dict[int, dict]:
     """Batch variant of _member_brief: one IN query for many members."""
     ids = {m for m in member_ids if m is not None}
     if not ids:

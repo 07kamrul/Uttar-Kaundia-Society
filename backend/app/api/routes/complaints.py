@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.core.config import get_settings
 from app.core.deps import get_account_actor, get_current_admin, get_current_member, AccountActor
@@ -786,7 +787,9 @@ async def service_standard(
             "avg_working_days": round(total_days / len(application_rows), 1),
         }
 
-    async def _complaint_live(column, due_column) -> dict | None:
+    async def _complaint_live(
+        column: InstrumentedAttribute[datetime | None], due_column: InstrumentedAttribute[date]
+    ) -> dict | None:
         rows = (
             await db.execute(select(due_column, column).where(column.is_not(None)))
         ).all()

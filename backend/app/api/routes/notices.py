@@ -211,7 +211,9 @@ async def delete_event(
     await db.commit()
 
 
-async def _get_or_404(db: AsyncSession, model: type[Notice] | type[Event], row_id: int, detail: str):
+async def _get_or_404(
+    db: AsyncSession, model: type[Notice] | type[Event], row_id: int, detail: str
+) -> Notice | Event:
     result = await db.execute(select(model).where(model.id == row_id))
     row = result.scalar_one_or_none()
     if row is None:

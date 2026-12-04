@@ -23,6 +23,10 @@ import { NetStatusBannerComponent } from '../../shared/net-status-banner/net-sta
   styleUrl: './public-shell.component.scss',
 })
 export class PublicShellComponent {
+  readonly theme = inject(ThemeService);
+  readonly lang = inject(LanguageService);
+  private readonly router = inject(Router);
+
   isMobileMenuOpen = false;
   private readonly flags = inject(FeatureFlagService);
   private readonly auth = inject(AuthService);
@@ -40,12 +44,6 @@ export class PublicShellComponent {
   get fiveAreas(): boolean {
     return this.flags.isEnabled('nav_five_areas');
   }
-
-  constructor(
-    public theme: ThemeService,
-    public lang: LanguageService,
-    private router: Router,
-  ) {}
 
   goHome(): void {
     this.closeMobileMenu();

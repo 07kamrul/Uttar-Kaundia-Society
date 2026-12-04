@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -13,6 +14,7 @@ from app.models.event import Event
 from app.models.fee_settings import FeeSetting
 from app.models.member import Member, MemberStatus
 from app.models.notice import Notice
+from app.models.payment_account import PaymentAccount
 from app.schemas.config_list import ConfigListItemOut
 from app.schemas.event import EventOut
 from app.schemas.notice import NoticeOut
@@ -24,7 +26,7 @@ from app.services.payment_accounts import list_active_accounts
 router = APIRouter(prefix="/public", tags=["public"])
 
 
-def _dump(schema: type[BaseModel], rows) -> list[dict]:
+def _dump(schema: type[BaseModel], rows: Iterable[object]) -> list[dict]:
     """Serialize ORM rows to plain JSON data; cached values must never hold
     session-bound objects."""
     return [schema.model_validate(row).model_dump(mode="json") for row in rows]
@@ -75,7 +77,7 @@ async def _load_public_stats(db: AsyncSession) -> dict:
     ).model_dump(mode="json")
 
 
-def _registration_account(account) -> dict:
+def _registration_account(account: PaymentAccount) -> dict:
     """Shape a payment_accounts row for the registration config: the full
     payer-safe public shape plus the legacy `number`/`account_name` keys the
     current applicants' frontend reads."""

@@ -39,6 +39,8 @@ const SUBSCRIPTION_QUOTE_DEBOUNCE_MS = 400;
   templateUrl: './payment-info.component.html',
 })
 export class PaymentInfoComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   @Input({ required: true }) form!: FormGroup;
   @Input() submitAttempted = false;
   @Input() feeLoading = false;
@@ -65,8 +67,6 @@ export class PaymentInfoComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly registrationService = inject(RegistrationService);
-
-  constructor(private destroyRef: DestroyRef) {}
 
   ngOnInit(): void {
     this.loadSubscriptionQuote();

@@ -6,13 +6,14 @@ both paths validate and store exactly the same way.
 """
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from fastapi import HTTPException, UploadFile, status
 from pydantic import ValidationError
-from sqlalchemy import and_, or_, select
+from sqlalchemy import Row, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import CONSENT_VERSION
@@ -22,6 +23,7 @@ from app.models.fee_settings import FeeSetting
 from app.models.member import Member, MemberStatus
 from app.models.nominee import Nominee
 from app.models.property import ApplicableDoc, CoOwner, Property
+from app.schemas.common import AddressDetail, ApplicableDocIn, PropertyIn
 from app.schemas.submission import SubmissionPayload
 from app.services.property_duplicates import in_submission_duplicates
 from app.services.fee_calculation import calculate_monthly_subscription
@@ -64,7 +66,7 @@ _DUPLICATE_ERRORS: tuple[tuple[object, str, str], ...] = (
 )
 
 
-def _row_kind(row) -> object:
+def _row_kind(row: Row[MemberStatus, str, str, str]) -> object:
     if row.status == MemberStatus.REJECTED:
         return _REJECTED_WITH_LOGIN
     return row.status
@@ -280,7 +282,7 @@ def _validate_abroad_address(data: SubmissionPayload) -> None:
         )
 
 
-def _resolve_dag_unknown(property_in, rules: _FlagRules) -> bool:
+def _resolve_dag_unknown(property_in: PropertyIn, rules: _FlagRules) -> bool:
     """Whether the property is stored as dag-unknown; rejects an empty dag that
     was not declared unknown when the dag-unknown flow is enabled."""
     if not rules.dag_unknown:
@@ -293,14 +295,16 @@ def _resolve_dag_unknown(property_in, rules: _FlagRules) -> bool:
     return True
 
 
-def _keeps_stored_file(doc_in, kept_paths: frozenset[str]) -> bool:
+def _keeps_stored_file(doc_in: ApplicableDocIn, kept_paths: frozenset[str]) -> bool:
     """A slot keeps its stored file only when it names one of the applicant's
     own stored documents. Single rule shared by validation and saving, so both
     walk the uploads identically (any other path consumes an upload)."""
     return bool(doc_in.existing_file_path) and doc_in.existing_file_path in kept_paths
 
 
-def _doc_has_file(doc_in, files, kept_paths: frozenset[str]) -> bool:
+def _doc_has_file(
+    doc_in: ApplicableDocIn, files: Iterator[UploadFile], kept_paths: frozenset[str]
+) -> bool:
     """A kept file (applicant edit) consumes no upload; otherwise the next
     uploaded file belongs to this document slot."""
     if _keeps_stored_file(doc_in, kept_paths):
@@ -409,7 +413,7 @@ async def resolve_application(
     )
 
 
-def _address_values(prefix: str, address) -> dict:
+def _address_values(prefix: str, address: AddressDetail | None) -> dict:
     keys = ("house", "road", "post_office", "upazila", "district", "division")
     return {f"{prefix}_{key}": getattr(address, key) if address else None for key in keys}
 
@@ -463,7 +467,9 @@ async def monthly_subscription_for(db: AsyncSession, data: SubmissionPayload) ->
     return str(quote.total)
 
 
-def build_property(property_in, doc_paths: list[str | None], dag_unknown: bool) -> Property:
+def build_property(
+    property_in: PropertyIn, doc_paths: list[str | None], dag_unknown: bool
+) -> Property:
     return Property(
         dag_unknown=dag_unknown,
         property_type=property_in.property_type,

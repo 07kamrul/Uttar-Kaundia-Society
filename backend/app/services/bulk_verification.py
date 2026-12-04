@@ -20,7 +20,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cost_share_payment import CostSharePayment
+from app.models.fee_payment import FeePayment
 from app.models.installment_payment import PAYMENT_STATUS_PENDING, InstallmentPayment
+from app.models.picnic_payment import PicnicPayment
+from app.models.society_cost import CostSplitShare
 from app.services import cost_share_payment as cost_share_service
 from app.services import installment_payment as installment_service
 from app.services import other_fee_verification as other_fee_service
@@ -108,7 +111,9 @@ def stale_selection() -> HTTPException:
     )
 
 
-async def _load_fresh(db: AsyncSession, kind: Kind, payment_id: int):
+async def _load_fresh(
+    db: AsyncSession, kind: Kind, payment_id: int
+) -> InstallmentPayment | CostSharePayment | FeePayment | PicnicPayment | None:
     """The payment as the database holds it right now (ignoring cached state)."""
     if kind == KIND_OTHER_FEE:
         table, real_id = decode_other_fee(payment_id)
@@ -146,7 +151,14 @@ async def check_selection(
         raise stale_selection()
 
 
-def _stage_audit(db: AsyncSession, admin_id: int, kind: Kind, payment, suffix: str, share=None) -> None:
+def _stage_audit(
+    db: AsyncSession,
+    admin_id: int,
+    kind: Kind,
+    payment: InstallmentPayment | CostSharePayment,
+    suffix: str,
+    share: CostSplitShare | None = None,
+) -> None:
     if kind == KIND_INSTALLMENT:
         record_audit(
             db,

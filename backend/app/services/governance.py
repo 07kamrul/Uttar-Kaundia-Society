@@ -14,6 +14,7 @@ from app.models.member import (
     GOVERNANCE_STATUS_SUSPENDED,
     MEMBER_CLASS_FOUNDER,
     MEMBER_CLASS_GENERAL,
+    Member,
     MemberStatus,
 )
 
@@ -266,7 +267,7 @@ def sla_status(
 # --- Eligibility & quorum ---------------------------------------------------
 
 
-def is_election_eligible(member) -> bool:
+def is_election_eligible(member: Member) -> bool:
     """Founder or general class, approved, and not suspended."""
     if getattr(member, "status", None) != MemberStatus.APPROVED:
         return False

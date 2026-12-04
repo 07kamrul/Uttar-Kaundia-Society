@@ -129,19 +129,19 @@ async def load_payment(db: AsyncSession, kind: str, payment_id: int) -> FeePayme
     return payment
 
 
-def _ensure_pending(payment) -> None:
+def _ensure_pending(payment: FeePayment | PicnicPayment) -> None:
     if payment.status != PAYMENT_STATUS_PENDING:
         raise PaymentConflict("This payment has already been reviewed.", code="ALREADY_REVIEWED")
 
 
-def approve_payment(payment, admin_id: int) -> None:
+def approve_payment(payment: FeePayment | PicnicPayment, admin_id: int) -> None:
     _ensure_pending(payment)
     payment.status = PAYMENT_STATUS_APPROVED
     payment.reviewed_by = admin_id
     payment.reviewed_at = datetime.now(timezone.utc)
 
 
-def reject_payment(payment, admin_id: int, reason: str) -> None:
+def reject_payment(payment: FeePayment | PicnicPayment, admin_id: int, reason: str) -> None:
     _ensure_pending(payment)
     payment.status = PAYMENT_STATUS_REJECTED
     payment.rejection_reason = reason.strip()
@@ -149,7 +149,9 @@ def reject_payment(payment, admin_id: int, reason: str) -> None:
     payment.reviewed_at = datetime.now(timezone.utc)
 
 
-def stage_audit(db: AsyncSession, admin_id: int, action: str, payment, suffix: str = "") -> None:
+def stage_audit(
+    db: AsyncSession, admin_id: int, action: str, payment: FeePayment | PicnicPayment, suffix: str = ""
+) -> None:
     kind = kind_of(payment)
     detail = (
         f"{kind} {payment.payment_method or '-'} {payment.receipt_no or '-'} "
@@ -165,12 +167,12 @@ def stage_audit(db: AsyncSession, admin_id: int, action: str, payment, suffix: s
     )
 
 
-def label_of(payment) -> str:
+def label_of(payment: FeePayment | PicnicPayment) -> str:
     fee_type = "picnic" if isinstance(payment, PicnicPayment) else payment.fee_type
     return fee_type.replace("_", " ").title()
 
 
-def admin_item(payment) -> dict:
+def admin_item(payment: FeePayment | PicnicPayment) -> dict:
     kind = kind_of(payment)
     member = payment.member
     return {

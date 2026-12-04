@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -18,9 +18,9 @@ import {
  */
 @Injectable({ providedIn: 'root' })
 export class ContentService {
-  private base = `${environment.apiBaseUrl}/public`;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private base = `${environment.apiBaseUrl}/public`;
 
   listNotices(): Observable<Notice[]> {
     return this.http

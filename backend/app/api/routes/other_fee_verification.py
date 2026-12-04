@@ -15,7 +15,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.feature_flags import is_enabled
 from app.core.permissions import require_permission
 from app.db.session import get_db
+from app.models.admin import AdminUser
+from app.models.fee_payment import FeePayment
 from app.models.installment_payment import PAYMENT_STATUS_APPROVED, PAYMENT_STATUSES
+from app.models.picnic_payment import PicnicPayment
 from app.schemas.installment_payment import PaymentRejectIn
 from app.services import other_fee_verification as verification
 from app.services.email import send_email
@@ -57,7 +60,7 @@ async def _require_flag(db: AsyncSession = Depends(get_db)) -> None:
         )
 
 
-async def notify_member(payment) -> None:
+async def notify_member(payment: FeePayment | PicnicPayment) -> None:
     """Best effort e-mail, same wording as the installment flow."""
     member = payment.member
     if member is None or not member.email:
@@ -99,7 +102,9 @@ async def admin_list_other_fee_payments(
     return await verification.list_admin(db, status_filter=status_filter, kind=kind, limit=ADMIN_LIST_LIMIT)
 
 
-async def _review(db, admin, kind: str, payment_id: int, action: str, reason: str | None) -> dict:
+async def _review(
+    db: AsyncSession, admin: AdminUser, kind: str, payment_id: int, action: str, reason: str | None
+) -> dict:
     payment = await verification.load_payment(db, kind, payment_id)
     if action == "approve":
         verification.approve_payment(payment, admin.id)

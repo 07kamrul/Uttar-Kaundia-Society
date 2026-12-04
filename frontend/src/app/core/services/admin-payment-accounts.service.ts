@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { toFileUrl } from './admin.service';
@@ -105,9 +105,9 @@ export function accountIdentityLine(account: AdminPaymentAccount): string {
 /** Admin management of the society payment accounts members pay into. */
 @Injectable({ providedIn: 'root' })
 export class AdminPaymentAccountsService {
-  private readonly base = `${environment.apiBaseUrl}/admin/payment-accounts`;
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly base = `${environment.apiBaseUrl}/admin/payment-accounts`;
 
   list(filters: { type?: PaymentAccountType; status?: PaymentAccountStatus } = {}): Observable<AdminPaymentAccount[]> {
     const params: Record<string, string> = {};

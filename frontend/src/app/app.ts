@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FeatureFlagService } from './core/services/feature-flag.service';
 import { TextSizeService } from './core/services/text-size.service';
@@ -10,6 +10,7 @@ import { GlobalLoaderComponent } from './shared/loader/global-loader.component';
   standalone: true,
   imports: [RouterOutlet, GlobalLoaderComponent],
   template: '<app-global-loader /><router-outlet />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   // Injected (not just typed) so the theme is applied to <html> on every

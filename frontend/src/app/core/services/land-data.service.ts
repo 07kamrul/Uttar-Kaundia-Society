@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, catchError, shareReplay, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -72,6 +72,8 @@ export interface LandFeatureCollection {
  */
 @Injectable({ providedIn: 'root' })
 export class LandDataService {
+  private readonly http = inject(HttpClient);
+
   /**
    * The map layers only change on redeploy, so each download is kept for the
    * session (and revalidated by ETag across reloads). In-flight requests are
@@ -79,8 +81,6 @@ export class LandDataService {
    * the same collection object and must treat it as read-only.
    */
   private readonly layerCache = new Map<string, Observable<LandFeatureCollection>>();
-
-  constructor(private http: HttpClient) {}
 
   /** Forgets downloaded map layers; called on logout. */
   clearCache(): void {

@@ -19,6 +19,7 @@ from app.models.fee_settings import FeeSetting, FeeType
 from app.models.installment_payment import PAYMENT_STATUS_APPROVED
 from app.models.member import Member
 from app.models.picnic_payment import PicnicPayment
+from app.schemas.other_fees import OtherFeePaymentIn
 from app.services.fee_calculation import (
     PICNIC_MAX_ADDITIONAL_HEADS,
     calculate_picnic_fee,
@@ -209,7 +210,7 @@ async def resolve_other_fee_types(
 
 
 async def create_other_fee_payment(
-    db: AsyncSession, member: Member, payload, verify: bool = False
+    db: AsyncSession, member: Member, payload: OtherFeePaymentIn, verify: bool = False
 ) -> FeePayment | PicnicPayment:
     """With `verify` (flag pay_verify_other_fees) the row is staged pending."""
     payment = await _build_other_fee_payment(db, member, payload, verify)
@@ -219,7 +220,7 @@ async def create_other_fee_payment(
 
 
 async def _build_other_fee_payment(
-    db: AsyncSession, member: Member, payload, verify: bool
+    db: AsyncSession, member: Member, payload: OtherFeePaymentIn, verify: bool
 ) -> FeePayment | PicnicPayment:
     """Validate + persist one other-fee payment. Fixed and picnic totals are
     always recomputed server-side; only variable types accept a client

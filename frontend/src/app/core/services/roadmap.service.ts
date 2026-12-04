@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, type Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -190,10 +190,10 @@ export function currentTimeframeIndex(roadmap: Roadmap): number {
 
 @Injectable({ providedIn: 'root' })
 export class RoadmapService {
+  private readonly http = inject(HttpClient);
+
   private readonly base = environment.apiBaseUrl;
   private readonly adminBase = `${environment.apiBaseUrl}/admin/roadmap`;
-
-  constructor(private http: HttpClient) {}
 
   getRoadmap(): Observable<Roadmap> {
     return this.http.get<RoadmapApi>(`${this.base}/roadmap`).pipe(map(toRoadmap));

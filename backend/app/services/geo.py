@@ -12,6 +12,7 @@ Bangladesh coordinates when a bounds check is requested.
 """
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 # Authalic Earth radius (IGRF), the same value PostGIS geography uses.
@@ -82,7 +83,7 @@ def normalize_geometry(geometry: dict) -> list[list[float]]:
 # --- segment geometry ---------------------------------------------------------------
 
 
-def _orientation(a, b, p) -> int:
+def _orientation(a: Sequence[float], b: Sequence[float], p: Sequence[float]) -> int:
     v = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
     if v > 1e-12:
         return 1
@@ -91,14 +92,16 @@ def _orientation(a, b, p) -> int:
     return 0
 
 
-def _on_segment(a, b, p) -> bool:
+def _on_segment(a: Sequence[float], b: Sequence[float], p: Sequence[float]) -> bool:
     return (
         min(a[0], b[0]) - 1e-12 <= p[0] <= max(a[0], b[0]) + 1e-12
         and min(a[1], b[1]) - 1e-12 <= p[1] <= max(a[1], b[1]) + 1e-12
     )
 
 
-def _segments_cross(p1, p2, q1, q2) -> bool:
+def _segments_cross(
+    p1: Sequence[float], p2: Sequence[float], q1: Sequence[float], q2: Sequence[float]
+) -> bool:
     """Proper crossing between two segments (shared endpoints do not count)."""
     o1 = _orientation(p1, p2, q1)
     o2 = _orientation(p1, p2, q2)
@@ -203,8 +206,10 @@ def intersection_area_sqm(
     return abs(spherical_excess_area_sqm(closed))
 
 
-def _clip_half_plane(poly: list[tuple[float, float]], a, b) -> list[tuple[float, float]]:
-    def inside(p) -> bool:
+def _clip_half_plane(
+    poly: list[tuple[float, float]], a: Sequence[float], b: Sequence[float]
+) -> list[tuple[float, float]]:
+    def inside(p: Sequence[float]) -> bool:
         return _orientation(a, b, p) >= 0
 
     out: list[tuple[float, float]] = []
@@ -220,7 +225,9 @@ def _clip_half_plane(poly: list[tuple[float, float]], a, b) -> list[tuple[float,
     return out
 
 
-def _segment_plane_intersection(p1, p2, a, b):
+def _segment_plane_intersection(
+    p1: Sequence[float], p2: Sequence[float], a: Sequence[float], b: Sequence[float]
+) -> tuple[float, float] | None:
     denom = (b[0] - a[0]) * (p2[1] - p1[1]) - (b[1] - a[1]) * (p2[0] - p1[0])
     if abs(denom) < 1e-15:
         return None
@@ -235,7 +242,7 @@ def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]
     if len(pts) < 3:
         return pts
 
-    def cross(o, a, b) -> float:
+    def cross(o: Sequence[float], a: Sequence[float], b: Sequence[float]) -> float:
         return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
 
     lower: list = []

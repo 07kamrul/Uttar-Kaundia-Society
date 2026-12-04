@@ -67,9 +67,9 @@ function dataUrlToBlob(dataUrl: string): Blob {
 
 @Injectable({ providedIn: 'root' })
 export class RegistrationService {
-  private readonly flags = inject(FeatureFlagService);
+  private readonly http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+  private readonly flags = inject(FeatureFlagService);
 
   // Active fee settings keyed by their Fee Settings key (e.g. 'admission_fee').
   getPublicFeeSettings(): Observable<Record<string, number>> {

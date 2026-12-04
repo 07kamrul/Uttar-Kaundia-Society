@@ -135,8 +135,9 @@ export class FundControlsComponent implements OnInit {
   private readonly fundControls = inject(FundControlsService);
   private readonly adminService = inject(AdminService);
   private readonly translate = inject(TranslateService);
+  private readonly auth = inject(AuthService);
 
-  constructor(private auth: AuthService) {
+  constructor() {
     this.canFund = this.auth.hasAnyPermission(['fund.manage']);
     this.canSignatory = this.auth.hasAnyPermission(['signatory.manage']);
     this.canAudit = this.auth.hasAnyPermission(['audit_report.manage']);

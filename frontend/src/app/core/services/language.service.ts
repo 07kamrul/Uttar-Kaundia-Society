@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 export type LanguageCode = 'bn' | 'en';
@@ -8,9 +8,10 @@ const DEFAULT_LANG: LanguageCode = 'bn';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
+  private readonly translate = inject(TranslateService);
   readonly lang = signal<LanguageCode>(this.readStored());
 
-  constructor(private translate: TranslateService) {
+  constructor() {
     this.translate.addLangs(['bn', 'en']);
     this.translate.use(this.lang());
   }

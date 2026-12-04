@@ -26,9 +26,9 @@ import { HomeStatusComponent } from '../member/pages/home-status/home-status.com
   `,
 })
 export class DashboardComponent {
-  private readonly flags = inject(FeatureFlagService);
+  readonly auth = inject(AuthService);
 
-  constructor(public auth: AuthService) {}
+  private readonly flags = inject(FeatureFlagService);
 
   /** nav_five_areas: members get the "আমার অবস্থা" home instead of the old dashboard. */
   get fiveAreas(): boolean {
