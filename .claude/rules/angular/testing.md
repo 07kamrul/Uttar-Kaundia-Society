@@ -1,7 +1,7 @@
 ---
 paths:
-  - "**/*.spec.ts"
-  - "**/*.test.ts"
+  - "frontend/src/**/*.spec.ts"
+  - "frontend/vitest-base.config.mjs"
 ---
 # Angular Testing
 
@@ -9,12 +9,20 @@ paths:
 
 ## Test Runner
 
-Use the test runner configured by the project. Check `angular.json` and `package.json`; Angular projects commonly use Vitest, Jest, or Jasmine + Karma.
+Vitest 4 through the Angular unit-test builder (`angular.json` → `test.options.runnerConfig`
+→ `frontend/vitest-base.config.mjs`: `pool: 'forks'`, `isolate: true` — needed because some
+specs `vi.mock('leaflet')`). Jest, Jasmine and Karma are not used: use `vi.fn()`,
+`vi.spyOn()`, `vi.useFakeTimers()`, not `jasmine.createSpy`.
 
 ```bash
-ng test               # watch mode
-ng test --no-watch    # CI mode
+cd frontend
+npm test                    # ng test
+npx ng test --no-watch      # single run (CI)
+npx ng test --coverage      # @vitest/coverage-v8
 ```
+
+Specs live next to their source (`*.spec.ts`). Components that render translated text need
+the translate service in the TestBed (`provideTranslateService(...)`), as ~80 existing specs do.
 
 ## TestBed Setup
 
@@ -43,27 +51,11 @@ fixture.componentRef.setInput('user', mockUser);
 fixture.detectChanges();
 ```
 
-## Component Harnesses
+## DOM queries
 
-Prefer Angular CDK component harnesses over direct DOM queries for UI interaction. Harnesses are more resilient to markup changes.
-
-```typescript
-import { HarnessLoader } from '@angular/cdk/testing';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { MatButtonHarness } from '@angular/material/button/testing';
-
-let loader: HarnessLoader;
-
-beforeEach(() => {
-  loader = TestbedHarnessEnvironment.loader(fixture);
-});
-
-it('triggers save on button click', async () => {
-  const button = await loader.getHarness(MatButtonHarness.with({ text: 'Save' }));
-  await button.click();
-  expect(saveSpy).toHaveBeenCalled();
-});
-```
+Angular CDK / Material harnesses are not available (CDK isn't installed). Query the
+rendered DOM via `fixture.nativeElement` / `fixture.debugElement`, preferring roles,
+labels and stable attributes over CSS classes.
 
 ## Router Testing
 
@@ -81,20 +73,8 @@ it('renders user on navigation', async () => {
 
 ## Async Testing
 
-Use `fakeAsync` + `tick` for controlled async. Use `waitForAsync` for real async with `fixture.whenStable()`.
-
-```typescript
-it('loads user after delay', fakeAsync(() => {
-  const service = TestBed.inject(UserService);
-  vi.spyOn(service, 'getUser').mockReturnValue(of(mockUser));
-
-  fixture.detectChanges();
-  tick();
-  fixture.detectChanges();
-
-  expect(fixture.nativeElement.querySelector('.name').textContent).toBe(mockUser.name);
-}));
-```
+`fakeAsync` is not used in this codebase. Use `vi.useFakeTimers()` /
+`vi.advanceTimersByTime()` for timers and `await fixture.whenStable()` for async work.
 
 ## HTTP Testing
 
@@ -132,28 +112,14 @@ describe('UserService', () => {
 ## What to Test
 
 - **Services**: All public methods, error paths, HTTP interactions
-- **Components**: Input/output bindings, rendered output for key states, user interactions via harnesses
+- **Components**: Input/output bindings, rendered output for loading/empty/error/data states, user interactions
 - **Pipes**: Pure transformation — plain unit tests, no TestBed needed
-- **Guards/Resolvers**: Return values for allowed and denied states using `RouterTestingHarness`
+- **Guards**: Return values for allowed and denied states (see `core/guards/*.spec.ts`)
 
 ## E2E Testing
 
-Use the project's configured E2E framework, such as Cypress or Playwright, for critical user flows.
-
-```typescript
-describe('Login flow', () => {
-  it('redirects to dashboard on valid credentials', () => {
-    cy.visit('/login');
-    cy.get('[data-cy=email]').type('user@example.com');
-    cy.get('[data-cy=password]').type('password123');
-    cy.get('[data-cy=submit]').click();
-    cy.url().should('include', '/dashboard');
-  });
-});
-```
-
-- Add `data-cy` attributes to interactive elements for stable selectors
-- Do not rely on CSS classes or text content for selectors in E2E tests
+Playwright is the intended tool but is **not configured yet** — ask before scaffolding it.
+Cypress is not used. When added, prefer role/label selectors (`getByRole`, `getByLabel`).
 
 ## Coverage
 

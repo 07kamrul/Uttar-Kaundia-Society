@@ -1,37 +1,19 @@
 ---
 paths:
-  - "**/*.dart"
-  - "**/pubspec.yaml"
-  - "**/analysis_options.yaml"
+  - "mobile/**/*.dart"
+  - "mobile/pubspec.yaml"
+  - "mobile/analysis_options.yaml"
+  - "mobile/**/AndroidManifest.xml"
+  - "mobile/**/Info.plist"
 ---
 # Dart/Flutter Hooks
 
 > This file extends [common/hooks.md](../common/hooks.md) with Dart and Flutter-specific content.
 
-## PostToolUse Hooks
+## Hooks
 
-Configure in `~/.claude/settings.json`:
-
-- **dart format**: Auto-format `.dart` files after edit
-- **dart analyze**: Run static analysis after editing Dart files and surface warnings
-- **flutter test**: Optionally run affected tests after significant changes
-
-## Recommended Hook Configuration
-
-```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": { "tool_name": "Edit", "file_paths": ["**/*.dart"] },
-        "hooks": [
-          { "type": "command", "command": "dart format $CLAUDE_FILE_PATHS" }
-        ]
-      }
-    ]
-  }
-}
-```
+Formatter/analyzer hooks are configured in `~/.claude/settings.json` (user scope), not in
+this repo. The repo's `.claude/settings.json` only holds guardrails — don't add hooks there.
 
 ## Pre-commit Checks
 
@@ -39,8 +21,9 @@ Run before committing Dart/Flutter changes:
 
 ```bash
 dart format --set-exit-if-changed .
-dart analyze --fatal-infos
-flutter test
+flutter analyze        # must be clean (flutter_lints + strict-casts)
+flutter test           # must be green
+flutter gen-l10n       # after any ARB change
 ```
 
 ## Useful One-liners
@@ -55,7 +38,7 @@ dart analyze
 # Run all tests with coverage
 flutter test --coverage
 
-# Regenerate code-gen files
+# Regenerate code-gen files (only if @JsonSerializable is introduced)
 dart run build_runner build --delete-conflicting-outputs
 
 # Check for outdated packages

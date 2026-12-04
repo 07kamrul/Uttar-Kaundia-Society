@@ -1,9 +1,10 @@
 ---
 paths:
-  - "**/*.dart"
-  - "**/pubspec.yaml"
-  - "**/AndroidManifest.xml"
-  - "**/Info.plist"
+  - "mobile/**/*.dart"
+  - "mobile/pubspec.yaml"
+  - "mobile/analysis_options.yaml"
+  - "mobile/**/AndroidManifest.xml"
+  - "mobile/**/Info.plist"
 ---
 # Dart/Flutter Security
 
@@ -47,7 +48,8 @@ final dio = Dio(BaseOptions(
 ## Input Validation
 
 - Validate and sanitize all user input before sending to API or storage
-- Never pass unsanitized input to SQL queries — use parameterized queries (sqflite, drift)
+- The app has no local SQL database; persist tokens via `lib/core/storage/token_storage.dart`
+  (`flutter_secure_storage`) and non-secret prefs via `AppPreferences` (`shared_preferences`)
 - Sanitize deep link URLs before navigation — validate scheme, host, and path parameters
 - Use `Uri.tryParse` and validate before navigating
 

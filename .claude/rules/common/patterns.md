@@ -1,16 +1,10 @@
 # Common Patterns
 
-## Skeleton Projects
+## Reuse first
 
-When implementing new functionality:
-1. Search for battle-tested skeleton projects
-2. Use parallel agents to evaluate options:
-   - Security assessment
-   - Extensibility analysis
-   - Relevance scoring
-   - Implementation planning
-3. Clone best match as foundation
-4. Iterate within proven structure
+Before writing something new, look for the existing helper in this repo (core services,
+guards, interceptors, `app/core/*`, `lib/core/*`, shared widgets) and follow the pattern of
+the nearest similar feature. Don't add new libraries without asking.
 
 ## Design Patterns
 
@@ -24,8 +18,8 @@ Encapsulate data access behind a consistent interface:
 
 ### API Response Format
 
-Use a consistent envelope for all API responses:
-- Include a success/status indicator
-- Include the data payload (nullable on error)
-- Include an error message field (nullable on success)
-- Include metadata for paginated responses (total, page, limit)
+The backend's response schemas are **frozen public contracts** consumed unchanged by the
+Angular and Flutter apps. Do not introduce a `{success, data, error, meta}` envelope or
+reshape existing responses. Errors follow FastAPI's `detail` shape, with machine codes in
+`detail.code` and field errors in `detail.errors`. Changes are additive only and must follow
+the matching `docs/batch*-contract.md`.

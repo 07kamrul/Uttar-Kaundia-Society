@@ -1,42 +1,37 @@
 ---
 paths:
-  - "**/*.py"
-  - "**/*.pyi"
+  - "backend/**/*.py"
 ---
-# Python Coding Style
+# Python Coding Style (backend/)
 
-> This file extends [common/coding-style.md](../common/coding-style.md) with Python specific content.
+> Extends [common/coding-style.md](../common/coding-style.md).
 
 ## Standards
 
-- Follow **PEP 8** conventions
-- Use **type annotations** on all function signatures
+- PEP 8; type annotations on every function signature, including return types
+  (`-> ResetPasswordOK`, `-> AsyncGenerator[AsyncSession, None]`).
+- Modern syntax: `X | None`, built-in generics (`list[str]`, `dict[str, int]`).
+- Constants in `UPPER_SNAKE_CASE` (see `app/core/constants.py`); no magic numbers in routes.
 
 ## Immutability
 
-Prefer immutable data structures:
+- Pydantic models for API data; `@dataclass(frozen=True)` for internal value objects
+  (as in `app/core/permissions.py` / `app/core/deps.py`).
+- Return new dicts/lists instead of mutating arguments. SQLAlchemy ORM rows are the
+  exception — they are mutated inside a session by design.
 
-```python
-from dataclasses import dataclass
+## Formatting & linting (`backend/requirements-dev.txt`)
 
-@dataclass(frozen=True)
-class User:
-    name: str
-    email: str
-
-from typing import NamedTuple
-
-class Point(NamedTuple):
-    x: float
-    y: float
+```bash
+cd backend
+black app tests
+isort app tests
+ruff check app tests
+mypy app
 ```
 
-## Formatting
+## Logging
 
-- **black** for code formatting
-- **isort** for import sorting
-- **ruff** for linting
-
-## Reference
-
-See skill: `python-patterns` for comprehensive Python idioms and patterns.
+Use `logging.getLogger(__name__)`; no `print()` in `app/` request paths (seed scripts and
+CLI entry points such as the phone-migration report excepted).
+Never log passwords, tokens, OTPs or full request bodies.

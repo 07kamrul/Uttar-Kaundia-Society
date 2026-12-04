@@ -1,10 +1,8 @@
 ---
 paths:
-  - "**/*.component.ts"
-  - "**/*.component.html"
-  - "**/*.service.ts"
-  - "**/*.store.ts"
-  - "**/*.routes.ts"
+  - "frontend/src/**/*.ts"
+  - "frontend/src/**/*.html"
+  - "frontend/src/**/*.scss"
 ---
 # Angular Patterns
 
@@ -30,36 +28,42 @@ export class UserPageComponent {
 
 ## Service Layer
 
-Services own all data access and business logic. Components delegate — no `HttpClient` in components.
+Services in `src/app/core/services/` own all data access. Components never inject
+`HttpClient`. URLs are built from `environment.apiBaseUrl`.
 
 ```typescript
 @Injectable({ providedIn: 'root' })
-export class UserService {
-  private http = inject(HttpClient);
+export class FinanceService {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiBaseUrl}/finance`;
 
-  getUsers(): Observable<User[]> {
-    return this.http.get<User[]>('/api/users');
+  list(): Observable<FinanceTransaction[]> {
+    return this.http.get<FinanceTransaction[]>(this.base);
   }
 }
 ```
 
-## Async Data with `resource`
-
-Use `resource()` for reactive async fetching. Prefer over manual RxJS pipelines for simple data loading:
+## Loading data in components
 
 ```typescript
-export class UserDetailComponent {
-  userId = input.required<string>();
+export class FinancePageComponent {
+  private readonly finance = inject(FinanceService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  userResource = resource({
-    request: () => ({ id: this.userId() }),
-    loader: ({ request }) =>
-      firstValueFrom(inject(UserService).getUser(request.id)),
-  });
+  readonly rows = signal<FinanceTransaction[]>([]);
+  readonly loading = signal(true);
+  readonly errorKey = signal<string | null>(null);
+
+  constructor() {
+    this.finance.list().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (rows) => { this.rows.set(rows); this.loading.set(false); },
+      error: (err: unknown) => { this.errorKey.set(toUserMessageKey(err)); this.loading.set(false); },
+    });
+  }
 }
 ```
 
-Access state: `userResource.value()`, `userResource.isLoading()`, `userResource.error()`, `userResource.reload()`.
+Every async view has loading, empty, error (with retry) and data states.
 
 ## Signal State Patterns
 
@@ -131,22 +135,13 @@ export const authGuard: CanActivateFn = () => {
 };
 ```
 
-### Data Resolvers
+### Guards
 
-```typescript
-export const userResolver: ResolveFn<User> = (route) => {
-  return inject(UserService).getUser(route.paramMap.get('id')!);
-};
-```
-
-### View Transitions
-
-Enable smooth route transitions with the View Transitions API:
-
-```typescript
-// app.config.ts
-provideRouter(routes, withViewTransitions())
-```
+Use the existing guards in `src/app/core/guards/`: `authGuard`, `guestOnlyGuard`,
+`permissionGuard([...keys])`, `roleGuard([...roles])`. Permission checks go through these
+and `RbacService` — never ad-hoc role-string comparisons in components. Route preloading is
+handled by `SelectivePreloadingStrategy` (`core/routing/`). Resolvers and view transitions
+are not used.
 
 ## Dependency Injection Patterns
 
@@ -181,21 +176,17 @@ private config = inject(CONFIG);
 
 ## HTTP Interceptors
 
-Use functional interceptors (v15+) for auth, error handling, and retries:
+Registered in `app.config.ts`, in this order:
 
 ```typescript
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const token = inject(AuthService).token();
-  if (!token) return next(req);
-  return next(req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }));
-};
+provideHttpClient(withInterceptors([authInterceptor, cacheInterceptor, loaderInterceptor]))
 ```
 
-Register in `app.config.ts`:
-
-```typescript
-provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))
-```
+- `authInterceptor` attaches the Bearer token — don't set `Authorization` by hand.
+- `cacheInterceptor` caches authenticated GETs for 60s and clears on any write/logout.
+  New write endpoints must go through `HttpClient` (so the cache clears); opt a GET out with
+  the `NO_CACHE` context token, not by bypassing the interceptor.
+- `loaderInterceptor` drives the global loader; use `SKIP_LOADER` / `LOADER_MODE` tokens.
 
 ## RxJS Operators
 
@@ -214,35 +205,18 @@ search$ = this.query$.pipe(
 
 ## Forms
 
-Match the project's existing form strategy. For new v21+ apps, prefer signal forms.
+Reactive Forms for validated forms; `ngModel` for simple filters. See
+[coding-style.md](coding-style.md#forms). Signal Forms are not used.
 
-```typescript
-// Reactive Forms — standard for complex forms
-export class UserFormComponent {
-  private fb = inject(FormBuilder);
+## Rendering
 
-  form = this.fb.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-  });
-}
-```
-
-## Rendering Strategies
-
-- **CSR** (default): Standard SPA
-- **SSR + Hydration**: `ng add @angular/ssr` — improves FCP and SEO
-- **SSG (Prerendering)**: Static pages at build time for content-heavy routes
-
-When using SSR, avoid `window`, `document`, `localStorage` directly — use `isPlatformBrowser` or `DOCUMENT` token.
+CSR only. No SSR, hydration or prerendering — don't add `@angular/ssr`.
 
 ## Accessibility
 
-Use Angular CDK for headless, accessible components (Accordion, Listbox, Combobox, Menu, Tabs, Toolbar, Tree, Grid). Style ARIA attributes rather than managing them manually:
-
-```css
-[aria-selected="true"] { background: var(--color-selected); }
-```
+Angular CDK is not installed. Use semantic HTML, native controls, visible focus styles and
+correct ARIA; follow `docs/batch*-contract.md` (perf/a11y batch) for the app's specific
+requirements. Maps use Leaflet (+ geoman) — keep keyboard alternatives for map actions.
 
 ## Skill Reference
 

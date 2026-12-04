@@ -1,22 +1,23 @@
 ---
 paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
+  - "frontend/src/**/*.ts"
+  - "frontend/*.config.*"
+  - "frontend/*.mjs"
 ---
 # TypeScript/JavaScript Hooks
 
 > This file extends [common/hooks.md](../common/hooks.md) with TypeScript/JavaScript specific content.
 
-## PostToolUse Hooks
+## Hooks
 
-Configure in `~/.claude/settings.json`:
+Formatting/type-check hooks belong in `~/.claude/settings.json` (user scope); the repo's
+`.claude/settings.json` only holds guardrails.
 
-- **Prettier**: Auto-format JS/TS files after edit
-- **TypeScript check**: Run `tsc` after editing `.ts`/`.tsx` files
-- **console.log warning**: Warn about `console.log` in edited files
+## Manual checks after editing frontend code
 
-## Stop Hooks
-
-- **console.log audit**: Check all modified files for `console.log` before session ends
+```bash
+cd frontend
+npx prettier --check "src/**/*.{ts,html,scss}"
+npm run build      # ng build — catches template and type errors (there is no ng lint/ESLint)
+npm test           # ng test (Vitest)
+```

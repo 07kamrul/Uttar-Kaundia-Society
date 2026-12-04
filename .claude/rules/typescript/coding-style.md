@@ -1,9 +1,8 @@
 ---
 paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
+  - "frontend/src/**/*.ts"
+  - "frontend/*.config.*"
+  - "frontend/*.mjs"
 ---
 # TypeScript/JavaScript Coding Style
 
@@ -76,43 +75,6 @@ function getErrorMessage(error: unknown): string {
 }
 ```
 
-### React Props
-
-- Define component props with a named `interface` or `type`
-- Type callback props explicitly
-- Do not use `React.FC` unless there is a specific reason to do so
-
-```typescript
-interface User {
-  id: string
-  email: string
-}
-
-interface UserCardProps {
-  user: User
-  onSelect: (id: string) => void
-}
-
-function UserCard({ user, onSelect }: UserCardProps) {
-  return <button onClick={() => onSelect(user.id)}>{user.email}</button>
-}
-```
-
-### JavaScript Files
-
-- In `.js` and `.jsx` files, use JSDoc when types improve clarity and a TypeScript migration is not practical
-- Keep JSDoc aligned with runtime behavior
-
-```javascript
-/**
- * @param {{ firstName: string, lastName: string }} user
- * @returns {string}
- */
-export function formatUser(user) {
-  return `${user.firstName} ${user.lastName}`
-}
-```
-
 ## Immutability
 
 Use spread operator for immutable updates:
@@ -140,60 +102,39 @@ function updateUser(user: Readonly<User>, name: string): User {
 
 ## Error Handling
 
-Use async/await with try-catch and narrow unknown errors safely:
+HTTP errors from the FastAPI backend are turned into translated, user-facing messages with
+the helpers in `src/app/core/errors/user-error.ts` — reuse them, don't parse
+`HttpErrorResponse` by hand:
 
 ```typescript
-interface User {
-  id: string
-  email: string
-}
+import { toUserMessageKey } from '../../core/errors/user-error';
 
-declare function riskyOperation(userId: string): Promise<User>
-
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  return 'Unexpected error'
-}
-
-const logger = {
-  error: (message: string, error: unknown) => {
-    // Replace with your production logger (for example, pino or winston).
-  }
-}
-
-async function loadUser(userId: string): Promise<User> {
-  try {
-    const result = await riskyOperation(userId)
-    return result
-  } catch (error: unknown) {
-    logger.error('Operation failed', error)
-    throw new Error(getErrorMessage(error))
-  }
-}
+this.api.submit(payload).subscribe({
+  next: (res) => this.result.set(res),
+  error: (err: unknown) => this.errorKey.set(toUserMessageKey(err)), // i18n key, rendered via translate pipe
+});
 ```
+
+- `errorCodeOf(err)` reads the backend machine code (`detail.code`); new codes get their own
+  i18n key (`bn.json` + `en.json`) and an entry in `KNOWN_DETAIL_CODES`.
+- `fieldErrorKey(control.errors)` maps form-control errors to i18n keys.
+- Narrow `unknown` errors; never `catch (e: any)`. Never swallow an error silently — show an
+  error state (with retry where it makes sense).
 
 ## Input Validation
 
-Use Zod for schema-based validation and infer types from the schema:
+Zod is not in the stack. Validate user input with Angular Reactive Forms validators and the
+shared Bangladesh-specific helpers in `src/app/core/utils/bd-input.ts`. The backend
+(Pydantic) is the final authority; mirror its rules client-side for UX only.
 
-```typescript
-import { z } from 'zod'
+## Formatting
 
-const userSchema = z.object({
-  email: z.string().email(),
-  age: z.number().int().min(0).max(150)
-})
+Prettier (`frontend/.prettierrc`): `printWidth: 100`, `singleQuote: true`, Angular parser
+for `*.html`. TypeScript is `~6.0` (`frontend/tsconfig.json`: `noImplicitReturns`,
+`noPropertyAccessFromIndexSignature`, `strictInjectionParameters`, …). Avoid `any`; use
+`unknown` and narrow.
 
-type UserInput = z.infer<typeof userSchema>
+## Console
 
-const validated: UserInput = userSchema.parse(input)
-```
-
-## Console.log
-
-- No `console.log` statements in production code
-- Use proper logging libraries instead
-- See hooks for automatic detection
+- No `console.log` / `console.debug` in application code (currently zero — keep it that way).
+- Surface failures to the user via error state; don't log-and-continue.

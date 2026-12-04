@@ -5,7 +5,8 @@
 Test Types (ALL required):
 1. **Unit Tests** - Individual functions, utilities, components
 2. **Integration Tests** - API endpoints, database operations
-3. **E2E Tests** - Critical user flows (framework chosen per language)
+3. **E2E Tests** - Critical user flows. Playwright is the intended tool but is not configured
+   yet — ask before scaffolding it.
 
 ## Test-Driven Development
 
@@ -17,16 +18,23 @@ MANDATORY workflow:
 5. Refactor (IMPROVE)
 6. Verify coverage (80%+)
 
+## Commands per area
+
+| Area | Run | Coverage |
+|---|---|---|
+| `backend/` | `pytest` (markers `unit` / `integration`) | `pytest --cov=app --cov-report=term-missing` |
+| `frontend/` | `npm test` (`ng test`, Vitest) | `npx ng test --coverage` |
+| `mobile/` | `flutter test` (+ `flutter analyze` clean) | `flutter test --coverage` |
+
+Tests never touch a real database: backend tests use SQLite via fixtures; frontend uses
+`HttpTestingController`; mobile mocks `ApiClient` with `mocktail`.
+
 ## Troubleshooting Test Failures
 
-1. Use **tdd-guide** agent
-2. Check test isolation
-3. Verify mocks are correct
-4. Fix implementation, not tests (unless tests are wrong)
-
-## Agent Support
-
-- **tdd-guide** - Use PROACTIVELY for new features, enforces write-tests-first
+1. Check test isolation (backend autouse fixtures clear caches/rate limits; frontend
+   Vitest runs `pool: 'forks'`, `isolate: true`)
+2. Verify mocks match the real contract (snake_case JSON from the backend)
+3. Fix the implementation, not the test — unless the test is wrong
 
 ## Test Structure (AAA Pattern)
 

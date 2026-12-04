@@ -1,261 +1,116 @@
 ---
 paths:
-  - "**/*.dart"
-  - "**/pubspec.yaml"
+  - "mobile/**/*.dart"
+  - "mobile/pubspec.yaml"
+  - "mobile/analysis_options.yaml"
+  - "mobile/**/AndroidManifest.xml"
+  - "mobile/**/Info.plist"
 ---
-# Dart/Flutter Patterns
+# Dart/Flutter Patterns (mobile/)
 
-> This file extends [common/patterns.md](../common/patterns.md) with Dart, Flutter, and common ecosystem-specific content.
+> Extends [common/patterns.md](../common/patterns.md). `mobile/CONVENTIONS.md` is the
+> authority for this app and wins on any conflict. Behavior, fields, validation and states
+> are ported from the Angular app — see `mobile/ANGULAR_SOURCE_OF_TRUTH.md`.
 
-## Repository Pattern
+Stack actually in use: `flutter_bloc` + `equatable`, `get_it`, `dio` (wrapped by `ApiClient`),
+`go_router`, `json_serializable` (DTOs only), `bloc_test` + `mocktail`.
+Not used — do not introduce: Riverpod, Provider-based state, `freezed`, ChangeNotifier
+view-models, `auto_route`, `injectable`.
 
-```dart
-abstract interface class UserRepository {
-  Future<User?> getById(String id);
-  Future<List<User>> getAll();
-  Stream<List<User>> watchAll();
-  Future<void> save(User user);
-  Future<void> delete(String id);
-}
-
-class UserRepositoryImpl implements UserRepository {
-  const UserRepositoryImpl(this._remote, this._local);
-
-  final UserRemoteDataSource _remote;
-  final UserLocalDataSource _local;
-
-  @override
-  Future<User?> getById(String id) async {
-    final local = await _local.getById(id);
-    if (local != null) return local;
-    final remote = await _remote.getById(id);
-    if (remote != null) await _local.save(remote);
-    return remote;
-  }
-
-  @override
-  Future<List<User>> getAll() async {
-    final remote = await _remote.getAll();
-    for (final user in remote) {
-      await _local.save(user);
-    }
-    return remote;
-  }
-
-  @override
-  Stream<List<User>> watchAll() => _local.watchAll();
-
-  @override
-  Future<void> save(User user) => _local.save(user);
-
-  @override
-  Future<void> delete(String id) async {
-    await _remote.delete(id);
-    await _local.delete(id);
-  }
-}
-```
-
-## State Management: BLoC/Cubit
-
-```dart
-// Cubit — simple state transitions
-class CounterCubit extends Cubit<int> {
-  CounterCubit() : super(0);
-
-  void increment() => emit(state + 1);
-  void decrement() => emit(state - 1);
-}
-
-// BLoC — event-driven
-@immutable
-sealed class CartEvent {}
-class CartItemAdded extends CartEvent { CartItemAdded(this.item); final Item item; }
-class CartItemRemoved extends CartEvent { CartItemRemoved(this.id); final String id; }
-class CartCleared extends CartEvent {}
-
-@immutable
-class CartState {
-  const CartState({this.items = const []});
-  final List<Item> items;
-  CartState copyWith({List<Item>? items}) => CartState(items: items ?? this.items);
-}
-
-class CartBloc extends Bloc<CartEvent, CartState> {
-  CartBloc() : super(const CartState()) {
-    on<CartItemAdded>((event, emit) =>
-        emit(state.copyWith(items: [...state.items, event.item])));
-    on<CartItemRemoved>((event, emit) =>
-        emit(state.copyWith(items: state.items.where((i) => i.id != event.id).toList())));
-    on<CartCleared>((_, emit) => emit(const CartState()));
-  }
-}
-```
-
-## State Management: Riverpod
-
-```dart
-// Simple provider
-@riverpod
-Future<List<User>> users(Ref ref) async {
-  final repo = ref.watch(userRepositoryProvider);
-  return repo.getAll();
-}
-
-// Notifier for mutable state
-@riverpod
-class CartNotifier extends _$CartNotifier {
-  @override
-  List<Item> build() => [];
-
-  void add(Item item) => state = [...state, item];
-  void remove(String id) => state = state.where((i) => i.id != id).toList();
-  void clear() => state = [];
-}
-
-// ConsumerWidget
-class CartPage extends ConsumerWidget {
-  const CartPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(cartNotifierProvider);
-    return ListView(
-      children: items.map((item) => CartItemTile(item: item)).toList(),
-    );
-  }
-}
-```
-
-## Dependency Injection
-
-Constructor injection is preferred. Use `get_it` or Riverpod providers at composition root:
-
-```dart
-// get_it registration (in a setup file)
-void setupDependencies() {
-  final di = GetIt.instance;
-  di.registerSingleton<ApiClient>(ApiClient(baseUrl: Env.apiUrl));
-  di.registerSingleton<UserRepository>(
-    UserRepositoryImpl(di<ApiClient>(), di<LocalDatabase>()),
-  );
-  di.registerFactory(() => UserListViewModel(di<UserRepository>()));
-}
-```
-
-## ViewModel Pattern (without BLoC/Riverpod)
-
-```dart
-class UserListViewModel extends ChangeNotifier {
-  UserListViewModel(this._repository);
-
-  final UserRepository _repository;
-
-  AsyncState<List<User>> _state = const Loading();
-  AsyncState<List<User>> get state => _state;
-
-  Future<void> load() async {
-    _state = const Loading();
-    notifyListeners();
-    try {
-      final users = await _repository.getAll();
-      _state = Success(users);
-    } on Exception catch (e) {
-      _state = Failure(e);
-    }
-    notifyListeners();
-  }
-}
-```
-
-## UseCase Pattern
-
-```dart
-class GetUserUseCase {
-  const GetUserUseCase(this._repository);
-  final UserRepository _repository;
-
-  Future<User?> call(String id) => _repository.getById(id);
-}
-
-class CreateUserUseCase {
-  const CreateUserUseCase(this._repository, this._idGenerator);
-  final UserRepository _repository;
-  final IdGenerator _idGenerator; // injected — domain layer must not depend on uuid package directly
-
-  Future<void> call(CreateUserInput input) async {
-    // Validate, apply business rules, then persist
-    final user = User(id: _idGenerator.generate(), name: input.name, email: input.email);
-    await _repository.save(user);
-  }
-}
-```
-
-## Immutable State with freezed
-
-```dart
-@freezed
-class UserState with _$UserState {
-  const factory UserState({
-    @Default([]) List<User> users,
-    @Default(false) bool isLoading,
-    String? errorMessage,
-  }) = _UserState;
-}
-```
-
-## Clean Architecture Layer Boundaries
+## Feature layout
 
 ```
-lib/
-├── domain/              # Pure Dart — no Flutter, no external packages
-│   ├── entities/
-│   ├── repositories/    # Abstract interfaces
-│   └── usecases/
-├── data/                # Implements domain interfaces
-│   ├── datasources/
-│   ├── models/          # DTOs with fromJson/toJson
-│   └── repositories/
-└── presentation/        # Flutter widgets + state management
+lib/features/<area>/
+├── data/          # DTOs (snake_case JSON), remote data source (uses ApiClient), repository impl
+├── domain/        # entities (camelCase), repository interface, use cases, toEntity()/toDto() mappers
+└── presentation/
+    ├── bloc/      # Bloc or Cubit per screen/flow, equatable states
     ├── pages/
-    ├── widgets/
-    └── providers/ (or blocs/ or viewmodels/)
+    └── widgets/
 ```
 
-- Domain must not import `package:flutter` or any data-layer package
-- Data layer maps DTOs to domain entities at repository boundaries
-- Presentation calls use cases, not repositories directly
+- Domain must not import `package:flutter` or data-layer code.
+- Widgets read state and dispatch events only — no API calls, no business logic.
+- Reuse core APIs instead of re-creating them: `sl<T>()` (`lib/core/di/injector.dart`),
+  `ApiClient` + `ApiException` (`lib/core/network/`), `SessionManager`/`Session.can()`,
+  `AppConfig.fileUrl()`, `AppPreferences`, enums in `lib/core/enums/enums.dart`.
 
-## Navigation (GoRouter)
+## Repository + use case
 
 ```dart
-final router = GoRouter(
-  routes: [
-    GoRoute(
-      path: '/',
-      builder: (context, state) => const HomePage(),
-    ),
-    GoRoute(
-      path: '/users/:id',
-      builder: (context, state) {
-        final id = state.pathParameters['id']!;
-        return UserDetailPage(userId: id);
-      },
-    ),
-  ],
-  // refreshListenable re-evaluates redirect whenever auth state changes
-  refreshListenable: GoRouterRefreshStream(authCubit.stream),
-  redirect: (context, state) {
-    final isLoggedIn = context.read<AuthCubit>().state is AuthAuthenticated;
-    if (!isLoggedIn && !state.matchedLocation.startsWith('/login')) {
-      return '/login';
-    }
-    return null;
-  },
-);
+abstract interface class PlotBoundaryRepository {
+  Future<List<OwnProperty>> getMyProperties();
+}
+
+class GetMyProperties {
+  const GetMyProperties(this._repo);
+  final PlotBoundaryRepository _repo;
+  Future<List<OwnProperty>> call() => _repo.getMyProperties();
+}
 ```
 
-## References
+Repository implementations call `ApiClient` (`getUri`, `post`, `put`, `patch`, `delete`,
+`postMultipart`, …) and map DTOs to entities at the boundary. Let `ApiException` propagate;
+the Bloc/Cubit turns it into a failure state.
 
-See skill: `flutter-dart-code-review` for the comprehensive review checklist.
-See skill: `compose-multiplatform-patterns` for Kotlin Multiplatform/Flutter interop patterns.
+## Mappers (hand-written)
+
+```dart
+extension OwnPropertyDtoX on OwnPropertyDto {
+  OwnProperty toEntity() => OwnProperty(propertyId: '$propertyId', rsDag: rsDag ?? '');
+}
+```
+
+- Backend JSON is snake_case; entities are camelCase. Map every field explicitly.
+- IDs become `String` client-side; `is_active: 1` becomes `bool`.
+- No code-gen for DTO↔entity mapping (`json_serializable` is for DTO JSON only).
+
+## State: Bloc / Cubit
+
+```dart
+enum MyBoundariesStatus { initial, loading, ready, failure }
+
+class MyBoundariesState extends Equatable {
+  const MyBoundariesState({this.status = MyBoundariesStatus.initial, this.items = const []});
+  final MyBoundariesStatus status;
+  final List<PlotBoundary> items;
+
+  MyBoundariesState copyWith({MyBoundariesStatus? status, List<PlotBoundary>? items}) =>
+      MyBoundariesState(status: status ?? this.status, items: items ?? this.items);
+
+  @override
+  List<Object?> get props => [status, items];
+}
+```
+
+- States are immutable (`Equatable` + `copyWith`); emit new instances, never mutate lists.
+- Use cases are injected through the constructor; resolve them with `sl<T>()` where the
+  Bloc is created (route/page), not inside widget build logic.
+- Map `ApiException` kinds (`isNetwork`, `isUnauthorized`, `isValidation` → `fieldErrors`,
+  `isBusiness` → `businessMessage`, `isServer`) to state, not to raw strings.
+
+## Screens
+
+Every async screen: skeleton (`SkeletonLoader`) → data → `EmptyState` when empty →
+`InlineError(message, onRetry)` on failure. Use shared widgets from
+`lib/shared/widgets/widgets.dart`; add new shared widgets in
+`lib/shared/widgets/widgets_<area>.dart`, never by editing `widgets.dart`.
+
+## Navigation
+
+Routes live in `lib/core/router/app_router.dart`; guards/permissions in
+`lib/core/router/guards.dart`. Navigate with `context.go('/path')`. Don't add ad-hoc auth
+checks in pages.
+
+## Strings and layout
+
+- All user-visible text via `AppLocalizations.of(context)`; add keys to both
+  `lib/l10n/app_bn.arb` (template) and `app_en.arb`, then `flutter gen-l10n`.
+- `LayoutBuilder`: ≥ 600dp → two-column/tablet layout; below → single column.
+  Touch targets ≥ 48dp; no overflow with Bangla glyphs or in dark mode.
+
+## Files / multipart
+
+Images: `prepareImage()` → `toMultipart()`; documents: `prepareAnyFile` +
+`isAllowedDocType` (JPG/PNG/PDF ≤ 5MB), from `lib/shared/utils/file_utils.dart`.
+Multipart field names must match the Angular FormData names exactly.

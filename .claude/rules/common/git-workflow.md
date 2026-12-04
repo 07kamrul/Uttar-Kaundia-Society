@@ -1,24 +1,22 @@
 # Git Workflow
 
-## Commit Message Format
-```
-<type>: <description>
+## Commits
 
-<optional body>
-```
+- Commit only when the user asks.
+- Conventional commits: `<type>: <description>` (optionally `<type>(scope): ...`, as in
+  `feat(plot-map): ...`). Types: feat, fix, refactor, docs, test, chore, perf, ci.
+- Keep the `.githooks/pre-commit` hook enabled (`git config core.hooksPath .githooks`); it
+  blocks secrets, database files and stale AI-rule copies.
+- Before committing changes to `docs/AI_RULES.md`, run `bash scripts/ai/sync_rules.sh`.
+- Never commit dotenv files, databases, keys or tokens.
 
-Types: feat, fix, refactor, docs, test, chore, perf, ci
+## Destructive git
 
-Note: To disable co-author attribution on commits, set `"includeCoAuthoredBy": false` in `~/.claude/settings.json` (Claude Code appends `Co-Authored-By` by default; ECC does not ship this setting).
+Force pushes, hard resets, forced cleans, history rewrites and branch deletion need the
+user's explicit approval (`AGENTS.md` FORBIDDEN ACTIONS #4).
 
-## Pull Request Workflow
+## Pull requests
 
-When creating PRs:
-1. Analyze full commit history (not just latest commit)
-2. Use `git diff [base-branch]...HEAD` to see all changes
-3. Draft comprehensive PR summary
-4. Include test plan with TODOs
-5. Push with `-u` flag if new branch
-
-> For the full development process (planning, TDD, code review) before git operations,
-> see [development-workflow.md](./development-workflow.md).
+1. Review the full branch history and `git diff main...HEAD`, not only the last commit
+2. Write a summary plus a test plan (commands run, results)
+3. Push new branches with `-u`

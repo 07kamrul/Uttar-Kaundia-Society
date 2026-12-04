@@ -1,28 +1,25 @@
 ---
 paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
+  - "frontend/src/**/*.ts"
+  - "frontend/*.config.*"
+  - "frontend/*.mjs"
 ---
-# TypeScript/JavaScript Security
+# TypeScript Security (frontend/)
 
-> This file extends [common/security.md](../common/security.md) with TypeScript/JavaScript specific content.
+> Extends [common/security.md](../common/security.md). Angular-specific rules are in
+> [angular/security.md](../angular/security.md).
 
-## Secret Management
+## No secrets in the browser bundle
 
-```typescript
-// NEVER: Hardcoded secrets
-const apiKey = "sk-proj-xxxxx"
+This is a CSR-only SPA — everything compiled into it is public. The `environment` files
+only hold non-secret config (e.g. `apiBaseUrl`). Never put API keys, SMTP credentials, JWT
+secrets or tokens in frontend source; secrets belong to the backend.
 
-// ALWAYS: Environment variables
-const apiKey = process.env.API_KEY
+## Auth tokens
 
-if (!apiKey) {
-  throw new Error('API_KEY not configured')
-}
-```
+Access/refresh JWTs are attached by `src/app/core/interceptors/auth.interceptor.ts`. Don't
+add `Authorization` headers manually in services, and never log tokens.
 
-## Agent Support
+## Agent support
 
-- Use **security-reviewer** skill for comprehensive security audits
+Use the **security-reviewer** agent for auth, payment, upload or user-input changes.

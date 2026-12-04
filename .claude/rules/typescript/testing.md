@@ -1,18 +1,19 @@
 ---
 paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
+  - "frontend/src/**/*.spec.ts"
 ---
-# TypeScript/JavaScript Testing
+# TypeScript Testing (frontend/)
 
-> This file extends [common/testing.md](../common/testing.md) with TypeScript/JavaScript specific content.
+> Extends [common/testing.md](../common/testing.md). Angular test patterns are in
+> [angular/testing.md](../angular/testing.md).
 
-## E2E Testing
+## Unit / component tests
 
-Use **Playwright** as the E2E testing framework for critical user flows.
+Vitest 4 via the Angular builder: `npm test` (`ng test`), config in
+`frontend/vitest-base.config.mjs`, coverage via `@vitest/coverage-v8`.
+Spec files sit next to the code they test (`*.spec.ts`). Jest, Karma and Jasmine are not used.
 
-## Agent Support
+## E2E
 
-- **e2e-runner** - Playwright E2E testing specialist
+Playwright is the intended E2E tool but is **not configured yet** — don't add Cypress, and
+ask before scaffolding Playwright.

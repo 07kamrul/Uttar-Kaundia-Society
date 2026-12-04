@@ -1,30 +1,9 @@
-# Hooks System
+# Hooks
 
-## Hook Types
-
-- **PreToolUse**: Before tool execution (validation, parameter modification)
-- **PostToolUse**: After tool execution (auto-format, checks)
-- **Stop**: When session ends (final verification)
-
-## Auto-Accept Permissions
-
-Use with caution:
-- Enable for trusted, well-defined plans
-- Disable for exploratory work
-- Never use dangerously-skip-permissions flag
-- Configure `allowedTools` in `~/.claude.json` instead
-
-## TodoWrite Best Practices
-
-Use TodoWrite tool to:
-- Track progress on multi-step tasks
-- Verify understanding of instructions
-- Enable real-time steering
-- Show granular implementation steps
-
-Todo list reveals:
-- Out of order steps
-- Missing items
-- Extra unnecessary items
-- Wrong granularity
-- Misinterpreted requirements
+- Formatter/linter hooks (Prettier, black/ruff, `dart format`) are configured in
+  `~/.claude/settings.json` (user scope), not in this repo.
+- The repo's `.claude/settings.json` deny-rules and the `scripts/ai/block-infra.sh`
+  PreToolUse hook enforce the `AGENTS.md` FORBIDDEN ACTIONS. Never disable, edit or work
+  around them; if a blocked action is really needed, give the user the exact command to run.
+- Never use `--dangerously-skip-permissions`.
+- Track multi-step tasks with a todo list so the user can follow progress.

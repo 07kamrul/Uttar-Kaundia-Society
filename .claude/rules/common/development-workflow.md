@@ -1,44 +1,34 @@
 # Development Workflow
 
-> This file extends [common/git-workflow.md](./git-workflow.md) with the full feature development process that happens before git operations.
+> Extends [git-workflow.md](./git-workflow.md). `AGENTS.md` (FORBIDDEN ACTIONS + working
+> rules) overrides everything here.
 
-The Feature Implementation Workflow describes the development pipeline: research, planning, TDD, code review, and then committing to git.
+## Feature workflow
 
-## Feature Implementation Workflow
+0. **Read first**
+   - The matching `docs/batch*-contract.md` for registration, payments, navigation, map,
+     admin, login or performance/a11y changes; `docs/BUSINESS.md` for business rules.
+   - The existing code in the area you touch — reuse its services/helpers and follow its
+     pattern. For `mobile/`, also `mobile/CONVENTIONS.md` and
+     `mobile/ANGULAR_SOURCE_OF_TRUTH.md` (Angular is the source of truth).
+   - Check library behavior against the installed version (`package.json`,
+     `pubspec.yaml`, `requirements*.txt`) before relying on an API. Don't add new
+     dependencies without asking.
 
-0. **Research & Reuse** _(mandatory before any new implementation)_
-   - **GitHub code search first:** Run `gh search repos` and `gh search code` to find existing implementations, templates, and patterns before writing anything new.
-   - **Library docs second:** Use Context7 or primary vendor docs to confirm API behavior, package usage, and version-specific details before implementing.
-   - **Exa only when the first two are insufficient:** Use Exa for broader web research or discovery after GitHub search and primary docs.
-   - **Check package registries:** Search npm, PyPI, crates.io, and other registries before writing utility code. Prefer battle-tested libraries over hand-rolled solutions.
-   - **Search for adaptable implementations:** Look for open-source projects that solve 80%+ of the problem and can be forked, ported, or wrapped.
-   - Prefer adopting or porting a proven approach over writing net-new code when it meets the requirement.
+1. **Plan** — for multi-file changes, write a short plan (phases, files, risks) and get
+   the user's OK before coding.
 
-1. **Plan First**
-   - Use **planner** agent to create implementation plan
-   - Generate planning docs before coding: PRD, architecture, system_design, tech_doc, task_list
-   - Identify dependencies and risks
-   - Break down into phases
+2. **TDD** — write the failing test first, make it pass, refactor; target 80%+ coverage on
+   changed code. Commands are in [testing.md](./testing.md).
 
-2. **TDD Approach**
-   - Use **tdd-guide** agent
-   - Write tests first (RED)
-   - Implement to pass tests (GREEN)
-   - Refactor (IMPROVE)
-   - Verify 80%+ coverage
+3. **Verify**
+   - `backend/`: black/isort/ruff/mypy + `pytest`
+   - `frontend/`: Prettier + `npm run build` + `npm test`
+   - `mobile/`: `flutter analyze` (clean) + `flutter test` (green); `flutter gen-l10n`
+     after ARB changes
 
-3. **Code Review**
-   - Use **code-reviewer** agent immediately after writing code
-   - Address CRITICAL and HIGH issues
-   - Fix MEDIUM issues when possible
+4. **Review** — run a reviewer on the diff ([code-review.md](./code-review.md)); fix
+   CRITICAL/HIGH before finishing.
 
-4. **Commit & Push**
-   - Detailed commit messages
-   - Follow conventional commits format
-   - See [git-workflow.md](./git-workflow.md) for commit message format and PR process
-
-5. **Pre-Review Checks**
-   - Verify all automated checks (CI/CD) are passing
-   - Resolve any merge conflicts
-   - Ensure branch is up to date with target branch
-   - Only request review after these checks pass
+5. **Commit** — only when the user asks, conventional format, see
+   [git-workflow.md](./git-workflow.md).

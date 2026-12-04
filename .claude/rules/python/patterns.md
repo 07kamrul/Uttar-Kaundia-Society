@@ -1,39 +1,40 @@
 ---
 paths:
-  - "**/*.py"
-  - "**/*.pyi"
+  - "backend/**/*.py"
 ---
-# Python Patterns
+# Python Patterns (backend/)
 
-> This file extends [common/patterns.md](../common/patterns.md) with Python specific content.
+> Extends [common/patterns.md](../common/patterns.md). FastAPI-specific rules are in
+> [fastapi.md](fastapi.md).
 
-## Protocol (Duck Typing)
+## Layers
 
-```python
-from typing import Protocol
+| Layer | Location | Responsibility |
+|---|---|---|
+| Routes | `app/api/routes/<area>.py` | HTTP only: parse, `Depends`, call service, return schema |
+| Services | `app/services/<area>.py` | Business logic, queries, transactions |
+| Models | `app/models/` | SQLAlchemy 2 declarative models |
+| Schemas | `app/schemas/` | Pydantic v2 request/response models |
+| Core | `app/core/` | config, deps, permissions, cache, rate limit, security, feature flags |
 
-class Repository(Protocol):
-    def find_by_id(self, id: str) -> dict | None: ...
-    def save(self, entity: dict) -> dict: ...
-```
+There is no generic repository layer — services query with SQLAlchemy 2 `select()` on the
+`AsyncSession` they receive. Follow the existing service in the area you touch.
 
-## Dataclasses as DTOs
+## Queries
 
-```python
-from dataclasses import dataclass
+- Async SQLAlchemy 2.x only: `await db.execute(select(...))`, `.scalars()`,
+  `.scalar_one_or_none()`.
+- Avoid N+1: `selectinload` / `joinedload` or a single join (guarded by tests such as
+  `tests/test_fee_types_query_count.py`).
+- Paginate list endpoints; never return unbounded tables.
 
-@dataclass
-class CreateUserRequest:
-    name: str
-    email: str
-    age: int | None = None
-```
+## Caching
 
-## Context Managers & Generators
+Read caches live in `app/core/cache.py` (`get_or_load`, `cached_response`, `invalidate`).
+Every table backing a cached read must appear in `TABLE_DEPENDENCIES`, or writes won't
+invalidate it and users see stale data. See `CACHE_INTEGRATION.md`.
 
-- Use context managers (`with` statement) for resource management
-- Use generators for lazy evaluation and memory-efficient iteration
+## Feature flags
 
-## Reference
-
-See skill: `python-patterns` for comprehensive patterns including decorators, concurrency, and package organization.
+Check flags with `is_enabled(db, "<key>")` from `app/core/feature_flags.py`. Disabled
+features return the `FEATURE_DISABLED` code the frontend already maps.

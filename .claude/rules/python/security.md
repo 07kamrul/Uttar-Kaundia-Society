@@ -1,30 +1,40 @@
 ---
 paths:
-  - "**/*.py"
-  - "**/*.pyi"
+  - "backend/**/*.py"
 ---
-# Python Security
+# Python Security (backend/)
 
-> This file extends [common/security.md](../common/security.md) with Python specific content.
+> Extends [common/security.md](../common/security.md).
 
-## Secret Management
+## Secrets / config
 
-```python
-import os
-from dotenv import load_dotenv
+Configuration is loaded by `pydantic-settings` (`Settings` in `app/core/config.py`, accessed
+via `get_settings()`). Don't call `load_dotenv()` or read environment variables directly,
+and never open, print or edit the backend's dotenv files (forbidden for AI agents — see
+`AGENTS.md`). Add new settings as typed `Settings` fields and validate required ones at
+startup.
 
-load_dotenv()
+## Auth & permissions
 
-api_key = os.environ["OPENAI_API_KEY"]  # Raises KeyError if missing
+- JWT access + refresh; passwords hashed with bcrypt (`app/core/security.py`).
+- Use the dependencies in `app/core/deps.py` (`get_current_admin`, `get_current_member`,
+  `get_current_applicant`, …) and `require_permission("<key>")` /
+  `require_member_permission("<key>")` from `app/core/permissions.py`. Never compare role
+  strings inline in routes.
+- After changing permission data, call `invalidate_permission_cache()`.
+
+## Rate limiting
+
+Auth and sensitive write endpoints use `SlidingWindowRateLimiter` (`app/core/rate_limit.py`),
+as in `app/api/routes/auth.py`. Reuse it for new login/reset/OTP-style endpoints.
+
+## Uploads
+
+Files go under `uploads/`. Validate type and size server-side, generate server-side
+filenames, and never build filesystem paths from user input (path traversal).
+
+## Scanning
+
+```bash
+cd backend && bandit -r app
 ```
-
-## Security Scanning
-
-- Use **bandit** for static security analysis:
-  ```bash
-  bandit -r src/
-  ```
-
-## Reference
-
-See skill: `django-security` for Django-specific security guidelines (if applicable).

@@ -1,25 +1,23 @@
 ---
 paths:
-  - "**/*.component.ts"
-  - "**/*.component.html"
-  - "**/*.service.ts"
-  - "**/*.directive.ts"
-  - "**/*.pipe.ts"
-  - "**/*.spec.ts"
+  - "frontend/src/**/*.ts"
+  - "frontend/src/**/*.html"
+  - "frontend/src/**/*.scss"
 ---
 # Angular Hooks
 
 > This file extends [common/hooks.md](../common/hooks.md) with Angular specific content.
 
-## PostToolUse Hooks
+## Hooks
 
-Configure in `~/.claude/settings.json`:
+Hooks live in `~/.claude/settings.json` (user scope), not in this repo. There is no ESLint /
+`ng lint` setup — don't run or add it without asking.
 
-- **Prettier**: Auto-format `.ts` and `.html` files after edit
-- **ESLint / ng lint**: Run `ng lint` after editing Angular source files to catch decorator misuse, template errors, and style violations
-- **TypeScript check**: Run `tsc --noEmit` after editing `.ts` files
-- **Build check**: Run `ng build` after generating or significantly changing Angular code to catch template and type errors early
+## Checks after editing Angular code
 
-## Stop Hooks
-
-- **Lint audit**: Run `ng lint` across modified files before session ends to catch any outstanding violations
+```bash
+cd frontend
+npx prettier --check "src/**/*.{ts,html,scss}"
+npm run build     # ng build — template + type errors
+npm test          # ng test (Vitest)
+```

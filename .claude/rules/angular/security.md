@@ -1,9 +1,8 @@
 ---
 paths:
-  - "**/*.component.ts"
-  - "**/*.component.html"
-  - "**/*.service.ts"
-  - "**/*.interceptor.ts"
+  - "frontend/src/**/*.ts"
+  - "frontend/src/**/*.html"
+  - "frontend/src/**/*.scss"
 ---
 # Angular Security
 
@@ -21,10 +20,15 @@ this.safeHtml = this.sanitizer.bypassSecurityTrustHtml(userInput);
 this.safeHtml = this.sanitizer.sanitize(SecurityContext.HTML, userInput);
 ```
 
-- Never use `bypassSecurityTrust*` methods without a documented, reviewed reason
-- Avoid `[innerHTML]` with untrusted content — use `innerText` or a sanitizing pipe
-- Never bind `[href]` to user input — Angular does not block `javascript:` URLs in all contexts
-- Never construct template strings from user data
+- Never use `bypassSecurityTrust*` without a documented, reviewed reason. The app's
+  existing, reviewed uses are: `shared/icon/icon.component.ts` (static SVG icons), and
+  preview iframes in `features/member/pages/profile/profile.component.ts` and
+  `features/management/pages/submission-detail/submission-detail.component.ts`, which must
+  first pass `isSafePreviewUrl()` (`shared/utils/safe-preview-url.ts`). Reuse that helper
+  for any new preview URL.
+- Avoid `[innerHTML]` with untrusted content — use text interpolation or a sanitizing pipe
+- Never bind `[href]`/`[src]` to user input without validation
+- Attachment URLs come from `toFileUrl()` (backend `/uploads` origin) — don't build them by hand
 
 ## HTTP Security
 
@@ -44,43 +48,28 @@ users$ = this.http.get<User[]>('/api/users');
 
 ## Secret Management
 
-```typescript
-// WRONG: Hardcoded secret in source
-const apiKey = 'sk-live-xxxx';
-
-// CORRECT: Injected via environment
-import { environment } from '../environments/environment';
-const apiKey = environment.apiKey;
-```
-
-- Treat `environment.ts` as a config shape — never store real secrets in source-controlled environment files
-- Inject production secrets via CI/CD (environment variables, secret managers)
+The `environment` files hold only public config (`apiBaseUrl`, flags). This is a browser
+bundle — nothing in it is secret. Never add API keys, credentials or tokens.
 
 ## Route Guards
 
-Every authenticated or role-restricted route must have a guard. Never rely on hiding UI elements alone.
+Every authenticated or permission-restricted route has a guard from `core/guards/`. Never
+rely on hiding UI elements alone.
 
 ```typescript
-{
-  path: 'admin',
-  canMatch: [authGuard, roleGuard('admin')],
-  loadChildren: () => import('./admin/admin.routes'),
-}
+{ path: 'login', canMatch: [guestOnlyGuard], loadComponent: () => import('...') },
+{ path: 'applicant', canActivate: [authGuard, roleGuard(['applicant'])], ... },
+{ path: 'member', canActivate: [authGuard], children: [
+  { path: '', canActivate: [permissionGuard(MEMBER_AREA_PERMISSIONS)], ... },
+]},
 ```
 
-Use `canMatch` for sensitive routes — it prevents the route module from loading at all for unauthorized users.
-
-## SSR Security
-
-When using Angular SSR:
-
-- Never expose server-side environment variables to the client via `TransferState` unless they are intentionally public
-- Sanitize all inputs before server-side rendering — DOM-based XSS can occur server-side too
-- Avoid `window`, `document`, `localStorage` on the server — gate with `isPlatformBrowser` or inject via `DOCUMENT` token
+Gate UI by permission keys via `RbacService`, never by comparing role strings in components.
+The backend re-checks every permission — client guards are UX, not security.
 
 ## Content Security Policy
 
-Configure CSP headers server-side. Avoid `unsafe-inline` in `script-src`. When using SSR with inline scripts, use nonces via Angular's CSP support.
+Configure CSP headers on the serving layer (deployment config — don't edit without asking). Avoid `unsafe-inline` in `script-src`. The app is CSR-only; there is no SSR.
 
 ## Agent Support
 

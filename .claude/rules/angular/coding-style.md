@@ -1,13 +1,8 @@
 ---
 paths:
-  - "**/*.component.ts"
-  - "**/*.component.html"
-  - "**/*.service.ts"
-  - "**/*.directive.ts"
-  - "**/*.pipe.ts"
-  - "**/*.guard.ts"
-  - "**/*.resolver.ts"
-  - "**/*.module.ts"
+  - "frontend/src/**/*.ts"
+  - "frontend/src/**/*.html"
+  - "frontend/src/**/*.scss"
 ---
 # Angular Coding Style
 
@@ -15,18 +10,19 @@ paths:
 
 ## Version Awareness
 
-Always check the project's Angular version before writing code — features differ significantly between versions. Run `ng version` or inspect `package.json`. When creating a new project, do not pin a version unless the user specifies one.
-
-After generating or modifying Angular code, always run `ng build` to catch errors before finishing.
+This app is Angular **22.1** (`frontend/package.json`), standalone components only (no
+NgModules), CSR only (no SSR). After changing Angular code run `npm run build` (`ng build`).
 
 ## File Naming
 
 Follow Angular CLI conventions — one artifact per file:
 
-- `user-profile.component.ts` + `user-profile.component.html` + `user-profile.component.spec.ts`
-- `user.service.ts`, `auth.guard.ts`, `date-format.pipe.ts`
-- Feature folders: `features/users/`, `features/auth/`
-- Generate with the CLI: `ng generate component features/users/user-card`
+- `profile.component.ts` + `.html` + `.scss` + `.spec.ts` (e.g. `features/member/pages/profile/`)
+- `finance.service.ts`, `auth.guard.ts`, `cache.interceptor.ts`
+- Feature-first: `src/app/features/<area>/` (`auth`, `home`, `dashboard`, `member`,
+  `management`, `public-registration`, `public-pages`, `public-shell`, …); app-wide code in
+  `src/app/core/`, reusable UI in `src/app/shared/`
+- Generate with the CLI: `ng generate component features/member/pages/<name>`
 
 ## Components
 
@@ -96,18 +92,12 @@ selectedOption = linkedSignal(() => this.options()[0]);
 // Resets to first option when options changes, but user can override
 ```
 
-### `resource` — Async Data into Signals
+### Async data
 
-Use `resource()` to fetch async data reactively without manual subscriptions:
-
-```typescript
-userResource = resource({
-  request: () => ({ id: this.userId() }),
-  loader: ({ request }) => fetch(`/api/users/${request.id}`).then(r => r.json()),
-});
-
-// Access: userResource.value(), userResource.isLoading(), userResource.error()
-```
+`resource()` / `httpResource()` are not used in this app. Load data through the area
+service (Observable), subscribe in the component, write results into signals, and clean up
+with `takeUntilDestroyed(this.destroyRef)`. Follow that pattern unless the user asks to
+adopt `resource()`.
 
 ### `effect` Usage
 
@@ -143,29 +133,34 @@ No logic in templates beyond simple conditionals — move to component methods o
 
 ## Forms
 
-Choose the form strategy that matches the project's existing approach:
+Signal Forms are not used. Match the existing approach:
 
-- **Signal Forms** (v21+): Preferred for new projects on v21+. Signal-based form state.
-- **Reactive Forms**: `FormBuilder` + `FormGroup` + `FormControl`. Best for complex forms with dynamic validation.
-- **Template-Driven Forms**: `ngModel`. Suitable for simple forms only.
+- **Reactive Forms** (`FormBuilder`, `Validators`) for registration, payments, admin
+  editors and anything with validation — plus the shared helpers in
+  `core/utils/bd-input.ts` and `fieldErrorKey()` from `core/errors/user-error.ts`.
+- **`ngModel`** only for simple filters/toggles (already used that way in list pages).
 
 ```typescript
-// Reactive Forms — standard approach for most apps
-export class LoginComponent {
-  private fb = inject(FormBuilder);
+export class LoginPageComponent {
+  private readonly fb = inject(FormBuilder);
 
-  form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+  readonly form = this.fb.nonNullable.group({
+    identifier: ['', Validators.required],
     password: ['', [Validators.required, Validators.minLength(8)]],
   });
-
-  submit() {
-    if (this.form.valid) {
-      // use this.form.value
-    }
-  }
 }
 ```
+
+## Inputs / outputs
+
+New code uses `input()` / `input.required()` / `output()`. Existing `@Input()`/`@Output()`
+components are fine — don't migrate them as a drive-by change.
+
+## i18n
+
+`@ngx-translate/core`. Every user-visible string is a key in `public/i18n/bn.json` AND
+`public/i18n/en.json` (Bangla is the default locale), rendered with the `translate` pipe
+or `TranslateService.instant()`. Never hard-code Bangla or English text in templates/TS.
 
 ## Component Styles
 

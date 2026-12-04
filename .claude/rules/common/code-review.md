@@ -59,16 +59,13 @@ Before marking code complete:
 
 ## Agent Usage
 
-Use these agents for code review:
-
 | Agent | Purpose |
 |-------|---------|
 | **code-reviewer** | General code quality, patterns, best practices |
 | **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| **typescript-reviewer** | TypeScript/JavaScript specific issues |
-| **python-reviewer** | Python specific issues |
-| **go-reviewer** | Go specific issues |
-| **rust-reviewer** | Rust specific issues |
+| **python-reviewer** / **fastapi-reviewer** | `backend/` |
+| **typescript-reviewer** | `frontend/` (Angular) |
+| **flutter-reviewer** | `mobile/` |
 
 ## Review Workflow
 
@@ -76,7 +73,7 @@ Use these agents for code review:
 1. Run git diff to understand changes
 2. Check security checklist first
 3. Review code quality checklist
-4. Run relevant tests
+4. Run relevant tests (commands per area in [testing.md](testing.md))
 5. Verify coverage >= 80%
 6. Use appropriate agent for detailed review
 ```
