@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>নিবন্ধন ধাপ ১ — ব্যক্তিগত তথ্য</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#FAF8F1',
+        'light-on-background': '#1A2A20',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A2A20',
+        'light-on-surface-variant': '#47564A',
+        'light-outline': '#E2DBC5',
+        'light-placeholder': '#78826F',
+        'light-primary': '#1F3D2A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#2E5138',
+        'light-primary-container': '#E5EDE1',
+        'light-on-primary-container': '#1F3D2A',
+        'light-gold': '#A9791E',
+        'light-on-gold': '#1A1A1A',
+        'light-gold-strong': '#8A611A',
+        'light-on-gold-strong': '#FFFFFF',
+        'light-gold-container': '#F1E4C3',
+        'light-on-gold-container': '#5C400D',
+        'light-error': '#9C3A2C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#F4E1DA',
+        'light-on-error-container': '#9C3A2C',
+        'dark-background': '#10140D',
+        'dark-on-background': '#EEF0E5',
+        'dark-surface': '#181D14',
+        'dark-on-surface': '#EEF0E5',
+        'dark-on-surface-variant': '#C2CAB6',
+        'dark-outline': '#2C3324',
+        'dark-placeholder': '#78826F',
+        'dark-primary': '#8FC397',
+        'dark-on-primary': '#10140D',
+        'dark-primary-hover': '#ACCFB4',
+        'dark-primary-container': '#1F3D2A',
+        'dark-on-primary-container': '#C8EBD0',
+        'dark-gold': '#DDBB68',
+        'dark-on-gold': '#10140D',
+        'dark-gold-strong': '#F6BD5D',
+        'dark-on-gold-strong': '#10140D',
+        'dark-gold-container': '#432C00',
+        'dark-on-gold-container': '#FFDEAD',
+        'dark-error': '#E2917E',
+        'dark-on-error': '#10140D',
+        'dark-error-container': '#4A262B',
+        'dark-on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Hind Siliguri"', 'sans-serif'],
+        'kpi': ['"Hind Siliguri"', 'sans-serif'],
+        'body': ['"Hind Siliguri"', 'sans-serif'],
+        'label': ['"Hind Siliguri"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'kpi-lg': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Wizard Top Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="font-label text-label-sm text-light-primary tabular-nums">ধাপ ১ / ৬ · সদস্য</span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_done</span>
+          খসড়া সংরক্ষিত
+        </span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-light-outline overflow-hidden">
+        <div class="w-1/6 h-full bg-light-primary rounded-full"></div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <h1 class="font-headline text-headline-md text-light-on-background">সদস্যের ব্যক্তিগত তথ্য</h1>
+
+      <!-- Card: Photo -->
+      <section class="bg-light-surface border border-light-outline rounded-lg p-gutter-md shadow-sm flex flex-col items-center text-center gap-gutter-sm">
+        <span class="font-label text-label-lg text-light-on-surface self-start">ছবি</span>
+        <div class="w-24 h-24 rounded-full bg-light-primary-container border-2 border-dashed border-light-primary/40 flex items-center justify-center text-light-primary">
+          <span class="material-symbols-outlined text-[36px]" aria-hidden="true">add_a_photo</span>
+        </div>
+        <button type="button" class="min-h-[48px] px-gutter-md rounded-md border border-light-primary text-light-primary font-label text-label-lg">ছবি তুলুন বা বেছে নিন</button>
+        <span class="font-label text-label-sm text-light-on-surface-variant">সর্বোচ্চ ৩ MB, ছবি নিজে থেকে ছোট করা হবে</span>
+      </section>
+
+      <!-- Card: Identity -->
+      <section class="bg-light-surface border border-light-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">পরিচয়</h2>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">পূর্ণ নাম *</span>
+          <input type="text" placeholder="যেমন: মোঃ রফিকুল ইসলাম" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">পিতা/স্বামীর নাম *</span>
+          <input type="text" placeholder="পিতা বা স্বামীর নাম" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">মাতার নাম *</span>
+          <input type="text" placeholder="মাতার নাম" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">জন্ম তারিখ *</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <select aria-label="দিন" class="min-h-[48px] rounded-md bg-light-surface border border-light-outline font-body text-body-md"><option>দিন</option><option>১৫</option></select>
+            <select aria-label="মাস" class="min-h-[48px] rounded-md bg-light-surface border border-light-outline font-body text-body-md"><option>মাস</option><option>জুন</option></select>
+            <select aria-label="বছর" class="min-h-[48px] rounded-md bg-light-surface border border-light-outline font-body text-body-md"><option>বছর</option><option>১৯৭১</option></select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">লিঙ্গ *</span>
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <label class="min-h-[48px] px-gutter-sm rounded-md border-2 border-light-primary bg-light-primary-container text-light-on-primary-container flex items-center justify-center gap-1 font-label text-label-sm cursor-pointer">
+              <input type="radio" name="gender" checked class="sr-only"> পুরুষ
+            </label>
+            <label class="min-h-[48px] px-gutter-sm rounded-md border border-light-outline bg-light-surface flex items-center justify-center gap-1 font-label text-label-sm cursor-pointer">
+              <input type="radio" name="gender" class="sr-only"> নারী
+            </label>
+            <label class="min-h-[48px] px-gutter-sm rounded-md border border-light-outline bg-light-surface flex items-center justify-center gap-1 font-label text-label-sm cursor-pointer">
+              <input type="radio" name="gender" class="sr-only"> অন্যান্য
+            </label>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">জাতীয় পরিচয়পত্র (NID) নম্বর *</span>
+          <input type="text" inputmode="numeric" value="123456" aria-invalid="true" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-error font-body text-body-md tabular-nums">
+          <span role="alert" class="font-label text-label-sm text-light-error inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+            এনআইডি নম্বর ১০, ১৩ বা ১৭ সংখ্যার হতে হবে
+          </span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface">জাতীয়তা *</span>
+            <input type="text" value="বাংলাদেশি" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-lg text-light-on-surface">পেশা *</span>
+            <input type="text" placeholder="যেমন: অবসরপ্রাপ্ত" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+          </label>
+        </div>
+      </section>
+
+      <!-- Card: Contact -->
+      <section class="bg-light-surface border border-light-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">যোগাযোগ</h2>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">মোবাইল *</span>
+          <div class="flex items-stretch">
+            <span class="min-h-[48px] px-gutter-md rounded-l-md bg-light-background border border-r-0 border-light-outline inline-flex items-center font-label text-label-lg tabular-nums">+880</span>
+            <input type="tel" inputmode="numeric" placeholder="17XXXXXXXX" class="min-h-[48px] w-full px-gutter-md rounded-r-md bg-light-surface border border-light-outline font-body text-body-md tabular-nums">
+          </div>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">ইমেইল</span>
+          <input type="email" placeholder="example@mail.com" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant">সিদ্ধান্ত ইমেইলে জানানো হবে</span>
+        </label>
+      </section>
+
+      <!-- Card: Address -->
+      <section class="bg-light-surface border border-light-outline rounded-lg p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">ঠিকানা</h2>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">বাড়ি</span>
+            <input type="text" placeholder="বাড়ি নং" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface">রোড</span>
+            <input type="text" placeholder="রোড নং" class="min-h-[48px] px-gutter-md rounded-md bg-light-surface border border-light-outline font-body text-body-md">
+          </label>
+        </div>
+        <label class="flex items-center gap-gutter-sm min-h-[48px] cursor-pointer">
+          <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-outline">
+          <span class="font-label text-label-lg text-light-on-surface">স্থায়ী ঠিকানা বর্তমান ঠিকানার সাথে একই</span>
+        </label>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-light-outline p-gutter-md grid grid-cols-2 gap-gutter-sm">
+      <button type="button" class="min-h-[48px] rounded-md border border-light-primary text-light-primary bg-light-surface font-label text-label-lg">পেছনে</button>
+      <button type="button" class="min-h-[48px] rounded-md bg-light-primary text-light-on-primary font-label text-label-lg">পরবর্তী</button>
+    </footer>
+  </div>
+
+
+</body></html>

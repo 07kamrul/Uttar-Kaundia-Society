@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অডিট লগ — অ্যাডমিন কনসোল</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#FAF8F1',
+        'light-on-background': '#1A2A20',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A2A20',
+        'light-on-surface-variant': '#47564A',
+        'light-outline': '#E2DBC5',
+        'light-placeholder': '#78826F',
+        'light-primary': '#1F3D2A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#2E5138',
+        'light-primary-container': '#E5EDE1',
+        'light-on-primary-container': '#1F3D2A',
+        'light-gold': '#A9791E',
+        'light-on-gold': '#1A1A1A',
+        'light-gold-strong': '#8A611A',
+        'light-on-gold-strong': '#FFFFFF',
+        'light-gold-container': '#F1E4C3',
+        'light-on-gold-container': '#5C400D',
+        'light-error': '#9C3A2C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#F4E1DA',
+        'light-on-error-container': '#9C3A2C',
+        'dark-background': '#10140D',
+        'dark-on-background': '#EEF0E5',
+        'dark-surface': '#181D14',
+        'dark-on-surface': '#EEF0E5',
+        'dark-on-surface-variant': '#C2CAB6',
+        'dark-outline': '#2C3324',
+        'dark-placeholder': '#78826F',
+        'dark-primary': '#8FC397',
+        'dark-on-primary': '#10140D',
+        'dark-primary-hover': '#ACCFB4',
+        'dark-primary-container': '#1F3D2A',
+        'dark-on-primary-container': '#C8EBD0',
+        'dark-gold': '#DDBB68',
+        'dark-on-gold': '#10140D',
+        'dark-gold-strong': '#F6BD5D',
+        'dark-on-gold-strong': '#10140D',
+        'dark-gold-container': '#432C00',
+        'dark-on-gold-container': '#FFDEAD',
+        'dark-error': '#E2917E',
+        'dark-on-error': '#10140D',
+        'dark-error-container': '#4A262B',
+        'dark-on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Hind Siliguri"', 'sans-serif'],
+        'kpi': ['"Hind Siliguri"', 'sans-serif'],
+        'body': ['"Hind Siliguri"', 'sans-serif'],
+        'label': ['"Hind Siliguri"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'kpi-lg': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-[272px] shrink-0 min-h-[1024px] bg-light-surface border-r border-light-outline p-gutter-md flex flex-col gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-gutter-sm px-gutter-xs"><div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">park</span></div><span class="font-headline text-label-lg">উত্তর কাউন্দিয়া অ্যাডমিন</span></div>
+      <nav class="flex flex-col gap-gutter-xs text-label-lg font-label">
+        <a href="#" class="min-h-[44px] px-gutter-md rounded-md hover:bg-light-primary-container flex items-center">আজকের কাজ</a>
+        <a href="#" class="min-h-[44px] px-gutter-md rounded-md hover:bg-light-primary-container flex items-center">ভূমিকা ও অনুমতি</a>
+        <a href="#" aria-current="page" class="min-h-[44px] px-gutter-md rounded-md bg-light-primary text-light-on-primary flex items-center">অডিট লগ</a>
+      </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-light-surface border-b border-light-outline px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <h1 class="font-headline text-headline-sm">অডিট লগ</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant">কে কী বদলেছে তার খাতা</span>
+        </div>
+        <button type="button" class="min-h-[44px] px-gutter-md rounded-md border border-light-primary text-light-primary font-label text-label-lg">CSV ডাউনলোড</button>
+      </header>
+
+      <main class="flex-1 px-gutter-xl py-gutter-lg flex flex-col gap-gutter-md">
+        <div class="bg-light-surface border border-light-outline rounded-lg shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline bg-light-background text-light-on-surface-variant font-label text-label-sm">
+                <th class="p-gutter-md">সময়</th>
+                <th class="p-gutter-md">ব্যক্তি</th>
+                <th class="p-gutter-md">কাজ</th>
+                <th class="p-gutter-md">পরিবর্তন</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline font-body text-body-md">
+              <tr>
+                <td class="p-gutter-md tabular-nums text-light-on-surface-variant">আজ, সকাল ৯:১৫</td>
+                <td class="p-gutter-md font-label text-label-lg">আহসান হাবীব</td>
+                <td class="p-gutter-md">রফিকুল ইসলামের আবেদন অনুমোদন করেছেন</td>
+                <td class="p-gutter-md">
+                  <span class="line-through text-light-error mr-2">পর্যালোচনাধীন</span>
+                  <span class="text-light-primary font-label">অনুমোদিত</span>
+                </td>
+              </tr>
+              <tr>
+                <td class="p-gutter-md tabular-nums text-light-on-surface-variant">গতকাল, বিকাল ৪:৩০</td>
+                <td class="p-gutter-md font-label text-label-lg">কামাল উদ্দিন</td>
+                <td class="p-gutter-md">পেমেন্ট #BKA9X42P10 গ্রহণ করেছেন</td>
+                <td class="p-gutter-md">
+                  <span class="line-through text-light-error mr-2">যাচাই বাকি</span>
+                  <span class="text-light-primary font-label">গৃহীত</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

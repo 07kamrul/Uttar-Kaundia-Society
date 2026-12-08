@@ -1,0 +1,358 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>পেমেন্ট — উত্তর কাউন্দিয়া সোসাইটি</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-background': '#FAF8F1',
+        'light-on-background': '#1A2A20',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A2A20',
+        'light-on-surface-variant': '#47564A',
+        'light-outline': '#E2DBC5',
+        'light-placeholder': '#78826F',
+        'light-primary': '#1F3D2A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#2E5138',
+        'light-primary-container': '#E5EDE1',
+        'light-on-primary-container': '#1F3D2A',
+        'light-gold': '#A9791E',
+        'light-on-gold': '#1A1A1A',
+        'light-gold-strong': '#8A611A',
+        'light-on-gold-strong': '#FFFFFF',
+        'light-gold-container': '#F1E4C3',
+        'light-on-gold-container': '#5C400D',
+        'light-error': '#9C3A2C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#F4E1DA',
+        'light-on-error-container': '#9C3A2C',
+        'dark-background': '#10140D',
+        'dark-on-background': '#EEF0E5',
+        'dark-surface': '#181D14',
+        'dark-on-surface': '#EEF0E5',
+        'dark-on-surface-variant': '#C2CAB6',
+        'dark-outline': '#2C3324',
+        'dark-placeholder': '#78826F',
+        'dark-primary': '#8FC397',
+        'dark-on-primary': '#10140D',
+        'dark-primary-hover': '#ACCFB4',
+        'dark-primary-container': '#1F3D2A',
+        'dark-on-primary-container': '#C8EBD0',
+        'dark-gold': '#DDBB68',
+        'dark-on-gold': '#10140D',
+        'dark-gold-strong': '#F6BD5D',
+        'dark-on-gold-strong': '#10140D',
+        'dark-gold-container': '#432C00',
+        'dark-on-gold-container': '#FFDEAD',
+        'dark-error': '#E2917E',
+        'dark-on-error': '#10140D',
+        'dark-error-container': '#4A262B',
+        'dark-on-error-container': '#FFDAD6',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Hind Siliguri"', 'sans-serif'],
+        'kpi': ['"Hind Siliguri"', 'sans-serif'],
+        'body': ['"Hind Siliguri"', 'sans-serif'],
+        'label': ['"Hind Siliguri"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'kpi-lg': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Sidebar (exact shell parity) -->
+    <aside class="w-[260px] shrink-0 min-h-[1024px] bg-light-surface border-r border-light-outline flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-10 h-10 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">park</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface leading-tight">উত্তর কাউন্দিয়া সোসাইটি</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">সদস্য পোর্টাল</span>
+          </div>
+        </div>
+
+        <nav aria-label="প্রধান মেনু" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="min-h-[48px] px-gutter-md rounded-md text-light-on-surface hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">হোম</span>
+          </a>
+          <a href="#" aria-current="page" class="min-h-[48px] px-gutter-md rounded-md bg-light-primary text-light-on-primary flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">পেমেন্ট</span>
+          </a>
+          <a href="#" class="min-h-[48px] px-gutter-md rounded-md text-light-on-surface hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">landscape</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">আমার জমি</span>
+          </a>
+          <a href="#" class="min-h-[48px] px-gutter-md rounded-md text-light-on-surface hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">সংগঠন</span>
+          </a>
+          <a href="#" class="min-h-[48px] px-gutter-md rounded-md text-light-on-surface hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">আমার প্রোফাইল</span>
+          </a>
+        </nav>
+      </div>
+
+      <button type="button" class="min-h-[48px] px-gutter-md rounded-md border border-light-outline bg-light-background text-light-on-surface-variant hover:bg-light-primary-container hover:text-light-primary transition-colors duration-state-change ease-state-change flex items-center gap-gutter-sm cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">chevron_left</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">মেনু ছোট করুন</span>
+      </button>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-light-surface border-b border-light-outline px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">পেমেন্ট</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div role="group" aria-label="ভাষা নির্বাচন" class="inline-flex items-center p-gutter-xs rounded-full bg-light-background border border-light-outline">
+            <button type="button" aria-pressed="true" class="min-h-[40px] px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer">বাংলা</button>
+            <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm cursor-pointer">English</button>
+          </div>
+
+          <button type="button" class="min-h-[48px] pl-gutter-sm pr-gutter-md rounded-full border border-light-outline bg-light-surface hover:bg-light-primary-container/40 flex items-center gap-gutter-sm cursor-pointer">
+            <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm flex items-center justify-center">রই</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">মোঃ রফিকুল ইসলাম</span>
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1200px] mx-auto px-gutter-xl py-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Summary Cards Row + Primary CTA -->
+        <section class="grid grid-cols-12 gap-gutter-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-4 bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant">আমার বকেয়া</h2>
+              <span class="material-symbols-outlined text-[22px] text-light-error" aria-hidden="true">error</span>
+            </div>
+            <p data-design-text-token="kpi-lg" class="font-kpi text-kpi-lg text-light-error tabular-nums">৳ ৬০০</p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">২টি খাত বাকি আছে</span>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-5 bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant">পরিশোধ করেছি</h2>
+              <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">check_circle</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-gutter-md">
+              <p data-design-text-token="kpi-lg" class="font-kpi text-kpi-lg text-light-primary tabular-nums">৳ ১২,০০০</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-gold-container text-light-on-gold-container px-gutter-md py-gutter-xs rounded-full inline-flex items-center gap-gutter-xs tabular-nums">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span>
+                যাচাই চলছে ৳ ২০০
+              </span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">মোট গৃহীত পেমেন্ট</span>
+          </article>
+
+          <div class="col-span-3 bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col justify-center gap-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="min-h-[56px] w-full px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change ease-state-change inline-flex items-center justify-center gap-gutter-sm cursor-pointer">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">পেমেন্ট করুন</span>
+            </button>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">বিকাশ, নগদ, রকেট বা ব্যাংক</span>
+          </div>
+        </section>
+
+        <!-- Dues + History Side by Side -->
+        <section class="grid grid-cols-12 gap-gutter-lg items-start">
+          <!-- Dues List (4 cols) -->
+          <div class="col-span-4 flex flex-col gap-gutter-md">
+            <div class="bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">বকেয়া</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-error tabular-nums">২টি</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="p-gutter-md rounded-md bg-light-background border border-light-outline flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">নভেম্বর ২০২৬ — মাসিক চাঁদা</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-error tabular-nums shrink-0">৳ ২০০</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">শেষ তারিখ: ১০ নভেম্বর ২০২৬</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-primary-container text-light-on-primary-container px-gutter-sm py-0.5 rounded-full">কিস্তি</span>
+                  </div>
+                </div>
+
+                <div class="p-gutter-md rounded-md bg-light-background border border-light-outline flex flex-col gap-gutter-xs">
+                  <div class="flex items-start justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">রাস্তা সংস্কার — খরচের ভাগ</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-error tabular-nums shrink-0">৳ ৪০০</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">শেষ তারিখ: ১৫ নভেম্বর ২০২৬</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm bg-light-gold-container text-light-on-gold-container px-gutter-sm py-0.5 rounded-full">খরচের ভাগ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State Inset -->
+            <div class="bg-light-surface border border-light-outline rounded-lg p-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+              <span class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">task_alt</span>
+              </span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">এখন কোনো বকেয়া নেই</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">(খালি অবস্থার নমুনা)</span>
+            </div>
+          </div>
+
+          <!-- History Table (8 cols) -->
+          <div class="col-span-8 bg-light-surface border border-light-outline rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">ইতিহাস</h2>
+
+            <!-- 2 Rows of Filter Chips -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" aria-pressed="true" class="min-h-[40px] px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer">সব</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-sm cursor-pointer">কিস্তি</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-sm cursor-pointer">অন্যান্য ফি</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-sm cursor-pointer">খরচের ভাগ</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-gold-container font-label text-label-sm cursor-pointer">যাচাই চলছে</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-sm cursor-pointer">গৃহীত</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-error-container font-label text-label-sm cursor-pointer">বাতিল</button>
+                <button type="button" aria-pressed="false" class="min-h-[40px] px-gutter-md rounded-full bg-light-background text-light-on-surface border border-light-outline hover:bg-light-primary-container font-label text-label-sm cursor-pointer">জমা হয়েছে</button>
+              </div>
+            </div>
+
+            <!-- History Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline text-light-on-surface-variant font-label text-label-sm">
+                    <th class="py-gutter-sm pr-gutter-sm">বিবরণ</th>
+                    <th class="py-gutter-sm px-gutter-sm">ধরন</th>
+                    <th class="py-gutter-sm px-gutter-sm">পরিমাণ</th>
+                    <th class="py-gutter-sm px-gutter-sm">মাধ্যম</th>
+                    <th class="py-gutter-sm px-gutter-sm">TrxID</th>
+                    <th class="py-gutter-sm px-gutter-sm">তারিখ</th>
+                    <th class="py-gutter-sm pl-gutter-sm">অবস্থা</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline font-body text-body-md">
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-sm font-label text-label-lg text-light-on-surface">অক্টোবর ২০২৬ চাঁদা</td>
+                    <td class="py-gutter-md px-gutter-sm text-light-on-surface-variant">কিস্তি</td>
+                    <td class="py-gutter-md px-gutter-sm font-label text-light-on-surface tabular-nums">৳ ২০০</td>
+                    <td class="py-gutter-md px-gutter-sm">বিকাশ</td>
+                    <td class="py-gutter-md px-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">BKA9X42P10</td>
+                    <td class="py-gutter-md px-gutter-sm tabular-nums text-light-on-surface-variant">২৮ অক্টো ২০২৬</td>
+                    <td class="py-gutter-md pl-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-gold-container text-light-on-gold-container font-label text-label-sm">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">hourglass_top</span>
+                        যাচাই চলছে
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-sm">
+                      <div class="font-label text-label-lg text-light-on-surface">সেপ্টেম্বর ২০২৬ চাঁদা</div>
+                      <div class="font-label text-label-sm text-light-error mt-0.5">বাতিল — কারণ: TrxID মিলছে না</div>
+                    </td>
+                    <td class="py-gutter-md px-gutter-sm text-light-on-surface-variant">কিস্তি</td>
+                    <td class="py-gutter-md px-gutter-sm font-label text-light-on-surface tabular-nums">৳ ২০০</td>
+                    <td class="py-gutter-md px-gutter-sm">নগদ</td>
+                    <td class="py-gutter-md px-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">NGD7712M09</td>
+                    <td class="py-gutter-md px-gutter-sm tabular-nums text-light-on-surface-variant">১৫ সেপ্ট ২০২৬</td>
+                    <td class="py-gutter-md pl-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cancel</span>
+                        বাতিল
+                      </span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-gutter-md pr-gutter-sm font-label text-label-lg text-light-on-surface">পিকনিক ফি (২ জন)</td>
+                    <td class="py-gutter-md px-gutter-sm text-light-on-surface-variant">অন্যান্য ফি</td>
+                    <td class="py-gutter-md px-gutter-sm font-label text-light-on-surface tabular-nums">৳ ১,০০০</td>
+                    <td class="py-gutter-md px-gutter-sm">রকেট</td>
+                    <td class="py-gutter-md px-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">RKT3301K88</td>
+                    <td class="py-gutter-md px-gutter-sm tabular-nums text-light-on-surface-variant">০২ সেপ্ট ২০২৬</td>
+                    <td class="py-gutter-md pl-gutter-sm">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+                        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                        গৃহীত
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pt-gutter-sm flex justify-center">
+              <button type="button" class="min-h-[48px] px-gutter-lg rounded-md border border-light-outline bg-light-background text-light-primary hover:bg-light-primary-container font-label text-label-lg cursor-pointer">আরও দেখুন</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
