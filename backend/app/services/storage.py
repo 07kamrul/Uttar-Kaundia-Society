@@ -1,12 +1,13 @@
 import asyncio
 import hashlib
 import logging
+import mimetypes
 import os
 import re
 import unicodedata
 import uuid
 from pathlib import Path, PurePosixPath
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 
 from fastapi import HTTPException, UploadFile, status
 from starlette.responses import PlainTextResponse, Response
@@ -14,6 +15,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
 from app.core.config import get_settings
+from app.core.crypto import FILE_HEADER, decrypt_bytes, encrypt_bytes
 from app.core.security import decode_media_token
 from app.services.upload_access import can_access_upload
 
@@ -147,7 +149,9 @@ class UploadStaticFiles(StaticFiles):
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         """Every file is private: require a media token (``?t=``) and check the
-        owner rules in ``upload_access`` before serving anything."""
+        owner rules in ``upload_access`` before serving anything. Encrypted
+        files are decrypted in memory; legacy plaintext files (and recordings,
+        which need Range requests) are served by StaticFiles unchanged."""
         token = parse_qs(scope.get("query_string", b"").decode("latin-1")).get(
             "t", [""]
         )[0]
@@ -156,11 +160,65 @@ class UploadStaticFiles(StaticFiles):
             return PlainTextResponse("Not authenticated", status_code=401)
         if not can_access_upload(path.replace(os.sep, "/"), payload):
             return PlainTextResponse("Forbidden", status_code=403)
-        response = await super().get_response(path, scope)
+        response = await self._decrypted_response(path) or await super().get_response(path, scope)
         response.headers["X-Content-Type-Options"] = "nosniff"
-        # Tokenised URLs must not be cached by shared proxies.
-        response.headers["Cache-Control"] = "private, max-age=600"
+        # NID scans, deeds and photos: never kept in any cache (shared
+        # computers, back-button after logout).
+        response.headers["Cache-Control"] = "private, no-store"
         return response
+
+
+    async def _decrypted_response(self, path: str) -> Response | None:
+        full_path, stat_result = await asyncio.to_thread(self.lookup_path, path)
+        if stat_result is None or not os.path.isfile(full_path):
+            return None
+        target = Path(full_path)
+        if not await asyncio.to_thread(_has_encrypted_header, target):
+            return None
+        content = await asyncio.to_thread(_read_decrypted, target)
+        return Response(content, media_type=_media_type(target.name))
+
+
+def _has_encrypted_header(path: Path) -> bool:
+    with path.open("rb") as handle:
+        return handle.read(len(FILE_HEADER)) == FILE_HEADER
+
+
+def _read_decrypted(path: Path) -> bytes:
+    return decrypt_bytes(path.read_bytes())
+
+
+def _media_type(filename: str) -> str:
+    return mimetypes.guess_type(filename)[0] or "application/octet-stream"
+
+
+def _resolve_upload(relative_path: str) -> Path:
+    """Absolute path of a stored upload, refusing anything outside the root."""
+    root = settings.upload_root.resolve()
+    target = (root / relative_path).resolve()
+    if not target.is_relative_to(root) or not target.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk")
+    return target
+
+
+async def read_upload_bytes(relative_path: str) -> bytes:
+    """Plaintext content of a stored upload (decrypting it when encrypted)."""
+    return await asyncio.to_thread(_read_decrypted, _resolve_upload(relative_path))
+
+
+async def upload_file_response(relative_path: str, filename: str) -> Response:
+    """Download response for a stored upload; replaces FileResponse, which
+    would send the encrypted bytes from disk."""
+    content = await read_upload_bytes(relative_path)
+    return Response(
+        content,
+        media_type=_media_type(filename),
+        headers={
+            "Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 async def _read_capped(upload_file: UploadFile) -> bytes:
@@ -213,7 +271,9 @@ async def save_upload_file(upload_file: UploadFile, subdir: str) -> str:
 
     # File writes are blocking; running them on the loop would stall every
     # other in-flight request for the duration of the write.
-    await asyncio.to_thread(_write_file, target_path, contents)
+    # Encrypted at rest: NID scans, photos and deeds are personal data, and a
+    # leaked disk or backup must not expose them.
+    await asyncio.to_thread(_write_file, target_path, encrypt_bytes(contents))
     logger.info("[uploads] saved: %s", target_path)
 
     # Stored paths become URLs (/uploads/<path>): always use forward slashes,

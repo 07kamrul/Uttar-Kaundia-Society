@@ -13010,6 +13010,12 @@ abstract class AppLocalizations {
   /// **'এই পাসওয়ার্ডটি খুব সাধারণ, অন্য একটি দিন'**
   String get apiErrorPasswordTooCommon;
 
+  /// No description provided for @apiErrorPasswordBreached.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই পাসওয়ার্ডটি কোনো তথ্য ফাঁসের ঘটনায় প্রকাশিত হয়েছে, অন্য একটি দিন'**
+  String get apiErrorPasswordBreached;
+
   /// No description provided for @apiErrorPasswordSameAsCurrent.
   ///
   /// In bn, this message translates to:

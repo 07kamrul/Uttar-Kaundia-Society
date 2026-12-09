@@ -52,6 +52,7 @@ String? apiErrorCodeMessage(AppLocalizations l10n, String? code) => switch (code
       'LOGIN_AMBIGUOUS_IDENTIFIER' => l10n.apiErrorLoginAmbiguous,
       'PASSWORD_TOO_SHORT' => l10n.apiErrorPasswordTooShort,
       'PASSWORD_TOO_COMMON' => l10n.apiErrorPasswordTooCommon,
+      'PASSWORD_BREACHED' => l10n.apiErrorPasswordBreached,
       'PASSWORD_SAME_AS_CURRENT' => l10n.apiErrorPasswordSameAsCurrent,
       _ => null,
     };

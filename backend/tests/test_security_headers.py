@@ -126,3 +126,38 @@ async def test_path_that_merely_starts_with_uploads_gets_api_protection(
     assert "frame-ancestors 'none'" in response.headers.get(
         "content-security-policy", ""
     )
+
+
+async def test_authenticated_api_response_is_not_cacheable(
+    client: AsyncClient, admin_user
+) -> None:
+    from app.core.security import create_access_token
+
+    token = create_access_token(str(admin_user.id), admin_user.role.value)
+
+    response = await client.get("/api/stats", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.headers.get("cache-control") == "no-store"
+
+
+async def test_login_response_is_not_cacheable(client: AsyncClient) -> None:
+    response = await client.post("/api/login", json={"identifier": "x@example.com", "password": "nope"})
+
+    assert response.headers.get("cache-control") == "no-store"
+
+
+async def test_anonymous_public_response_keeps_its_cache_policy(client: AsyncClient) -> None:
+    response = await client.get("/api/stats")
+
+    assert response.headers.get("cache-control") != "no-store"
+
+
+async def test_route_cache_control_wins_over_no_store() -> None:
+    async def media(_: Request) -> Response:
+        return PlainTextResponse("ok", headers={"Cache-Control": "private, max-age=600"})
+
+    app = SecurityHeadersMiddleware(Starlette(routes=[Route("/api/thing", media)]))
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        response = await c.get("/api/thing", headers={"Authorization": "Bearer t"})
+
+    assert response.headers.get("cache-control") == "private, max-age=600"

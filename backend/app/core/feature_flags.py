@@ -48,6 +48,11 @@ _FLAGS = (
         "Simplified registration UI: step header, DOB selects, payment cards, success screen",
     ),
     FlagDef("password_policy_v2", True, "Min 8 chars + common-password blocklist, no forced digit (R8)"),
+    FlagDef(
+        "password_breach_check",
+        False,
+        "Reject new passwords found in public breaches (HIBP k-anonymity range API)",
+    ),
     FlagDef("nav_merged_entries", True, "Merged member/admin menu entries (R9)"),
     FlagDef("nav_advanced_section", True, "Technical screens under Settings › Advanced (R10)"),
     FlagDef(

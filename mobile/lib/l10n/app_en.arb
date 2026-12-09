@@ -2847,6 +2847,7 @@
   "apiErrorLoginAmbiguous": "More than one account uses this — log in with your email or member ID",
   "apiErrorPasswordTooShort": "The password must be at least 8 characters",
   "apiErrorPasswordTooCommon": "This password is too common, choose another one",
+  "apiErrorPasswordBreached": "This password has appeared in a data breach, choose a different one",
   "apiErrorPasswordSameAsCurrent": "The new password cannot be the same as the old one",
   "settingsTextLarge": "Larger text",
   "settingsDataSaver": "Data saver",

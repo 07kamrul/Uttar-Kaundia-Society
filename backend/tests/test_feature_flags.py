@@ -21,6 +21,7 @@ EXPECTED_KEYS = {
     "reg_abroad_address",
     "reg_simplified_ui",
     "password_policy_v2",
+    "password_breach_check",
     "nav_merged_entries",
     "nav_advanced_section",
     "pay_merged_page",
@@ -37,8 +38,9 @@ EXPECTED_KEYS = {
 }
 
 
-# Easy-to-use rollout (stages A-D): everything on except the money-flow change.
-DEFAULT_ON = EXPECTED_KEYS - {"pay_verify_other_fees"}
+# Easy-to-use rollout (stages A-D): everything on except the money-flow change
+# and the opt-in breached-password check (it calls a third-party API).
+DEFAULT_ON = EXPECTED_KEYS - {"pay_verify_other_fees", "password_breach_check"}
 
 
 def _exec_headers(admin_user) -> dict:

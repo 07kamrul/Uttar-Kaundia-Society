@@ -40,7 +40,9 @@ async def test_valid_content_matching_extension_is_saved(
     saved = await storage.save_upload_file(_upload(name, content), "sniff")
 
     assert saved.startswith("sniff/")
-    assert (storage.settings.upload_root / saved).read_bytes() == content
+    # Encrypted at rest; the decrypted content is what was uploaded.
+    assert (storage.settings.upload_root / saved).read_bytes() != content
+    assert await storage.read_upload_bytes(saved) == content
 
 
 @pytest.mark.parametrize(

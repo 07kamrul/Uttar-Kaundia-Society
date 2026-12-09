@@ -10,6 +10,7 @@ import {
   type NeighbourDirectoryApiModel,
 } from '../models/neighbour.model';
 import { toFileUrl } from './admin.service';
+import { CSRF_HEADERS } from './session-headers';
 
 export interface MemberCoOwner {
   id: number;
@@ -394,10 +395,12 @@ export class MemberService {
 
   /** The backend revokes every earlier token on success and returns a fresh pair. */
   changePassword(currentPassword: string, newPassword: string): Observable<SessionTokens> {
-    return this.http.post<SessionTokens>(`${this.base}/change-password`, {
-      current_password: currentPassword,
-      new_password: newPassword,
-    });
+    // withCredentials so the browser stores the rotated HttpOnly refresh cookie.
+    return this.http.post<SessionTokens>(
+      `${this.base}/change-password`,
+      { current_password: currentPassword, new_password: newPassword },
+      { withCredentials: true, headers: CSRF_HEADERS },
+    );
   }
 
   getProfile(): Observable<MemberProfile> {

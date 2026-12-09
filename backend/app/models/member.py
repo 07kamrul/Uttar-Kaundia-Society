@@ -2,7 +2,10 @@ import enum
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, Index, Integer, String, Text, func, false, true
+from sqlalchemy import event
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.crypto import EncryptedString, blind_index
 
 from app.db.base import Base
 
@@ -44,12 +47,16 @@ class Member(Base):
 
     # Member info
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    father_or_husband: Mapped[str] = mapped_column(String(255), nullable=False)
-    mother: Mapped[str] = mapped_column(String(255), nullable=False)
-    dob: Mapped[str] = mapped_column(String(32), nullable=False)
+    father_or_husband: Mapped[str] = mapped_column(EncryptedString, nullable=False)
+    mother: Mapped[str] = mapped_column(EncryptedString, nullable=False)
+    dob: Mapped[str] = mapped_column(EncryptedString, nullable=False)
     nationality: Mapped[str] = mapped_column(String(64), nullable=False)
     occupation: Mapped[str] = mapped_column(String(255), nullable=False)
-    nid: Mapped[str] = mapped_column(String(64), nullable=False)
+    nid: Mapped[str] = mapped_column(EncryptedString, nullable=False)
+    # Keyed HMAC of the NID (app/core/crypto.blind_index): the encrypted column
+    # cannot be compared in SQL, so duplicate checks match on this instead.
+    # Maintained by the listener at the bottom of this module.
+    nid_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     mobile: Mapped[str] = mapped_column(String(32), nullable=False)
     # Value as originally stored before the E.164 phone migration (or a fix).
     mobile_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -57,25 +64,25 @@ class Member(Base):
     email: Mapped[str] = mapped_column(String(255), nullable=False)
 
     # Address info
-    permanent_house: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    permanent_road: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    permanent_post_office: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    permanent_upazila: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    permanent_district: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    permanent_division: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_house: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_road: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_post_office: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_upazila: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_district: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    current_division: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    permanent_house: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    permanent_road: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    permanent_post_office: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    permanent_upazila: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    permanent_district: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    permanent_division: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_house: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_road: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_post_office: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_upazila: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_district: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    current_division: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
 
     # Urgent contact
-    urgent_contact_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    urgent_contact_relation: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    urgent_contact_mobile: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    urgent_contact_mobile_raw: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    urgent_contact_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    urgent_contact_name: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    urgent_contact_relation: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    urgent_contact_mobile: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    urgent_contact_mobile_raw: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
+    urgent_contact_address: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
 
     # Payment
     admission_fee: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -100,7 +107,7 @@ class Member(Base):
     )
     current_country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     current_city: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    current_address_text: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    current_address_text: Mapped[str | None] = mapped_column(EncryptedString, nullable=True)
     consent_version: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
     # Photo
@@ -168,3 +175,8 @@ from app.models.property import Property, property_needs_dag  # noqa: E402
 from app.models.nominee import Nominee  # noqa: E402
 from app.models.credential import MemberCredential  # noqa: E402
 from app.models.installment import Installment  # noqa: E402
+
+
+@event.listens_for(Member.nid, "set", retval=False)
+def _sync_nid_hash(target: Member, value: str | None, _old: object, _initiator: object) -> None:
+    target.nid_hash = blind_index(value) if value else None

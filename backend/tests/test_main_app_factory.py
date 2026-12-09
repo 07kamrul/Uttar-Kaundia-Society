@@ -79,3 +79,19 @@ async def test_factory_app_serves_health() -> None:
     # Assert
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("enabled,expected", [(False, 404), (True, 200)])
+async def test_api_docs_follow_the_docs_setting(monkeypatch, enabled: bool, expected: int) -> None:
+    from httpx import ASGITransport, AsyncClient
+
+    from app import main
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "api_docs_enabled", enabled)
+    application = main.create_app()
+
+    async with AsyncClient(transport=ASGITransport(app=application), base_url="http://test") as c:
+        assert (await c.get("/openapi.json")).status_code == expected
+        assert (await c.get("/docs")).status_code == expected

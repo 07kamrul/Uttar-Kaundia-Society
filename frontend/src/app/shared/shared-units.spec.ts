@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
 import { authInterceptor } from '../core/interceptors/auth.interceptor';
 import { AuthService } from '../core/services/auth.service';
 import { ConfirmModalComponent } from './confirm-modal/confirm-modal.component';
@@ -20,7 +21,12 @@ describe('authInterceptor', () => {
         provideHttpClientTesting(),
         {
           provide: AuthService,
-          useValue: { token, handleUnauthorized: () => handled.push('unauth') },
+          useValue: {
+            token,
+            handleUnauthorized: () => handled.push('unauth'),
+            // No refresh cookie: a 401 cannot be recovered and ends the session.
+            restoreSession: () => of(false),
+          },
         },
       ],
     });

@@ -1,3 +1,10 @@
+import os
+
+# Tests must not depend on a developer's .env. A fixed, test-only Fernet key
+# (not a secret) satisfies the production startup check for field encryption;
+# set before `app` is imported because app.core.crypto builds its cipher at import.
+os.environ.setdefault("FIELD_ENCRYPTION_KEY", "dGVzdC1vbmx5LWZpZWxkLWVuY3J5cHRpb24ta2V5LTA=")
+
 import asyncio
 import json
 from collections.abc import AsyncGenerator

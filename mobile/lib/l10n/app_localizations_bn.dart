@@ -7032,6 +7032,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'এই পাসওয়ার্ডটি খুব সাধারণ, অন্য একটি দিন';
 
   @override
+  String get apiErrorPasswordBreached =>
+      'এই পাসওয়ার্ডটি কোনো তথ্য ফাঁসের ঘটনায় প্রকাশিত হয়েছে, অন্য একটি দিন';
+
+  @override
   String get apiErrorPasswordSameAsCurrent =>
       'নতুন পাসওয়ার্ড আগেরটির মতো হতে পারবে না';
 

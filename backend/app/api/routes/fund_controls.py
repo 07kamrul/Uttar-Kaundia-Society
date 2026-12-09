@@ -19,7 +19,7 @@ from decimal import Decimal
 from html import escape
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -56,7 +56,7 @@ from app.services.governance import (
 )
 from app.services.letters_pdf import render_letter
 from app.services.resolution_book import publish_resolution_book_notice
-from app.services.storage import save_upload_file
+from app.services.storage import save_upload_file, upload_file_response
 
 router = APIRouter(tags=["fund-controls"])
 
@@ -806,16 +806,15 @@ async def download_audit_report_file(
     report_id: int,
     db: AsyncSession = Depends(get_db),
     _admin=Depends(require_permission("audit_report.manage")),
-) -> FileResponse:
+) -> Response:
     row = (
         await db.execute(select(AuditReport).where(AuditReport.id == report_id))
     ).scalar_one_or_none()
     if row is None or not row.file_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No report file")
-    path = settings.upload_root / row.file_path
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk")
-    return FileResponse(path, filename=row.original_name or f"audit-report-{row.fiscal_year}.pdf")
+    return await upload_file_response(
+        row.file_path, row.original_name or f"audit-report-{row.fiscal_year}.pdf"
+    )
 
 
 # --- Member: published audit summaries (fund transparency) -----------------
@@ -840,16 +839,15 @@ async def member_audit_report_file(
     report_id: int,
     db: AsyncSession = Depends(get_db),
     _member: Member = Depends(get_current_member),
-) -> FileResponse:
+) -> Response:
     row = (
         await db.execute(select(AuditReport).where(AuditReport.id == report_id))
     ).scalar_one_or_none()
     if row is None or row.published_notice_id is None or not row.file_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No published report file")
-    path = settings.upload_root / row.file_path
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk")
-    return FileResponse(path, filename=row.original_name or f"audit-report-{row.fiscal_year}.pdf")
+    return await upload_file_response(
+        row.file_path, row.original_name or f"audit-report-{row.fiscal_year}.pdf"
+    )
 
 
 # ---------------------------------------------------------------------------

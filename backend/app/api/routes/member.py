@@ -10,6 +10,8 @@ from fastapi import (
     Form,
     HTTPException,
     Query,
+    Request,
+    Response,
     UploadFile,
     status,
 )
@@ -28,6 +30,8 @@ from app.core.deps import (
 from app.core.feature_flags import is_enabled
 from app.services.applicant_access import token_role_for
 from app.core.password_policy import check_new_password
+from app.core.session_cookie import for_client, set_refresh_cookie
+from app.services.breached_password import BREACHED_MESSAGE, PASSWORD_BREACHED, is_breached
 from app.core.security import (
     ADMIN_ROLES,
     create_access_token,
@@ -288,6 +292,8 @@ async def upload_my_photo(
 @router.post("/change-password", response_model=ChangePasswordResponse)
 async def change_password(
     payload: ChangePasswordRequest,
+    request: Request,
+    response: Response,
     member: Member = Depends(get_current_credential_holder),
     db: AsyncSession = Depends(get_db),
 ) -> ChangePasswordResponse:
@@ -319,6 +325,15 @@ async def change_password(
                 "code": issue.code,
             },
         )
+    if await is_enabled(db, "password_breach_check") and await is_breached(payload.new_password):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail={
+                "message": BREACHED_MESSAGE,
+                "errors": {"new_password": BREACHED_MESSAGE},
+                "code": PASSWORD_BREACHED,
+            },
+        )
 
     credential.password_hash = await hash_password_async(payload.new_password)
     credential.must_change_password = False
@@ -329,9 +344,14 @@ async def change_password(
     version = credential.token_version
     # Applicants (no member ID yet) keep their limited session role.
     role = token_role_for(member.member_id, member.status)
-    return ChangePasswordResponse(
-        access_token=create_access_token(str(member.id), role, version),
-        refresh_token=create_refresh_token(str(member.id), role, version),
+    refresh_token = create_refresh_token(str(member.id), role, version)
+    set_refresh_cookie(response, refresh_token)
+    return for_client(
+        request,
+        ChangePasswordResponse(
+            access_token=create_access_token(str(member.id), role, version),
+            refresh_token=refresh_token,
+        ),
     )
 
 # --- Property change requests ----------------------------------------------

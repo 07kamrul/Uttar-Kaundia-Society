@@ -7052,6 +7052,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This password is too common, choose another one';
 
   @override
+  String get apiErrorPasswordBreached =>
+      'This password has appeared in a data breach, choose a different one';
+
+  @override
   String get apiErrorPasswordSameAsCurrent =>
       'The new password cannot be the same as the old one';
 

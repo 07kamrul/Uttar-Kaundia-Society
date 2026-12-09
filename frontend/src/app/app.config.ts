@@ -15,7 +15,6 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { cacheInterceptor } from './core/interceptors/cache.interceptor';
 import { loaderInterceptor } from './core/interceptors/loader.interceptor';
 import { AuthService } from './core/services/auth.service';
-import { MediaTokenService } from './core/services/media-token.service';
 import { SelectivePreloadingStrategy } from './core/routing/selective-preloading.strategy';
 import { FeatureFlagService } from './core/services/feature-flag.service';
 import './core/i18n/register-bn-locale';
@@ -36,11 +35,10 @@ export const appConfig: ApplicationConfig = {
     // Order matters: auth adds the token the cache keys on, and cache hits return
     // before the loader interceptor so instant responses never flash a loader.
     provideHttpClient(withInterceptors([authInterceptor, cacheInterceptor, loaderInterceptor])),
-    // A restored session needs its /uploads media token before pages map file URLs.
-    provideAppInitializer(() => {
-      if (!inject(AuthService).token) return;
-      return firstValueFrom(inject(MediaTokenService).start());
-    }),
+    // Tokens are never persisted in the page: renew the session from the HttpOnly
+    // refresh cookie before routing so guards see it. restoreSession() also loads
+    // the /uploads media token, and never rejects, so startup is never blocked.
+    provideAppInitializer(() => firstValueFrom(inject(AuthService).restoreSession())),
     // Feature flags load once; load() never rejects (falls back to all-off) so startup is never blocked.
     provideAppInitializer(() => inject(FeatureFlagService).load()),
     provideTranslateService({

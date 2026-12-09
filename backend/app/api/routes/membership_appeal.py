@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, Response, UploadFile, status
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -81,7 +80,7 @@ from app.services.governance import (
 )
 from app.services.letters_pdf import render_letter
 from app.services.member_search import SEARCH_MAX_LENGTH, application_search_clause
-from app.services.storage import save_upload_file
+from app.services.storage import save_upload_file, upload_file_response
 
 settings = get_settings()
 
@@ -717,13 +716,10 @@ async def upload_application_documents(
 
 async def _stream_own_document(
     db: AsyncSession, member: Member, relative_path: str | None, filename: str
-) -> FileResponse:
+) -> Response:
     if not relative_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No document on file")
-    path = settings.upload_root / relative_path
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk")
-    return FileResponse(path, filename=filename)
+    return await upload_file_response(relative_path, filename)
 
 
 @router.get("/member/membership-applications/{application_id}/documents/{kind}/download")
@@ -732,7 +728,7 @@ async def download_application_document(
     kind: str,
     db: AsyncSession = Depends(get_db),
     member: Member = Depends(get_current_member),
-) -> FileResponse:
+) -> Response:
     """Sensitive NID/ownership documents stream only to the owning member
     (or an admin holding member.view_all) - never via the public /uploads URL."""
     application = await _load_application(db, application_id)
@@ -1071,7 +1067,7 @@ async def download_my_document(
     kind: str,
     db: AsyncSession = Depends(get_db),
     member: Member = Depends(get_current_member),
-) -> FileResponse:
+) -> Response:
     path_map = {
         "photo": member.member_photo_path,
         "receipt": member.receipt_photo_path,

@@ -1,10 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, map, switchMap, tap } from 'rxjs';
+import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { MemberService, type SessionTokens } from './member.service';
 import { MediaTokenService } from './media-token.service';
+import { CSRF_HEADERS } from './session-headers';
 import { LandDataService } from './land-data.service';
 import { clearHttpCache } from '../interceptors/cache.interceptor';
 
@@ -76,34 +77,39 @@ interface TokenResponse {
   permissions?: string[];
 }
 
-const ACCESS_TOKEN_KEY = 'krmf_access_token';
-const REFRESH_TOKEN_KEY = 'krmf_refresh_token';
-const ROLE_KEY = 'krmf_role';
-const PERMISSIONS_KEY = 'krmf_permissions';
-const MUST_CHANGE_PASSWORD_KEY = 'krmf_must_change_password';
+/**
+ * Keys older app versions kept the session in. Tokens now live only in memory
+ * (the refresh token is an HttpOnly cookie the page cannot read), so any copy
+ * left in storage is wiped on startup where XSS could otherwise steal it.
+ */
+const LEGACY_SESSION_KEYS = [
+  'krmf_access_token',
+  'krmf_refresh_token',
+  'krmf_role',
+  'krmf_permissions',
+  'krmf_must_change_password',
+];
 
-function readStoredPermissions(): string[] {
+
+function purgeLegacySession(): void {
   try {
-    const raw = localStorage.getItem(PERMISSIONS_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
+    LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key));
   } catch {
-    return [];
+    // Storage unavailable (private mode): nothing could have been stored either.
   }
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private accessToken = signal<string | null>(localStorage.getItem(ACCESS_TOKEN_KEY));
-  private refreshTokenValue = signal<string | null>(localStorage.getItem(REFRESH_TOKEN_KEY));
-  private roleValue = signal<UserRole | null>(
-    (localStorage.getItem(ROLE_KEY) as UserRole | null) ?? null,
-  );
-  private permissionsValue = signal<string[]>(readStoredPermissions());
-  private mustChangePasswordValue = signal<boolean>(
-    localStorage.getItem(MUST_CHANGE_PASSWORD_KEY) === '1',
-  );
+  private accessToken = signal<string | null>(null);
+  private roleValue = signal<UserRole | null>(null);
+  private permissionsValue = signal<string[]>([]);
+  private mustChangePasswordValue = signal<boolean>(false);
 
-  readonly isAuthenticated = signal<boolean>(!!this.accessToken());
+  readonly isAuthenticated = signal<boolean>(false);
+
+  /** In-flight refresh, shared so parallel 401s trigger a single /refresh call. */
+  private pendingRefresh: Observable<boolean> | null = null;
 
   private readonly mediaToken = inject(MediaTokenService);
   private readonly landData = inject(LandDataService);
@@ -112,7 +118,9 @@ export class AuthService {
     private http: HttpClient,
     private router: Router,
     private memberService: MemberService,
-  ) {}
+  ) {
+    purgeLegacySession();
+  }
 
   get token(): string | null {
     return this.accessToken();
@@ -160,12 +168,40 @@ export class AuthService {
 
   login(identifier: string, password: string): Observable<TokenResponse> {
     return this.http
-      .post<TokenResponse>(`${environment.apiBaseUrl}/login`, { identifier, password })
+      .post<TokenResponse>(
+        `${environment.apiBaseUrl}/login`,
+        { identifier, password },
+        // CSRF header marks this as the web app: the API then keeps the refresh
+        // token out of the JSON body and sets only the HttpOnly cookie.
+        { withCredentials: true, headers: CSRF_HEADERS },
+      )
       .pipe(
         tap((res) => this.storeSession(res, res.role)),
         // File URLs are built from the media token; have it before any page renders.
         switchMap((res) => this.mediaToken.start().pipe(map(() => res))),
       );
+  }
+
+  /**
+   * Renew the session from the HttpOnly refresh cookie (page load, or after a
+   * 401). Emits true when a session was restored, false otherwise; never errors.
+   */
+  restoreSession(): Observable<boolean> {
+    if (!this.pendingRefresh) {
+      this.pendingRefresh = this.http
+        .post<TokenResponse>(`${environment.apiBaseUrl}/refresh`, null, {
+          withCredentials: true,
+          headers: CSRF_HEADERS,
+        })
+        .pipe(
+          tap((res) => this.storeSession(res, res.role)),
+          switchMap(() => this.mediaToken.start().pipe(map(() => true))),
+          catchError(() => of(false)),
+          finalize(() => (this.pendingRefresh = null)),
+          shareReplay(1),
+        );
+    }
+    return this.pendingRefresh;
   }
 
   requestPasswordReset(identifier: string): Observable<void> {
@@ -182,39 +218,38 @@ export class AuthService {
   private storeSession(res: TokenResponse, role: UserRole): void {
     const permissions = res.permissions ?? [];
     this.memberService.clearProfileCache();
+    // The refresh token is deliberately dropped: the browser holds it as an
+    // HttpOnly cookie, so page script never keeps a long-lived credential.
     this.accessToken.set(res.access_token);
-    this.refreshTokenValue.set(res.refresh_token);
     this.roleValue.set(role);
     this.permissionsValue.set(permissions);
     this.isAuthenticated.set(true);
-    localStorage.setItem(ACCESS_TOKEN_KEY, res.access_token);
-    localStorage.setItem(REFRESH_TOKEN_KEY, res.refresh_token);
-    localStorage.setItem(ROLE_KEY, role);
-    localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(permissions));
-    const mustChange = res.must_change_password === true;
-    this.mustChangePasswordValue.set(mustChange);
-    if (mustChange) {
-      localStorage.setItem(MUST_CHANGE_PASSWORD_KEY, '1');
-    } else {
-      localStorage.removeItem(MUST_CHANGE_PASSWORD_KEY);
-    }
+    this.mustChangePasswordValue.set(res.must_change_password === true);
   }
 
   logout(): void {
+    const wasSignedIn = this.isAuthenticated();
+    this.clearLocalSession();
+    if (wasSignedIn) {
+      // Expire the HttpOnly refresh cookie; only the server can clear it.
+      this.http
+        .post(`${environment.apiBaseUrl}/logout`, null, {
+          withCredentials: true,
+          headers: CSRF_HEADERS,
+        })
+        .subscribe({ error: () => undefined });
+    }
+  }
+
+  private clearLocalSession(): void {
     clearHttpCache();
     this.memberService.clearProfileCache();
     this.landData.clearCache();
     this.mediaToken.clear();
     this.accessToken.set(null);
-    this.refreshTokenValue.set(null);
     this.roleValue.set(null);
     this.permissionsValue.set([]);
     this.isAuthenticated.set(false);
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    localStorage.removeItem(ROLE_KEY);
-    localStorage.removeItem(PERMISSIONS_KEY);
-    localStorage.removeItem(MUST_CHANGE_PASSWORD_KEY);
     this.mustChangePasswordValue.set(false);
   }
 
@@ -225,12 +260,8 @@ export class AuthService {
   markPasswordChanged(tokens?: SessionTokens): void {
     if (tokens) {
       this.accessToken.set(tokens.access_token);
-      this.refreshTokenValue.set(tokens.refresh_token);
-      localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
-      localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
     }
     this.mustChangePasswordValue.set(false);
-    localStorage.removeItem(MUST_CHANGE_PASSWORD_KEY);
   }
 
   handleUnauthorized(): void {

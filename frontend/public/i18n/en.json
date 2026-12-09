@@ -465,6 +465,7 @@
       "LOGIN_AMBIGUOUS_IDENTIFIER": "More than one account uses this number. Log in with your email or member ID.",
       "PASSWORD_TOO_SHORT": "The password must be at least 8 characters.",
       "PASSWORD_TOO_COMMON": "This password is too common. Choose another one.",
+      "PASSWORD_BREACHED": "This password has appeared in a data breach. Choose a different one.",
       "PASSWORD_SAME_AS_CURRENT": "The new password cannot be the same as the old one.",
       "PASSWORD_TOO_WEAK": "This password is not strong enough — choose another one",
       "REJECTED_CAN_RESUBMIT": "Your earlier application needs corrections. Please log in with your e-mail to correct and resubmit it.",

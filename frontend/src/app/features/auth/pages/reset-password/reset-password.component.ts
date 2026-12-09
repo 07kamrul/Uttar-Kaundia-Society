@@ -52,6 +52,7 @@ export function passwordChecklist(values: PasswordValues, policyV2: boolean): Ch
 const PASSWORD_SERVER_CODES: ReadonlySet<string> = new Set([
   'PASSWORD_TOO_SHORT',
   'PASSWORD_TOO_COMMON',
+  'PASSWORD_BREACHED',
   'PASSWORD_SAME_AS_CURRENT',
   'PASSWORD_TOO_WEAK',
 ]);

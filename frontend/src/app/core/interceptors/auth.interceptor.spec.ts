@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { vi } from 'vitest';
+import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 import { authInterceptor } from './auth.interceptor';
@@ -13,10 +14,22 @@ const THIRD_PARTY = 'https://tile.openstreetmap.org/1/2/3.png';
 describe('authInterceptor', () => {
   let http: HttpClient;
   let backend: HttpTestingController;
-  let auth: { token: string | null; handleUnauthorized: ReturnType<typeof vi.fn> };
+  let auth: {
+    token: string | null;
+    handleUnauthorized: ReturnType<typeof vi.fn>;
+    restoreSession: ReturnType<typeof vi.fn>;
+  };
 
-  function setup(token: string | null): void {
-    auth = { token, handleUnauthorized: vi.fn() };
+  function setup(token: string | null, refreshedToken: string | null = null): void {
+    auth = {
+      token,
+      handleUnauthorized: vi.fn(),
+      // Default: no refresh cookie, so a 401 ends the session.
+      restoreSession: vi.fn(() => {
+        if (refreshedToken) auth.token = refreshedToken;
+        return of(refreshedToken !== null);
+      }),
+    };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
@@ -113,6 +126,45 @@ describe('authInterceptor', () => {
   });
 
   describe('401 handling', () => {
+    it('renews the session once and replays the request with the new token', () => {
+      setup(TEST_TOKEN, 'renewed-token');
+      let body: unknown;
+
+      http.get(`${API}/profile`).subscribe((b) => (body = b));
+      backend.expectOne(`${API}/profile`).flush({}, { status: 401, statusText: 'Unauthorized' });
+      const retry = backend.expectOne(`${API}/profile`);
+      expect(retry.request.headers.get('Authorization')).toBe('Bearer renewed-token');
+      retry.flush({ ok: true });
+
+      expect(body).toEqual({ ok: true });
+      expect(auth.restoreSession).toHaveBeenCalledTimes(1);
+      expect(auth.handleUnauthorized).not.toHaveBeenCalled();
+    });
+
+    it('ends the session when the replayed request is still unauthorized', () => {
+      setup(TEST_TOKEN, 'renewed-token');
+
+      http.get(`${API}/profile`).subscribe({ error: () => undefined });
+      backend.expectOne(`${API}/profile`).flush({}, { status: 401, statusText: 'Unauthorized' });
+      backend.expectOne(`${API}/profile`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+      expect(auth.restoreSession).toHaveBeenCalledTimes(1);
+      expect(auth.handleUnauthorized).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(['/refresh', '/logout'])(
+      'never tries to refresh when %s itself returns 401',
+      (path) => {
+        setup(TEST_TOKEN, 'renewed-token');
+
+        http.post(`${API}${path}`, null).subscribe({ error: () => undefined });
+        backend.expectOne(`${API}${path}`).flush({}, { status: 401, statusText: 'Unauthorized' });
+
+        expect(auth.restoreSession).not.toHaveBeenCalled();
+        expect(auth.handleUnauthorized).not.toHaveBeenCalled();
+      },
+    );
+
     it('ends the session when an authenticated API call returns 401', () => {
       setup(TEST_TOKEN);
 

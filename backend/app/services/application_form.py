@@ -13,10 +13,11 @@ from decimal import Decimal, InvalidOperation
 
 from fastapi import HTTPException, UploadFile, status
 from pydantic import ValidationError
-from sqlalchemy import Row, and_, or_, select
+from sqlalchemy import Row, String, and_, or_, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.constants import CONSENT_VERSION
+from app.core.crypto import blind_index
 from app.core.feature_flags import enabled_flags
 from app.models.credential import MemberCredential
 from app.models.fee_settings import FeeSetting
@@ -106,7 +107,10 @@ async def _reject_duplicate_submission(
                 ),
             ),
             or_(
-                Member.nid == nid,
+                Member.nid_hash == blind_index(nid),
+                # Rows not yet migrated (a7c3e9f1b2d4): plaintext NID, no hash.
+                # type_coerce skips the encrypting bind so the raw value compares.
+                and_(Member.nid_hash.is_(None), type_coerce(Member.nid, String) == nid),
                 Member.mobile.in_(mobile_lookup_variants(mobile)),
                 Member.mobile.like(f"%{tail}"),
                 Member.email == email,

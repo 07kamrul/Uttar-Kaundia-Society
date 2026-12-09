@@ -1,11 +1,14 @@
 import { inject } from '@angular/core';
-import type { HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import type { HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
 
-/** Login endpoints answer 401 for a wrong password; that is not an expired session. */
-const LOGIN_PATH = /\/(?:admin\/|member\/)?login$/;
+/**
+ * Session endpoints never trigger a refresh-and-retry: login answers 401 for a
+ * wrong password, and a 401 from /refresh or /logout means there is no session.
+ */
+const SESSION_PATH = /\/(?:(?:admin\/|member\/)?login|refresh|logout)$/;
 
 /**
  * True for URLs we control: under our own API, or resolving to this page's own
@@ -31,8 +34,18 @@ function isApiRequest(url: string): boolean {
   }
 }
 
-function isLoginRequest(url: string): boolean {
-  return LOGIN_PATH.test(url.split('?')[0] ?? '');
+function isSessionRequest(url: string): boolean {
+  return SESSION_PATH.test(url.split('?')[0] ?? '');
+}
+
+function isUnauthorized(error: unknown): boolean {
+  return (
+    error instanceof Object && 'status' in error && (error as { status: number }).status === 401
+  );
+}
+
+function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
+  return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 }
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -42,21 +55,37 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   // The JWT must only ever be sent to our own API, never to tile servers,
   // CDNs or any other origin the app happens to fetch from.
-  const authorizedReq =
-    token && isApi ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  const authorizedReq = isApi ? withToken(req, token) : req;
 
   return next(authorizedReq).pipe(
     catchError((error: unknown) => {
-      if (
-        isApi &&
-        !isLoginRequest(req.url) &&
-        error instanceof Object &&
-        'status' in error &&
-        (error as { status: number }).status === 401
-      ) {
-        auth.handleUnauthorized();
+      if (!isApi || isSessionRequest(req.url) || !isUnauthorized(error)) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
+      return retryAfterRefresh(req, next, auth, error);
     }),
   );
 };
+
+/** The access token expired: renew it from the refresh cookie once, then replay the request. */
+function retryAfterRefresh(
+  req: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+  auth: AuthService,
+  originalError: unknown,
+) {
+  return auth.restoreSession().pipe(
+    switchMap((restored) => {
+      if (!restored) {
+        auth.handleUnauthorized();
+        return throwError(() => originalError);
+      }
+      return next(withToken(req, auth.token)).pipe(
+        catchError((retryError: unknown) => {
+          if (isUnauthorized(retryError)) auth.handleUnauthorized();
+          return throwError(() => retryError);
+        }),
+      );
+    }),
+  );
+}

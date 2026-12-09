@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.core.password_policy import MIN_PASSWORD_LENGTH, check_new_password  # noqa: F401
 
@@ -29,6 +29,12 @@ class ResetPasswordRequest(BaseModel):
 
 class ResetPasswordOK(BaseModel):
     status: str = "ok"
+
+
+class RefreshRequest(BaseModel):
+    """Mobile clients send the refresh token in the body; the web app uses the cookie."""
+
+    refresh_token: str = Field(min_length=1, max_length=4096)
 
 
 class TokenResponse(BaseModel):

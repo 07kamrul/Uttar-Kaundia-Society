@@ -11,7 +11,7 @@ import json
 from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,7 +47,7 @@ from app.services.governance import (
     working_days_between,
 )
 from app.services.letters_pdf import render_letter
-from app.services.storage import save_upload_file
+from app.services.storage import save_upload_file, upload_file_response
 
 settings = get_settings()
 
@@ -427,7 +427,7 @@ async def download_evidence(
     complaint_id: int,
     db: AsyncSession = Depends(get_db),
     actor: AccountActor = Depends(get_account_actor),
-) -> FileResponse:
+) -> Response:
     """The complainant - or an admin holding complaint.manage - may stream the
     evidence file; the raw /uploads URL stays closed."""
     complaint = await _load_complaint(db, complaint_id)
@@ -439,10 +439,7 @@ async def download_evidence(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not your complaint")
     if not complaint.evidence_path:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No evidence file")
-    path = settings.upload_root / complaint.evidence_path
-    if not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File missing on disk")
-    return FileResponse(path, filename=complaint.evidence_name or "evidence")
+    return await upload_file_response(complaint.evidence_path, complaint.evidence_name or "evidence")
 
 
 @router.get("/member/complaints/{complaint_id}/land-form.pdf")

@@ -39,6 +39,7 @@ export function passwordPolicy(control: AbstractControl): ValidationErrors | nul
 const PASSWORD_SERVER_CODES: ReadonlySet<string> = new Set([
   'PASSWORD_TOO_SHORT',
   'PASSWORD_TOO_COMMON',
+  'PASSWORD_BREACHED',
   'PASSWORD_SAME_AS_CURRENT',
   'PASSWORD_TOO_WEAK',
 ]);

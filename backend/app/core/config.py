@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 60
     refresh_token_expire_days: int = 30
 
+    # Field-level encryption of personal data at rest (app/core/crypto.py).
+    # A urlsafe-base64 Fernet key: python -c "from cryptography.fernet import
+    # Fernet; print(Fernet.generate_key().decode())". Required outside dev.
+    # Rotation: move the old key into FIELD_ENCRYPTION_OLD_KEYS (comma-separated).
+    field_encryption_key: str = Field(default="", validation_alias="FIELD_ENCRYPTION_KEY")
+    field_encryption_old_keys: str = Field(default="", validation_alias="FIELD_ENCRYPTION_OLD_KEYS")
+
     # Uploads
     upload_dir: str = Field(default="uploads", validation_alias=AliasChoices("STORAGE_BASE_DIR", "UPLOAD_DIR"))
 
@@ -49,6 +56,9 @@ class Settings(BaseSettings):
     # Comma-separated inboxes alerted when a new application is submitted.
     # Empty falls back to admin_email.
     admin_notify_emails: str = "anshintech07@gmail.com"
+
+    # Interactive API docs (/docs, /redoc, /openapi.json). Unset = dev only.
+    api_docs_enabled: bool | None = Field(default=None, validation_alias="API_DOCS_ENABLED")
 
     # CORS
     cors_origins: str = "http://localhost:2001"
@@ -143,6 +153,11 @@ class Settings(BaseSettings):
     def is_dev_env(self) -> bool:
         return self.app_env.strip().lower() in _DEV_ENVS
 
+    @property
+    def docs_enabled(self) -> bool:
+        """Swagger/ReDoc/OpenAPI map every endpoint; off outside dev unless forced."""
+        return self.is_dev_env if self.api_docs_enabled is None else self.api_docs_enabled
+
     @model_validator(mode="after")
     def _reject_insecure_secret_outside_dev(self) -> "Settings":
         # Allow-list rather than deny-list: a deployment that forgets APP_ENV
@@ -153,6 +168,12 @@ class Settings(BaseSettings):
             raise ValueError(
                 "JWT secret is using the insecure default. Set SECRET_KEY to a strong "
                 f"random value before running with APP_ENV={self.app_env!r}."
+            )
+        if not self.field_encryption_key:
+            raise ValueError(
+                "FIELD_ENCRYPTION_KEY is not set. Generate a Fernet key and set it "
+                f"before running with APP_ENV={self.app_env!r}; back it up - losing it "
+                "makes encrypted member data unrecoverable."
             )
         if len(self.jwt_secret_key) < _MIN_SECRET_LEN:
             logger.warning(

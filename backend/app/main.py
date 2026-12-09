@@ -15,6 +15,7 @@ from app.api.routes import (
     amendments,
     applicant,
     auth,
+    session,
     cache_admin,
     committee_registry,
     complaints,
@@ -138,6 +139,7 @@ API_ROUTERS: tuple[APIRouter, ...] = (
     submissions.router,
     applicant.router,
     auth.router,
+    session.router,
     admin.router,
     admin_today.router,
     phone_fixes.router,
@@ -222,7 +224,14 @@ async def health() -> dict[str, str]:
 
 def create_app() -> FastAPI:
     """Build the FastAPI application: middleware, error handlers, routers, mounts."""
-    application = FastAPI(title=APP_TITLE, lifespan=lifespan)
+    docs = get_settings().docs_enabled
+    application = FastAPI(
+        title=APP_TITLE,
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     _add_middleware(application)
     application.add_exception_handler(ValidationIssue, _validation_issue_handler)
     for router in API_ROUTERS:

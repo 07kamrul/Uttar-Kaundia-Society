@@ -2348,6 +2348,7 @@
   "apiErrorLoginAmbiguous": "এই নম্বরে একাধিক অ্যাকাউন্ট আছে — ইমেইল বা সদস্য আইডি দিয়ে লগইন করুন",
   "apiErrorPasswordTooShort": "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে",
   "apiErrorPasswordTooCommon": "এই পাসওয়ার্ডটি খুব সাধারণ, অন্য একটি দিন",
+  "apiErrorPasswordBreached": "এই পাসওয়ার্ডটি কোনো তথ্য ফাঁসের ঘটনায় প্রকাশিত হয়েছে, অন্য একটি দিন",
   "apiErrorPasswordSameAsCurrent": "নতুন পাসওয়ার্ড আগেরটির মতো হতে পারবে না",
   "settingsTextLarge": "লেখা বড় করুন",
   "settingsDataSaver": "ডেটা সাশ্রয়",

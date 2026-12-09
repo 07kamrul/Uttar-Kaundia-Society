@@ -32,6 +32,21 @@ _API_ONLY_HEADERS: tuple[tuple[str, str], ...] = (
 )
 
 
+# Session endpoints answer with tokens even without an Authorization header.
+_SESSION_PATHS = frozenset(
+    {"/api/login", "/api/admin/login", "/api/member/login", "/api/refresh", "/api/logout"}
+)
+
+
+def _must_not_cache(path: str, request_headers: dict[str, str]) -> bool:
+    """Personal data and tokens must never sit in a browser or proxy cache
+    (shared computers, back-button after logout). Anonymous public reads keep
+    their own caching; /uploads sets its own policy."""
+    if _is_uploads_path(path):
+        return False
+    return path in _SESSION_PATHS or "authorization" in request_headers
+
+
 def _is_uploads_path(path: str) -> bool:
     # Exact segment match: `/uploadsfoo` is not the uploads mount.
     return path == UPLOADS_PREFIX or path.startswith(f"{UPLOADS_PREFIX}/")
@@ -66,7 +81,9 @@ class SecurityHeadersMiddleware:
             for k, v in scope["headers"]
         }
         is_https = _is_https(scope, request_headers)
-        pairs = _headers_for(scope.get("path", ""))
+        path = scope.get("path", "")
+        pairs = _headers_for(path)
+        no_store = _must_not_cache(path, request_headers)
 
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -74,6 +91,8 @@ class SecurityHeadersMiddleware:
                 for name, value in pairs:
                     if name not in headers:
                         headers[name] = value
+                if no_store and "Cache-Control" not in headers:
+                    headers["Cache-Control"] = "no-store"
                 if is_https and "Strict-Transport-Security" not in headers:
                     headers["Strict-Transport-Security"] = (
                         f"max-age={HSTS_MAX_AGE_SECONDS}"

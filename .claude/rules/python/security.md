@@ -16,7 +16,10 @@ startup.
 
 ## Auth & permissions
 
-- JWT access + refresh; passwords hashed with bcrypt (`app/core/security.py`).
+- JWT access + refresh; passwords hashed with bcrypt (`app/core/security.py`). The web app's
+  refresh token is an HttpOnly cookie (`app/core/session_cookie.py`, `POST /api/refresh`);
+  any new endpoint that issues tokens must call `set_refresh_cookie` and return
+  `for_client(request, tokens)` so web clients never get the refresh token in JSON.
 - Use the dependencies in `app/core/deps.py` (`get_current_admin`, `get_current_member`,
   `get_current_applicant`, …) and `require_permission("<key>")` /
   `require_member_permission("<key>")` from `app/core/permissions.py`. Never compare role
@@ -32,6 +35,16 @@ as in `app/api/routes/auth.py`. Reuse it for new login/reset/OTP-style endpoints
 
 Files go under `uploads/`. Validate type and size server-side, generate server-side
 filenames, and never build filesystem paths from user input (path traversal).
+Document uploads are encrypted at rest by `save_upload_file`: serve them with
+`upload_file_response()` / read them with `read_upload_bytes()` (`app/services/storage.py`),
+never `FileResponse` or `Path.read_bytes()`, which would return ciphertext.
+
+## Personal data at rest
+
+Identity/address columns on `Member` use `EncryptedString` (`app/core/crypto.py`, key
+`FIELD_ENCRYPTION_KEY`). Use it for new personal-data columns. Encrypted columns cannot be
+compared or searched in SQL: add a blind-index column (`blind_index()`, like `nid_hash`)
+for exact-match lookups, and keep searchable operational fields (mobile, email) plaintext.
 
 ## Scanning
 

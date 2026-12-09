@@ -2,7 +2,7 @@ import html
 import math
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,13 +10,16 @@ from app.core.config import get_settings
 from app.core.feature_flags import is_enabled
 from app.core.password_policy import check_new_password
 from app.core.rate_limit import SlidingWindowRateLimiter
+from app.core.session_cookie import for_client, set_refresh_cookie
 from app.core.permissions import ROLE_DEFAULT_PERMISSIONS, get_effective_permissions
 from app.core.deps import MediaSubject, get_media_subject
 from app.core.security import (
+    ADMIN_ROLES,
     MEDIA_TOKEN_EXPIRE_MINUTES,
     create_access_token,
     create_media_token,
     create_refresh_token,
+    decode_token,
     hash_password_async,
     verify_password_async,
 )
@@ -37,6 +40,7 @@ from app.schemas.auth import (
 )
 from app.services import login_identity
 from app.services.audit import record_audit
+from app.services.breached_password import BREACHED_MESSAGE, PASSWORD_BREACHED, is_breached
 from app.services.applicant_access import (
     APPLICANT_PERMISSIONS,
     can_reset_password,
@@ -109,6 +113,24 @@ async def _member_token_response(db: AsyncSession, credential: MemberCredential)
     )
 
 
+async def _audit_login(db: AsyncSession, tokens: TokenResponse) -> None:
+    """Record a successful sign-in. Failed attempts are not stored: the typed
+    identifier is unverified (sometimes a mistyped password) and attempts are
+    already throttled by ``login_failure_limiter``."""
+    payload = decode_token(tokens.access_token) or {}
+    account_id = str(payload.get("sub", ""))
+    is_admin = tokens.role in ADMIN_ROLES
+    record_audit(
+        db,
+        actor_admin_id=int(account_id) if is_admin and account_id.isdigit() else None,
+        action="auth.login",
+        entity_type="admin_user" if is_admin else "member",
+        entity_id=account_id,
+        detail=f"role={tokens.role}",
+    )
+    await db.commit()
+
+
 def _ambiguous_identifier(identity: login_identity.LoginIdentity) -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
@@ -120,7 +142,19 @@ def _ambiguous_identifier(identity: login_identity.LoginIdentity) -> HTTPExcepti
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def login(
+    payload: LoginRequest,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    tokens = await _login(payload, db)
+    await _audit_login(db, tokens)
+    set_refresh_cookie(response, tokens.refresh_token)
+    return for_client(request, tokens)
+
+
+async def _login(payload: LoginRequest, db: AsyncSession) -> TokenResponse:
     identity = login_identity.resolve(payload.identifier)
     _ensure_login_allowed(identity.key)
 
@@ -148,7 +182,19 @@ async def login(payload: LoginRequest, db: AsyncSession = Depends(get_db)) -> To
 
 
 @router.post("/admin/login", response_model=TokenResponse)
-async def admin_login(payload: AdminLoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def admin_login(
+    payload: AdminLoginRequest,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    tokens = await _admin_login(payload, db)
+    await _audit_login(db, tokens)
+    set_refresh_cookie(response, tokens.refresh_token)
+    return for_client(request, tokens)
+
+
+async def _admin_login(payload: AdminLoginRequest, db: AsyncSession) -> TokenResponse:
     email = payload.email.strip().lower()
     _ensure_login_allowed(email)
     result = await db.execute(select(AdminUser).where(AdminUser.email == email))
@@ -160,7 +206,19 @@ async def admin_login(payload: AdminLoginRequest, db: AsyncSession = Depends(get
 
 
 @router.post("/member/login", response_model=TokenResponse)
-async def member_login(payload: MemberLoginRequest, db: AsyncSession = Depends(get_db)) -> TokenResponse:
+async def member_login(
+    payload: MemberLoginRequest,
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    tokens = await _member_login(payload, db)
+    await _audit_login(db, tokens)
+    set_refresh_cookie(response, tokens.refresh_token)
+    return for_client(request, tokens)
+
+
+async def _member_login(payload: MemberLoginRequest, db: AsyncSession) -> TokenResponse:
     username = payload.username.strip().lower()
     _ensure_login_allowed(username)
     result = await db.execute(
@@ -345,6 +403,11 @@ async def reset_password(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={"errors": {"new_password": issue.message}, "code": issue.code},
+        )
+    if await is_enabled(db, "password_breach_check") and await is_breached(payload.new_password):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail={"errors": {"new_password": BREACHED_MESSAGE}, "code": PASSWORD_BREACHED},
         )
 
     row = (

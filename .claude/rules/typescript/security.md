@@ -17,8 +17,12 @@ secrets or tokens in frontend source; secrets belong to the backend.
 
 ## Auth tokens
 
-Access/refresh JWTs are attached by `src/app/core/interceptors/auth.interceptor.ts`. Don't
-add `Authorization` headers manually in services, and never log tokens.
+The access token lives in memory only (`AuthService`); the refresh token is an HttpOnly
+cookie the page cannot read. Never store tokens, roles or permissions in `localStorage` /
+`sessionStorage`. The interceptor (`src/app/core/interceptors/auth.interceptor.ts`) attaches
+the Bearer token and, on a 401, renews once via `AuthService.restoreSession()`. Session calls
+send `CSRF_HEADERS` (`core/services/session-headers.ts`) with `withCredentials: true`.
+Don't add `Authorization` headers manually in services, and never log tokens.
 
 ## Agent support
 
