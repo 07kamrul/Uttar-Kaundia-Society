@@ -52,6 +52,7 @@ from app.api.routes import (
     submissions,
 )
 from app.core.config import get_settings
+from app.core.security_headers import SecurityHeadersMiddleware
 from app.core.timing import TimingMiddleware, install_query_listeners
 from app.db.session import engine
 from app.services.land_data import LandDataError
@@ -203,6 +204,10 @@ def _add_middleware(application: FastAPI) -> None:
     # split plus query count) so slow endpoints and N+1 patterns are visible in
     # DevTools and in the server log without any extra tooling.
     application.add_middleware(TimingMiddleware)
+
+    # Added last so it is the outermost layer: every response (including CORS
+    # preflights and the JSON 500s above) carries the baseline security headers.
+    application.add_middleware(SecurityHeadersMiddleware)
 
 
 async def _validation_issue_handler(request: Request, exc: ValidationIssue) -> JSONResponse:

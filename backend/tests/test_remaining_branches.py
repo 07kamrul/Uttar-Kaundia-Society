@@ -80,7 +80,7 @@ class TestReceiptPhotoBranch:
             data={"payload": json.dumps(_submission_payload())},
             files=[
                 ("member_photo", ("photo.jpg", b"\xff\xd8\xff\xe0jpeg", "image/jpeg")),
-                ("receipt_photo", ("receipt.png", b"\x89PNG png", "image/png")),
+                ("receipt_photo", ("receipt.png", b"\x89PNG\r\n\x1a\npng", "image/png")),
             ],
         )
         assert response.status_code == 201, response.text

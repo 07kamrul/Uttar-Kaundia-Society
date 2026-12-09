@@ -72,7 +72,7 @@ async def _create_request(client, member, action="add", *, payload=None, propert
     for doc in data.get("docs", []):
         if doc.get("keep_path") is None:
             files.append(
-                ("doc_files", ("doc.png", b"\x89PNG fake bytes", "image/png"))
+                ("doc_files", ("doc.png", b"\x89PNG\r\n\x1a\nfake bytes", "image/png"))
             )
     if property_id is not None:
         form["property_id"] = str(property_id)

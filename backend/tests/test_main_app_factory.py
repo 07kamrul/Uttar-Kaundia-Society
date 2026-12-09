@@ -6,6 +6,7 @@ from httpx import ASGITransport, AsyncClient
 from app.main import API_PREFIX, API_ROUTERS, app, create_app
 
 EXPECTED_MIDDLEWARE_OUTER_TO_INNER = [
+    "SecurityHeadersMiddleware",
     "TimingMiddleware",
     "GZipMiddleware",
     "CORSMiddleware",

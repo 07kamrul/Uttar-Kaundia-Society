@@ -21,6 +21,17 @@ settings = get_settings()
 logger = logging.getLogger(__name__)
 
 _ALLOWED_UPLOAD_EXTENSIONS = {".jpg", ".jpeg", ".png", ".pdf"}
+
+# Leading bytes each allowed extension must carry. The extension alone is
+# attacker-controlled on the public submission endpoint, so the content is
+# checked too (an HTML/SVG/EXE payload renamed to .png must not be stored).
+_JPEG_SIGNATURE = b"\xff\xd8\xff"
+_CONTENT_SIGNATURES: dict[str, bytes] = {
+    ".jpg": _JPEG_SIGNATURE,
+    ".jpeg": _JPEG_SIGNATURE,
+    ".png": b"\x89PNG\r\n\x1a\n",
+    ".pdf": b"%PDF-",
+}
 _MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 _READ_CHUNK_BYTES = 1024 * 1024
 
@@ -137,7 +148,9 @@ class UploadStaticFiles(StaticFiles):
     async def get_response(self, path: str, scope: Scope) -> Response:
         """Every file is private: require a media token (``?t=``) and check the
         owner rules in ``upload_access`` before serving anything."""
-        token = parse_qs(scope.get("query_string", b"").decode("latin-1")).get("t", [""])[0]
+        token = parse_qs(scope.get("query_string", b"").decode("latin-1")).get(
+            "t", [""]
+        )[0]
         payload = decode_media_token(token) if token else None
         if payload is None:
             return PlainTextResponse("Not authenticated", status_code=401)
@@ -186,6 +199,11 @@ async def save_upload_file(upload_file: UploadFile, subdir: str) -> str:
         )
 
     contents = await _read_capped(upload_file)
+    if not contents.startswith(_CONTENT_SIGNATURES[suffix]):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"File content does not match its '{suffix}' extension.",
+        )
 
     subdir = unicodedata.normalize("NFC", subdir)
     filename = f"{uuid.uuid4().hex}{suffix}"

@@ -164,7 +164,7 @@ async def test_photo_upload_accepts_image_rejects_other_types(
 
     accepted = await client.post(
         "/api/member/me/photo",
-        files={"photo": ("me.png", b"\x89PNG fakepng", "image/png")},
+        files={"photo": ("me.png", b"\x89PNG\r\n\x1a\nfakepng", "image/png")},
         headers=headers,
     )
     assert accepted.status_code == 200, accepted.text

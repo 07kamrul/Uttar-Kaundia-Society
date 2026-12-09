@@ -329,7 +329,7 @@ async def test_admin_replaces_missing_attachment(
 
     replace_response = await client.put(
         f"/api/admin/submissions/{member_pk}/attachments/member_photo",
-        files={"file": ("photo.jpg", b"\xff\xd8fakejpeg", "image/jpeg")},
+        files={"file": ("photo.jpg", b"\xff\xd8\xff\xe0fakejpeg", "image/jpeg")},
         headers=admin_headers,
     )
 

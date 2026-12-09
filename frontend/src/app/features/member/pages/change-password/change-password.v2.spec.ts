@@ -41,8 +41,11 @@ describe('ChangePasswordComponent (password_policy_v2)', () => {
       providers: [
         provideTranslateService(),
         { provide: MemberService, useValue: { changePassword } },
-        { provide: Router, useValue: { navigate: vi.fn() } },
-        { provide: AuthService, useValue: { markPasswordChanged: vi.fn() } },
+        { provide: Router, useValue: { navigate: vi.fn(), navigateByUrl: vi.fn() } },
+        {
+          provide: AuthService,
+          useValue: { markPasswordChanged: vi.fn(), homeUrl: () => '/member' },
+        },
         { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => flags.includes(k) } },
       ],
     });
