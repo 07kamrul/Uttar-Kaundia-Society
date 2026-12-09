@@ -1,0 +1,164 @@
+// Civic Heritage — step 2 (property details) layout. Nest every rule under `.rw`.
+// Palette tokens (--color-*, --ch-surface-low, --radius-card, …) come from
+// _registration-civic-heritage.scss.
+
+.rw {
+  .property-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+  }
+
+  .property-card__title {
+    margin: 0;
+    font: var(--text-headline-md);
+    color: var(--color-on-surface);
+  }
+
+  .property-card__remove {
+    color: var(--color-error);
+    border-color: var(--color-outline);
+    min-height: var(--touch-target-dense);
+  }
+
+  .property-card .field,
+  .property-card .grid-2,
+  .property-card .grid-3 {
+    margin-bottom: 0;
+  }
+
+  .property-card .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .property-card .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 767px) {
+    .property-card .grid-2,
+    .property-card .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Property type: segmented option cards
+  .property-type-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+  }
+
+  @media (max-width: 767px) {
+    .property-type-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .property-type-row .checkbox-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 48px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font: var(--text-label-lg);
+    cursor: pointer;
+  }
+
+  .property-type-row .checkbox-item:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .property-type-other {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .property-dag__cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex: 1 1 8rem;
+  }
+
+  .property-dag__label {
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+  }
+
+  .property-joint {
+    margin-top: var(--space-sm);
+  }
+
+  .property-joint__input {
+    max-width: 8rem;
+    width: 100%;
+  }
+
+  .property-docs__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  @media (max-width: 767px) {
+    .property-docs__list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .property-docs__file {
+    margin-top: var(--space-sm);
+  }
+
+  .property-docs__drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border: 1px dashed var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--ch-surface-low);
+    font: var(--text-label-sm);
+    cursor: pointer;
+  }
+
+  .property-docs__drop:hover {
+    border-color: var(--color-primary);
+  }
+
+  .property-docs__attached {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+  }
+
+  .property-docs__filename {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--text-label-sm);
+  }
+
+  .property-docs__note {
+    margin: var(--space-xs) 0 0;
+  }
+}

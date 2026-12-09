@@ -26,9 +26,18 @@ class _MockCache extends Mock implements CacheStatsRepository {}
 class _MockApps extends Mock implements MembershipApplicationRepository {}
 
 const _everything = {
-  'membership.review', 'membership_application.manage', 'member.view_all', 'member.manage',
-  'manage_finance', 'manage_fee_settings', 'manage_costs', 'manage_system_config',
-  'manage_notices', 'manage_roles', 'view_audit_log', 'property.review',
+  'membership.review',
+  'membership_application.manage',
+  'member.view_all',
+  'member.manage',
+  'manage_finance',
+  'manage_fee_settings',
+  'manage_costs',
+  'manage_system_config',
+  'manage_notices',
+  'manage_roles',
+  'view_audit_log',
+  'property.review',
 };
 
 void main() {
@@ -42,7 +51,8 @@ void main() {
 
   group('route guards (same permissions as Angular)', () {
     test('applications opens with either intake permission', () {
-      expect(requiredPermissionFor('/applications'), ['membership.review', 'membership_application.manage']);
+      expect(requiredPermissionFor('/applications'),
+          ['membership.review', 'membership_application.manage']);
       expect(requiredPermissionFor('/applications?tab=membership'),
           ['membership.review', 'membership_application.manage']);
     });
@@ -50,7 +60,8 @@ void main() {
     test('notices-events, phone-fixes and cache stats', () {
       expect(requiredPermissionFor('/notices-events'), ['manage_notices']);
       expect(requiredPermissionFor('/phone-fixes'), ['member.manage']);
-      expect(requiredPermissionFor('/advanced/cache'), ['manage_system_config']);
+      expect(
+          requiredPermissionFor('/advanced/cache'), ['manage_system_config']);
     });
   });
 
@@ -63,16 +74,24 @@ void main() {
 
     List<String> grouped({bool console = false}) => [
           for (final g in AppNav.adminGroups(
-              landingTier: LandingTier.superAdmin, can: _everything.contains, adminConsole: console))
+              landingTier: LandingTier.superAdmin,
+              can: _everything.contains,
+              adminConsole: console))
             for (final i in g.items) i.route,
         ];
 
     const added = ['/applications', '/notices-events', '/phone-fixes'];
 
     test('every flag off: the flat menu has none of the new entries', () {
-      expect(flat(), predicate<List<String>>((r) => !r.any(added.contains), 'has none of the console pages'));
+      expect(
+          flat(),
+          predicate<List<String>>(
+              (r) => !r.any(added.contains), 'has none of the console pages'));
       expect(flat(), isNot(contains('/advanced/cache')));
-      expect(flat(), containsAll(['/submissions', '/notices-management', '/events-management']));
+      expect(
+          flat(),
+          containsAll(
+              ['/submissions', '/notices-management', '/events-management']));
     });
 
     test('admin_console swaps in the merged pages (flat and grouped)', () {
@@ -84,33 +103,48 @@ void main() {
       }
     });
 
-    test('grouped menu with admin_console off lists the old pages and no console pages', () {
+    test(
+        'grouped menu with admin_console off lists the old pages and no console pages',
+        () {
       final routes = grouped();
-      expect(routes, containsAll(['/submissions', '/notices-management', '/events-management']));
-      expect(routes, predicate<List<String>>((r) => !r.any(added.contains), 'has none of the console pages'));
+      expect(
+          routes,
+          containsAll(
+              ['/submissions', '/notices-management', '/events-management']));
+      expect(
+          routes,
+          predicate<List<String>>(
+              (r) => !r.any(added.contains), 'has none of the console pages'));
     });
 
     test('cache stats sits in Advanced, once, whatever admin_console says', () {
       for (final console in [false, true]) {
         final groups = AppNav.adminGroups(
-            landingTier: LandingTier.superAdmin, can: _everything.contains, adminConsole: console);
+            landingTier: LandingTier.superAdmin,
+            can: _everything.contains,
+            adminConsole: console);
         expect(groups.last.advanced, isTrue);
-        expect(groups.last.items.map((i) => i.route), contains('/advanced/cache'));
-        expect(grouped(console: console).where((r) => r == '/advanced/cache'), hasLength(1));
+        expect(
+            groups.last.items.map((i) => i.route), contains('/advanced/cache'));
+        expect(grouped(console: console).where((r) => r == '/advanced/cache'),
+            hasLength(1));
       }
     });
 
     test('permissions still filter the new entries', () {
       final routes = [
         for (final g in AppNav.adminGroups(
-            landingTier: LandingTier.management, can: {'member.manage'}.contains, adminConsole: true))
+            landingTier: LandingTier.management,
+            can: {'member.manage'}.contains,
+            adminConsole: true))
           for (final i in g.items) i.route,
       ];
       expect(routes, ['/phone-fixes']);
     });
 
     test('with admin_console on no route appears twice', () {
-      expect(grouped(console: true).toSet().length, grouped(console: true).length);
+      expect(
+          grouped(console: true).toSet().length, grouped(console: true).length);
       expect(flat(console: true).toSet().length, flat(console: true).length);
     });
   });
@@ -130,20 +164,30 @@ void main() {
               'member_name': 'রহিম',
             }
           ]);
-      when(() => api.put('/admin/phone-fixes/3', any())).thenAnswer((_) async => {});
+      when(() => api.put('/admin/phone-fixes/3', any()))
+          .thenAnswer((_) async => {});
       final repo = PhoneFixRepository(apiClient: api);
       final rows = await repo.list();
       expect(rows.single.rawValue, '১৭১২');
       expect(rows.single.memberName, 'রহিম');
       await repo.resolve(3, '+8801712345678');
-      verify(() => api.put('/admin/phone-fixes/3', {'mobile': '+8801712345678'})).called(1);
+      verify(() =>
+              api.put('/admin/phone-fixes/3', {'mobile': '+8801712345678'}))
+          .called(1);
     });
 
     test('cache stats maps maxsize / ttl_seconds / hit_ratio', () async {
       when(() => api.getUri('/admin/cache/stats')).thenAnswer((_) async => {
             'enabled': true,
             'caches': [
-              {'name': 'config', 'size': 3, 'maxsize': 100, 'ttl_seconds': 60, 'hit_ratio': 0.5, 'invalidations': 2}
+              {
+                'name': 'config',
+                'size': 3,
+                'maxsize': 100,
+                'ttl_seconds': 60,
+                'hit_ratio': 0.5,
+                'invalidations': 2
+              }
             ],
           });
       final stats = await CacheStatsRepository(apiClient: api).stats();
@@ -153,19 +197,21 @@ void main() {
       expect(stats.caches.single.hitRatio, 0.5);
     });
 
-    test('membership applications: filter + search params and actions', () async {
-      when(() => api.getUri('/admin/membership-applications', query: any(named: 'query')))
-          .thenAnswer((_) async => [
-                {
-                  'id': 5,
-                  'application_no': 'A-5',
-                  'full_name': 'করিম',
-                  'mobile': '01712345678',
-                  'status': 'received',
-                  'submitted_at': '2026-10-01T00:00:00Z',
-                  'sla': {'state': 'due_soon', 'days_remaining': 2},
-                }
-              ]);
+    test('membership applications: filter + search params and actions',
+        () async {
+      when(() =>
+          api.getUri('/admin/membership-applications',
+              query: any(named: 'query'))).thenAnswer((_) async => [
+            {
+              'id': 5,
+              'application_no': 'A-5',
+              'full_name': 'করিম',
+              'mobile': '01712345678',
+              'status': 'received',
+              'submitted_at': '2026-10-01T00:00:00Z',
+              'sla': {'state': 'due_soon', 'days_remaining': 2},
+            }
+          ]);
       when(() => api.post(any(), any())).thenAnswer((_) async => {});
       final repo = MembershipApplicationRepository(apiClient: api);
       final rows = await repo.list(status: 'received', search: 'করিম');
@@ -176,9 +222,13 @@ void main() {
       await repo.startReview(5);
       await repo.approve(5);
       await repo.reject(5, 'কাগজ অস্পষ্ট');
-      verify(() => api.post('/admin/membership-applications/5/start-review', {})).called(1);
-      verify(() => api.post('/admin/membership-applications/5/approve', {'member_class': 'general'})).called(1);
-      verify(() => api.post('/admin/membership-applications/5/reject', {'reason': 'কাগজ অস্পষ্ট'})).called(1);
+      verify(() =>
+              api.post('/admin/membership-applications/5/start-review', {}))
+          .called(1);
+      verify(() => api.post('/admin/membership-applications/5/approve',
+          {'member_class': 'general'})).called(1);
+      verify(() => api.post('/admin/membership-applications/5/reject',
+          {'reason': 'কাগজ অস্পষ্ট'})).called(1);
     });
   });
 
@@ -186,11 +236,14 @@ void main() {
     Widget reg() => const Text('REG');
     Widget mem() => const Text('MEM');
 
-    testWidgets('both tabs with both permissions; registrations first', (tester) async {
+    testWidgets('both tabs with both permissions; registrations first',
+        (tester) async {
       await pumpBn(
           tester,
           ApplicationsPage(
-              can: _everything.contains, registrationsBuilder: (_) => reg(), membershipBuilder: (_) => mem()));
+              can: _everything.contains,
+              registrationsBuilder: (_) => reg(),
+              membershipBuilder: (_) => mem()));
       expect(find.text(bn.adminApplicationsTabRegistrations), findsOneWidget);
       expect(find.text(bn.adminApplicationsTabMembership), findsOneWidget);
       expect(find.text('REG'), findsOneWidget);
@@ -238,35 +291,47 @@ void main() {
 
     setUp(() {
       repo = _MockApps();
-      when(() => repo.list(status: any(named: 'status'), search: any(named: 'search')))
-          .thenAnswer((_) async => [app(1, 'received'), app(2, 'under_review')]);
+      when(() => repo.list(
+              status: any(named: 'status'), search: any(named: 'search')))
+          .thenAnswer(
+              (_) async => [app(1, 'received'), app(2, 'under_review')]);
       when(() => repo.startReview(any())).thenAnswer((_) async {});
       when(() => repo.approve(any())).thenAnswer((_) async {});
     });
 
-    testWidgets('lists applications and offers the right action per status', (tester) async {
-      await pumpBn(tester, MembershipApplicationsView(repository: repo, searchEnabled: false));
+    testWidgets('lists applications and offers the right action per status',
+        (tester) async {
+      await pumpBn(tester,
+          MembershipApplicationsView(repository: repo, searchEnabled: false));
       expect(find.text('আবেদনকারী 1'), findsOneWidget);
       expect(find.byKey(const Key('maStart_1')), findsOneWidget);
       expect(find.byKey(const Key('maApprove_2')), findsOneWidget);
       expect(find.byKey(const Key('maApprove_1')), findsNothing);
     });
 
-    testWidgets('start review and approve call the repository then reload', (tester) async {
-      await pumpBn(tester, MembershipApplicationsView(repository: repo, searchEnabled: false));
+    testWidgets('start review and approve call the repository then reload',
+        (tester) async {
+      await pumpBn(tester,
+          MembershipApplicationsView(repository: repo, searchEnabled: false));
       await tester.tap(find.byKey(const Key('maStart_1')));
       await tester.pumpAndSettle();
       verify(() => repo.startReview(1)).called(1);
       await tester.tap(find.byKey(const Key('maApprove_2')));
       await tester.pumpAndSettle();
       verify(() => repo.approve(2)).called(1);
-      verify(() => repo.list(status: any(named: 'status'), search: any(named: 'search'))).called(greaterThan(2));
+      verify(() => repo.list(
+          status: any(named: 'status'),
+          search: any(named: 'search'))).called(greaterThan(2));
     });
 
-    testWidgets('a failed load shows plain Bangla, never the server text', (tester) async {
-      when(() => repo.list(status: any(named: 'status'), search: any(named: 'search')))
-          .thenThrow(const ApiException(type: ApiExceptionType.server, message: 'SERVER SECRET'));
-      await pumpBn(tester, MembershipApplicationsView(repository: repo, searchEnabled: false));
+    testWidgets('a failed load shows plain Bangla, never the server text',
+        (tester) async {
+      when(() => repo.list(
+              status: any(named: 'status'), search: any(named: 'search')))
+          .thenThrow(const ApiException(
+              type: ApiExceptionType.server, message: 'SERVER SECRET'));
+      await pumpBn(tester,
+          MembershipApplicationsView(repository: repo, searchEnabled: false));
       expect(find.text(bn.maLoadError), findsOneWidget);
       expect(find.textContaining('SERVER SECRET'), findsNothing);
     });
@@ -277,7 +342,8 @@ void main() {
       await pumpBn(
           tester,
           NoticesEventsPage(
-              noticesBuilder: (_) => const Text('NOTICES'), eventsBuilder: (_) => const Text('EVENTS')));
+              noticesBuilder: (_) => const Text('NOTICES'),
+              eventsBuilder: (_) => const Text('EVENTS')));
       expect(find.text('NOTICES'), findsOneWidget);
       await tester.tap(find.text(bn.noticesEventsTabEvents));
       await tester.pumpAndSettle();
@@ -312,9 +378,12 @@ void main() {
       when(() => repo.resolve(any(), any())).thenAnswer((_) async {});
     });
 
-    final numberField = find.descendant(of: find.byKey(const Key('phoneFix_3')), matching: find.byType(TextField));
+    final numberField = find.descendant(
+        of: find.byKey(const Key('phoneFix_3')),
+        matching: find.byType(TextField));
 
-    testWidgets('shows who, the Bangla field label and the raw value', (tester) async {
+    testWidgets('shows who, the Bangla field label and the raw value',
+        (tester) async {
       await pumpBn(tester, PhoneFixesPage(repository: repo));
       expect(find.text(bn.phoneFixesTitle), findsOneWidget);
       expect(find.textContaining('রহিম'), findsOneWidget);
@@ -322,10 +391,13 @@ void main() {
       expect(find.textContaining('১৭১২-৩৪'), findsOneWidget);
     });
 
-    testWidgets('save stays disabled until the number is valid, then PUTs it and drops the row', (tester) async {
+    testWidgets(
+        'save stays disabled until the number is valid, then PUTs it and drops the row',
+        (tester) async {
       await pumpBn(tester, PhoneFixesPage(repository: repo));
       FilledButton save() => tester.widget<FilledButton>(find.descendant(
-          of: find.byKey(const Key('phoneFixSave_3')), matching: find.byType(FilledButton)));
+          of: find.byKey(const Key('phoneFixSave_3')),
+          matching: find.byType(FilledButton)));
       expect(save().onPressed, isNull);
 
       await tester.enterText(numberField.last, '01712345678');
@@ -339,9 +411,14 @@ void main() {
       expect(find.text(bn.phoneFixesEmpty), findsOneWidget);
     });
 
-    testWidgets('PHONE_DUPLICATE shows the mapped Bangla line, not the server text', (tester) async {
+    testWidgets(
+        'PHONE_DUPLICATE shows the mapped Bangla line, not the server text',
+        (tester) async {
       when(() => repo.resolve(any(), any())).thenThrow(const ApiException(
-          type: ApiExceptionType.business, statusCode: 409, errorCode: 'PHONE_DUPLICATE', message: 'dup raw'));
+          type: ApiExceptionType.business,
+          statusCode: 409,
+          errorCode: 'PHONE_DUPLICATE',
+          message: 'dup raw'));
       await pumpBn(tester, PhoneFixesPage(repository: repo));
       await tester.enterText(numberField.last, '01712345678');
       await tester.pumpAndSettle();
@@ -349,7 +426,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(bn.apiErrorPhoneDuplicate), findsOneWidget);
       expect(find.textContaining('dup raw'), findsNothing);
-      expect(find.byKey(const Key('phoneFix_3')), findsOneWidget, reason: 'row stays for another try');
+      expect(find.byKey(const Key('phoneFix_3')), findsOneWidget,
+          reason: 'row stays for another try');
     });
 
     testWidgets('empty list shows the calm message', (tester) async {
@@ -361,7 +439,8 @@ void main() {
     testWidgets('load failure offers a retry', (tester) async {
       var calls = 0;
       when(() => repo.list()).thenAnswer((_) async {
-        if (++calls == 1) throw const ApiException(type: ApiExceptionType.network);
+        if (++calls == 1)
+          throw const ApiException(type: ApiExceptionType.network);
         return [fix];
       });
       await pumpBn(tester, PhoneFixesPage(repository: repo));
@@ -376,12 +455,20 @@ void main() {
     late _MockCache repo;
     setUp(() {
       repo = _MockCache();
-      when(() => repo.stats()).thenAnswer((_) async => const CacheStats(enabled: true, caches: [
-            CacheStat(name: 'config_lists', size: 3, maxSize: 100, ttlSeconds: 60, hitRatio: 0.5, invalidations: 2),
-          ]));
+      when(() => repo.stats())
+          .thenAnswer((_) async => const CacheStats(enabled: true, caches: [
+                CacheStat(
+                    name: 'config_lists',
+                    size: 3,
+                    maxSize: 100,
+                    ttlSeconds: 60,
+                    hitRatio: 0.5,
+                    invalidations: 2),
+              ]));
     });
 
-    testWidgets('read-only table with Bangla numbers and no flush control', (tester) async {
+    testWidgets('read-only table with Bangla numbers and no flush control',
+        (tester) async {
       await pumpBn(tester, CacheStatsPage(repository: repo));
       expect(find.text(bn.cacheStatsOn), findsOneWidget);
       expect(find.text('config_lists'), findsOneWidget);
@@ -394,13 +481,15 @@ void main() {
       expect(find.textContaining('Flush'), findsNothing);
     });
 
-    testWidgets('refresh loads again; a failure shows plain text', (tester) async {
+    testWidgets('refresh loads again; a failure shows plain text',
+        (tester) async {
       await pumpBn(tester, CacheStatsPage(repository: repo));
       await tester.tap(find.byKey(const Key('cacheRefresh')));
       await tester.pumpAndSettle();
       verify(() => repo.stats()).called(2);
 
-      when(() => repo.stats()).thenThrow(const ApiException(type: ApiExceptionType.server, message: 'RAW'));
+      when(() => repo.stats()).thenThrow(
+          const ApiException(type: ApiExceptionType.server, message: 'RAW'));
       await tester.tap(find.byKey(const Key('cacheRefresh')));
       await tester.pumpAndSettle();
       expect(find.text(bn.cacheStatsLoadError), findsOneWidget);

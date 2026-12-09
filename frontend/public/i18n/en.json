@@ -3085,12 +3085,14 @@
       "photoTypeError": "Please select an image file (JPG/PNG)",
       "photoSizeError": "Photo size must be less than 3 MB",
       "cards": {
-        "photo": "Photo",
-        "identity": "Identity",
-        "contact": "Contact"
+        "contact": "Contact",
+        "identitySubtitle": "Enter your details exactly as on your National ID (NID)",
+        "requiredNote": "* marks a required field",
+        "contactSubtitle": "Give a working number and email so you receive society notices and application updates"
       }
     },
     "addressInfo": {
+      "subtitle": "Your current and permanent address",
       "currentAddressTitle": "Current Address",
       "permanentAddressTitle": "Permanent Address",
       "sameAsCurrentLabel": "Same as current address",

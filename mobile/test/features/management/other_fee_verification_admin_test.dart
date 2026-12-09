@@ -25,12 +25,15 @@ class _MockCostShares extends Mock implements CostSharePaymentRepository {}
 _MockCostShares _costShares() {
   final m = _MockCostShares();
   when(() => m.list(status: any(named: 'status'))).thenAnswer((_) async => []);
-  when(() => m.pendingCounts()).thenAnswer(
-      (_) async => const PendingVerificationCounts(installment: 0, costShare: 0, otherFee: 0, total: 0));
+  when(() => m.pendingCounts()).thenAnswer((_) async =>
+      const PendingVerificationCounts(
+          installment: 0, costShare: 0, otherFee: 0, total: 0));
   return m;
 }
 
-Map<String, dynamic> _json(int id, String kind, {String status = 'pending', String amount = '500.00'}) => {
+Map<String, dynamic> _json(int id, String kind,
+        {String status = 'pending', String amount = '500.00'}) =>
+    {
       'id': id,
       'kind': kind,
       'member_id': 3,
@@ -46,7 +49,8 @@ Map<String, dynamic> _json(int id, String kind, {String status = 'pending', Stri
       'rejection_reason': null,
     };
 
-AdminOtherFeePayment _row(int id, OtherFeeKind kind, {String amount = '500.00'}) =>
+AdminOtherFeePayment _row(int id, OtherFeeKind kind,
+        {String amount = '500.00'}) =>
     AdminOtherFeePayment.fromJson(_json(id, kind.apiValue, amount: amount));
 
 void main() {
@@ -65,35 +69,50 @@ void main() {
     });
 
     test('list maps the array shape and passes the status', () async {
-      when(() => api.getUri('/admin/other-fee-payments', query: {'status': 'pending'}))
+      when(() => api.getUri('/admin/other-fee-payments',
+              query: {'status': 'pending'}))
           .thenAnswer((_) async => [_json(4, 'picnic'), _json(4, 'fee')]);
       final rows = await repo.list(status: 'pending');
-      expect(rows.map((r) => r.key), ['picnic:4', 'fee:4'], reason: 'ids overlap, kind disambiguates');
+      expect(rows.map((r) => r.key), ['picnic:4', 'fee:4'],
+          reason: 'ids overlap, kind disambiguates');
       expect(rows.first.amount, 500);
       expect(rows.first.feeLabel, 'পিকনিক');
     });
 
-    test('approve and reject hit /{kind}/{id}/...; reject sends the reason', () async {
+    test('approve and reject hit /{kind}/{id}/...; reject sends the reason',
+        () async {
       when(() => api.post(any(), any())).thenAnswer((_) async => {});
       await repo.approve(OtherFeeKind.picnic, 4);
       await repo.reject(OtherFeeKind.fee, 9, 'ভুল আইডি');
-      verify(() => api.post('/admin/other-fee-payments/picnic/4/approve', {})).called(1);
-      verify(() => api.post('/admin/other-fee-payments/fee/9/reject', {'reason': 'ভুল আইডি'})).called(1);
+      verify(() => api.post('/admin/other-fee-payments/picnic/4/approve', {}))
+          .called(1);
+      verify(() => api.post(
+              '/admin/other-fee-payments/fee/9/reject', {'reason': 'ভুল আইডি'}))
+          .called(1);
     });
 
     test('bulk items are other_fee with id_ref', () async {
-      when(() => api.post('/admin/payment-verifications/bulk-approve', any())).thenAnswer((_) async => {
-            'batch_id': 'b',
-            'approved_count': 1,
-            'approved_total': '500.00',
-            'approved': [
-              {'kind': 'other_fee', 'id': 4, 'id_ref': 'picnic:4', 'amount': '500.00'}
-            ],
-            'failed': [],
-          });
-      final r = await repo.bulkApprove([_row(4, OtherFeeKind.picnic)], expectedCount: 1, expectedTotal: '500.00');
-      final body = verify(() => api.post('/admin/payment-verifications/bulk-approve', captureAny())).captured.single
-          as Map;
+      when(() => api.post('/admin/payment-verifications/bulk-approve', any()))
+          .thenAnswer((_) async => {
+                'batch_id': 'b',
+                'approved_count': 1,
+                'approved_total': '500.00',
+                'approved': [
+                  {
+                    'kind': 'other_fee',
+                    'id': 4,
+                    'id_ref': 'picnic:4',
+                    'amount': '500.00'
+                  }
+                ],
+                'failed': [],
+              });
+      final r = await repo.bulkApprove([_row(4, OtherFeeKind.picnic)],
+          expectedCount: 1, expectedTotal: '500.00');
+      final body = verify(() => api.post(
+              '/admin/payment-verifications/bulk-approve', captureAny()))
+          .captured
+          .single as Map;
       expect(body['items'], [
         {'kind': 'other_fee', 'id': 4, 'id_ref': 'picnic:4'}
       ]);
@@ -107,11 +126,15 @@ void main() {
     late _MockRepo repo;
     setUp(() {
       repo = _MockRepo();
-      when(() => repo.list(status: any(named: 'status')))
-          .thenAnswer((_) async => [_row(4, OtherFeeKind.picnic), _row(4, OtherFeeKind.fee, amount: '100.50')]);
+      when(() => repo.list(status: any(named: 'status'))).thenAnswer(
+          (_) async => [
+                _row(4, OtherFeeKind.picnic),
+                _row(4, OtherFeeKind.fee, amount: '100.50')
+              ]);
     });
 
-    test('selection is keyed by kind so overlapping ids stay distinct', () async {
+    test('selection is keyed by kind so overlapping ids stay distinct',
+        () async {
       final c = OtherFeeVerificationCubit(repository: repo);
       await c.load();
       c.toggle('picnic:4');
@@ -133,22 +156,33 @@ void main() {
       expect(c.state.rows, isEmpty);
     });
 
-    test('bulk approve sends the stale guard and drops only approved rows', () async {
+    test('bulk approve sends the stale guard and drops only approved rows',
+        () async {
       when(() => repo.bulkApprove(any(),
-              expectedCount: any(named: 'expectedCount'), expectedTotal: any(named: 'expectedTotal')))
+              expectedCount: any(named: 'expectedCount'),
+              expectedTotal: any(named: 'expectedTotal')))
           .thenAnswer((_) async => const BulkApproveResult(
                 batchId: 'b',
                 approvedCount: 1,
                 approvedTotal: '500.00',
-                approved: [BulkApprovedItem(kind: 'other_fee', id: 4, idRef: 'picnic:4')],
-                failed: [BulkFailedItem(kind: 'other_fee', id: 4, code: 'NO_LONGER_DUE', idRef: 'fee:4')],
+                approved: [
+                  BulkApprovedItem(kind: 'other_fee', id: 4, idRef: 'picnic:4')
+                ],
+                failed: [
+                  BulkFailedItem(
+                      kind: 'other_fee',
+                      id: 4,
+                      code: 'NO_LONGER_DUE',
+                      idRef: 'fee:4')
+                ],
               ));
       final c = OtherFeeVerificationCubit(repository: repo);
       await c.load();
       c.toggle('picnic:4');
       c.toggle('fee:4');
       await c.bulkApprove();
-      verify(() => repo.bulkApprove(any(), expectedCount: 2, expectedTotal: '600.50')).called(1);
+      verify(() => repo.bulkApprove(any(),
+          expectedCount: 2, expectedTotal: '600.50')).called(1);
       expect(c.state.rows.map((r) => r.key), ['fee:4']);
       expect(c.state.selected, {'fee:4'}, reason: 'failed rows stay selected');
     });
@@ -160,8 +194,10 @@ void main() {
     setUp(() {
       installments = _MockInstallments();
       other = _MockRepo();
-      when(() => installments.listForAdmin(status: any(named: 'status'))).thenAnswer((_) async => []);
-      when(() => other.list(status: any(named: 'status'))).thenAnswer((_) async => [_row(4, OtherFeeKind.picnic)]);
+      when(() => installments.listForAdmin(status: any(named: 'status')))
+          .thenAnswer((_) async => []);
+      when(() => other.list(status: any(named: 'status')))
+          .thenAnswer((_) async => [_row(4, OtherFeeKind.picnic)]);
       when(() => other.approve(any(), any())).thenAnswer((_) async {});
     });
 
@@ -169,16 +205,23 @@ void main() {
       await pumpBn(
           tester,
           PaymentVerificationsPage(
-              repository: installments, otherFeesEnabled: false, otherFeeRepository: other, costShareRepository: _costShares()));
+              repository: installments,
+              otherFeesEnabled: false,
+              otherFeeRepository: other,
+              costShareRepository: _costShares()));
       expect(find.byKey(const Key('pvTab_other_fee')), findsNothing);
       verifyNever(() => other.list(status: any(named: 'status')));
     });
 
-    testWidgets('flag on: tab lists other fees and approves one', (tester) async {
+    testWidgets('flag on: tab lists other fees and approves one',
+        (tester) async {
       await pumpBn(
           tester,
           PaymentVerificationsPage(
-              repository: installments, otherFeesEnabled: true, otherFeeRepository: other, costShareRepository: _costShares()));
+              repository: installments,
+              otherFeesEnabled: true,
+              otherFeeRepository: other,
+              costShareRepository: _costShares()));
       expect(find.byKey(const Key('pvTab_other_fee')), findsOneWidget);
       await tester.tap(find.byKey(const Key('pvTab_other_fee')));
       await tester.pumpAndSettle();

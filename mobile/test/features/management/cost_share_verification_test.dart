@@ -49,8 +49,8 @@ void main() {
     });
 
     test('list maps rows and passes the status filter', () async {
-      when(() => api.getUri('/admin/cost-share-payments', query: {'status': 'pending'}))
-          .thenAnswer((_) async => [_json(4)]);
+      when(() => api.getUri('/admin/cost-share-payments',
+          query: {'status': 'pending'})).thenAnswer((_) async => [_json(4)]);
       final rows = await repo.list(status: 'pending');
       expect(rows.single.id, 4);
       expect(rows.single.amount, 300.5);
@@ -59,18 +59,25 @@ void main() {
       expect(rows.single.isPending, isTrue);
     });
 
-    test('approve and reject post to /{id}/approve|reject; reject sends the reason', () async {
-      when(() => api.post(any(), any())).thenAnswer((_) async => _json(4, status: 'approved'));
+    test(
+        'approve and reject post to /{id}/approve|reject; reject sends the reason',
+        () async {
+      when(() => api.post(any(), any()))
+          .thenAnswer((_) async => _json(4, status: 'approved'));
       final approved = await repo.approve(4);
       await repo.reject(9, 'ভুল আইডি');
       expect(approved.status, 'approved');
-      verify(() => api.post('/admin/cost-share-payments/4/approve', {})).called(1);
-      verify(() => api.post('/admin/cost-share-payments/9/reject', {'reason': 'ভুল আইডি'})).called(1);
+      verify(() => api.post('/admin/cost-share-payments/4/approve', {}))
+          .called(1);
+      verify(() => api.post(
+              '/admin/cost-share-payments/9/reject', {'reason': 'ভুল আইডি'}))
+          .called(1);
     });
 
     test('pendingCounts maps cost_share and defaults other_fee to 0', () async {
       when(() => api.getUri('/admin/payment-verifications/pending-count'))
-          .thenAnswer((_) async => {'installment': 2, 'cost_share': 3, 'total': 5});
+          .thenAnswer(
+              (_) async => {'installment': 2, 'cost_share': 3, 'total': 5});
       final c = await repo.pendingCounts();
       expect([c.installment, c.costShare, c.otherFee, c.total], [2, 3, 0, 5]);
     });
@@ -81,12 +88,17 @@ void main() {
     setUp(() {
       repo = _MockRepo();
       when(() => repo.list(status: any(named: 'status')))
-          .thenAnswer((_) async => [AdminCostSharePayment.fromJson(_json(4)), AdminCostSharePayment.fromJson(_json(5))]);
+          .thenAnswer((_) async => [
+                AdminCostSharePayment.fromJson(_json(4)),
+                AdminCostSharePayment.fromJson(_json(5))
+              ]);
     });
 
     test('approve removes the row; reject sends the reason', () async {
-      when(() => repo.approve(any())).thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(4)));
-      when(() => repo.reject(any(), any())).thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(5)));
+      when(() => repo.approve(any()))
+          .thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(4)));
+      when(() => repo.reject(any(), any()))
+          .thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(5)));
       final c = CostShareVerificationCubit(repository: repo);
       await c.load();
       await c.approve(c.state.rows.first);
@@ -119,22 +131,29 @@ void main() {
     setUp(() {
       installments = _MockInstallments();
       shares = _MockRepo();
-      when(() => installments.listForAdmin(status: any(named: 'status'))).thenAnswer((_) async => []);
+      when(() => installments.listForAdmin(status: any(named: 'status')))
+          .thenAnswer((_) async => []);
       when(() => shares.list(status: any(named: 'status')))
           .thenAnswer((_) async => [AdminCostSharePayment.fromJson(_json(4))]);
-      when(() => shares.pendingCounts()).thenAnswer(
-          (_) async => const PendingVerificationCounts(installment: 0, costShare: 1, otherFee: 0, total: 1));
-      when(() => shares.approve(any())).thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(4)));
+      when(() => shares.pendingCounts()).thenAnswer((_) async =>
+          const PendingVerificationCounts(
+              installment: 0, costShare: 1, otherFee: 0, total: 1));
+      when(() => shares.approve(any()))
+          .thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(4)));
     });
 
-    testWidgets('cost-share tab lists shares, shows the count and approves one', (tester) async {
+    testWidgets('cost-share tab lists shares, shows the count and approves one',
+        (tester) async {
       await pumpBn(
           tester,
           PaymentVerificationsPage(
-              repository: installments, otherFeesEnabled: false, costShareRepository: shares));
+              repository: installments,
+              otherFeesEnabled: false,
+              costShareRepository: shares));
       expect(find.byKey(const Key('pvTab_cost_share')), findsOneWidget);
       expect(find.byKey(const Key('pvTab_other_fee')), findsNothing);
-      expect(find.textContaining('১'), findsWidgets, reason: 'pending count on the chip');
+      expect(find.textContaining('১'), findsWidgets,
+          reason: 'pending count on the chip');
       await tester.tap(find.byKey(const Key('pvTab_cost_share')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('costShareCard_4')), findsOneWidget);

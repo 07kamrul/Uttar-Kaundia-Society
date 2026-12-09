@@ -23,10 +23,20 @@ const _picnic = OtherFeeType(
   headFee: 500,
   additionalHeadFee: 300,
 );
-const _maintenance = OtherFeeType(key: 'maintenance', label: 'রক্ষণাবেক্ষণ', calculation: 'fixed', amount: 200);
-const _donation = OtherFeeType(key: 'donation', label: 'দান', calculation: 'variable');
-const _admission =
-    OtherFeeType(key: 'admission', label: 'ভর্তি', calculation: 'fixed', amount: 1000, payOnce: true, alreadyPaid: true);
+const _maintenance = OtherFeeType(
+    key: 'maintenance',
+    label: 'রক্ষণাবেক্ষণ',
+    calculation: 'fixed',
+    amount: 200);
+const _donation =
+    OtherFeeType(key: 'donation', label: 'দান', calculation: 'variable');
+const _admission = OtherFeeType(
+    key: 'admission',
+    label: 'ভর্তি',
+    calculation: 'fixed',
+    amount: 1000,
+    payOnce: true,
+    alreadyPaid: true);
 
 const _emptyPage = OtherFeeHistoryPage(
   items: [],
@@ -52,7 +62,10 @@ const _payment = OtherFeePayment(
   proofUrl: null,
 );
 
-const _server = ApiException(type: ApiExceptionType.server, statusCode: 500, message: 'Traceback secret');
+const _server = ApiException(
+    type: ApiExceptionType.server,
+    statusCode: 500,
+    message: 'Traceback secret');
 
 void main() {
   final bn = AppLocalizationsBn();
@@ -60,7 +73,8 @@ void main() {
   setUpAll(() {
     registerFallbackValue(<String, dynamic>{});
     registerFallbackValue(const OtherFeeHistoryFilter());
-    registerFallbackValue(const OtherFeeCreateInput(feeType: 'x', paymentDate: '2026-01-01', paymentMethod: 'Cash'));
+    registerFallbackValue(const OtherFeeCreateInput(
+        feeType: 'x', paymentDate: '2026-01-01', paymentMethod: 'Cash'));
   });
 
   group('OtherFeesRepository', () {
@@ -73,19 +87,21 @@ void main() {
     });
 
     test('getFeeTypes sends the payment date and maps the catalog', () async {
-      when(() => api.getUri('/member/other-fees/types', query: any(named: 'query'))).thenAnswer((_) async => [
-            {
-              'key': 'picnic',
-              'label': 'পিকনিক',
-              'calculation': 'picnic',
-              'amount': null,
-              'unit': null,
-              'pay_once': false,
-              'already_paid': null,
-              'head_fee': '500.00',
-              'additional_head_fee': 300,
-            },
-          ]);
+      when(() => api
+              .getUri('/member/other-fees/types', query: any(named: 'query')))
+          .thenAnswer((_) async => [
+                {
+                  'key': 'picnic',
+                  'label': 'পিকনিক',
+                  'calculation': 'picnic',
+                  'amount': null,
+                  'unit': null,
+                  'pay_once': false,
+                  'already_paid': null,
+                  'head_fee': '500.00',
+                  'additional_head_fee': 300,
+                },
+              ]);
 
       final types = await repo.getFeeTypes(paymentDate: '2026-10-16');
 
@@ -93,11 +109,14 @@ void main() {
       expect(types.single.isPicnic, isTrue);
       expect(types.single.headFee, 500);
       expect(types.single.additionalHeadFee, 300);
-      verify(() => api.getUri('/member/other-fees/types', query: {'payment_date': '2026-10-16'})).called(1);
+      verify(() => api.getUri('/member/other-fees/types',
+          query: {'payment_date': '2026-10-16'})).called(1);
     });
 
     test('getPayments maps the page, summary and filters', () async {
-      when(() => api.getUri('/member/other-fees/payments', query: any(named: 'query'))).thenAnswer((_) async => {
+      when(() =>
+          api.getUri('/member/other-fees/payments',
+              query: any(named: 'query'))).thenAnswer((_) async => {
             'items': [
               {
                 'id': 4,
@@ -139,16 +158,18 @@ void main() {
           })).called(1);
     });
 
-    test('createPayment posts the picnic people and drops blank optionals', () async {
-      when(() => api.post('/member/other-fees/payments', any())).thenAnswer((_) async => {
-            'id': 9,
-            'source': 'picnic',
-            'fee_type': 'picnic',
-            'amount': 800,
-            'payment_date': '2026-10-16',
-            'created_at': '2026-10-16T09:00:00',
-            'status': 'pending',
-          });
+    test('createPayment posts the picnic people and drops blank optionals',
+        () async {
+      when(() => api.post('/member/other-fees/payments', any()))
+          .thenAnswer((_) async => {
+                'id': 9,
+                'source': 'picnic',
+                'fee_type': 'picnic',
+                'amount': 800,
+                'payment_date': '2026-10-16',
+                'created_at': '2026-10-16T09:00:00',
+                'status': 'pending',
+              });
 
       final saved = await repo.createPayment(const OtherFeeCreateInput(
         feeType: 'picnic',
@@ -156,12 +177,17 @@ void main() {
         paymentMethod: 'Cash',
         receiptNo: '  ',
         additionalHeads: 1,
-        additionalPeople: [FeeHeadLabel(name: 'Rina', relation: FeeHeadRelation.spouse)],
+        additionalPeople: [
+          FeeHeadLabel(name: 'Rina', relation: FeeHeadRelation.spouse)
+        ],
       ));
 
       expect(saved.id, 9);
       expect(saved.status, 'pending');
-      final body = verify(() => api.post('/member/other-fees/payments', captureAny())).captured.single as Map;
+      final body =
+          verify(() => api.post('/member/other-fees/payments', captureAny()))
+              .captured
+              .single as Map;
       expect(body['fee_type'], 'picnic');
       expect(body['receipt_no'], isNull);
       expect(body['amount'], isNull);
@@ -192,46 +218,55 @@ void main() {
     setUp(() {
       repo = _MockRepo();
       when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
-          .thenAnswer((_) async => [_maintenance, _picnic, _donation, _admission]);
-      when(() => repo.getPayments(any(), page: any(named: 'page'), pageSize: any(named: 'pageSize')))
+          .thenAnswer(
+              (_) async => [_maintenance, _picnic, _donation, _admission]);
+      when(() => repo.getPayments(any(),
+              page: any(named: 'page'), pageSize: any(named: 'pageSize')))
           .thenAnswer((_) async => _emptyPage);
     });
 
     test('preselects the initial type when it is offered', () async {
-      final c = OtherFeesCubit(repo, initialType: 'picnic', today: '2026-10-16');
+      final c =
+          OtherFeesCubit(repo, initialType: 'picnic', today: '2026-10-16');
       await c.start();
       expect(c.state.selectedKey, 'picnic');
       expect(c.state.paymentDate, '2026-10-16');
       await c.close();
     });
 
-    test('falls back to the first type when the initial type is unknown', () async {
+    test('falls back to the first type when the initial type is unknown',
+        () async {
       final c = OtherFeesCubit(repo, initialType: 'nope', today: '2026-10-16');
       await c.start();
       expect(c.state.selectedKey, 'maintenance');
       await c.close();
     });
 
-    test('classifies a 404 catalog failure as not configured and 403 as access', () async {
+    test('classifies a 404 catalog failure as not configured and 403 as access',
+        () async {
       when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
-          .thenThrow(const ApiException(type: ApiExceptionType.business, statusCode: 404));
+          .thenThrow(const ApiException(
+              type: ApiExceptionType.business, statusCode: 404));
       final c = OtherFeesCubit(repo, today: '2026-10-16');
       await c.start();
       expect(c.state.typesError, OtherFeesTypesError.notConfigured);
 
       when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
-          .thenThrow(const ApiException(type: ApiExceptionType.business, statusCode: 403));
+          .thenThrow(const ApiException(
+              type: ApiExceptionType.business, statusCode: 403));
       await c.loadFeeTypes();
       expect(c.state.typesError, OtherFeesTypesError.access);
 
-      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate'))).thenThrow(_server);
+      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
+          .thenThrow(_server);
       await c.loadFeeTypes();
       expect(c.state.typesError, OtherFeesTypesError.generic);
       await c.close();
     });
 
     test('heads are clamped and picnic names gate submit', () async {
-      final c = OtherFeesCubit(repo, initialType: 'picnic', today: '2026-10-16');
+      final c =
+          OtherFeesCubit(repo, initialType: 'picnic', today: '2026-10-16');
       await c.start();
       c.setHeads(-3);
       expect(c.state.additionalHeads, 0);
@@ -245,8 +280,11 @@ void main() {
       await c.close();
     });
 
-    test('variable types need a positive amount; pay-once paid types are blocked', () async {
-      final c = OtherFeesCubit(repo, initialType: 'donation', today: '2026-10-16');
+    test(
+        'variable types need a positive amount; pay-once paid types are blocked',
+        () async {
+      final c =
+          OtherFeesCubit(repo, initialType: 'donation', today: '2026-10-16');
       await c.start();
       expect(c.state.canSubmit, isFalse);
       c.setAmount('abc');
@@ -260,9 +298,12 @@ void main() {
       await c.close();
     });
 
-    test('submit sends the variable amount, resets the form and reloads history', () async {
+    test(
+        'submit sends the variable amount, resets the form and reloads history',
+        () async {
       when(() => repo.createPayment(any())).thenAnswer((_) async => _payment);
-      final c = OtherFeesCubit(repo, initialType: 'donation', today: '2026-10-16');
+      final c =
+          OtherFeesCubit(repo, initialType: 'donation', today: '2026-10-16');
       await c.start();
       c.setAmount('150');
       c.setReceiptNo(' R-9 ');
@@ -270,7 +311,9 @@ void main() {
       final ok = await c.submit();
 
       expect(ok, isTrue);
-      final input = verify(() => repo.createPayment(captureAny())).captured.single as OtherFeeCreateInput;
+      final input = verify(() => repo.createPayment(captureAny()))
+          .captured
+          .single as OtherFeeCreateInput;
       expect(input.amount, 150);
       expect(input.receiptNo, 'R-9');
       expect(input.additionalHeads, isNull);
@@ -278,13 +321,15 @@ void main() {
       expect(c.state.lastSavedTotal, 800);
       expect(c.state.amountText, '');
       expect(c.state.receiptNo, '');
-      verify(() => repo.getPayments(any(), page: 1, pageSize: any(named: 'pageSize'))).called(2);
+      verify(() => repo.getPayments(any(),
+          page: 1, pageSize: any(named: 'pageSize'))).called(2);
       await c.close();
     });
 
     test('a failed submit keeps the error and the form', () async {
       when(() => repo.createPayment(any())).thenThrow(_server);
-      final c = OtherFeesCubit(repo, initialType: 'maintenance', today: '2026-10-16');
+      final c =
+          OtherFeesCubit(repo, initialType: 'maintenance', today: '2026-10-16');
       await c.start();
       c.setReceiptNo('R-1');
       expect(await c.submit(), isFalse);
@@ -299,11 +344,14 @@ void main() {
       await c.start();
       c.setFilter(c.state.filter.copyWith(feeType: () => 'picnic'));
       await c.applyFilters();
-      verify(() => repo.getPayments(const OtherFeeHistoryFilter(feeType: 'picnic'),
-          page: 1, pageSize: any(named: 'pageSize'))).called(1);
+      verify(() => repo.getPayments(
+          const OtherFeeHistoryFilter(feeType: 'picnic'),
+          page: 1,
+          pageSize: any(named: 'pageSize'))).called(1);
 
-      when(() => repo.getPayments(any(), page: any(named: 'page'), pageSize: any(named: 'pageSize')))
-          .thenThrow(_server);
+      when(() => repo.getPayments(any(),
+          page: any(named: 'page'),
+          pageSize: any(named: 'pageSize'))).thenThrow(_server);
       await c.resetFilters();
       expect(c.state.filter, const OtherFeeHistoryFilter());
       expect(c.state.historyError, isTrue);
@@ -318,26 +366,33 @@ void main() {
       repo = _MockRepo();
       when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
           .thenAnswer((_) async => [_maintenance, _picnic]);
-      when(() => repo.getPayments(any(), page: any(named: 'page'), pageSize: any(named: 'pageSize')))
+      when(() => repo.getPayments(any(),
+              page: any(named: 'page'), pageSize: any(named: 'pageSize')))
           .thenAnswer((_) async => const OtherFeeHistoryPage(
                 items: [_payment],
                 total: 1,
                 page: 1,
                 pageSize: 10,
-                summary: OtherFeeHistorySummary(totalPaid: 800, byType: {'picnic': 800}),
+                summary: OtherFeeHistorySummary(
+                    totalPaid: 800, byType: {'picnic': 800}),
               ));
     });
 
-    testWidgets('opens on the initial picnic type with the head stepper and history', (tester) async {
-      await pumpBn(tester, OtherFeesPage(initialType: 'picnic', repository: repo));
+    testWidgets(
+        'opens on the initial picnic type with the head stepper and history',
+        (tester) async {
+      await pumpBn(
+          tester, OtherFeesPage(initialType: 'picnic', repository: repo));
 
       expect(find.text(bn.memberPicnicMemberHead), findsOneWidget);
       expect(find.text(bn.memberPicnicAdditionalHeadsLabel), findsWidgets);
       expect(find.byKey(const Key('otherFeesHistory_4')), findsOneWidget);
     });
 
-    testWidgets('switching to a fixed type hides the head stepper', (tester) async {
-      await pumpBn(tester, OtherFeesPage(initialType: 'picnic', repository: repo));
+    testWidgets('switching to a fixed type hides the head stepper',
+        (tester) async {
+      await pumpBn(
+          tester, OtherFeesPage(initialType: 'picnic', repository: repo));
 
       await tester.tap(find.byKey(const Key('otherFeesType_maintenance')));
       await tester.pumpAndSettle();
@@ -346,23 +401,29 @@ void main() {
       expect(find.byKey(const Key('otherFeesHeadsCard')), findsNothing);
     });
 
-    testWidgets('a catalog failure shows the retry banner, never server text', (tester) async {
-      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate'))).thenThrow(_server);
+    testWidgets('a catalog failure shows the retry banner, never server text',
+        (tester) async {
+      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
+          .thenThrow(_server);
       await pumpBn(tester, OtherFeesPage(repository: repo));
 
       expect(find.text(bn.memberPicnicFeeLoadFailed), findsOneWidget);
       expect(find.textContaining('secret'), findsNothing);
     });
 
-    testWidgets('submitting a fixed fee shows the success toast', (tester) async {
+    testWidgets('submitting a fixed fee shows the success toast',
+        (tester) async {
       when(() => repo.createPayment(any())).thenAnswer((_) async => _payment);
-      await pumpBn(tester, OtherFeesPage(initialType: 'maintenance', repository: repo));
+      await pumpBn(
+          tester, OtherFeesPage(initialType: 'maintenance', repository: repo));
 
       await tester.ensureVisible(find.byKey(const Key('otherFeesSubmit')));
       await tester.tap(find.byKey(const Key('otherFeesSubmit')));
       await tester.pumpAndSettle();
 
-      final input = verify(() => repo.createPayment(captureAny())).captured.single as OtherFeeCreateInput;
+      final input = verify(() => repo.createPayment(captureAny()))
+          .captured
+          .single as OtherFeeCreateInput;
       expect(input.feeType, 'maintenance');
       expect(input.amount, isNull);
       expect(find.byKey(const Key('otherFeesSuccess')), findsOneWidget);

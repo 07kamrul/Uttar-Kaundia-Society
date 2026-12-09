@@ -1,0 +1,557 @@
+// "Civic Heritage" design layer for the registration wizard
+// (stitch/registration/.../uttar_kaundia_society_design_system.md).
+// Tokens are scoped to the wizard root so the rest of the app is untouched.
+// registration-simplified.scss loads this partial AFTER its base rules
+// (meta.load-css), so these rules override them by source order. Keep every rule
+// nested under `.rw`; don't reorder the load-css calls there.
+
+$ch-rail-width: 280px;
+$ch-main-max: 1152px;
+$ch-two-col: 1024px;
+
+@mixin ch-light {
+  --color-background: #faf9f6;
+  --color-on-background: #1a1c1a;
+  --color-surface: #ffffff;
+  --color-on-surface: #1a1c1a;
+  --color-on-surface-variant: #424843;
+  --color-outline: #c2c8c1;
+  --color-primary: #082716;
+  --color-primary-hover: #1f3d2a;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #e5ede1;
+  --color-on-primary-container: #183624;
+  --color-gold-container: #ffeeda;
+  --color-on-gold-container: #432c00;
+  --ch-surface-low: #f4f4f0;
+  --ch-surface-high: #eeeeea;
+  --ch-success-container: #e5ede1;
+  --ch-on-success-container: #183624;
+}
+
+@mixin ch-dark {
+  --color-background: #121412;
+  --color-on-background: #e3e3df;
+  --color-surface: #0d0f0d;
+  --color-on-surface: #e3e3df;
+  --color-on-surface-variant: #c2c8c1;
+  --color-outline: #424843;
+  --color-primary: #accfb4;
+  --color-primary-hover: #d6fade;
+  --color-on-primary: #183624;
+  --color-primary-container: #1f3d2a;
+  --color-on-primary-container: #d6fade;
+  --color-gold-container: #8e6200;
+  --color-on-gold-container: #ffe9cc;
+  --ch-surface-low: #1a1c1a;
+  --ch-surface-high: #292a28;
+  --ch-success-container: #1f3d2a;
+  --ch-on-success-container: #d6fade;
+}
+
+.rw-page,
+.rw {
+  @include ch-light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    .rw-page,
+    .rw {
+      @include ch-dark;
+    }
+  }
+}
+
+:root[data-theme='dark'] {
+  .rw-page,
+  .rw {
+    @include ch-dark;
+  }
+}
+
+.rw {
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  max-width: $ch-main-max;
+
+  // ---------- Layout: 280px rail + fluid canvas ----------
+  @media (min-width: $ch-two-col) {
+    grid-template-columns: $ch-rail-width minmax(0, 1fr);
+  }
+
+  // No third help column: the help card sits under the form, as in the mockup.
+  @media (min-width: 1280px) {
+    grid-template-columns: $ch-rail-width minmax(0, 1fr);
+  }
+
+  .rw-help {
+    @media (min-width: $ch-two-col) {
+      grid-column: 2;
+      grid-row: auto;
+      position: static;
+    }
+  }
+
+  // The rail already shows step, progress and draft state on desktop.
+  .rw-progress {
+    @media (min-width: $ch-two-col) {
+      display: none;
+    }
+  }
+
+  .rw-main {
+    max-width: none;
+    margin: 0;
+  }
+
+  // ---------- Progress rail ----------
+  .rw-rail {
+    display: none;
+
+    @media (min-width: $ch-two-col) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+  }
+
+  .rw-stepper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: none;
+  }
+
+  .rw-rail-head {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rw-rail-count {
+    font: var(--text-label-sm);
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rw-rail-title {
+    margin: 0;
+    font: var(--text-headline-sm);
+    color: var(--color-on-surface);
+  }
+
+  .rw-rail-bar {
+    display: block;
+    background: var(--ch-surface-high);
+  }
+
+  .rw-step-btn {
+    align-items: flex-start;
+    border-radius: var(--radius-control);
+
+    &:hover {
+      background: var(--ch-surface-low);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .rw-step-dot {
+    width: 28px;
+    height: 28px;
+    border-width: 1px;
+    border-color: var(--color-outline);
+    background: var(--color-surface);
+    color: var(--color-on-surface-variant);
+  }
+
+  .rw-step-desc {
+    font-weight: 400;
+    opacity: 1;
+    color: var(--color-on-surface-variant);
+  }
+
+  .rw-step[data-state='done'] .rw-step-dot {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .rw-step[data-state='current'] .rw-step-btn {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+
+    .rw-step-desc {
+      color: var(--color-on-primary);
+      opacity: 0.9;
+    }
+
+    .rw-step-dot {
+      border-color: var(--color-surface);
+      background: var(--color-surface);
+      color: var(--color-primary);
+    }
+  }
+
+  .rw-rail-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    margin: 0;
+    padding: var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--ch-surface-low);
+    color: var(--color-on-surface-variant);
+    font: 400 0.8125rem/1.25rem var(--font-body);
+
+    app-icon {
+      flex: none;
+      margin-top: 2px;
+      color: var(--color-primary);
+    }
+  }
+
+  // ---------- Masthead (official society header) ----------
+  .rw-masthead {
+    padding: var(--space-lg);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+
+  .rw-logo {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--color-outline);
+    background: var(--color-gold-container);
+  }
+
+  .rw-bismillah {
+    // Theme-aware gold: passes AA on both the light and the dark surface.
+    color: var(--color-gold-strong);
+    font-weight: 400;
+  }
+
+  .rw-org {
+    font: var(--text-headline-md);
+  }
+
+  .rw-badge {
+    width: 100%;
+    margin-top: var(--space-sm) !important;
+    padding: var(--space-md) 0 0;
+    border-top: 1px solid var(--color-outline);
+    border-radius: 0;
+    background: none;
+    color: var(--color-on-surface);
+    font: var(--text-headline-sm);
+  }
+
+  .rw-chip {
+    background: var(--ch-success-container);
+    color: var(--ch-on-success-container);
+    padding: var(--space-xs) var(--space-md);
+  }
+
+  .rw-bar {
+    background: var(--ch-surface-high);
+  }
+
+  // ---------- Cards: white surface, hairline border, 12px radius ----------
+  .rw-card,
+  .rw-content > app-address-info > section,
+  .rw-content > app-payment-info > section,
+  .rw-content > app-urgent-contact > .card,
+  .rw-content > app-nominee-list > .card,
+  .rw-content > app-signature-pad > .signature-box,
+  .review-card {
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: none;
+  }
+
+  // Card heading: title with a hairline divider underneath.
+  .rw-card-title,
+  .rw-content .card .section-title,
+  .rw-content > app-address-info > section > .section-title,
+  .rw-content > app-payment-info > section > .section-title {
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-outline);
+    font: var(--text-headline-md);
+  }
+
+  // ---------- Form controls: 8px radius, hairline border, 2px primary focus ----------
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  select,
+  textarea {
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    transition:
+      border-color var(--motion-state),
+      box-shadow var(--motion-state);
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
+    }
+  }
+
+  input[inputmode='numeric'],
+  input[inputmode='tel'] {
+    font-family: 'Spline Sans Mono', var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-primary);
+  }
+
+  // ---------- Buttons ----------
+  .btn {
+    border-radius: var(--radius-control);
+    transition:
+      background-color var(--motion-state),
+      border-color var(--motion-state);
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-color: var(--color-primary);
+
+    &:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+  }
+
+  .btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    border: 1px solid var(--color-outline);
+
+    &:hover:not(:disabled) {
+      background: var(--ch-surface-low);
+    }
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  // ---------- Card header: title + subtitle (+ note) over a hairline ----------
+  .ch-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-outline);
+
+    .rw-card-title {
+      padding: 0;
+      border: 0;
+    }
+  }
+
+  .ch-card-sub {
+    margin: 0;
+    font: 400 0.8125rem/1.25rem var(--font-body);
+    color: var(--color-on-surface-variant);
+  }
+
+  .ch-card-note {
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+  }
+
+  // ---------- Step 1: photo zone beside the core identity fields ----------
+  .member-zone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+
+    @media (min-width: 768px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+
+  .member-photo-zone {
+    padding: var(--space-md);
+    border: 1px dashed var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--ch-surface-low);
+
+    .member-photo-box {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-sm);
+    }
+
+    .member-photo-pick {
+      width: 100%;
+    }
+  }
+
+  .member-zone-fields,
+  .member-secondary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field {
+      margin: 0;
+    }
+
+    .member-span-2 {
+      @media (min-width: 640px) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .member-secondary {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-outline);
+  }
+
+  .member-foreign {
+    align-self: end;
+  }
+
+  // The header owns the hairline, so its title must not draw its own underline
+  // (the more specific `.rw-content .card .section-title` rule above would).
+  .ch-card-head .section-title,
+  .rw-content .card .ch-card-head .section-title,
+  .rw-content .ch-card-head .section-title,
+  .rw-content .ch-card-head .rw-card-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--touch-target-dense);
+    margin: 0;
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-full);
+    background: var(--ch-surface-low);
+    font: var(--text-label-sm);
+    cursor: pointer;
+  }
+
+  .ch-subhead {
+    grid-column: 1 / -1;
+    margin: 0;
+    font: var(--text-headline-sm);
+    color: var(--color-on-surface);
+  }
+
+  .ch-same-row {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+
+    label {
+      margin: 0;
+      font: var(--text-body-md);
+    }
+  }
+
+  // ---------- Step 1: address (present, then permanent; six fields as 3 + 3) ----------
+  .address-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .address-stack .address-col > div:not(.field),
+  .address-stack .address-perm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      margin: 0;
+    }
+  }
+
+  .address-stack .address-col > .ch-subhead {
+    margin-bottom: var(--space-md);
+  }
+
+  .address-stack .address-perm {
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-outline);
+  }
+
+  // "Same as current" collapses the duplicate permanent address. This is display-only:
+  // the controls stay in the form and hold the copied values, so validation is
+  // unaffected. A field that exists ONLY for the permanent address would be hidden
+  // here too, so give it a different wrapper class instead of `.field`.
+  .address-same {
+    .field {
+      display: none;
+    }
+  }
+
+  // ---------- Photo upload zone ----------
+  .member-card--photo .member-photo-frame {
+    width: 112px;
+    height: 112px;
+    border: 1px solid var(--color-outline);
+    background: var(--color-surface);
+    color: var(--color-on-surface-variant);
+    font: var(--text-label-sm);
+    cursor: pointer;
+  }
+
+  // ---------- Action bar ----------
+  .rw-actions {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-outline);
+  }
+}
+
+// Phones and tablets keep the compact top progress; the rail is desktop-only.
+@media (max-width: 1023.98px) {
+  .rw .rw-progress {
+    padding: var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+}

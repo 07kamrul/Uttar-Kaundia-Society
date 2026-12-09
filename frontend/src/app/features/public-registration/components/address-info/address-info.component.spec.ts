@@ -44,7 +44,10 @@ describe('AddressInfoComponent', () => {
   function create(ui: Partial<RegistrationUiFlags> = {}): ComponentFixture<AddressInfoComponent> {
     form = buildRegistrationForm(new FormBuilder());
     TestBed.configureTestingModule({
-      providers: [provideTranslateService(), { provide: AddressLocationService, useValue: locationStub }],
+      providers: [
+        provideTranslateService(),
+        { provide: AddressLocationService, useValue: locationStub },
+      ],
     });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('bn', bn);
@@ -57,7 +60,8 @@ describe('AddressInfoComponent', () => {
     return fixture;
   }
 
-  const q = (f: ComponentFixture<AddressInfoComponent>, sel: string) => f.nativeElement.querySelector(sel) as HTMLElement | null;
+  const q = (f: ComponentFixture<AddressInfoComponent>, sel: string) =>
+    f.nativeElement.querySelector(sel) as HTMLElement | null;
 
   describe('all flags off', () => {
     it('keeps plain selects, an unchecked "same as current" and no abroad toggle', () => {
@@ -67,6 +71,27 @@ describe('AddressInfoComponent', () => {
       expect((q(f, '#sameAsCurrentAddress') as HTMLInputElement).checked).toBe(false);
       expect(q(f, '[data-testid="abroad-toggle"]')).toBeNull();
       expect(form.get('currentAddress.division')!.value).toBe('');
+    });
+
+    it('collapses the permanent address only while "same as current" is ticked', () => {
+      const f = create();
+      const same = q(f, '#sameAsCurrentAddress') as HTMLInputElement;
+      const permanent = q(f, '.address-perm')!;
+      expect(permanent.classList.contains('address-same')).toBe(false);
+      same.click();
+      f.detectChanges();
+      expect(permanent.classList.contains('address-same')).toBe(true);
+      same.click();
+      f.detectChanges();
+      expect(permanent.classList.contains('address-same')).toBe(false);
+    });
+
+    it('keeps the permanent controls in the form while collapsed', () => {
+      const f = create();
+      (q(f, '#sameAsCurrentAddress') as HTMLInputElement).click();
+      f.detectChanges();
+      expect(q(f, '#permanentAddress_division')).not.toBeNull();
+      expect(form.get('permanentAddress')).not.toBeNull();
     });
 
     it('marks the road as required', () => {
@@ -93,9 +118,14 @@ describe('AddressInfoComponent', () => {
 
     it('does not overwrite an address that was restored from a draft', () => {
       form = buildRegistrationForm(new FormBuilder());
-      form.get('currentAddress')!.patchValue({ division: 'খুলনা', district: 'খুলনা', upazila: 'ডুমুরিয়া' });
+      form
+        .get('currentAddress')!
+        .patchValue({ division: 'খুলনা', district: 'খুলনা', upazila: 'ডুমুরিয়া' });
       TestBed.configureTestingModule({
-        providers: [provideTranslateService(), { provide: AddressLocationService, useValue: locationStub }],
+        providers: [
+          provideTranslateService(),
+          { provide: AddressLocationService, useValue: locationStub },
+        ],
       });
       const f = TestBed.createComponent(AddressInfoComponent);
       f.componentRef.setInput('form', form);
@@ -126,7 +156,9 @@ describe('AddressInfoComponent', () => {
       (q(f, '[data-testid="abroad-toggle"]') as HTMLInputElement).click();
       f.detectChanges();
       expect(form.get('permanentAddress')!.enabled).toBe(true);
-      expect((q(f, '#sameAsCurrentAddress') as HTMLInputElement | null)?.disabled ?? true).toBe(true);
+      expect((q(f, '#sameAsCurrentAddress') as HTMLInputElement | null)?.disabled ?? true).toBe(
+        true,
+      );
       expect(f.nativeElement.textContent).toContain('স্থায়ী ঠিকানা বাংলাদেশেরটাই দিন।');
     });
 

@@ -22,7 +22,8 @@ void main() {
     repo = PaymentsRepository(apiClient: api);
   });
 
-  test('summary maps the contract shape (decimals arrive as strings)', () async {
+  test('summary maps the contract shape (decimals arrive as strings)',
+      () async {
     when(() => api.getUri('/member/payments/summary')).thenAnswer((_) async => {
           'currency': 'BDT',
           'total_due': '1500.00',
@@ -38,7 +39,14 @@ void main() {
               'due_date': '2026-01-31',
               'pending': false,
             },
-            {'kind': 'cost_share', 'ref_id': 7, 'title': 'Roof', 'amount': '1000.00', 'due_date': null, 'pending': true},
+            {
+              'kind': 'cost_share',
+              'ref_id': 7,
+              'title': 'Roof',
+              'amount': '1000.00',
+              'due_date': null,
+              'pending': true
+            },
           ],
           'payable_fee_types': [
             {
@@ -71,15 +79,32 @@ void main() {
     expect(s.dues.last.pending, isTrue);
     expect(s.payableFeeTypes.single.calculation, 'picnic');
     expect(s.payableFeeTypes.single.headFee, 300);
-    expect(s.accounts.single, const PaymentAccount(method: 'bkash', details: '01711111111'));
+    expect(s.accounts.single,
+        const PaymentAccount(method: 'bkash', details: '01711111111'));
   });
 
-  test('installment titles from the server are localized; a pending zero-amount share stays pending', () async {
+  test(
+      'installment titles from the server are localized; a pending zero-amount share stays pending',
+      () async {
     when(() => api.getUri('/member/payments/summary')).thenAnswer((_) async => {
           'total_due': '0.00',
           'dues': [
-            {'kind': 'installment', 'ref_id': 1, 'title': 'কিস্তি 03/2026', 'amount': '500.00', 'due_date': null, 'pending': false},
-            {'kind': 'cost_share', 'ref_id': 2, 'title': 'Roof', 'amount': '0.00', 'due_date': null, 'pending': true},
+            {
+              'kind': 'installment',
+              'ref_id': 1,
+              'title': 'কিস্তি 03/2026',
+              'amount': '500.00',
+              'due_date': null,
+              'pending': false
+            },
+            {
+              'kind': 'cost_share',
+              'ref_id': 2,
+              'title': 'Roof',
+              'amount': '0.00',
+              'due_date': null,
+              'pending': true
+            },
           ],
         });
     final s = await repo.summary();
@@ -89,38 +114,41 @@ void main() {
     expect(s.dues.last.amount, 0);
   });
 
-  test('history sends kind, status and paging as query params and maps items', () async {
-    when(() => api.getUri('/member/payments/history', query: any(named: 'query'))).thenAnswer((_) async => {
-          'items': [
-            {
-              'kind': 'other_fee',
-              'id': 3,
-              'title': 'Picnic',
-              'amount': '800.00',
-              'method': 'bkash',
-              'reference': 'TRX1',
-              'date': '2026-03-01',
-              'status': 'recorded',
-              'rejection_reason': null,
-              'proof_url': null,
-            },
-            {
-              'kind': 'cost_share',
-              'id': 9,
-              'title': 'Roof',
-              'amount': '500.00',
-              'method': 'nagad',
-              'reference': 'N9',
-              'date': '2026-03-02',
-              'status': 'rejected',
-              'rejection_reason': 'Wrong ID',
-              'proof_url': null,
-            },
-          ],
-          'total': 25,
-          'page': 2,
-          'page_size': 10,
-        });
+  test('history sends kind, status and paging as query params and maps items',
+      () async {
+    when(() =>
+            api.getUri('/member/payments/history', query: any(named: 'query')))
+        .thenAnswer((_) async => {
+              'items': [
+                {
+                  'kind': 'other_fee',
+                  'id': 3,
+                  'title': 'Picnic',
+                  'amount': '800.00',
+                  'method': 'bkash',
+                  'reference': 'TRX1',
+                  'date': '2026-03-01',
+                  'status': 'recorded',
+                  'rejection_reason': null,
+                  'proof_url': null,
+                },
+                {
+                  'kind': 'cost_share',
+                  'id': 9,
+                  'title': 'Roof',
+                  'amount': '500.00',
+                  'method': 'nagad',
+                  'reference': 'N9',
+                  'date': '2026-03-02',
+                  'status': 'rejected',
+                  'rejection_reason': 'Wrong ID',
+                  'proof_url': null,
+                },
+              ],
+              'total': 25,
+              'page': 2,
+              'page_size': 10,
+            });
 
     final page = await repo.history(
       kind: PaymentKind.costShare,
@@ -129,8 +157,12 @@ void main() {
       pageSize: 10,
     );
 
-    verify(() => api.getUri('/member/payments/history',
-        query: {'kind': 'cost_share', 'status': 'pending', 'page': 2, 'page_size': 10})).called(1);
+    verify(() => api.getUri('/member/payments/history', query: {
+          'kind': 'cost_share',
+          'status': 'pending',
+          'page': 2,
+          'page_size': 10
+        })).called(1);
     expect(page.items.first.status, PaymentItemStatus.recorded);
     expect(page.items.first.kind, PaymentKind.otherFee);
     expect(page.items.last.status, PaymentItemStatus.rejected);
@@ -140,27 +172,32 @@ void main() {
   });
 
   test('history omits unset filters', () async {
-    when(() => api.getUri('/member/payments/history', query: any(named: 'query')))
-        .thenAnswer((_) async => {'items': [], 'total': 0, 'page': 1, 'page_size': 20});
+    when(() =>
+            api.getUri('/member/payments/history', query: any(named: 'query')))
+        .thenAnswer(
+            (_) async => {'items': [], 'total': 0, 'page': 1, 'page_size': 20});
 
     final page = await repo.history();
 
-    verify(() => api.getUri('/member/payments/history', query: {'page': 1, 'page_size': 20})).called(1);
+    verify(() => api.getUri('/member/payments/history',
+        query: {'page': 1, 'page_size': 20})).called(1);
     expect(page.items, isEmpty);
     expect(page.hasMore, isFalse);
   });
 
-  test('submitCostShare posts multipart fields named as the contract', () async {
-    when(() => api.postMultipart('/member/payments/cost-shares', any())).thenAnswer((_) async => {
-          'kind': 'cost_share',
-          'id': 5,
-          'title': 'Roof',
-          'amount': '500.00',
-          'method': 'bkash',
-          'reference': 'TRX99',
-          'date': '2026-03-01',
-          'status': 'pending',
-        });
+  test('submitCostShare posts multipart fields named as the contract',
+      () async {
+    when(() => api.postMultipart('/member/payments/cost-shares', any()))
+        .thenAnswer((_) async => {
+              'kind': 'cost_share',
+              'id': 5,
+              'title': 'Roof',
+              'amount': '500.00',
+              'method': 'bkash',
+              'reference': 'TRX99',
+              'date': '2026-03-01',
+              'status': 'pending',
+            });
 
     final item = await repo.submitCostShare(const CostSharePaymentSubmission(
       shareId: '7',
@@ -169,11 +206,14 @@ void main() {
       transactionRef: ' TRX99 ',
       paidOn: '2026-03-01',
       note: 'hi',
-      proof: ProofFile(bytes: [1, 2, 3], fileName: 'p.jpg', mimeType: 'image/jpeg'),
+      proof: ProofFile(
+          bytes: [1, 2, 3], fileName: 'p.jpg', mimeType: 'image/jpeg'),
     ));
 
-    final form = verify(() => api.postMultipart('/member/payments/cost-shares', captureAny())).captured.single
-        as FormData;
+    final form = verify(() =>
+            api.postMultipart('/member/payments/cost-shares', captureAny()))
+        .captured
+        .single as FormData;
     final fields = {for (final e in form.fields) e.key: e.value};
     expect(fields, {
       'share_id': '7',
@@ -187,8 +227,10 @@ void main() {
     expect(item.status, PaymentItemStatus.pending);
   });
 
-  test('submitOtherFee posts JSON to the existing other-fees endpoint', () async {
-    when(() => api.post('/member/other-fees/payments', any())).thenAnswer((_) async => {'id': 1});
+  test('submitOtherFee posts JSON to the existing other-fees endpoint',
+      () async {
+    when(() => api.post('/member/other-fees/payments', any()))
+        .thenAnswer((_) async => {'id': 1});
 
     await repo.submitOtherFee(const OtherFeePaymentSubmission(
       feeType: 'picnic',
@@ -198,8 +240,10 @@ void main() {
       additionalHeads: 2,
     ));
 
-    final body = verify(() => api.post('/member/other-fees/payments', captureAny())).captured.single
-        as Map<String, dynamic>;
+    final body =
+        verify(() => api.post('/member/other-fees/payments', captureAny()))
+            .captured
+            .single as Map<String, dynamic>;
     expect(body, {
       'fee_type': 'picnic',
       'payment_date': '2026-03-01',
@@ -211,19 +255,22 @@ void main() {
     });
   });
 
-  test('legacySummary builds the same shape from the pre-Batch 2 payable endpoint', () async {
-    when(() => api.getUri('/member/installment-payments/payable')).thenAnswer((_) async => {
-          'due': [
-            {'id': 5, 'year': 2026, 'month': 3, 'amount': 500},
-            {'id': 6, 'year': 2026, 'month': 4, 'amount': 500},
-          ],
-          'pending_installment_ids': [6],
-          'total_due': 1000,
-          'accounts': [
-            {'method': 'bkash', 'details': '017'},
-          ],
-          'payments': [],
-        });
+  test(
+      'legacySummary builds the same shape from the pre-Batch 2 payable endpoint',
+      () async {
+    when(() => api.getUri('/member/installment-payments/payable'))
+        .thenAnswer((_) async => {
+              'due': [
+                {'id': 5, 'year': 2026, 'month': 3, 'amount': 500},
+                {'id': 6, 'year': 2026, 'month': 4, 'amount': 500},
+              ],
+              'pending_installment_ids': [6],
+              'total_due': 1000,
+              'accounts': [
+                {'method': 'bkash', 'details': '017'},
+              ],
+              'payments': [],
+            });
 
     final s = await repo.legacySummary();
 

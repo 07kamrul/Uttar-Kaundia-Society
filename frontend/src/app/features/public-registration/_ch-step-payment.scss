@@ -1,0 +1,99 @@
+// Civic Heritage — step 4 (payment) layout. Nest every rule under `.rw`.
+// Palette tokens (--color-*, --ch-surface-low, --radius-card, …) come from
+// _registration-civic-heritage.scss.
+.rw {
+  .pay-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      @media (max-width: 40rem) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin: 0;
+    }
+
+    .fee-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: 0;
+    }
+
+    .fee-row {
+      border-bottom: 0;
+      padding: var(--space-xs) 0;
+
+      dt {
+        font: var(--text-body-md);
+        color: var(--color-on-surface-variant);
+      }
+
+      &:last-of-type {
+        border-top: 1px solid var(--color-outline);
+        padding-top: var(--space-md);
+      }
+    }
+
+    .fee-amount {
+      font: var(--text-label-lg);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-on-surface);
+    }
+  }
+
+  .pay-readonly {
+    background: var(--ch-surface-low);
+    color: var(--color-on-surface-variant);
+  }
+
+  .pay-receipt {
+    width: 100%;
+  }
+
+  .pay-dropzone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px dashed var(--color-outline);
+    border-radius: var(--radius-card);
+    background: var(--ch-surface-low);
+    font: var(--text-label-sm);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-primary);
+    }
+  }
+
+  .pay-file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-control);
+  }
+
+  .pay-file-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--text-label-sm);
+  }
+
+  .pay-file-hint {
+    margin: var(--space-xs) 0 0;
+  }
+}

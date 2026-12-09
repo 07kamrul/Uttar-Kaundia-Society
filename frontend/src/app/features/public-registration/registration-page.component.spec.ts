@@ -9,7 +9,12 @@ import bn from '../../../../public/i18n/bn.json';
 import { FeatureFlagKey, FeatureFlagService } from '../../core/services/feature-flag.service';
 import { RegistrationPageComponent } from './registration-page.component';
 import { RegistrationDraftService } from './services/registration-draft.service';
-import { buildApplicableDocGroup, buildPropertyGroup, propertiesArray, applicableDocsArray } from './registration-form.builder';
+import {
+  buildApplicableDocGroup,
+  buildPropertyGroup,
+  propertiesArray,
+  applicableDocsArray,
+} from './registration-form.builder';
 
 const DATA_URL = 'data:image/jpeg;base64,AAAA';
 
@@ -50,7 +55,10 @@ describe('RegistrationPageComponent', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         provideTranslateService(),
-        { provide: FeatureFlagService, useValue: { isEnabled: (k: FeatureFlagKey) => enabled.has(k) } },
+        {
+          provide: FeatureFlagService,
+          useValue: { isEnabled: (k: FeatureFlagKey) => enabled.has(k) },
+        },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -70,7 +78,14 @@ describe('RegistrationPageComponent', () => {
   const t = (key: string) => translate.instant(key);
 
   function address() {
-    return { house: '১২', road: 'মেইন রোড', postOffice: 'সাভার', upazila: 'সাভার', district: 'ঢাকা', division: 'ঢাকা' };
+    return {
+      house: '১২',
+      road: 'মেইন রোড',
+      postOffice: 'সাভার',
+      upazila: 'সাভার',
+      district: 'ঢাকা',
+      division: 'ঢাকা',
+    };
   }
 
   type Addr = Record<string, string>;
@@ -101,7 +116,11 @@ describe('RegistrationPageComponent', () => {
     setAddress(page, 'permanentAddress', (permanentAddress as Addr) ?? address());
   }
 
-  function fillProperty(page: RegistrationPageComponent, withDoc = true, over: Record<string, unknown> = {}) {
+  function fillProperty(
+    page: RegistrationPageComponent,
+    withDoc = true,
+    over: Record<string, unknown> = {},
+  ) {
     const group = buildPropertyGroup(fb);
     group.patchValue({
       propertyType: ['জমি'],
@@ -136,13 +155,16 @@ describe('RegistrationPageComponent', () => {
   }
 
   function flushInitial(): void {
-    http.match(() => true).forEach((r) => {
-      if (r.request.url.endsWith('/public/fee-settings')) r.flush({ admission_fee: 500 });
-      else if (r.request.url.endsWith('/public/registration-config'))
-        r.flush({ consent_version: '2026-10', payment_accounts: [] });
-      else if (r.request.url.endsWith('bd-geo.json')) r.flush({ divisions: [], districts: [], upazilas: [] });
-      else if (!r.cancelled) r.flush([]);
-    });
+    http
+      .match(() => true)
+      .forEach((r) => {
+        if (r.request.url.endsWith('/public/fee-settings')) r.flush({ admission_fee: 500 });
+        else if (r.request.url.endsWith('/public/registration-config'))
+          r.flush({ consent_version: '2026-10', payment_accounts: [] });
+        else if (r.request.url.endsWith('bd-geo.json'))
+          r.flush({ divisions: [], districts: [], upazilas: [] });
+        else if (!r.cancelled) r.flush([]);
+      });
   }
 
   beforeEach(() => TestBed.resetTestingModule());
@@ -194,7 +216,9 @@ describe('RegistrationPageComponent', () => {
       page.goToStep(2);
       page.goToStep(3);
       expect(page.currentStep).toBe(2);
-      expect(page.errors.some((e) => e.endsWith(t('registration.validation.applicableDocsRequired')))).toBe(true);
+      expect(
+        page.errors.some((e) => e.endsWith(t('registration.validation.applicableDocsRequired'))),
+      ).toBe(true);
     });
 
     it('does not show the simplified step header or draft line', () => {
@@ -257,7 +281,9 @@ describe('RegistrationPageComponent', () => {
     });
 
     it('starts has_whatsapp at false, and leaves it null with the flag off', () => {
-      expect(create('reg_simplified_ui').componentInstance.form.get('hasWhatsapp')!.value).toBe(false);
+      expect(create('reg_simplified_ui').componentInstance.form.get('hasWhatsapp')!.value).toBe(
+        false,
+      );
       TestBed.resetTestingModule();
       expect(create().componentInstance.form.get('hasWhatsapp')!.value).toBeNull();
     });
@@ -272,7 +298,9 @@ describe('RegistrationPageComponent', () => {
 
     it('keeps working when the config endpoint fails', () => {
       const fixture = create('reg_simplified_ui');
-      http.expectOne((r) => r.url.endsWith('/public/registration-config')).error(new ProgressEvent('x'));
+      http
+        .expectOne((r) => r.url.endsWith('/public/registration-config'))
+        .error(new ProgressEvent('x'));
       expect(fixture.componentInstance.config()).toBeNull();
     });
   });
@@ -282,7 +310,14 @@ describe('RegistrationPageComponent', () => {
       const page = create('reg_abroad_address').componentInstance;
       fillMember(page, {
         currentAddressAbroad: true,
-        currentAddress: { house: '', road: '', postOffice: '', upazila: '', district: '', division: '' },
+        currentAddress: {
+          house: '',
+          road: '',
+          postOffice: '',
+          upazila: '',
+          district: '',
+          division: '',
+        },
       });
       page.goToStep(2);
       expect(page.currentStep).toBe(1);
@@ -293,7 +328,12 @@ describe('RegistrationPageComponent', () => {
 
     it('rejects Bangladesh as the country abroad', () => {
       const page = create('reg_abroad_address').componentInstance;
-      fillMember(page, { currentAddressAbroad: true, currentCountry: 'BD', currentCity: 'ঢাকা', currentAddressText: 'x' });
+      fillMember(page, {
+        currentAddressAbroad: true,
+        currentCountry: 'BD',
+        currentCity: 'ঢাকা',
+        currentAddressText: 'x',
+      });
       page.goToStep(2);
       expect(page.errors).toContain(t('registration.validation.abroadCountryNotBd'));
     });
@@ -306,7 +346,14 @@ describe('RegistrationPageComponent', () => {
         currentCountry: 'SA',
         currentCity: 'Riyadh',
         currentAddressText: 'Olaya St',
-        currentAddress: { house: '', road: '', postOffice: '', upazila: '', district: '', division: '' },
+        currentAddress: {
+          house: '',
+          road: '',
+          postOffice: '',
+          upazila: '',
+          district: '',
+          division: '',
+        },
       });
       fillProperty(page);
       fillRest(page);
@@ -326,7 +373,14 @@ describe('RegistrationPageComponent', () => {
         currentCountry: 'SA',
         currentCity: 'Riyadh',
         currentAddressText: 'Olaya St',
-        currentAddress: { house: '', road: '', postOffice: '', upazila: '', district: '', division: '' },
+        currentAddress: {
+          house: '',
+          road: '',
+          postOffice: '',
+          upazila: '',
+          district: '',
+          division: '',
+        },
       });
       page.goToStep(2);
       expect(page.currentStep).toBe(1);
@@ -341,7 +395,9 @@ describe('RegistrationPageComponent', () => {
       page.goToStep(2);
       page.goToStep(3);
       expect(page.currentStep).toBe(2);
-      expect(page.errors).toContain(`${translate.instant('registration.validation.propertyLabel', { number: 1 })}: ${t('registration.validation.proofRequired')}`);
+      expect(page.errors).toContain(
+        `${translate.instant('registration.validation.propertyLabel', { number: 1 })}: ${t('registration.validation.proofRequired')}`,
+      );
 
       propertiesArray(page.form).clear();
       fillProperty(page, true);
@@ -390,7 +446,10 @@ describe('RegistrationPageComponent', () => {
       page.onSubmit();
       http
         .expectOne((r) => r.url.endsWith('/submissions'))
-        .flush({ detail: { code: 'PHOTO_REQUIRED' } }, { status: 422, statusText: 'Unprocessable' });
+        .flush(
+          { detail: { code: 'PHOTO_REQUIRED' } },
+          { status: 422, statusText: 'Unprocessable' },
+        );
       expect(page.currentStep).toBe(1);
       expect(page.errors).toEqual([t('registration.submit.photoRequired')]);
     });
@@ -411,7 +470,9 @@ describe('RegistrationPageComponent', () => {
 
       // Assert
       const items = [
-        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="step-item"]'),
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+          '[data-testid="step-item"]',
+        ),
       ];
       expect(items.map((i) => i.dataset['state'])).toEqual([
         'done',
@@ -435,10 +496,29 @@ describe('RegistrationPageComponent', () => {
     it('shows the current short label and a progress bar on the compact stepper', () => {
       const fixture = create();
       const root = fixture.nativeElement as HTMLElement;
-      expect(root.querySelector('[data-testid="current-step-label"]')?.textContent).toContain('সদস্য');
+      expect(root.querySelector('[data-testid="current-step-label"]')?.textContent).toContain(
+        'সদস্য',
+      );
       const bar = root.querySelector('[role="progressbar"]')!;
       expect(bar.getAttribute('aria-valuenow')).toBe('1');
       expect(bar.getAttribute('aria-valuemax')).toBe('6');
+    });
+
+    it('exposes the progress on the desktop rail too, so it is never only in a hidden block', () => {
+      const fixture = create();
+      const page = fixture.componentInstance;
+      const rail = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="rail-progressbar"]',
+      )!;
+      expect(rail.getAttribute('role')).toBe('progressbar');
+      expect(rail.getAttribute('aria-valuenow')).toBe('1');
+      expect(rail.getAttribute('aria-valuemax')).toBe('6');
+      expect(rail.getAttribute('aria-label')).toBeTruthy();
+
+      fillMember(page);
+      page.goToStep(2);
+      fixture.detectChanges();
+      expect(rail.getAttribute('aria-valuenow')).toBe('2');
     });
 
     it('hides the autosave chip until the draft service has really saved', () => {
@@ -482,7 +562,9 @@ describe('RegistrationPageComponent', () => {
       fillMember(page);
       page.goToStep(2);
       fixture.detectChanges();
-      const bar = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="action-bar"]')!;
+      const bar = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="action-bar"]',
+      )!;
       expect(bar.textContent).toContain('পরবর্তী');
       expect(bar.textContent).toContain('পূর্ববর্তী');
     });

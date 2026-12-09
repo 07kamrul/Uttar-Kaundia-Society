@@ -22,7 +22,9 @@ class _MockApi extends Mock implements ApiClient {}
 
 class _MockRepo extends Mock implements AdminRepository {}
 
-Map<String, dynamic> _detailJson({bool needsDag = false, bool dagUnknown = false}) => {
+Map<String, dynamic> _detailJson(
+        {bool needsDag = false, bool dagUnknown = false}) =>
+    {
       'id': 9,
       'status': 'pending',
       'full_name': 'n',
@@ -112,10 +114,12 @@ void main() {
           .thenAnswer((_) async => _detailJson());
     });
 
-    test('fillDag PATCHes the dag endpoint with only the filled values', () async {
+    test('fillDag PATCHes the dag endpoint with only the filled values',
+        () async {
       when(() => api.patch(any(), any())).thenAnswer((_) async => {});
 
-      final fresh = await repo.fillDag('9', '33', dagNoCs: ' 123 ', dagNoRs: '');
+      final fresh =
+          await repo.fillDag('9', '33', dagNoCs: ' 123 ', dagNoRs: '');
 
       verify(() => api.patch('/admin/submissions/9/properties/33/dag',
           {'dag_no_cs': '123', 'dag_no_rs': null})).called(1);
@@ -141,7 +145,8 @@ void main() {
 
     setUp(() {
       repo = _MockRepo();
-      when(() => repo.getSubmission('9')).thenAnswer((_) async => _detail(needsDag: true));
+      when(() => repo.getSubmission('9'))
+          .thenAnswer((_) async => _detail(needsDag: true));
     });
 
     blocTest<SubmissionDetailBloc, SubmissionDetailState>(
@@ -151,8 +156,10 @@ void main() {
             .thenAnswer((_) async => _detail());
         return SubmissionDetailBloc(repository: repo, id: '9');
       },
-      seed: () => SubmissionDetailData(loading: false, submission: _detail(needsDag: true)),
-      act: (b) => b.add(const SubmissionDetailDagFillRequested('33', dagNoCs: '12')),
+      seed: () => SubmissionDetailData(
+          loading: false, submission: _detail(needsDag: true)),
+      act: (b) =>
+          b.add(const SubmissionDetailDagFillRequested('33', dagNoCs: '12')),
       verify: (b) {
         expect(b.state.submission!.needsDag, isFalse);
         expect(b.state.busy, isFalse);
@@ -163,11 +170,14 @@ void main() {
     blocTest<SubmissionDetailBloc, SubmissionDetailState>(
       'photo upload refreshes the submission',
       build: () {
-        when(() => repo.uploadMemberPhoto('9', '/tmp/p.jpg')).thenAnswer((_) async => _detail());
+        when(() => repo.uploadMemberPhoto('9', '/tmp/p.jpg'))
+            .thenAnswer((_) async => _detail());
         return SubmissionDetailBloc(repository: repo, id: '9');
       },
-      seed: () => SubmissionDetailData(loading: false, submission: _detail(needsDag: true)),
-      act: (b) => b.add(const SubmissionDetailPhotoUploadRequested('/tmp/p.jpg')),
+      seed: () => SubmissionDetailData(
+          loading: false, submission: _detail(needsDag: true)),
+      act: (b) =>
+          b.add(const SubmissionDetailPhotoUploadRequested('/tmp/p.jpg')),
       verify: (b) => expect(b.state.submission!.needsDag, isFalse),
     );
 
@@ -175,10 +185,13 @@ void main() {
       'approve blocked by 409 DAG_REQUIRED surfaces an action error and keeps the page',
       build: () {
         when(() => repo.approveSubmission('9')).thenThrow(const ApiException(
-            type: ApiExceptionType.server, statusCode: 409, errorCode: 'DAG_REQUIRED'));
+            type: ApiExceptionType.server,
+            statusCode: 409,
+            errorCode: 'DAG_REQUIRED'));
         return SubmissionDetailBloc(repository: repo, id: '9');
       },
-      seed: () => SubmissionDetailData(loading: false, submission: _detail(needsDag: true)),
+      seed: () => SubmissionDetailData(
+          loading: false, submission: _detail(needsDag: true)),
       act: (b) {
         final c = Completer<bool>();
         b.add(SubmissionDetailApproveRequested(completer: c));
@@ -216,7 +229,8 @@ void main() {
       expect(find.text('দাগ দরকার'), findsNothing);
     });
 
-    testWidgets('property tile shows the badge and fill form for a dag_unknown property',
+    testWidgets(
+        'property tile shows the badge and fill form for a dag_unknown property',
         (tester) async {
       String? savedCs;
       String? savedRs;

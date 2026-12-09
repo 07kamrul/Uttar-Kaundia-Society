@@ -1,25 +1,31 @@
 <section [formGroup]="form">
-  <h2 class="section-title">{{ 'registration.stepTitles.addressInfo' | translate }}</h2>
-  <div class="grid-2">
+  <header class="ch-card-head">
+    <div>
+      <h2 class="section-title">{{ 'registration.stepTitles.addressInfo' | translate }}</h2>
+      <p class="ch-card-sub">{{ 'registration.addressInfo.subtitle' | translate }}</p>
+    </div>
+    @if (ui.abroadAddress) {
+      <label class="ch-pill abroad-toggle">
+        <input
+          type="checkbox"
+          data-testid="abroad-toggle"
+          [checked]="abroad"
+          (change)="setAbroad($any($event.target).checked)"
+        />
+        {{ 'registration.simplified.address.abroadToggle' | translate }}
+      </label>
+    }
+  </header>
+  <div class="grid-2 address-stack">
     <div class="address-col">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin:0 0 0.5rem">
-        <h3 style="font-size:0.9rem;color:var(--gray-700);margin:0">{{ 'registration.addressInfo.currentAddressTitle' | translate }}</h3>
-      </div>
-      @if (ui.abroadAddress) {
-        <label class="checkbox-item tap-48 abroad-toggle">
-          <input
-            type="checkbox"
-            data-testid="abroad-toggle"
-            [checked]="abroad"
-            (change)="setAbroad($any($event.target).checked)"
-          />
-          {{ 'registration.simplified.address.abroadToggle' | translate }}
-        </label>
-      }
+      <h3 class="ch-subhead">{{ 'registration.addressInfo.currentAddressTitle' | translate }}</h3>
       @if (abroad) {
         <div class="field">
           <div class="field-label-row">
-            <label for="currentCountry">{{ 'registration.simplified.address.country' | translate }} <span class="required">*</span></label>
+            <label for="currentCountry"
+              >{{ 'registration.simplified.address.country' | translate }}
+              <span class="required">*</span></label
+            >
           </div>
           <app-searchable-select
             inputId="currentCountry"
@@ -30,134 +36,175 @@
         </div>
         <div class="field">
           <div class="field-label-row">
-            <label for="currentCity">{{ 'registration.simplified.address.city' | translate }} <span class="required">*</span></label>
+            <label for="currentCity"
+              >{{ 'registration.simplified.address.city' | translate }}
+              <span class="required">*</span></label
+            >
           </div>
           <input id="currentCity" type="text" class="tap-48" formControlName="currentCity" />
         </div>
         <div class="field">
           <div class="field-label-row">
-            <label for="currentAddressText">{{ 'registration.simplified.address.addressText' | translate }} <span class="required">*</span></label>
+            <label for="currentAddressText"
+              >{{ 'registration.simplified.address.addressText' | translate }}
+              <span class="required">*</span></label
+            >
           </div>
-          <textarea id="currentAddressText" rows="3" formControlName="currentAddressText"></textarea>
+          <textarea
+            id="currentAddressText"
+            rows="3"
+            formControlName="currentAddressText"
+          ></textarea>
         </div>
       } @else {
-      <div formGroupName="currentAddress">
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_division">{{ 'registration.addressInfo.divisionLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('currentAddress', 'division')) {
-            <span class="field-error-inline">{{ errorMessage('division') }}</span>
-          }
+        <div formGroupName="currentAddress">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_division"
+                >{{ 'registration.addressInfo.divisionLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              @if (showError('currentAddress', 'division')) {
+                <span class="field-error-inline">{{ errorMessage('division') }}</span>
+              }
+            </div>
+            @if (ui.simplified) {
+              <app-searchable-select
+                inputId="currentAddress_division"
+                formControlName="division"
+                [options]="divisionOptions()"
+                [invalid]="showError('currentAddress', 'division')"
+              />
+            } @else {
+              <select id="currentAddress_division" formControlName="division">
+                <option value="" disabled>
+                  {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+                </option>
+                @for (division of divisions$ | async; track division.id) {
+                  <option [value]="division.bn_name">{{ localizedName(division) }}</option>
+                }
+              </select>
+            }
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_district"
+                >{{ 'registration.addressInfo.districtLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              @if (showError('currentAddress', 'district')) {
+                <span class="field-error-inline">{{ errorMessage('district') }}</span>
+              }
+            </div>
+            @if (ui.simplified) {
+              <app-searchable-select
+                inputId="currentAddress_district"
+                formControlName="district"
+                [options]="currentDistrictOptions()"
+                [invalid]="showError('currentAddress', 'district')"
+              />
+            } @else {
+              <select id="currentAddress_district" formControlName="district">
+                <option value="" disabled>
+                  {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+                </option>
+                @for (district of currentDistricts$ | async; track district.id) {
+                  <option [value]="district.bn_name">{{ localizedName(district) }}</option>
+                }
+              </select>
+            }
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_upazila"
+                >{{ 'registration.addressInfo.upazilaLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              @if (showError('currentAddress', 'upazila')) {
+                <span class="field-error-inline">{{ errorMessage('upazila') }}</span>
+              }
+            </div>
+            @if (ui.simplified) {
+              <app-searchable-select
+                inputId="currentAddress_upazila"
+                formControlName="upazila"
+                [options]="currentUpazilaOptions()"
+                [invalid]="showError('currentAddress', 'upazila')"
+              />
+            } @else {
+              <select id="currentAddress_upazila" formControlName="upazila">
+                <option value="" disabled>
+                  {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+                </option>
+                @for (upazila of currentUpazilas$ | async; track upazila.name) {
+                  <option [value]="upazila.bn_name">{{ localizedName(upazila) }}</option>
+                }
+              </select>
+            }
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_postOffice"
+                >{{ 'registration.addressInfo.postOfficeLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              @if (showError('currentAddress', 'postOffice')) {
+                <span class="field-error-inline">{{ errorMessage('postOffice') }}</span>
+              }
+            </div>
+            <input id="currentAddress_postOffice" type="text" formControlName="postOffice" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_road"
+                >{{ 'registration.addressInfo.roadLabel' | translate }}
+                @if (!ui.roadOptional) {
+                  <span class="required">*</span>
+                }
+              </label>
+              @if (showError('currentAddress', 'road')) {
+                <span class="field-error-inline">{{ errorMessage('road') }}</span>
+              }
+            </div>
+            <input id="currentAddress_road" type="text" formControlName="road" />
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="currentAddress_house"
+                >{{ 'registration.addressInfo.houseLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              @if (showError('currentAddress', 'house')) {
+                <span class="field-error-inline">{{ errorMessage('house') }}</span>
+              }
+            </div>
+            <input id="currentAddress_house" type="text" formControlName="house" />
+          </div>
         </div>
-        @if (ui.simplified) {
-          <app-searchable-select
-            inputId="currentAddress_division"
-            formControlName="division"
-            [options]="divisionOptions()"
-            [invalid]="showError('currentAddress', 'division')"
-          />
-        } @else {
-          <select id="currentAddress_division" formControlName="division">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (division of divisions$ | async; track division.id) {
-            <option [value]="division.bn_name">{{ localizedName(division) }}</option>
-          }
-        </select>
-        }
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_district">{{ 'registration.addressInfo.districtLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('currentAddress', 'district')) {
-            <span class="field-error-inline">{{ errorMessage('district') }}</span>
-          }
-        </div>
-        @if (ui.simplified) {
-          <app-searchable-select
-            inputId="currentAddress_district"
-            formControlName="district"
-            [options]="currentDistrictOptions()"
-            [invalid]="showError('currentAddress', 'district')"
-          />
-        } @else {
-          <select id="currentAddress_district" formControlName="district">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (district of currentDistricts$ | async; track district.id) {
-            <option [value]="district.bn_name">{{ localizedName(district) }}</option>
-          }
-        </select>
-        }
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_upazila">{{ 'registration.addressInfo.upazilaLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('currentAddress', 'upazila')) {
-            <span class="field-error-inline">{{ errorMessage('upazila') }}</span>
-          }
-        </div>
-        @if (ui.simplified) {
-          <app-searchable-select
-            inputId="currentAddress_upazila"
-            formControlName="upazila"
-            [options]="currentUpazilaOptions()"
-            [invalid]="showError('currentAddress', 'upazila')"
-          />
-        } @else {
-          <select id="currentAddress_upazila" formControlName="upazila">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (upazila of currentUpazilas$ | async; track upazila.name) {
-            <option [value]="upazila.bn_name">{{ localizedName(upazila) }}</option>
-          }
-        </select>
-        }
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_postOffice">{{ 'registration.addressInfo.postOfficeLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('currentAddress', 'postOffice')) {
-            <span class="field-error-inline">{{ errorMessage('postOffice') }}</span>
-          }
-        </div>
-        <input id="currentAddress_postOffice" type="text" formControlName="postOffice" />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_road">{{ 'registration.addressInfo.roadLabel' | translate }} @if (!ui.roadOptional) {<span class="required">*</span>}</label>
-          @if (showError('currentAddress', 'road')) {
-            <span class="field-error-inline">{{ errorMessage('road') }}</span>
-          }
-        </div>
-        <input id="currentAddress_road" type="text" formControlName="road" />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="currentAddress_house">{{ 'registration.addressInfo.houseLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('currentAddress', 'house')) {
-            <span class="field-error-inline">{{ errorMessage('house') }}</span>
-          }
-        </div>
-        <input id="currentAddress_house" type="text" formControlName="house" />
-      </div>
-      </div>
       }
     </div>
-    <div formGroupName="permanentAddress">
-      <h3 style="font-size:0.9rem;color:var(--gray-700);margin:0 0 0.5rem">{{ 'registration.addressInfo.permanentAddressTitle' | translate }}</h3>
-        @if (abroad) {
-          <p class="field-hint">{{ 'registration.simplified.address.permanentNote' | translate }}</p>
-        } @else {
-          <div style="display:flex;align-items:center;gap:0.5rem" [class.tap-48]="ui.simplified">
-            <input
-              type="checkbox"
-              id="sameAsCurrentAddress"
-              [formControl]="sameAsCurrentAddress"
-            />
-            <label for="sameAsCurrentAddress" style="margin:0; font-size:12px">{{ 'registration.addressInfo.sameAsCurrentLabel' | translate }}</label>
-          </div>
-        }
+    <div
+      formGroupName="permanentAddress"
+      class="address-perm"
+      [class.address-same]="!abroad && sameAsCurrentAddress.value"
+    >
+      <h3 class="ch-subhead">{{ 'registration.addressInfo.permanentAddressTitle' | translate }}</h3>
+      @if (abroad) {
+        <p class="field-hint">{{ 'registration.simplified.address.permanentNote' | translate }}</p>
+      } @else {
+        <div class="ch-same-row" [class.tap-48]="ui.simplified">
+          <input type="checkbox" id="sameAsCurrentAddress" [formControl]="sameAsCurrentAddress" />
+          <label for="sameAsCurrentAddress">{{
+            'registration.addressInfo.sameAsCurrentLabel' | translate
+          }}</label>
+        </div>
+      }
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_division">{{ 'registration.addressInfo.divisionLabel' | translate }} <span class="required">*</span></label>
+          <label for="permanentAddress_division"
+            >{{ 'registration.addressInfo.divisionLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('permanentAddress', 'division')) {
             <span class="field-error-inline">{{ errorMessage('division') }}</span>
           }
@@ -171,16 +218,21 @@
           />
         } @else {
           <select id="permanentAddress_division" formControlName="division">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (division of divisions$ | async; track division.id) {
-            <option [value]="division.bn_name">{{ localizedName(division) }}</option>
-          }
-        </select>
+            <option value="" disabled>
+              {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+            </option>
+            @for (division of divisions$ | async; track division.id) {
+              <option [value]="division.bn_name">{{ localizedName(division) }}</option>
+            }
+          </select>
         }
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_district">{{ 'registration.addressInfo.districtLabel' | translate }} <span class="required">*</span></label>
+          <label for="permanentAddress_district"
+            >{{ 'registration.addressInfo.districtLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('permanentAddress', 'district')) {
             <span class="field-error-inline">{{ errorMessage('district') }}</span>
           }
@@ -194,16 +246,21 @@
           />
         } @else {
           <select id="permanentAddress_district" formControlName="district">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (district of permanentDistricts$ | async; track district.id) {
-            <option [value]="district.bn_name">{{ localizedName(district) }}</option>
-          }
-        </select>
+            <option value="" disabled>
+              {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+            </option>
+            @for (district of permanentDistricts$ | async; track district.id) {
+              <option [value]="district.bn_name">{{ localizedName(district) }}</option>
+            }
+          </select>
         }
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_upazila">{{ 'registration.addressInfo.upazilaLabel' | translate }} <span class="required">*</span></label>
+          <label for="permanentAddress_upazila"
+            >{{ 'registration.addressInfo.upazilaLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('permanentAddress', 'upazila')) {
             <span class="field-error-inline">{{ errorMessage('upazila') }}</span>
           }
@@ -217,16 +274,21 @@
           />
         } @else {
           <select id="permanentAddress_upazila" formControlName="upazila">
-          <option value="" disabled>{{ 'registration.addressInfo.selectPlaceholder' | translate }}</option>
-          @for (upazila of permanentUpazilas$ | async; track upazila.name) {
-            <option [value]="upazila.bn_name">{{ localizedName(upazila) }}</option>
-          }
-        </select>
+            <option value="" disabled>
+              {{ 'registration.addressInfo.selectPlaceholder' | translate }}
+            </option>
+            @for (upazila of permanentUpazilas$ | async; track upazila.name) {
+              <option [value]="upazila.bn_name">{{ localizedName(upazila) }}</option>
+            }
+          </select>
         }
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_postOffice">{{ 'registration.addressInfo.postOfficeLabel' | translate }} <span class="required">*</span></label>
+          <label for="permanentAddress_postOffice"
+            >{{ 'registration.addressInfo.postOfficeLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('permanentAddress', 'postOffice')) {
             <span class="field-error-inline">{{ errorMessage('postOffice') }}</span>
           }
@@ -235,7 +297,12 @@
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_road">{{ 'registration.addressInfo.roadLabel' | translate }} @if (!ui.roadOptional) {<span class="required">*</span>}</label>
+          <label for="permanentAddress_road"
+            >{{ 'registration.addressInfo.roadLabel' | translate }}
+            @if (!ui.roadOptional) {
+              <span class="required">*</span>
+            }
+          </label>
           @if (showError('permanentAddress', 'road')) {
             <span class="field-error-inline">{{ errorMessage('road') }}</span>
           }
@@ -244,7 +311,10 @@
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="permanentAddress_house">{{ 'registration.addressInfo.houseLabel' | translate }} <span class="required">*</span></label>
+          <label for="permanentAddress_house"
+            >{{ 'registration.addressInfo.houseLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('permanentAddress', 'house')) {
             <span class="field-error-inline">{{ errorMessage('house') }}</span>
           }

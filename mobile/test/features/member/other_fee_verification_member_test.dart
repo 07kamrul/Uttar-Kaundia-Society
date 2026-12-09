@@ -11,7 +11,8 @@ import 'package:kaundia_app/features/member/domain/merged_payment_entities.dart'
 import 'package:kaundia_app/features/member/domain/payment_entities.dart';
 import 'package:kaundia_app/features/member/pages/payments_page.dart';
 import 'package:kaundia_app/features/member/presentation/bloc/pay_flow_cubit.dart';
-import 'package:kaundia_app/features/registration/domain/registration_form.dart' show PaymentMethod;
+import 'package:kaundia_app/features/registration/domain/registration_form.dart'
+    show PaymentMethod;
 import 'package:kaundia_app/l10n/app_localizations_bn.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -23,13 +24,15 @@ class _MockApi extends Mock implements ApiClient {}
 
 void main() {
   final bn = AppLocalizationsBn();
-  const proof = ProofFile(bytes: [1, 2, 3], fileName: 'p.png', mimeType: 'image/png');
+  const proof =
+      ProofFile(bytes: [1, 2, 3], fileName: 'p.png', mimeType: 'image/png');
 
   setUpAll(() {
     registerPaymentFallbacks();
     registerFallbackValue(FormData());
     registerFallbackValue(<String, dynamic>{});
-    registerFallbackValue(const ProofFile(bytes: [], fileName: 'x', mimeType: 'image/png'));
+    registerFallbackValue(
+        const ProofFile(bytes: [], fileName: 'x', mimeType: 'image/png'));
   });
 
   test('flag key matches the server', () {
@@ -41,16 +44,25 @@ void main() {
     setUp(() => api = _MockApi());
 
     test('submitOtherFee returns the new payment id', () async {
-      when(() => api.post('/member/other-fees/payments', any())).thenAnswer((_) async => {'id': 5});
-      final id = await PaymentsRepository(apiClient: api).submitOtherFee(const OtherFeePaymentSubmission(
-          feeType: 'picnic', paymentDate: '2026-03-01', paymentMethod: 'bkash', receiptNo: 'TX12345'));
+      when(() => api.post('/member/other-fees/payments', any()))
+          .thenAnswer((_) async => {'id': 5});
+      final id = await PaymentsRepository(apiClient: api).submitOtherFee(
+          const OtherFeePaymentSubmission(
+              feeType: 'picnic',
+              paymentDate: '2026-03-01',
+              paymentMethod: 'bkash',
+              receiptNo: 'TX12345'));
       expect(id, 5);
     });
 
-    test('uploadOtherFeeProof posts multipart "proof" to the payment', () async {
-      when(() => api.postMultipart('/member/other-fees/payments/5/proof', any())).thenAnswer((_) async => {});
+    test('uploadOtherFeeProof posts multipart "proof" to the payment',
+        () async {
+      when(() =>
+              api.postMultipart('/member/other-fees/payments/5/proof', any()))
+          .thenAnswer((_) async => {});
       await PaymentsRepository(apiClient: api).uploadOtherFeeProof(5, proof);
-      final form = verify(() => api.postMultipart('/member/other-fees/payments/5/proof', captureAny()))
+      final form = verify(() => api.postMultipart(
+              '/member/other-fees/payments/5/proof', captureAny()))
           .captured
           .single as FormData;
       expect(form.files.single.key, 'proof');
@@ -58,9 +70,11 @@ void main() {
     });
 
     test('uploadPicnicProof posts to the picnic endpoint', () async {
-      when(() => api.postMultipart('/member/picnic-payments/9/proof', any())).thenAnswer((_) async => {});
+      when(() => api.postMultipart('/member/picnic-payments/9/proof', any()))
+          .thenAnswer((_) async => {});
       await MemberRepository(apiClient: api).uploadPicnicProof(9, proof);
-      verify(() => api.postMultipart('/member/picnic-payments/9/proof', any())).called(1);
+      verify(() => api.postMultipart('/member/picnic-payments/9/proof', any()))
+          .called(1);
     });
   });
 
@@ -69,7 +83,8 @@ void main() {
     setUp(() {
       repo = MockPaymentsRepository();
       when(() => repo.submitOtherFee(any())).thenAnswer((_) async => 5);
-      when(() => repo.uploadOtherFeeProof(any(), any())).thenAnswer((_) async {});
+      when(() => repo.uploadOtherFeeProof(any(), any()))
+          .thenAnswer((_) async {});
     });
 
     PayFlowCubit ready({required bool verifyOn, bool withProof = true}) {
@@ -136,28 +151,49 @@ void main() {
             page: any(named: 'page'),
             pageSize: any(named: 'pageSize'),
           )).thenAnswer((_) async => PaymentHistoryPage(items: [
-            historyItem(id: 1, kind: PaymentKind.otherFee, status: PaymentItemStatus.approved),
-            historyItem(id: 2, kind: PaymentKind.otherFee, status: PaymentItemStatus.pending),
-            historyItem(id: 3, kind: PaymentKind.otherFee, status: PaymentItemStatus.rejected, reason: 'ভুল আইডি'),
-            historyItem(id: 4, kind: PaymentKind.installment, status: PaymentItemStatus.approved),
+            historyItem(
+                id: 1,
+                kind: PaymentKind.otherFee,
+                status: PaymentItemStatus.approved),
+            historyItem(
+                id: 2,
+                kind: PaymentKind.otherFee,
+                status: PaymentItemStatus.pending),
+            historyItem(
+                id: 3,
+                kind: PaymentKind.otherFee,
+                status: PaymentItemStatus.rejected,
+                reason: 'ভুল আইডি'),
+            historyItem(
+                id: 4,
+                kind: PaymentKind.installment,
+                status: PaymentItemStatus.approved),
           ], total: 4, page: 1, pageSize: 20));
     });
 
-    Finder chip(String key, String text) => find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+    Finder chip(String key, String text) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
 
-    testWidgets('flag off: approved other fee reads recorded; installments stay approved', (tester) async {
+    testWidgets(
+        'flag off: approved other fee reads recorded; installments stay approved',
+        (tester) async {
       await useFlags({});
       await pumpBn(tester, PaymentsPage(repository: repo));
-      expect(chip('historyRow_other_fee_1', bn.mpayStatusRecorded), findsOneWidget);
-      expect(chip('historyRow_installment_4', bn.mpayStatusApproved), findsOneWidget);
+      expect(chip('historyRow_other_fee_1', bn.mpayStatusRecorded),
+          findsOneWidget);
+      expect(chip('historyRow_installment_4', bn.mpayStatusApproved),
+          findsOneWidget);
     });
 
     testWidgets('flag on: real status of other fees', (tester) async {
       await useFlags({'pay_verify_other_fees': true});
       await pumpBn(tester, PaymentsPage(repository: repo));
-      expect(chip('historyRow_other_fee_1', bn.mpayStatusApproved), findsOneWidget);
-      expect(chip('historyRow_other_fee_2', bn.mpayStatusPending), findsOneWidget);
-      expect(chip('historyRow_other_fee_3', bn.mpayStatusRejected('ভুল আইডি')), findsOneWidget);
+      expect(chip('historyRow_other_fee_1', bn.mpayStatusApproved),
+          findsOneWidget);
+      expect(
+          chip('historyRow_other_fee_2', bn.mpayStatusPending), findsOneWidget);
+      expect(chip('historyRow_other_fee_3', bn.mpayStatusRejected('ভুল আইডি')),
+          findsOneWidget);
     });
   });
 }

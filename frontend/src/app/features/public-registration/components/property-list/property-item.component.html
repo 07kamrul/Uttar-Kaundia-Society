@@ -1,25 +1,33 @@
-<div class="card" style="padding:1rem;margin-bottom:1rem" [formGroup]="property">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:1rem">
-    <h3 style="color:#064e3b;margin:0">{{ 'registration.property.itemTitle' | translate }} #{{ index + 1 }}</h3>
+<div class="card property-card" [formGroup]="property">
+  <div class="ch-card-head property-card__head">
+    <h3 class="property-card__title">
+      {{ 'registration.property.itemTitle' | translate }} #{{ index + 1 }}
+    </h3>
     @if (canRemove) {
       <button
         type="button"
-        class="btn btn-ghost btn-sm"
+        class="btn btn-ghost btn-sm property-card__remove"
         data-testid="remove-this-property"
         [class.tap-48]="ui.addPropertyButton"
-        style="color:var(--red-600);border-color:var(--red-200);display:inline-flex;align-items:center;gap:0.3rem;min-height:2.25rem"
         [attr.aria-label]="('registration.property.remove' | translate) + ' #' + (index + 1)"
         (click)="removeProperty.emit()"
       >
         <span aria-hidden="true">✕</span>
-        {{ (ui.addPropertyButton ? 'registration.simplified.property.removeThis' : 'registration.property.remove') | translate }}
+        {{
+          (ui.addPropertyButton
+            ? 'registration.simplified.property.removeThis'
+            : 'registration.property.remove'
+          ) | translate
+        }}
       </button>
     }
   </div>
 
   <div class="field">
-    <label>{{ 'registration.property.typeLabel' | translate }} <span class="required">*</span></label>
-    <div class="checkbox-row">
+    <label
+      >{{ 'registration.property.typeLabel' | translate }} <span class="required">*</span></label
+    >
+    <div class="checkbox-row property-type-row">
       @for (t of propertyTypes; track t) {
         <label class="checkbox-item">
           <input type="checkbox" [checked]="isTypeChecked(t)" (change)="toggleType(t)" />
@@ -27,7 +35,12 @@
         </label>
       }
       @if (isTypeChecked('অন্যান্য')) {
-        <input type="text" formControlName="propertyTypeOther" [placeholder]="'registration.property.typeOtherPlaceholder' | translate" style="max-width:14rem;width:100%" />
+        <input
+          type="text"
+          formControlName="propertyTypeOther"
+          [placeholder]="'registration.property.typeOtherPlaceholder' | translate"
+          class="property-type-other"
+        />
       }
     </div>
     @if (showPropertyTypeError()) {
@@ -37,7 +50,10 @@
 
   <div class="grid-2">
     <div class="field">
-      <label [attr.for]="'prop' + index + '_khatianNo'">{{ 'registration.property.khatianNoLabel' | translate }} <span class="required">*</span></label>
+      <label [attr.for]="'prop' + index + '_khatianNo'"
+        >{{ 'registration.property.khatianNoLabel' | translate }}
+        <span class="required">*</span></label
+      >
       <input
         [id]="'prop' + index + '_khatianNo'"
         type="text"
@@ -45,24 +61,30 @@
         [appAsciiDigits]="ui.simplified"
         [attr.inputmode]="ui.simplified ? 'text' : null"
         [class.tap-48]="ui.simplified"
-        [placeholder]="ui.simplified ? ('registration.simplified.property.khatianExample' | translate) : ''"
+        [placeholder]="
+          ui.simplified ? ('registration.simplified.property.khatianExample' | translate) : ''
+        "
       />
       @if (showKhatianNoError()) {
         <p class="field-error">{{ 'registration.property.khatianNoRequired' | translate }}</p>
       }
     </div>
     <div class="field">
-      <label [attr.for]="'prop' + index + '_holdingNumber'">{{ 'registration.property.holdingNumberLabel' | translate }}</label>
+      <label [attr.for]="'prop' + index + '_holdingNumber'">{{
+        'registration.property.holdingNumberLabel' | translate
+      }}</label>
       <input [id]="'prop' + index + '_holdingNumber'" type="text" formControlName="holdingNumber" />
     </div>
   </div>
 
   <div class="grid-3">
     <div class="field" formGroupName="dagNo">
-      <label>{{ 'registration.property.dagNoLabel' | translate }} <span class="required">*</span></label>
+      <label
+        >{{ 'registration.property.dagNoLabel' | translate }} <span class="required">*</span></label
+      >
       <div class="flex-row-wrap">
-        <div style="display:flex;align-items:center;gap:0.5rem;flex:1 1 8rem">
-          <label [attr.for]="'prop' + index + '_dagNoCs'" style="font-size:0.875rem;color:var(--gray-600)">CS:</label>
+        <div class="property-dag__cell">
+          <label [attr.for]="'prop' + index + '_dagNoCs'" class="property-dag__label">CS:</label>
           <input
             [id]="'prop' + index + '_dagNoCs'"
             type="text"
@@ -72,8 +94,8 @@
             [class.tap-48]="ui.simplified"
           />
         </div>
-        <div style="display:flex;align-items:center;gap:0.5rem;flex:1 1 8rem">
-          <label [attr.for]="'prop' + index + '_dagNoRs'" style="font-size:0.875rem;color:var(--gray-600)">RS:</label>
+        <div class="property-dag__cell">
+          <label [attr.for]="'prop' + index + '_dagNoRs'" class="property-dag__label">RS:</label>
           <input
             [id]="'prop' + index + '_dagNoRs'"
             type="text"
@@ -100,15 +122,32 @@
           />
           {{ 'registration.simplified.property.dagUnknown' | translate }}
         </label>
-        <button type="button" class="btn btn-ghost tap-48 dag-help-link" data-testid="dag-help-link" (click)="dagHelpOpen.set(true)">
-          <span aria-hidden="true">❓</span> {{ 'registration.simplified.property.dagHelpLink' | translate }}
+        <button
+          type="button"
+          class="btn btn-ghost tap-48 dag-help-link"
+          data-testid="dag-help-link"
+          (click)="dagHelpOpen.set(true)"
+        >
+          <span aria-hidden="true">❓</span>
+          {{ 'registration.simplified.property.dagHelpLink' | translate }}
         </button>
         <app-dag-help-sheet [open]="dagHelpOpen()" (closed)="dagHelpOpen.set(false)" />
       }
     </div>
     <div class="field">
-      <label [attr.for]="'prop' + index + '_landQuantity'">{{ 'registration.property.landQuantityLabel' | translate }} <span class="required">*</span></label>
-      <input [id]="'prop' + index + '_landQuantity'" type="text" inputmode="decimal" formControlName="landQuantity" [appAsciiDigits]="ui.simplified" [class.tap-48]="ui.simplified" [placeholder]="'registration.property.landQuantityPlaceholder' | translate" />
+      <label [attr.for]="'prop' + index + '_landQuantity'"
+        >{{ 'registration.property.landQuantityLabel' | translate }}
+        <span class="required">*</span></label
+      >
+      <input
+        [id]="'prop' + index + '_landQuantity'"
+        type="text"
+        inputmode="decimal"
+        formControlName="landQuantity"
+        [appAsciiDigits]="ui.simplified"
+        [class.tap-48]="ui.simplified"
+        [placeholder]="'registration.property.landQuantityPlaceholder' | translate"
+      />
       @if (ui.simplified) {
         <p class="field-hint">{{ 'registration.simplified.property.unitHint' | translate }}</p>
       }
@@ -120,8 +159,19 @@
       }
     </div>
     <div class="field">
-      <label [attr.for]="'prop' + index + '_myShareQuantity'">{{ 'registration.property.myShareQuantityLabel' | translate }} <span class="required">*</span></label>
-      <input [id]="'prop' + index + '_myShareQuantity'" type="text" inputmode="decimal" formControlName="myShareQuantity" [appAsciiDigits]="ui.simplified" [class.tap-48]="ui.simplified" [placeholder]="'registration.property.myShareQuantityPlaceholder' | translate" />
+      <label [attr.for]="'prop' + index + '_myShareQuantity'"
+        >{{ 'registration.property.myShareQuantityLabel' | translate }}
+        <span class="required">*</span></label
+      >
+      <input
+        [id]="'prop' + index + '_myShareQuantity'"
+        type="text"
+        inputmode="decimal"
+        formControlName="myShareQuantity"
+        [appAsciiDigits]="ui.simplified"
+        [class.tap-48]="ui.simplified"
+        [placeholder]="'registration.property.myShareQuantityPlaceholder' | translate"
+      />
       @if (showMyShareQuantityError()) {
         <p class="field-error">{{ 'registration.property.myShareQuantityRequired' | translate }}</p>
       }
@@ -129,13 +179,18 @@
         <p class="field-error">{{ 'registration.property.myShareQuantityInvalid' | translate }}</p>
       }
       @if (showShareExceedsTotalError()) {
-        <p class="field-error">{{ 'registration.property.myShareQuantityExceedsTotal' | translate }}</p>
+        <p class="field-error">
+          {{ 'registration.property.myShareQuantityExceedsTotal' | translate }}
+        </p>
       }
     </div>
   </div>
 
-  <div class="field" style="margin-bottom:0">
-    <label>{{ 'registration.property.ownershipLabel' | translate }} <span class="required">*</span></label>
+  <div class="field property-ownership">
+    <label
+      >{{ 'registration.property.ownershipLabel' | translate }}
+      <span class="required">*</span></label
+    >
     <div class="radio-group">
       @for (t of ownershipTypes; track t) {
         <label class="radio-item">
@@ -155,8 +210,11 @@
     }
 
     @if (property.get('ownership')?.value === 'যৌথ') {
-      <div class="field" style="margin-top:0.5rem;margin-bottom:0">
-        <label>{{ 'registration.property.jointOwnerCountLabel' | translate }} <span class="required">*</span></label>
+      <div class="field property-joint">
+        <label
+          >{{ 'registration.property.jointOwnerCountLabel' | translate }}
+          <span class="required">*</span></label
+        >
         <input
           [id]="'prop' + index + '_jointOwnerCount'"
           type="number"
@@ -165,18 +223,23 @@
           step="1"
           inputmode="numeric"
           pattern="[0-9]*"
-          style="max-width: 8rem; width: 100%"
+          class="property-joint__input"
         />
         @if (showJointOwnerCountError()) {
-          <p class="field-error">{{ 'registration.property.jointOwnerCountRequired' | translate }}</p>
+          <p class="field-error">
+            {{ 'registration.property.jointOwnerCountRequired' | translate }}
+          </p>
         }
       </div>
     }
   </div>
 
   @if (ui.minOneProof) {
-    <div class="field" style="margin-top:1rem">
-      <label>{{ 'registration.simplified.property.proofLabel' | translate }} <span class="required">*</span></label>
+    <div class="field property-docs">
+      <label
+        >{{ 'registration.simplified.property.proofLabel' | translate }}
+        <span class="required">*</span></label
+      >
       <p class="field-hint">{{ 'registration.simplified.property.proofHint' | translate }}</p>
       @if (showApplicableDocsError()) {
         <p class="field-error">{{ 'registration.validation.proofRequired' | translate }}</p>
@@ -187,15 +250,23 @@
             <span class="proof-slot-name">{{ doc }}</span>
             @if (findDocEntry(doc)?.get('fileDataUrl')?.value) {
               <div class="proof-slot-file">
-                <span class="proof-slot-filename">{{ findDocEntry(doc)?.get('fileName')?.value }}</span>
+                <span class="proof-slot-filename">{{
+                  findDocEntry(doc)?.get('fileName')?.value
+                }}</span>
                 <button type="button" class="btn btn-ghost tap-48" (click)="removeDocFile(doc)">
                   {{ 'registration.property.removeFileButton' | translate }}
                 </button>
               </div>
             } @else {
               <label class="btn btn-secondary tap-48 proof-slot-attach">
-                <span aria-hidden="true">📎</span> {{ 'registration.property.attachFileButton' | translate }}
-                <input type="file" accept="image/jpeg,image/png,application/pdf" class="visually-hidden" (change)="onDocFileChange(doc, $event)" />
+                <span aria-hidden="true">📎</span>
+                {{ 'registration.property.attachFileButton' | translate }}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,application/pdf"
+                  class="visually-hidden"
+                  (change)="onDocFileChange(doc, $event)"
+                />
               </label>
             }
             @if (docFileErrors[doc]) {
@@ -206,51 +277,63 @@
       </div>
     </div>
   } @else {
-  <div class="field" style="margin-top:1rem">
-    <label>{{ 'registration.property.applicableDocsLabel' | translate }} <span class="required">*</span></label>
-    @if (showApplicableDocsError()) {
-      <p class="field-error">{{ 'registration.property.applicableDocsRequired' | translate }}</p>
-    }
-    <div style="display:flex;flex-direction:column;gap:0.75rem">
-      @for (doc of documentOptions; track doc) {
-        <div>
-          <label class="checkbox-item">
-            <input type="checkbox" [checked]="isDocChecked(doc)" (change)="toggleDoc(doc)" />
-            {{ doc }}
-          </label>
-          @if (findDocEntry(doc); as entry) {
-            <div style="margin-top:0.5rem;margin-left:1.5rem;max-width:24rem;width:100%">
-              @if (entry.get('fileDataUrl')?.value) {
-                <div style="display:flex;align-items:center;gap:0.75rem;border:1px solid var(--gray-300);border-radius:0.5rem;padding:0.5rem">
-                  <span style="flex:1;font-size:0.75rem;color:var(--gray-700);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-                    {{ entry.get('fileName')?.value }}
-                  </span>
-                  <button type="button" (click)="removeDocFile(doc)" class="reg-text-btn reg-text-btn-danger">
-                    {{ 'registration.property.removeFileButton' | translate }}
-                  </button>
-                </div>
-              } @else {
-                <label
-                  style="display:flex;align-items:center;justify-content:center;gap:0.5rem;border:2px dashed var(--gray-300);border-radius:0.5rem;padding:0.5rem 0.75rem;font-size:0.75rem;cursor:pointer"
-                >
-                  📎 {{ 'registration.property.attachFileButton' | translate }}
-                  <input type="file" accept="image/jpeg,image/png,application/pdf" (change)="onDocFileChange(doc, $event)" style="display:none" />
-                </label>
-              }
-              <p style="font-size:0.6875rem;color:var(--gray-600);margin:0.25rem 0 0">
-                {{ 'registration.property.maxFileSizeNote' | translate: { maxMb: maxDocFileMb } }}
-              </p>
-              @if (docFileErrors[doc]) {
-                <p style="font-size:0.6875rem;color:var(--red-600);margin:0.25rem 0 0">{{ docFileErrors[doc] }}</p>
-              }
-              @if (isDocMissing(doc) && !docFileErrors[doc]) {
-                <p style="font-size:0.6875rem;color:var(--red-600);margin:0.25rem 0 0">{{ 'registration.property.docFileMissing' | translate }}</p>
-              }
-            </div>
-          }
-        </div>
+    <div class="field property-docs">
+      <label
+        >{{ 'registration.property.applicableDocsLabel' | translate }}
+        <span class="required">*</span></label
+      >
+      @if (showApplicableDocsError()) {
+        <p class="field-error">{{ 'registration.property.applicableDocsRequired' | translate }}</p>
       }
+      <div class="property-docs__list">
+        @for (doc of documentOptions; track doc) {
+          <div>
+            <label class="checkbox-item">
+              <input type="checkbox" [checked]="isDocChecked(doc)" (change)="toggleDoc(doc)" />
+              {{ doc }}
+            </label>
+            @if (findDocEntry(doc); as entry) {
+              <div class="property-docs__file">
+                @if (entry.get('fileDataUrl')?.value) {
+                  <div class="property-docs__attached">
+                    <span class="property-docs__filename">
+                      {{ entry.get('fileName')?.value }}
+                    </span>
+                    <button
+                      type="button"
+                      (click)="removeDocFile(doc)"
+                      class="reg-text-btn reg-text-btn-danger"
+                    >
+                      {{ 'registration.property.removeFileButton' | translate }}
+                    </button>
+                  </div>
+                } @else {
+                  <label class="property-docs__drop">
+                    📎 {{ 'registration.property.attachFileButton' | translate }}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,application/pdf"
+                      class="visually-hidden"
+                      (change)="onDocFileChange(doc, $event)"
+                    />
+                  </label>
+                }
+                <p class="field-hint property-docs__note">
+                  {{ 'registration.property.maxFileSizeNote' | translate: { maxMb: maxDocFileMb } }}
+                </p>
+                @if (docFileErrors[doc]) {
+                  <p class="field-error">{{ docFileErrors[doc] }}</p>
+                }
+                @if (isDocMissing(doc) && !docFileErrors[doc]) {
+                  <p class="field-error">
+                    {{ 'registration.property.docFileMissing' | translate }}
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
     </div>
-  </div>
   }
 </div>

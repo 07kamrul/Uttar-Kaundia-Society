@@ -3085,12 +3085,14 @@
       "photoTypeError": "ছবির ফাইল নির্বাচন করুন (JPG/PNG)",
       "photoSizeError": "ছবির সাইজ ৩ এমবি-এর কম হতে হবে",
       "cards": {
-        "photo": "ছবি",
-        "identity": "পরিচয়",
-        "contact": "যোগাযোগ"
+        "contact": "যোগাযোগ",
+        "identitySubtitle": "জাতীয় পরিচয়পত্র (NID) অনুযায়ী আপনার সঠিক তথ্য লিখুন",
+        "requiredNote": "* চিহ্নিত ঘর আবশ্যক",
+        "contactSubtitle": "সোসাইটির নোটিশ ও আবেদন সংক্রান্ত আপডেট পেতে সচল নম্বর ও ই-মেইল দিন"
       }
     },
     "addressInfo": {
+      "subtitle": "আপনার বর্তমান ও স্থায়ী ঠিকানা",
       "currentAddressTitle": "বর্তমান ঠিকানা",
       "permanentAddressTitle": "স্থায়ী ঠিকানা",
       "sameAsCurrentLabel": "বর্তমান ঠিকানার সাথে একই",

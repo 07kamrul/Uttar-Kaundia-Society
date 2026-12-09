@@ -3,7 +3,8 @@ import 'package:kaundia_app/core/network/api_exception.dart';
 import 'package:kaundia_app/features/member/domain/merged_payment_entities.dart';
 import 'package:kaundia_app/features/member/domain/payment_entities.dart';
 import 'package:kaundia_app/features/member/presentation/bloc/pay_flow_cubit.dart';
-import 'package:kaundia_app/features/registration/domain/registration_form.dart' show PaymentMethod;
+import 'package:kaundia_app/features/registration/domain/registration_form.dart'
+    show PaymentMethod;
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/payments_fixtures.dart';
@@ -18,10 +19,12 @@ void main() {
     repo = MockPaymentsRepository();
     when(() => repo.submitInstallments(any())).thenAnswer((_) async {});
     when(() => repo.submitOtherFee(any())).thenAnswer((_) async => null);
-    when(() => repo.submitCostShare(any())).thenAnswer((_) async => historyItem());
+    when(() => repo.submitCostShare(any()))
+        .thenAnswer((_) async => historyItem());
   });
 
-  PayFlowCubit make({PaymentSummary? summary, String? preselectFee}) => PayFlowCubit(
+  PayFlowCubit make({PaymentSummary? summary, String? preselectFee}) =>
+      PayFlowCubit(
         summary: summary ?? sampleSummary(),
         repository: repo,
         now: () => today,
@@ -32,7 +35,8 @@ void main() {
     test('dues are pre-ticked and the total is live', () {
       final c = make();
       expect(c.state.step, 1);
-      expect(c.state.selectedDues, {'installment:41', 'installment:42', 'cost_share:7'});
+      expect(c.state.selectedDues,
+          {'installment:41', 'installment:42', 'cost_share:7'});
       expect(c.state.total, 1500);
       expect(c.state.canGoNext, isTrue);
       expect(c.state.paidOn, today);
@@ -40,7 +44,12 @@ void main() {
 
     test('a due held by a pending payment is not selectable', () {
       const pending = PaymentDue(
-          kind: PaymentKind.installment, refId: '9', title: 'x', amount: 500, dueDate: null, pending: true);
+          kind: PaymentKind.installment,
+          refId: '9',
+          title: 'x',
+          amount: 500,
+          dueDate: null,
+          pending: true);
       final c = make(summary: sampleSummary(dues: const [pending]));
       expect(c.state.selectedDues, isEmpty);
       c.toggleDue(pending);
@@ -143,24 +152,32 @@ void main() {
       return c;
     }
 
-    test('sends one request per kind: installments together, each share and fee alone', () async {
+    test(
+        'sends one request per kind: installments together, each share and fee alone',
+        () async {
       final c = ready(fees: {'picnic'});
       c.setExtraHeads('picnic', 1);
 
       await c.submit();
 
-      final inst = verify(() => repo.submitInstallments(captureAny())).captured.single as PaymentSubmission;
+      final inst = verify(() => repo.submitInstallments(captureAny()))
+          .captured
+          .single as PaymentSubmission;
       expect(inst.installmentIds, ['41', '42']);
       expect(inst.method, 'bkash');
       expect(inst.transactionRef, 'TRX12345');
       expect(inst.paidOn, '2026-03-05');
 
-      final share = verify(() => repo.submitCostShare(captureAny())).captured.single as CostSharePaymentSubmission;
+      final share = verify(() => repo.submitCostShare(captureAny()))
+          .captured
+          .single as CostSharePaymentSubmission;
       expect(share.shareId, '7');
       expect(share.amount, 500);
       expect(share.method, 'bkash');
 
-      final fee = verify(() => repo.submitOtherFee(captureAny())).captured.single as OtherFeePaymentSubmission;
+      final fee = verify(() => repo.submitOtherFee(captureAny()))
+          .captured
+          .single as OtherFeePaymentSubmission;
       expect(fee.feeType, 'picnic');
       expect(fee.additionalHeads, 1);
       expect(fee.receiptNo, 'TRX12345');
@@ -182,15 +199,21 @@ void main() {
 
       await c.submit();
 
-      final fee = verify(() => repo.submitOtherFee(captureAny())).captured.single as OtherFeePaymentSubmission;
+      final fee = verify(() => repo.submitOtherFee(captureAny()))
+          .captured
+          .single as OtherFeePaymentSubmission;
       expect(fee.amount, 250);
       expect(fee.paymentMethod, 'cash');
       verifyNever(() => repo.submitInstallments(any()));
     });
 
-    test('partial failure keeps the failed item selected and reports counts', () async {
+    test('partial failure keeps the failed item selected and reports counts',
+        () async {
       when(() => repo.submitCostShare(any())).thenThrow(
-        const ApiException(type: ApiExceptionType.server, statusCode: 409, errorCode: 'DUPLICATE_TRANSACTION_REF'),
+        const ApiException(
+            type: ApiExceptionType.server,
+            statusCode: 409,
+            errorCode: 'DUPLICATE_TRANSACTION_REF'),
       );
       final c = ready();
 
@@ -200,15 +223,19 @@ void main() {
       expect(r.allOk, isFalse);
       expect(r.ok, 1);
       expect(r.total, 2);
-      expect((r.failures.single.error as ApiException).errorCode, 'DUPLICATE_TRANSACTION_REF');
-      expect(c.state.selectedDues, {'cost_share:7'}, reason: 'installments went through, the share stays');
+      expect((r.failures.single.error as ApiException).errorCode,
+          'DUPLICATE_TRANSACTION_REF');
+      expect(c.state.selectedDues, {'cost_share:7'},
+          reason: 'installments went through, the share stays');
       expect(c.state.step, 2);
     });
 
-    test('retry after a partial failure only resends the failed item', () async {
+    test('retry after a partial failure only resends the failed item',
+        () async {
       var calls = 0;
       when(() => repo.submitCostShare(any())).thenAnswer((_) async {
-        if (calls++ == 0) throw const ApiException(type: ApiExceptionType.network);
+        if (calls++ == 0)
+          throw const ApiException(type: ApiExceptionType.network);
         return historyItem();
       });
       final c = ready();

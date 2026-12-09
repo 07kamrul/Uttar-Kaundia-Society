@@ -1,128 +1,137 @@
 <section [formGroup]="form" class="member-info">
-  <h2 class="section-title">{{ 'registration.stepTitles.memberInfo' | translate }}</h2>
-
   <div
-    class="card rw-card member-card member-card--photo"
+    class="card rw-card member-card member-card--identity"
     role="group"
-    aria-labelledby="member-card-photo"
+    aria-labelledby="member-card-identity"
   >
-    <h3 id="member-card-photo" class="rw-card-title">
-      {{ 'registration.memberInfo.cards.photo' | translate }}
-    </h3>
-    <div class="member-photo-box">
-      <label for="memberPhoto" class="member-photo-frame">
-        @if (memberPhotoPreview) {
-          <img
-            [src]="memberPhotoPreview"
-            [attr.alt]="'registration.memberInfo.photoAlt' | translate"
-          />
-        } @else {
-          <span>{{ 'registration.memberInfo.photoPlaceholder' | translate }}<br />2"×2"</span>
-        }
-      </label>
-      @if (ui.simplified) {
-        <label for="memberPhoto" class="btn btn-secondary tap-48 member-photo-pick">
-          {{ 'registration.simplified.member.photoButton' | translate }}
-        </label>
-        @if (photoBusy) {
-          <p class="field-hint" role="status">
-            {{ 'registration.simplified.member.photoCompressing' | translate }}
-          </p>
-        }
-      }
-      <input
-        id="memberPhoto"
-        type="file"
-        accept="image/*"
-        (change)="photoChange.emit($event)"
-        style="display: none"
-      />
-      @if (memberPhotoPreview) {
-        <button
-          type="button"
-          (click)="photoClear.emit()"
-          class="member-photo-clear"
-          [class.tap-48]="ui.simplified"
-        >
-          {{ 'registration.memberInfo.clearPhotoButton' | translate }}
-        </button>
-      }
-      @if (showError('memberPhoto')) {
-        <span class="field-error-inline">{{ errorMessage('memberPhoto') }}</span>
-      }
-    </div>
-  </div>
+    <header class="ch-card-head">
+      <div>
+        <h2 id="member-card-identity" class="rw-card-title">
+          {{ 'registration.stepTitles.memberInfo' | translate }}
+        </h2>
+        <p class="ch-card-sub">
+          {{ 'registration.memberInfo.cards.identitySubtitle' | translate }}
+        </p>
+      </div>
+      <span class="ch-card-note">{{
+        'registration.memberInfo.cards.requiredNote' | translate
+      }}</span>
+    </header>
 
-  <div class="card rw-card member-card" role="group" aria-labelledby="member-card-identity">
-    <h3 id="member-card-identity" class="rw-card-title">
-      {{ 'registration.memberInfo.cards.identity' | translate }}
-    </h3>
-    <div class="member-card-grid">
-      <div class="field">
-        <div class="field-label-row">
-          <label for="fullName"
-            >{{ 'registration.memberInfo.fullNameLabel' | translate }}
-            <span class="required">*</span></label
-          >
-          @if (showError('fullName')) {
-            <span class="field-error-inline">{{ errorMessage('fullName') }}</span>
+    <div class="member-zone">
+      <div class="member-photo-zone member-card--photo">
+        <div class="member-photo-box">
+          <label for="memberPhoto" class="member-photo-frame">
+            @if (memberPhotoPreview) {
+              <img
+                [src]="memberPhotoPreview"
+                [attr.alt]="'registration.memberInfo.photoAlt' | translate"
+              />
+            } @else {
+              <span>{{ 'registration.memberInfo.photoPlaceholder' | translate }}<br />2"×2"</span>
+            }
+          </label>
+          <label for="memberPhoto" class="btn btn-secondary tap-48 member-photo-pick">
+            {{ 'registration.simplified.member.photoButton' | translate }}
+          </label>
+          @if (photoBusy) {
+            <p class="field-hint" role="status">
+              {{ 'registration.simplified.member.photoCompressing' | translate }}
+            </p>
           }
-        </div>
-        <input id="fullName" type="text" formControlName="fullName" />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="fatherOrHusband"
-            >{{ 'registration.memberInfo.fatherOrHusbandLabel' | translate }}
-            <span class="required">*</span></label
-          >
-          @if (showError('fatherOrHusband')) {
-            <span class="field-error-inline">{{ errorMessage('fatherOrHusband') }}</span>
-          }
-        </div>
-        <input id="fatherOrHusband" type="text" formControlName="fatherOrHusband" />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="mother"
-            >{{ 'registration.memberInfo.motherLabel' | translate }}
-            <span class="required">*</span></label
-          >
-          @if (showError('mother')) {
-            <span class="field-error-inline">{{ errorMessage('mother') }}</span>
-          }
-        </div>
-        <input id="mother" type="text" formControlName="mother" />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="dob"
-            >{{ 'registration.memberInfo.dobLabel' | translate }}
-            <span class="required">*</span></label
-          >
-          @if (showError('dob')) {
-            <span class="field-error-inline">{{ errorMessage('dob') }}</span>
-          }
-        </div>
-        @if (ui.simplified) {
-          <app-dob-select
-            inputId="dob"
-            [value]="form.get('dob')?.value ?? ''"
-            (valueChange)="form.get('dob')?.setValue($event)"
-            [max]="today"
-            [invalid]="showError('dob')"
+          <input
+            id="memberPhoto"
+            type="file"
+            accept="image/*"
+            (change)="photoChange.emit($event)"
+            style="display: none"
           />
-        } @else {
-          <app-date-picker
-            inputId="dob"
-            [value]="form.get('dob')?.value ?? ''"
-            (valueChange)="form.get('dob')?.setValue($event)"
-            [max]="today"
-            [invalid]="showError('dob')"
-            [errorMessage]="errorMessage('dob')"
-          ></app-date-picker>
-        }
+          @if (memberPhotoPreview) {
+            <button
+              type="button"
+              (click)="photoClear.emit()"
+              class="member-photo-clear"
+              [class.tap-48]="ui.simplified"
+            >
+              {{ 'registration.memberInfo.clearPhotoButton' | translate }}
+            </button>
+          }
+          @if (showError('memberPhoto')) {
+            <span class="field-error-inline">{{ errorMessage('memberPhoto') }}</span>
+          }
+        </div>
       </div>
+
+      <div class="member-zone-fields">
+        <div class="field member-span-2">
+          <div class="field-label-row">
+            <label for="fullName"
+              >{{ 'registration.memberInfo.fullNameLabel' | translate }}
+              <span class="required">*</span></label
+            >
+            @if (showError('fullName')) {
+              <span class="field-error-inline">{{ errorMessage('fullName') }}</span>
+            }
+          </div>
+          <input id="fullName" type="text" formControlName="fullName" />
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="fatherOrHusband"
+              >{{ 'registration.memberInfo.fatherOrHusbandLabel' | translate }}
+              <span class="required">*</span></label
+            >
+            @if (showError('fatherOrHusband')) {
+              <span class="field-error-inline">{{ errorMessage('fatherOrHusband') }}</span>
+            }
+          </div>
+          <input id="fatherOrHusband" type="text" formControlName="fatherOrHusband" />
+        </div>
+        <div class="field">
+          <div class="field-label-row">
+            <label for="mother"
+              >{{ 'registration.memberInfo.motherLabel' | translate }}
+              <span class="required">*</span></label
+            >
+            @if (showError('mother')) {
+              <span class="field-error-inline">{{ errorMessage('mother') }}</span>
+            }
+          </div>
+          <input id="mother" type="text" formControlName="mother" />
+        </div>
+        <div class="field member-span-2">
+          <div class="field-label-row">
+            <label for="dob"
+              >{{ 'registration.memberInfo.dobLabel' | translate }}
+              <span class="required">*</span></label
+            >
+            @if (showError('dob')) {
+              <span class="field-error-inline">{{ errorMessage('dob') }}</span>
+            }
+          </div>
+          @if (ui.simplified) {
+            <app-dob-select
+              inputId="dob"
+              [value]="form.get('dob')?.value ?? ''"
+              (valueChange)="form.get('dob')?.setValue($event)"
+              [max]="today"
+              [invalid]="showError('dob')"
+            />
+          } @else {
+            <app-date-picker
+              inputId="dob"
+              [value]="form.get('dob')?.value ?? ''"
+              (valueChange)="form.get('dob')?.setValue($event)"
+              [max]="today"
+              [invalid]="showError('dob')"
+              [errorMessage]="errorMessage('dob')"
+            ></app-date-picker>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="member-secondary">
       <div class="field">
         <div class="field-label-row">
           <label
@@ -170,7 +179,7 @@
         <input id="occupation" type="text" formControlName="occupation" />
       </div>
       @if (ui.hideNationality) {
-        <label class="checkbox-item tap-48">
+        <label class="checkbox-item tap-48 member-foreign">
           <input
             type="checkbox"
             data-testid="foreign-national"
@@ -192,9 +201,14 @@
   </div>
 
   <div class="card rw-card member-card" role="group" aria-labelledby="member-card-contact">
-    <h3 id="member-card-contact" class="rw-card-title">
-      {{ 'registration.memberInfo.cards.contact' | translate }}
-    </h3>
+    <header class="ch-card-head">
+      <div>
+        <h2 id="member-card-contact" class="rw-card-title">
+          {{ 'registration.memberInfo.cards.contact' | translate }}
+        </h2>
+        <p class="ch-card-sub">{{ 'registration.memberInfo.cards.contactSubtitle' | translate }}</p>
+      </div>
+    </header>
     <div class="member-card-grid">
       <div class="field">
         <div class="field-label-row">

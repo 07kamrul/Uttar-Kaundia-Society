@@ -43,6 +43,24 @@ describe('MemberInfoComponent', () => {
       expect(q(f, '#nid')!.getAttribute('inputmode')).toBeNull();
     });
 
+    it('still shows the photo pick button, wired to the hidden file input', () => {
+      const f = create();
+      const pick = q(f, 'label.member-photo-pick') as HTMLLabelElement;
+      expect(pick).not.toBeNull();
+      expect(pick.getAttribute('for')).toBe('memberPhoto');
+      expect(q(f, 'input#memberPhoto[type="file"]')).not.toBeNull();
+    });
+
+    it('lays the photo zone and the core identity fields out in one identity card', () => {
+      const f = create();
+      const card = q(f, '.member-card--identity')!;
+      expect(card.querySelector('.member-photo-zone')).not.toBeNull();
+      for (const id of ['fullName', 'fatherOrHusband', 'mother', 'dob', 'nid']) {
+        expect(card.querySelector(`#${id}`)).not.toBeNull();
+      }
+      expect(card.querySelector('.member-secondary #nid')).not.toBeNull();
+    });
+
     it('does not rewrite Bangla digits typed into NID', () => {
       const f = create();
       typeInto(f, '#nid', '১২৩');

@@ -35,8 +35,9 @@ class _MockCostShares extends Mock implements CostSharePaymentRepository {}
 _MockCostShares _costShares() {
   final m = _MockCostShares();
   when(() => m.list(status: any(named: 'status'))).thenAnswer((_) async => []);
-  when(() => m.pendingCounts()).thenAnswer(
-      (_) async => const PendingVerificationCounts(installment: 0, costShare: 0, otherFee: 0, total: 0));
+  when(() => m.pendingCounts()).thenAnswer((_) async =>
+      const PendingVerificationCounts(
+          installment: 0, costShare: 0, otherFee: 0, total: 0));
   return m;
 }
 
@@ -48,8 +49,10 @@ class _FlagsRepo implements FeatureFlagsRepository {
 }
 
 TodaySummary _summary({
-  TodayComplaints? complaints = const TodayComplaints(open: 7, dueSoon: 2, overdue: 1),
-  TodayPayments? payments = const TodayPayments(installment: 3, costShare: 1, total: 4),
+  TodayComplaints? complaints =
+      const TodayComplaints(open: 7, dueSoon: 2, overdue: 1),
+  TodayPayments? payments =
+      const TodayPayments(installment: 3, costShare: 1, total: 4),
   int? propertyRequests = 2,
   int? phoneFixes = 5,
 }) =>
@@ -83,13 +86,18 @@ Future<void> _pumpRouter(WidgetTester tester, Widget home) async {
   useTallViewport(tester);
   final router = GoRouter(routes: [
     GoRoute(path: '/', builder: (_, __) => Scaffold(body: home)),
-    GoRoute(path: '/payment-verifications', builder: (_, __) => const Text('pv-page')),
+    GoRoute(
+        path: '/payment-verifications',
+        builder: (_, __) => const Text('pv-page')),
     GoRoute(path: '/submissions', builder: (_, __) => const Text('subs-page')),
-    GoRoute(path: '/property-requests', builder: (_, __) => const Text('pr-page')),
+    GoRoute(
+        path: '/property-requests', builder: (_, __) => const Text('pr-page')),
   ]);
   await tester.pumpWidget(MaterialApp.router(
     routerConfig: router,
-    theme: ThemeData(snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating)),
+    theme: ThemeData(
+        snackBarTheme:
+            const SnackBarThemeData(behavior: SnackBarBehavior.floating)),
     locale: const Locale('bn'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -104,21 +112,31 @@ void main() {
     late _MockAdmin repo;
     setUp(() => repo = _MockAdmin());
 
-    testWidgets('shows a card per section the caller can see, with Bangla numbers',
+    testWidgets(
+        'shows a card per section the caller can see, with Bangla numbers',
         (tester) async {
       when(repo.today).thenAnswer((_) async => _summary());
       await _pumpRouter(tester, TodayPage(repository: repo));
 
       expect(find.text(bn.todayTitle), findsOneWidget);
       for (final key in [
-        'registrations', 'membershipApplications', 'needsDag', 'payments',
-        'complaints', 'propertyRequests', 'committee', 'phoneFixes',
+        'registrations',
+        'membershipApplications',
+        'needsDag',
+        'payments',
+        'complaints',
+        'propertyRequests',
+        'committee',
+        'phoneFixes',
       ]) {
         expect(find.byKey(Key('today_$key')), findsOneWidget, reason: key);
       }
       expect(find.byKey(const Key('today_boundaries')), findsNothing,
           reason: 'null section is hidden');
-      expect(find.descendant(of: find.byKey(const Key('today_payments')), matching: find.text('৪')),
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('today_payments')),
+              matching: find.text('৪')),
           findsOneWidget);
     });
 
@@ -131,7 +149,8 @@ void main() {
           matching: find.textContaining(bn.todayOverdue));
       expect(overdue, findsOneWidget);
       expect(tester.widget<Text>(overdue).style?.color, isNotNull);
-      expect(find.descendant(
+      expect(
+          find.descendant(
               of: find.byKey(const Key('today_complaints')),
               matching: find.textContaining(bn.todayDueSoon)),
           findsOneWidget);
@@ -150,8 +169,9 @@ void main() {
     testWidgets('each card is at least 48 px tall', (tester) async {
       when(repo.today).thenAnswer((_) async => _summary());
       await _pumpRouter(tester, TodayPage(repository: repo));
-      for (final e in tester.widgetList(find.byWidgetPredicate(
-          (w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('today_')))) {
+      for (final e in tester.widgetList(find.byWidgetPredicate((w) =>
+          w.key is ValueKey<String> &&
+          (w.key as ValueKey<String>).value.startsWith('today_')))) {
         final size = tester.getSize(find.byWidget(e));
         expect(size.height, greaterThanOrEqualTo(48));
       }
@@ -168,7 +188,8 @@ void main() {
       var calls = 0;
       when(repo.today).thenAnswer((_) async {
         calls++;
-        if (calls == 1) throw const ApiException(type: ApiExceptionType.network);
+        if (calls == 1)
+          throw const ApiException(type: ApiExceptionType.network);
         return _summary();
       });
       await _pumpRouter(tester, TodayPage(repository: repo));
@@ -181,26 +202,34 @@ void main() {
   });
 
   group('DashboardSwitch (admin landing)', () {
-    Future<void> setup(WidgetTester tester, {required String role, required bool consoleOn}) async {
+    Future<void> setup(WidgetTester tester,
+        {required String role, required bool consoleOn}) async {
       await sl.reset();
       sl.registerSingleton<SessionManager>(SessionManager()
-        ..set(Session(accessToken: 't', role: role, permissions: const {'manage_finance'})));
-      final flags = FeatureFlagsService(_FlagsRepo({'admin_console': consoleOn}));
+        ..set(Session(
+            accessToken: 't',
+            role: role,
+            permissions: const {'manage_finance'})));
+      final flags =
+          FeatureFlagsService(_FlagsRepo({'admin_console': consoleOn}));
       await flags.load();
       sl.registerSingleton<FeatureFlagsService>(flags);
       addTearDown(sl.reset);
       await pumpBn(
         tester,
-        const DashboardSwitch(legacy: Text('legacy-dashboard'), today: Text('today-page')),
+        const DashboardSwitch(
+            legacy: Text('legacy-dashboard'), today: Text('today-page')),
       );
     }
 
-    testWidgets('admin_console off: the old dashboard, unchanged', (tester) async {
+    testWidgets('admin_console off: the old dashboard, unchanged',
+        (tester) async {
       await setup(tester, role: 'finance_admin', consoleOn: false);
       expect(find.text('legacy-dashboard'), findsOneWidget);
     });
 
-    testWidgets('admin_console on: management lands on the today page', (tester) async {
+    testWidgets('admin_console on: management lands on the today page',
+        (tester) async {
       await setup(tester, role: 'finance_admin', consoleOn: true);
       expect(find.text('today-page'), findsOneWidget);
     });
@@ -212,7 +241,8 @@ void main() {
   });
 
   group('QueueSearchField', () {
-    testWidgets('waits 300 ms after the last key before reporting', (tester) async {
+    testWidgets('waits 300 ms after the last key before reporting',
+        (tester) async {
       final seen = <String>[];
       await pumpBn(tester, QueueSearchField(onChanged: seen.add));
 
@@ -226,7 +256,8 @@ void main() {
       expect(find.text(bn.adminSearchHint), findsOneWidget);
     });
 
-    testWidgets('clearing reports an empty term and the field is a search field',
+    testWidgets(
+        'clearing reports an empty term and the field is a search field',
         (tester) async {
       final seen = <String>[];
       await pumpBn(tester, QueueSearchField(onChanged: seen.add));
@@ -246,31 +277,46 @@ void main() {
       repo = _MockAdmin();
       await sl.reset();
       when(() => repo.listSubmissions(
-          status: any(named: 'status'), search: any(named: 'search'))).thenAnswer((_) async => []);
-      when(() => repo.listMembers(search: any(named: 'search'))).thenAnswer((_) async => [
-            const Member(id: '1', status: SubmissionStatus.approved, fullName: 'রহিম', mobile: '017', dueInstallments: 0),
-          ]);
-      sl.registerSingleton<SessionManager>(SessionManager()..set(const Session(accessToken: 't', role: 'admin', permissions: {})));
+          status: any(named: 'status'),
+          search: any(named: 'search'))).thenAnswer((_) async => []);
+      when(() => repo.listMembers(search: any(named: 'search')))
+          .thenAnswer((_) async => [
+                const Member(
+                    id: '1',
+                    status: SubmissionStatus.approved,
+                    fullName: 'রহিম',
+                    mobile: '017',
+                    dueInstallments: 0),
+              ]);
+      sl.registerSingleton<SessionManager>(SessionManager()
+        ..set(const Session(accessToken: 't', role: 'admin', permissions: {})));
       addTearDown(sl.reset);
     });
 
     testWidgets('flag off: no search box on either list', (tester) async {
-      await _pumpRouter(tester, SubmissionsListPage(repository: repo, searchEnabled: false));
+      await _pumpRouter(
+          tester, SubmissionsListPage(repository: repo, searchEnabled: false));
       expect(find.byType(QueueSearchField), findsNothing);
-      await _pumpRouter(tester, MembersListPage(repository: repo, searchEnabled: false));
+      await _pumpRouter(
+          tester, MembersListPage(repository: repo, searchEnabled: false));
       expect(find.byType(QueueSearchField), findsNothing);
     });
 
-    testWidgets('submissions search sends the term after the debounce', (tester) async {
-      await _pumpRouter(tester, SubmissionsListPage(repository: repo, searchEnabled: true));
+    testWidgets('submissions search sends the term after the debounce',
+        (tester) async {
+      await _pumpRouter(
+          tester, SubmissionsListPage(repository: repo, searchEnabled: true));
       await tester.enterText(find.byType(TextField), 'রহিম');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
-      verify(() => repo.listSubmissions(status: SubmissionStatus.pending, search: 'রহিম')).called(1);
+      verify(() => repo.listSubmissions(
+          status: SubmissionStatus.pending, search: 'রহিম')).called(1);
     });
 
-    testWidgets('members search sends the term after the debounce', (tester) async {
-      await _pumpRouter(tester, MembersListPage(repository: repo, searchEnabled: true));
+    testWidgets('members search sends the term after the debounce',
+        (tester) async {
+      await _pumpRouter(
+          tester, MembersListPage(repository: repo, searchEnabled: true));
       await tester.enterText(find.byType(TextField), '01712');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -282,14 +328,18 @@ void main() {
     late _MockPay repo;
     setUp(() {
       repo = _MockPay();
-      when(() => repo.listForAdmin(status: any(named: 'status'))).thenAnswer(
-          (_) async => [_pay(1, 500), _pay(2, 1000), _pay(3, 250)]);
+      when(() => repo.listForAdmin(status: any(named: 'status')))
+          .thenAnswer((_) async => [_pay(1, 500), _pay(2, 1000), _pay(3, 250)]);
     });
 
     Future<void> open(WidgetTester tester,
-        {bool bulk = true, Future<List<String>> Function()? reasons}) =>
-        _pumpRouter(tester,
-            PaymentVerificationsPage(repository: repo, bulkEnabled: bulk, reasonSuggestions: reasons,
+            {bool bulk = true, Future<List<String>> Function()? reasons}) =>
+        _pumpRouter(
+            tester,
+            PaymentVerificationsPage(
+                repository: repo,
+                bulkEnabled: bulk,
+                reasonSuggestions: reasons,
                 costShareRepository: _costShares()));
 
     testWidgets('flag off: no checkboxes and no bar', (tester) async {
@@ -298,16 +348,26 @@ void main() {
       expect(find.text(bn.bulkApproveAction), findsNothing);
     });
 
-    testWidgets('select, confirm with count and total, then approve', (tester) async {
+    testWidgets('select, confirm with count and total, then approve',
+        (tester) async {
       when(() => repo.bulkApprove(any(),
-          expectedCount: any(named: 'expectedCount'),
-          expectedTotal: any(named: 'expectedTotal'))).thenAnswer((_) async => const BulkApproveResult(
-            batchId: 'b', approvedCount: 1, approvedTotal: '500.00',
-            approved: [BulkApprovedItem(kind: 'installment', id: 1)],
-            failed: [BulkFailedItem(kind: 'installment', id: 2, code: 'NO_LONGER_DUE')]));
+              expectedCount: any(named: 'expectedCount'),
+              expectedTotal: any(named: 'expectedTotal')))
+          .thenAnswer((_) async => const BulkApproveResult(
+                  batchId: 'b',
+                  approvedCount: 1,
+                  approvedTotal: '500.00',
+                  approved: [
+                    BulkApprovedItem(kind: 'installment', id: 1)
+                  ],
+                  failed: [
+                    BulkFailedItem(
+                        kind: 'installment', id: 2, code: 'NO_LONGER_DUE')
+                  ]));
       await open(tester);
       expect(find.byType(Checkbox), findsNWidgets(3));
-      expect(find.text(bn.bulkApproveAction), findsNothing, reason: 'no bar until ticked');
+      expect(find.text(bn.bulkApproveAction), findsNothing,
+          reason: 'no bar until ticked');
 
       await tester.tap(find.byKey(const Key('bulkSelect_1')));
       await tester.tap(find.byKey(const Key('bulkSelect_2')));
@@ -320,11 +380,14 @@ void main() {
       await tester.tap(find.text(bn.bulkConfirmYes));
       await tester.pumpAndSettle();
 
-      verify(() => repo.bulkApprove(const [1, 2], expectedCount: 2, expectedTotal: '1500.00')).called(1);
+      verify(() => repo.bulkApprove(const [1, 2],
+          expectedCount: 2, expectedTotal: '1500.00')).called(1);
       expect(find.textContaining(bn.bulkFailNoLongerDue), findsOneWidget);
       expect(find.textContaining('১টি অনুমোদিত'), findsOneWidget);
       // The failed row stays ticked.
-      expect(tester.widget<Checkbox>(find.byKey(const Key('bulkSelect_2'))).value, isTrue);
+      expect(
+          tester.widget<Checkbox>(find.byKey(const Key('bulkSelect_2'))).value,
+          isTrue);
     });
 
     testWidgets('cancelling the confirmation sends nothing', (tester) async {
@@ -333,17 +396,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(bn.bulkApproveAction));
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text(bn.commonCancel)));
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog), matching: find.text(bn.commonCancel)));
       await tester.pumpAndSettle();
       verifyNever(() => repo.bulkApprove(any(),
-          expectedCount: any(named: 'expectedCount'), expectedTotal: any(named: 'expectedTotal')));
+          expectedCount: any(named: 'expectedCount'),
+          expectedTotal: any(named: 'expectedTotal')));
     });
 
-    testWidgets('a stale list is refreshed with a plain message', (tester) async {
+    testWidgets('a stale list is refreshed with a plain message',
+        (tester) async {
       when(() => repo.bulkApprove(any(),
-              expectedCount: any(named: 'expectedCount'), expectedTotal: any(named: 'expectedTotal')))
+              expectedCount: any(named: 'expectedCount'),
+              expectedTotal: any(named: 'expectedTotal')))
           .thenThrow(const ApiException(
-              type: ApiExceptionType.server, statusCode: 409, errorCode: 'BULK_SELECTION_STALE'));
+              type: ApiExceptionType.server,
+              statusCode: 409,
+              errorCode: 'BULK_SELECTION_STALE'));
       await open(tester);
       await tester.tap(find.byKey(const Key('bulkSelect_1')));
       await tester.pumpAndSettle();
@@ -356,7 +425,8 @@ void main() {
     });
 
     testWidgets('reject: reason chips fill the editable text', (tester) async {
-      await open(tester, reasons: () async => ['TrxID মিলছে না', 'ডুপ্লিকেট পেমেন্ট']);
+      await open(tester,
+          reasons: () async => ['TrxID মিলছে না', 'ডুপ্লিকেট পেমেন্ট']);
       await tester.tap(find.text(bn.adminPaymentVerificationsReject).first);
       await tester.pumpAndSettle();
 
@@ -365,7 +435,8 @@ void main() {
       await tester.pumpAndSettle();
       final field = tester.widget<TextField>(find.byType(TextField).last);
       expect(field.controller!.text, 'ডুপ্লিকেট পেমেন্ট');
-      await tester.enterText(find.byType(TextField).last, 'ডুপ্লিকেট পেমেন্ট — আবার');
+      await tester.enterText(
+          find.byType(TextField).last, 'ডুপ্লিকেট পেমেন্ট — আবার');
       expect(field.controller!.text, 'ডুপ্লিকেট পেমেন্ট — আবার');
     });
 

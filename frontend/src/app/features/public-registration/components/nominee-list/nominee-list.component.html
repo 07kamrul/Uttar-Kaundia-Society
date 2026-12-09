@@ -1,14 +1,20 @@
-<div class="card" style="overflow:hidden">
-  <h2 class="section-title" style="border-radius:0;margin:0">{{ 'registration.stepTitles.nominee' | translate }}</h2>
-  <div style="padding:0.75rem 0.75rem 0">
-    <label class="checkbox-item">
-      <input type="checkbox" [checked]="sameAsUrgentContact" (change)="toggleSameAsUrgentContact()" />
+<div class="card nom-card">
+  <header class="ch-card-head">
+    <h2 class="section-title">{{ 'registration.stepTitles.nominee' | translate }}</h2>
+    <label class="ch-pill checkbox-item">
+      <input
+        type="checkbox"
+        [checked]="sameAsUrgentContact"
+        (change)="toggleSameAsUrgentContact()"
+      />
       {{ 'registration.nominee.sameAsUrgentContactLabel' | translate }}
     </label>
-  </div>
-  <div style="padding:0.75rem" [formGroup]="group(0)">
+  </header>
+  <div class="nom-grid" [formGroup]="group(0)">
     <div class="field">
-      <label for="nominee0_name">{{ 'registration.nominee.nameLabel' | translate }} <span class="required">*</span></label>
+      <label for="nominee0_name"
+        >{{ 'registration.nominee.nameLabel' | translate }} <span class="required">*</span></label
+      >
       <input id="nominee0_name" type="text" formControlName="name" />
       @if (showError(0, 'name')) {
         <p class="field-error">{{ 'registration.nominee.nameRequired' | translate }}</p>
@@ -19,8 +25,14 @@
       <input id="nominee0_relation" type="text" formControlName="relation" />
     </div>
     <div class="field">
-      <label for="nominee0_mobile">{{ 'registration.nominee.mobileLabel' | translate }} <span class="required">*</span></label>
-      <app-phone-input inputId="nominee0_mobile" formControlName="mobile" [invalid]="showError(0, 'mobile') || mobileInvalid(0)" />
+      <label for="nominee0_mobile"
+        >{{ 'registration.nominee.mobileLabel' | translate }} <span class="required">*</span></label
+      >
+      <app-phone-input
+        inputId="nominee0_mobile"
+        formControlName="mobile"
+        [invalid]="showError(0, 'mobile') || mobileInvalid(0)"
+      />
       @if (showError(0, 'mobile')) {
         <p class="field-error">{{ 'registration.nominee.mobileRequired' | translate }}</p>
       } @else if (mobileInvalid(0)) {
@@ -35,32 +47,50 @@
 </div>
 
 @if (nominees.length > 1) {
-  <div style="margin-top:1rem">
-    <h3 style="font-size:0.9rem;color:var(--gray-700);margin-bottom:0.75rem">{{ 'registration.nominee.additionalNomineesTitle' | translate }}</h3>
+  <div class="nom-extra">
+    <h3 class="ch-subhead">{{ 'registration.nominee.additionalNomineesTitle' | translate }}</h3>
     @for (n of nominees.controls; track n; let i = $index) {
       @if (i > 0) {
-        <div class="card" style="padding:1rem;margin-bottom:1rem" [formGroup]="group(i)">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
-            <h4 style="margin:0;color:var(--gray-700)">{{ 'registration.nominee.nomineeNumberTitle' | translate: { number: i + 1 } }}</h4>
-            <button type="button" (click)="removeNominee(i)" class="reg-text-btn reg-text-btn-danger">
+        <div class="card nom-card nom-card--extra" [formGroup]="group(i)">
+          <div class="ch-card-head">
+            <h4 class="ch-subhead">
+              {{ 'registration.nominee.nomineeNumberTitle' | translate: { number: i + 1 } }}
+            </h4>
+            <button
+              type="button"
+              (click)="removeNominee(i)"
+              class="reg-text-btn reg-text-btn-danger"
+            >
               {{ 'registration.nominee.remove' | translate }}
             </button>
           </div>
-          <div class="grid-2">
+          <div class="nom-grid">
             <div class="field">
-              <label [attr.for]="'nominee' + i + '_name'">{{ 'registration.nominee.nameLabel' | translate }} <span class="required">*</span></label>
+              <label [attr.for]="'nominee' + i + '_name'"
+                >{{ 'registration.nominee.nameLabel' | translate }}
+                <span class="required">*</span></label
+              >
               <input [id]="'nominee' + i + '_name'" type="text" formControlName="name" />
               @if (showError(i, 'name')) {
                 <p class="field-error">{{ 'registration.nominee.nameRequired' | translate }}</p>
               }
             </div>
             <div class="field">
-              <label [attr.for]="'nominee' + i + '_relation'">{{ 'registration.nominee.relationShortLabel' | translate }}</label>
+              <label [attr.for]="'nominee' + i + '_relation'">{{
+                'registration.nominee.relationShortLabel' | translate
+              }}</label>
               <input [id]="'nominee' + i + '_relation'" type="text" formControlName="relation" />
             </div>
             <div class="field">
-              <label [attr.for]="'nominee' + i + '_mobile'">{{ 'registration.nominee.mobileLabel' | translate }} <span class="required">*</span></label>
-              <app-phone-input [inputId]="'nominee' + i + '_mobile'" formControlName="mobile" [invalid]="showError(i, 'mobile') || mobileInvalid(i)" />
+              <label [attr.for]="'nominee' + i + '_mobile'"
+                >{{ 'registration.nominee.mobileLabel' | translate }}
+                <span class="required">*</span></label
+              >
+              <app-phone-input
+                [inputId]="'nominee' + i + '_mobile'"
+                formControlName="mobile"
+                [invalid]="showError(i, 'mobile') || mobileInvalid(i)"
+              />
               @if (showError(i, 'mobile')) {
                 <p class="field-error">{{ 'registration.nominee.mobileRequired' | translate }}</p>
               } @else if (mobileInvalid(i)) {
@@ -68,7 +98,9 @@
               }
             </div>
             <div class="field">
-              <label [attr.for]="'nominee' + i + '_address'">{{ 'registration.nominee.addressLabel' | translate }}</label>
+              <label [attr.for]="'nominee' + i + '_address'">{{
+                'registration.nominee.addressLabel' | translate
+              }}</label>
               <input [id]="'nominee' + i + '_address'" type="text" formControlName="address" />
             </div>
           </div>

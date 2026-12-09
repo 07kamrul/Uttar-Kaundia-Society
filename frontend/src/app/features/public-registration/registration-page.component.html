@@ -26,6 +26,23 @@
           class="rw-stepper"
           [attr.aria-label]="'registration.header.stepperAriaLabel' | translate"
         >
+          <div class="rw-rail-head">
+            <span class="rw-rail-count">
+              {{ currentStep | bnNumber }} / {{ steps.length | bnNumber }}
+            </span>
+            <h2 class="rw-rail-title">{{ 'registration.stepper.progressLabel' | translate }}</h2>
+          </div>
+          <div
+            class="rw-bar rw-rail-bar"
+            role="progressbar"
+            data-testid="rail-progressbar"
+            [attr.aria-label]="'registration.stepper.progressLabel' | translate"
+            aria-valuemin="1"
+            [attr.aria-valuemax]="steps.length"
+            [attr.aria-valuenow]="currentStep"
+          >
+            <span class="rw-bar-fill" [style.width.%]="progressPercent"></span>
+          </div>
           <ol class="rw-steps">
             @for (step of steps; track step.id) {
               <li
@@ -56,10 +73,14 @@
             }
           </ol>
         </nav>
+        <p class="rw-rail-note">
+          <app-icon name="check-circle" [size]="20" />
+          <span>{{ 'registration.draft.savedLine' | translate }}</span>
+        </p>
       </aside>
 
       <div class="rw-main">
-        <header class="rw-brand">
+        <header class="rw-brand rw-masthead">
           <img
             src="/images/logo.jpeg"
             [attr.alt]="'registration.header.logoAlt' | translate"
@@ -207,10 +228,12 @@
 
           @if (currentStep === 5) {
             <section class="card rw-card declaration-box" aria-labelledby="declaration-title">
-              <h2 id="declaration-title" class="rw-card-title">
-                {{ 'registration.stepTitles.declarationAndSignature' | translate }}
-              </h2>
-              <p>
+              <header class="ch-card-head">
+                <h2 id="declaration-title" class="rw-card-title">
+                  {{ 'registration.stepTitles.declarationAndSignature' | translate }}
+                </h2>
+              </header>
+              <p class="declaration-text">
                 <strong>{{ 'registration.declaration.title' | translate }}:</strong>
                 {{ 'registration.declaration.text' | translate }}
               </p>

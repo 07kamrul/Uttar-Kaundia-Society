@@ -127,15 +127,22 @@ void main() {
       expect(body['payment_method'], 'Cash');
     });
 
-    test('changePassword posts snake_case payload and adopts fresh tokens', () async {
+    test('changePassword posts snake_case payload and adopts fresh tokens',
+        () async {
       final tokens = _MockTokenStorage();
       final sessions = SessionManager()
-        ..set(const Session(accessToken: 'old-token', role: 'member', permissions: {'p'}));
-      final repo = MemberRepository(apiClient: api, tokenStorage: tokens, sessionManager: sessions);
-      when(() => tokens.write(access: any(named: 'access'), refresh: any(named: 'refresh')))
-          .thenAnswer((_) async {});
+        ..set(const Session(
+            accessToken: 'old-token', role: 'member', permissions: {'p'}));
+      final repo = MemberRepository(
+          apiClient: api, tokenStorage: tokens, sessionManager: sessions);
+      when(() => tokens.write(
+          access: any(named: 'access'),
+          refresh: any(named: 'refresh'))).thenAnswer((_) async {});
       when(() => api.post('/member/change-password', any())).thenAnswer(
-        (_) async => <String, dynamic>{'access_token': 'new-a', 'refresh_token': 'new-r'},
+        (_) async => <String, dynamic>{
+          'access_token': 'new-a',
+          'refresh_token': 'new-r'
+        },
       );
 
       await repo.changePassword(currentPassword: 'old', newPassword: 'new');

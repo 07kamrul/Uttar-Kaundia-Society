@@ -3,6 +3,8 @@
 Source of decisions: [`ux-simplification-audit.md`](ux-simplification-audit.md) §3, §7 and §13.
 **Rule:** with every new flag **off**, today's behaviour is unchanged. Bug fixes marked *always* ship unflagged.
 
+**Exception — Civic Heritage redesign (2026-12, Angular only):** the registration wizard's visual redesign (`stitch/registration/`) ships unflagged. It changes layout and styling only, with one visible behaviour change: the member-photo "ছবি তুলুন বা বেছে নিন" pick button is shown *always* (it used to need `reg_simplified_ui`). Payload, validation and every flag listed below are unchanged. Flutter has not been ported yet.
+
 ## Feature flags
 
 Existing keys: `reg_occupation_optional` (R2), `reg_hide_nationality` (R3), `reg_road_optional` (R4), `reg_dag_unknown` (R5), `reg_add_property_button` (R6), `reg_min_one_proof` (R7).

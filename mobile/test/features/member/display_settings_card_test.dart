@@ -15,7 +15,9 @@ class _MockPrefs extends Mock implements AppPreferences {}
 void main() {
   final bn = AppLocalizationsBn();
 
-  testWidgets('theme toggle lives in the profile display card and cycles the mode', (tester) async {
+  testWidgets(
+      'theme toggle lives in the profile display card and cycles the mode',
+      (tester) async {
     await sl.reset();
     final prefs = _MockPrefs();
     when(() => prefs.themeMode).thenReturn('system');
@@ -24,7 +26,10 @@ void main() {
     sl.registerSingleton<AppPreferences>(prefs);
     addTearDown(sl.reset);
 
-    await pumpBn(tester, BlocProvider(create: (_) => SettingsBloc(), child: const DisplaySettingsCard()));
+    await pumpBn(
+        tester,
+        BlocProvider(
+            create: (_) => SettingsBloc(), child: const DisplaySettingsCard()));
 
     expect(find.text(bn.profileDisplay), findsOneWidget);
     await tester.tap(find.byKey(const Key('themeToggle')));

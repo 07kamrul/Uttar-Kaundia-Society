@@ -77,7 +77,11 @@ void main() {
         'as_of': '2026-10-13T08:00:00Z',
         'applications': null,
         'needs_dag': null,
-        'payment_verifications': {'installment': 1, 'cost_share': 0, 'total': 1},
+        'payment_verifications': {
+          'installment': 1,
+          'cost_share': 0,
+          'total': 1
+        },
         'complaints': null,
         'property_requests': null,
         'boundaries': null,
@@ -120,7 +124,8 @@ void main() {
     });
 
     test('today() reads /admin/today', () async {
-      when(() => api.getUri('/admin/today')).thenAnswer((_) async => _todayJson);
+      when(() => api.getUri('/admin/today'))
+          .thenAnswer((_) async => _todayJson);
       final t = await repo.today();
       expect(t.needsDag, 1);
     });
@@ -131,10 +136,11 @@ void main() {
           .thenAnswer((_) async => []);
       when(() => api.getUri('/admin/members')).thenAnswer((_) async => []);
 
-      await repo.listSubmissions(status: SubmissionStatus.pending, search: 'রহিম');
+      await repo.listSubmissions(
+          status: SubmissionStatus.pending, search: 'রহিম');
       await repo.listSubmissions(status: SubmissionStatus.pending);
-      final queries = verify(() =>
-              api.getUri('/admin/submissions', query: captureAny(named: 'query')))
+      final queries = verify(() => api.getUri('/admin/submissions',
+              query: captureAny(named: 'query')))
           .captured
           .cast<Map<String, dynamic>>();
       expect(queries[0]['search'], 'রহিম');
@@ -356,8 +362,7 @@ void main() {
           expectedTotal: any(named: 'expectedTotal')));
     });
 
-    test('another failure keeps the selection and reports the error',
-        () async {
+    test('another failure keeps the selection and reports the error', () async {
       when(() => repo.bulkApprove(any(),
               expectedCount: any(named: 'expectedCount'),
               expectedTotal: any(named: 'expectedTotal')))
@@ -377,7 +382,8 @@ void main() {
       addTearDown(bloc.close);
       bloc.add(const PaymentVerificationsToggled(1));
       await pumpEventQueue();
-      bloc.add(const PaymentVerificationsStatusFilterChanged(status: 'approved'));
+      bloc.add(
+          const PaymentVerificationsStatusFilterChanged(status: 'approved'));
       await pumpEventQueue();
       expect(bloc.state.selected, isEmpty);
     });
@@ -389,7 +395,8 @@ void main() {
       var calls = 0;
       when(repo.today).thenAnswer((_) async {
         calls++;
-        if (calls == 1) throw const ApiException(type: ApiExceptionType.network);
+        if (calls == 1)
+          throw const ApiException(type: ApiExceptionType.network);
         return TodaySummary.fromJson(_todayJson);
       });
       final cubit = TodayCubit(repository: repo);
