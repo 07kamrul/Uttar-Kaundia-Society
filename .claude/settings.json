@@ -25,7 +25,13 @@
       "Read(./backend/db.sqlite3)",
       "Read(~/.ssh/**)",
       "Edit(./.env*)",
-      "Edit(./backend/.env*)"
+      "Edit(./backend/.env*)",
+      "Bash(sudo:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)",
+      "Bash(chmod 777:*)",
+      "Bash(chmod -R 777:*)",
+      "Write(/dev/**)"
     ],
     "ask": [
       "Edit(./docs/AI_RULES.md)",
