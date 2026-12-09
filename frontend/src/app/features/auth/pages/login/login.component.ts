@@ -18,6 +18,7 @@ import {
 } from '../../../../core/services/auth.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { errorCodeOf } from '../../../../core/errors/user-error';
+import { safeReturnUrl } from '../../../../core/utils/safe-return-url';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { AuthLayoutComponent } from '../../components/auth-layout/auth-layout.component';
 
@@ -120,7 +121,7 @@ export class LoginComponent {
       .subscribe({
         next: (res) => {
           this.submitting = false;
-          const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+          const returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
           if (res.role === 'applicant') {
             // Applicants only ever see their own application area.
             this.router.navigate([

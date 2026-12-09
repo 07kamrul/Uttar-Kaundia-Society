@@ -6,3 +6,8 @@ data/_raw/
 
 # Ingest virtualenv
 scripts/ingest_land_data/.venv/
+
+# macOS junk
+.DS_Store
+**/.DS_Store
+._*
