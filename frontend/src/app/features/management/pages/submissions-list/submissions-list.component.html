@@ -1,97 +1,168 @@
-<div>
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">
-        {{ 'admin.submissionsList.title' | translate }}
-        @if (!loading && !error && submissions.length > 0) {
-          <span
-            class="status-badge"
-            [class.status-pending]="statusFilter === 'pending'"
-            [class.status-approved]="statusFilter === 'approved'"
-            [class.status-rejected]="statusFilter === 'rejected'"
-            style="margin-left: 0.5rem"
+<div class="queue">
+  @if (!embedded()) {
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">{{ 'admin.submissionsList.title' | translate }}</h1>
+        <p class="page-subtitle">{{ 'admin.submissionsList.subtitle' | translate }}</p>
+      </div>
+    </div>
+  }
+
+  <div class="queue-toolbar">
+    @if (searchOn) {
+      <app-queue-search class="queue-search" (search)="onSearch($event)" />
+    }
+    <div class="queue-filters">
+      <div
+        class="queue-chips"
+        role="group"
+        [attr.aria-label]="'admin.submissionsList.filterLabel' | translate"
+      >
+        @for (s of statuses; track s) {
+          <button
+            type="button"
+            class="queue-chip"
+            data-testid="status-chip"
+            [attr.data-status]="s"
+            [class.is-active]="statusFilter() === s"
+            [attr.aria-pressed]="statusFilter() === s"
+            [disabled]="loading()"
+            (click)="setStatus(s)"
           >
-            {{ submissions.length }}
-          </span>
+            @if (statusFilter() === s) {
+              <app-icon name="check" [size]="16" />
+            }
+            {{ 'admin.submissionsList.chips.' + (s || 'all') | translate }}
+          </button>
         }
-      </h1>
-      <p class="page-subtitle">{{ 'admin.submissionsList.subtitle' | translate }}</p>
+      </div>
+      <label class="queue-sort">
+        <span>{{ 'admin.submissionsList.sortLabel' | translate }}</span>
+        <select data-testid="queue-sort" [value]="sort()" (change)="onSortChange($event)">
+          <option value="oldest">{{ 'admin.submissionsList.sort.oldest' | translate }}</option>
+          <option value="newest">{{ 'admin.submissionsList.sort.newest' | translate }}</option>
+        </select>
+      </label>
     </div>
   </div>
 
-  <div class="field filter-field submissions-filter">
-    <label>{{ 'admin.submissionsList.filterLabel' | translate }}</label>
-    <select [value]="statusFilter" [disabled]="loading" (change)="onFilterChange($event)">
-      @for (s of statuses; track s) {
-        <option [value]="s">{{ s ? statusLabel(s) : ('admin.submissionsList.allOption' | translate) }}</option>
-      }
-    </select>
-  </div>
-
-  @if (searchOn) {
-    <app-queue-search (search)="onSearch($event)" />
-  }
-
-  @if (loading) {
+  @if (loading()) {
     <app-section-loader variant="rows" [count]="5" />
-  } @else if (error) {
-    <div class="error-box"><p style="margin:0">{{ error }}</p><button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+  } @else if (error()) {
+    <app-load-error
+      [error]="error()"
+      fallbackKey="admin.submissionsList.errors.loadFailed"
+      (retry)="load()"
+    />
   } @else {
-    <div class="data-table-wrap">
-      <table class="data-table data-table-cards data-table-cards-lg list-table">
+    <div class="queue-card">
+      <table class="data-table data-table-cards data-table-cards-lg queue-table">
         <thead>
           <tr>
-            <th>{{ 'admin.submissionsList.tableHeaders.reference' | translate }}</th>
             <th>{{ 'admin.submissionsList.tableHeaders.name' | translate }}</th>
             <th>{{ 'admin.submissionsList.tableHeaders.mobile' | translate }}</th>
+            <th>{{ 'admin.submissionsList.tableHeaders.submitted' | translate }}</th>
             <th>{{ 'admin.submissionsList.tableHeaders.status' | translate }}</th>
-            <th>{{ 'admin.submissionsList.tableHeaders.date' | translate }}</th>
-            <th class="cell-actions"><span class="sr-only">{{ 'admin.submissionsList.detailsLink' | translate }}</span></th>
+            <th>{{ 'admin.submissionsList.tableHeaders.waiting' | translate }}</th>
+            <th class="cell-actions">
+              <span class="sr-only">{{ 'admin.submissionsList.detailsLink' | translate }}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          @for (s of submissions; track s.id) {
-            <tr>
-              <td class="cell-mono cell-nowrap" [attr.data-label]="'admin.submissionsList.tableHeaders.reference' | translate">{{ referenceFor(s) }}</td>
-              <td class="cell-person" [attr.data-label]="'admin.submissionsList.tableHeaders.name' | translate">
-                <span class="person"><span class="person-avatar" aria-hidden="true">{{ s.fullName.charAt(0) }}</span>
-                <span class="person-name">{{ s.fullName }}</span>
-                @if (s.resubmissionCount) {
-                  <span class="status-badge status-pending" data-testid="resubmitted-badge">
-                    {{ 'application.admin.resubmittedTimes' | translate: { n: s.resubmissionCount } }}
+          @for (s of submissions(); track s.id) {
+            <tr class="queue-row" (click)="open(s)">
+              <td
+                class="cell-person"
+                [attr.data-label]="'admin.submissionsList.tableHeaders.name' | translate"
+              >
+                <span class="person">
+                  <span class="person-avatar" aria-hidden="true">{{ s.fullName.charAt(0) }}</span>
+                  <span class="person-text">
+                    <span class="person-name">{{ s.fullName }}</span>
+                    <span class="person-ref">{{ referenceFor(s) }}</span>
                   </span>
-                }
-                @if (s.needsDag) {
-                  <span class="status-badge status-pending" data-testid="needs-dag-badge">
-                    {{ 'admin.submissionsList.needsDag' | translate }}
-                  </span>
-                }
                 </span>
+                @if (s.needsDag || s.resubmissionCount) {
+                  <span class="queue-badges">
+                    @if (s.needsDag) {
+                      <span class="queue-badge badge-gold" data-testid="needs-dag-badge">
+                        <app-icon name="alert" [size]="14" />
+                        {{ 'admin.submissionsList.needsDag' | translate }}
+                      </span>
+                    }
+                    @if (s.resubmissionCount) {
+                      <span class="queue-badge badge-neutral" data-testid="resubmitted-badge">
+                        {{
+                          'application.admin.resubmittedTimes'
+                            | translate: { n: s.resubmissionCount }
+                        }}
+                      </span>
+                    }
+                  </span>
+                }
               </td>
-              <td [attr.data-label]="'admin.submissionsList.tableHeaders.mobile' | translate"><app-phone-link [value]="s.mobile" [compact]="true" /></td>
-              <td class="cell-nowrap" [attr.data-label]="'admin.submissionsList.tableHeaders.status' | translate">
+              <td
+                [attr.data-label]="'admin.submissionsList.tableHeaders.mobile' | translate"
+                (click)="$event.stopPropagation()"
+              >
+                <app-phone-link [value]="s.mobile" [compact]="true" />
+              </td>
+              <td
+                class="cell-nowrap"
+                [attr.data-label]="'admin.submissionsList.tableHeaders.submitted' | translate"
+              >
+                {{ s.createdAt | bnDate }}
+              </td>
+              <td
+                class="cell-nowrap"
+                [attr.data-label]="'admin.submissionsList.tableHeaders.status' | translate"
+              >
                 <span
                   class="status-badge"
                   [class.status-pending]="s.status === 'pending'"
                   [class.status-approved]="s.status === 'approved'"
                   [class.status-rejected]="s.status === 'rejected'"
                 >
-                  {{ statusLabel(s.status) }}
+                  {{ 'admin.submissionsList.chips.' + s.status | translate }}
                 </span>
               </td>
-              <td class="cell-nowrap cell-muted" [attr.data-label]="'admin.submissionsList.tableHeaders.date' | translate">{{ s.createdAt | date: 'yyyy-MM-dd' }}</td>
-              <td class="cell-actions" [attr.data-label]="'admin.submissionsList.detailsLink' | translate">
+              <td
+                class="cell-nowrap"
+                [attr.data-label]="'admin.submissionsList.tableHeaders.waiting' | translate"
+              >
+                @if (s.status === 'pending') {
+                  <span class="queue-waiting" data-testid="waiting-days">
+                    <app-icon name="clock" [size]="16" />
+                    {{
+                      'admin.submissionsList.waitingDays'
+                        | translate: { n: (waitingFor(s) | bnNumber) }
+                    }}
+                  </span>
+                } @else {
+                  <span class="cell-muted">—</span>
+                }
+              </td>
+              <td
+                class="cell-actions"
+                [attr.data-label]="'admin.submissionsList.detailsLink' | translate"
+              >
                 <a
                   [routerLink]="['/submissions', s.id]"
-                  class="btn btn-primary btn-sm"
-                  style="text-decoration:none"
+                  class="btn btn-secondary btn-sm queue-open"
+                  (click)="$event.stopPropagation()"
                 >
-                  {{ 'admin.submissionsList.detailsLink' | translate }} <app-icon name="chevron-right" [size]="16" />
+                  {{ 'admin.submissionsList.detailsLink' | translate }}
+                  <app-icon name="chevron-right" [size]="16" />
                 </a>
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="empty-state"><app-empty-state icon="inbox" titleKey="admin.submissionsList.noSubmissions" /></td></tr>
+            <tr>
+              <td colspan="6" class="empty-state">
+                <app-empty-state icon="inbox" [titleKey]="emptyKey()" />
+              </td>
+            </tr>
           }
         </tbody>
       </table>

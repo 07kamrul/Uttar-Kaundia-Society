@@ -1,45 +1,50 @@
+$asp-max: 760px;
+$asp-two-col: 768px;
+
 :host {
   display: block;
+  background: var(--color-background);
+  color: var(--color-on-surface);
 }
 
 .asp {
-  max-width: 760px;
+  max-width: $asp-max;
   margin: 0 auto;
-  padding: 1.25rem 1rem 2.5rem;
+  padding: var(--space-lg) var(--space-md) var(--space-section);
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
 }
 
 .asp-card {
-  padding: 1.125rem;
-  border: 1px solid var(--gray-200);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   min-width: 0;
+
+  p {
+    margin: 0;
+  }
 }
 
-.asp-card--alert {
-  border-color: var(--red-200);
-  border-left: 4px solid var(--red-600);
+.asp-loading {
+  color: var(--color-on-surface-variant);
+  font: var(--text-body-md);
 }
 
-.asp-skeleton {
-  color: var(--gray-600);
+.asp-w60 {
+  width: 60%;
 }
 
+// ---------- Hero ----------
 .asp-hero {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.asp-identity {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-md);
   min-width: 0;
 }
 
@@ -47,169 +52,239 @@
   width: 56px;
   height: 56px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   object-fit: cover;
-  border: 2px solid var(--gray-200);
+  border: 2px solid var(--color-outline);
 }
 
 .asp-identity-text {
   min-width: 0;
+
+  p {
+    margin: 0;
+  }
 }
 
 .asp-kicker {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--gray-600);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: var(--text-label-sm);
+  color: var(--color-primary);
 }
 
 .asp-title {
-  margin: 0.1rem 0;
-  font-size: clamp(1.2rem, 4vw, 1.6rem);
-  color: var(--gray-800);
+  margin: 2px 0;
+  font: var(--text-headline-md);
   overflow-wrap: anywhere;
 }
 
-.asp-email {
-  margin: 0;
-  color: var(--gray-600);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-.asp-pill {
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  background: var(--emerald-50);
-  color: var(--emerald-700);
-}
-
-.asp-pill--rejected {
-  background: var(--red-50);
-  color: var(--red-700);
-}
-
-.asp-pill--pending {
-  background: var(--amber-50);
-  color: var(--gray-800);
+.asp-meta {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
 }
 
 .asp-note {
-  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
   border-radius: var(--radius-md);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font: var(--text-body-md);
 }
 
-.asp-note--ok {
-  background: var(--emerald-50);
-  color: var(--emerald-700);
-  font-weight: 600;
+// ---------- Status card + timeline ----------
+.asp-grid {
+  display: grid;
+  gap: var(--space-md);
+  align-items: start;
+
+  @media (min-width: $asp-two-col) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+.asp-status[data-state='needsCorrection'] {
+  border-left: 4px solid var(--color-error);
+}
+
+.asp-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-gold-container);
+  color: var(--color-on-gold-container);
+  font: var(--text-label-sm);
+
+  &--fix {
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+  }
 }
 
 .asp-h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-  color: var(--gray-800);
-}
-
-.asp-reason {
-  margin: 0 0 0.75rem;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.asp-sub {
-  margin: 0 0 0.4rem;
-  font-weight: 600;
+  margin: 0;
+  font: var(--text-headline-sm);
 }
 
 .asp-muted {
-  margin: 0;
-  color: var(--gray-700);
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
 }
 
-.asp-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.asp-reason {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+  font: var(--text-body-md);
+
+  p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.asp-sub {
+  font: var(--text-label-lg);
+}
+
+.asp-checklist {
   list-style: none;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
-}
-
-.asp-chips li {
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: var(--red-50);
-  border: 1px solid var(--red-200);
-  color: var(--gray-800);
-}
-
-.asp-actions,
-.asp-footer {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 32px;
+    font: var(--text-body-md);
+  }
+}
+
+.asp-box {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid var(--color-error);
+  border-radius: var(--radius-sm);
 }
 
 .asp-btn {
-  min-height: 48px;
+  min-height: var(--touch-target);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
+  font: var(--text-label-lg);
 }
 
-/* Four-step progress: wraps to 2x2 on phones. */
-.asp-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+.asp-cta {
+  margin-top: var(--space-sm);
+  width: 100%;
+}
+
+// ---------- Review history ----------
+.asp-timeline {
   list-style: none;
   margin: 0;
   padding: 0;
-  counter-reset: step;
 }
 
-.asp-steps li {
-  counter-increment: step;
-  padding: 0.6rem 0.5rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--gray-200);
-  background: var(--surface);
-  color: var(--gray-600);
-  font-size: 0.85rem;
-  text-align: center;
-}
+.asp-entry {
+  position: relative;
+  display: flex;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
 
-.asp-steps li::before {
-  content: counter(step);
-  display: block;
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.asp-steps li.done {
-  border-color: var(--emerald-600);
-  color: var(--emerald-700);
-}
-
-.asp-steps li.current {
-  border-color: var(--gold);
-  color: var(--gray-800);
-  font-weight: 600;
-  box-shadow: 0 0 0 2px var(--amber-50);
-}
-
-@media (max-width: 560px) {
-  .asp-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 24px;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-outline);
   }
 
-  .asp-actions .asp-btn,
-  .asp-footer .asp-btn {
-    flex: 1 1 100%;
+  &[data-state='upcoming'] {
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.asp-dot {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-outline);
+  background: var(--color-surface);
+
+  [data-state='done'] > & {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  [data-kind='returned'] > & {
+    border-color: var(--color-error);
+    background: var(--color-error);
+  }
+}
+
+.asp-entry-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: var(--text-body-md);
+}
+
+.asp-entry-date {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.asp-entry-reason {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-on-surface-variant);
+}
+
+.asp-entry-fields {
+  list-style: none;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+
+  li {
+    padding: 2px var(--space-sm);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-full);
+    font: var(--text-label-sm);
+  }
+}
+
+// ---------- Footer ----------
+.asp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+
+  .asp-btn {
+    flex: 1 1 12rem;
   }
 }

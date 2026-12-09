@@ -21,8 +21,8 @@ $idcard-ink-soft: #4b5563;
 }
 
 .idcard-modal {
-  background: var(--surface);
-  border-radius: 1rem;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.45);
   width: 100%;
   max-width: 60rem;
@@ -50,33 +50,37 @@ $idcard-ink-soft: #4b5563;
   align-items: center;
   justify-content: space-between;
   padding: 1.1rem 1.4rem 0.9rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
   flex-shrink: 0;
 }
 
 .idcard-title {
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  color: var(--emerald-900);
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
 }
 
 .idcard-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--gray-200);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--gray-600);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
   flex-shrink: 0;
 
   &:hover {
-    background: var(--gray-50);
-    color: var(--emerald-800);
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 
@@ -137,7 +141,7 @@ $idcard-ink-soft: #4b5563;
   align-items: center;
   gap: 0.65em;
   padding: 0.55em 0.9em;
-  background: linear-gradient(120deg, $idcard-green-900, $idcard-green-700);
+  background: $idcard-green-700;
   border-bottom: 0.1875em solid $idcard-gold;
   color: $idcard-cream;
   min-height: 3.2em;
@@ -215,6 +219,11 @@ $idcard-ink-soft: #4b5563;
   padding: 0.9em 1.1em;
   flex: 1;
   min-height: 0;
+  // Subtle gold plot-line pattern, like the guilloche on a printed card.
+  background:
+    repeating-linear-gradient(45deg, rgba(169, 121, 30, 0.07) 0 1px, transparent 1px 0.9em),
+    repeating-linear-gradient(-45deg, rgba(169, 121, 30, 0.05) 0 1px, transparent 1px 0.9em),
+    #ffffff;
 }
 
 .idcard-photo-wrap {
@@ -257,16 +266,40 @@ $idcard-ink-soft: #4b5563;
   color: $idcard-green-900;
 }
 
+.idcard-id {
+  margin: 0.15em 0 0;
+  font-size: 1.05em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: $idcard-green-700;
+}
+
 .idcard-chip {
   align-self: flex-start;
   margin-top: 0.3em;
   padding: 0.14em 0.75em;
   border-radius: 999px;
-  background: $idcard-green-900;
-  color: $idcard-gold-light;
+  background: #e5ede1;
+  color: $idcard-green-700;
   font-size: 0.68em;
   font-weight: 700;
-  letter-spacing: 0.05em;
+}
+
+.idcard-qr {
+  flex-shrink: 0;
+  align-self: flex-end;
+  width: 5.2em;
+  padding: 0.25em;
+  border: 1px solid rgba(18, 39, 24, 0.18);
+  border-radius: 0.35em;
+  background: #ffffff;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 }
 
 .idcard-grid {
@@ -444,13 +477,117 @@ $idcard-ink-soft: #4b5563;
   }
 }
 
+// ---- Front / back toggle (phones + tablets; desktop shows both sides) -------
+
+.idcard-sides {
+  display: flex;
+  max-width: 30rem;
+  margin: 0 auto var(--space-sm);
+  padding: var(--space-xs);
+  gap: var(--space-xs);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.idcard-side-btn {
+  flex: 1 1 0;
+  min-height: var(--touch-target);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.idcard-flip-hint {
+  margin: 0 0 var(--space-md);
+  text-align: center;
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+@media (max-width: 1023.98px) {
+  .idcard {
+    cursor: pointer;
+  }
+
+  .idcard:not(.is-current) {
+    display: none;
+  }
+
+  .idcard.is-current {
+    animation: idcard-flip var(--motion-enter);
+  }
+}
+
+@keyframes idcard-flip {
+  from {
+    opacity: 0.4;
+    transform: perspective(60em) rotateY(-70deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Desktop: front and back side by side, no toggle needed.
+@media (min-width: 1024px) {
+  .idcard-sides,
+  .idcard-flip-hint {
+    display: none;
+  }
+
+  .idcard-cards {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .idcard {
+    width: calc(50% - 0.55rem);
+    font-size: min(1rem, calc((100cqi - 1.1rem) / 60));
+  }
+}
+
 // ---- Actions ---------------------------------------------------------------
 
 .idcard-actions {
   display: flex;
   justify-content: center;
-  gap: 0.6rem;
-  margin-top: 1.2rem;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+
+  .btn {
+    gap: var(--space-sm);
+  }
+}
+
+.idcard-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: idcard-spin 0.8s linear infinite;
+}
+
+@keyframes idcard-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 // ---- Responsive / a11y (screen only; print rules untouched) ----------------
@@ -463,18 +600,23 @@ $idcard-ink-soft: #4b5563;
   flex-wrap: wrap;
 
   .btn {
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
 }
 
 @media (max-width: 639.98px) {
+  // Full screen on phones.
   .idcard-backdrop {
-    padding: max(0.75rem, env(safe-area-inset-top)) 0.5rem max(0.75rem, env(safe-area-inset-bottom));
+    padding: 0;
   }
 
   .idcard-modal {
-    max-height: calc(100dvh - 1.5rem);
-    border-radius: 0.75rem;
+    max-width: none;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .idcard-modal-head {
@@ -491,14 +633,9 @@ $idcard-ink-soft: #4b5563;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .idcard-modal {
+  .idcard-modal,
+  .idcard.is-current,
+  .idcard-spinner {
     animation: none;
-  }
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .idcard-close {
-    width: 2.75rem;
-    height: 2.75rem;
   }
 }

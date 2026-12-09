@@ -1,42 +1,56 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
-/** localStorage key holding the user's text-size choice ('lg' or ''). */
+/** localStorage key holding the user's text-size choice ('sm', 'lg' or '0'). */
 export const TEXT_SIZE_KEY = 'krmf_text_size';
 
+/** ছোট / মাঝারি / বড়. Medium is the browser's own 16 px base. */
+export type TextSize = 'sm' | 'md' | 'lg';
+
+const STORED_VALUE: Record<TextSize, string> = { sm: 'sm', md: '0', lg: 'lg' };
+
 /**
- * "লেখা বড় করুন" (Batch 7 ui_a11y_v2). One step: large adds `html.text-lg`,
- * which raises the base font size to 112.5% (18 px) so every rem-based size
- * scales up.
+ * Text size (Batch 7 ui_a11y_v2, three steps since the profile redesign).
+ * Small adds `html.text-sm`, large adds `html.text-lg`; the root font size
+ * changes so every rem-based size scales with it.
  */
 @Injectable({ providedIn: 'root' })
 export class TextSizeService {
-  private readonly state = signal(this.readStored());
+  private readonly state = signal<TextSize>(this.readStored());
 
-  readonly large = this.state.asReadonly();
+  readonly size = this.state.asReadonly();
+  readonly large = computed(() => this.state() === 'lg');
 
   constructor() {
     this.apply();
   }
 
-  toggle(): void {
-    this.state.update((large) => !large);
+  setSize(size: TextSize): void {
+    this.state.set(size);
     try {
-      localStorage.setItem(TEXT_SIZE_KEY, this.state() ? 'lg' : '0');
+      localStorage.setItem(TEXT_SIZE_KEY, STORED_VALUE[size]);
     } catch {
       // localStorage unavailable (private mode) — the choice just won't persist.
     }
     this.apply();
   }
 
-  private apply(): void {
-    document.documentElement.classList.toggle('text-lg', this.state());
+  /** Legacy one-step switch: large ↔ medium. */
+  toggle(): void {
+    this.setSize(this.state() === 'lg' ? 'md' : 'lg');
   }
 
-  private readStored(): boolean {
+  private apply(): void {
+    const classes = document.documentElement.classList;
+    classes.toggle('text-sm', this.state() === 'sm');
+    classes.toggle('text-lg', this.state() === 'lg');
+  }
+
+  private readStored(): TextSize {
     try {
-      return localStorage.getItem(TEXT_SIZE_KEY) === 'lg';
+      const stored = localStorage.getItem(TEXT_SIZE_KEY);
+      return stored === 'lg' || stored === 'sm' ? stored : 'md';
     } catch {
-      return false;
+      return 'md';
     }
   }
 }

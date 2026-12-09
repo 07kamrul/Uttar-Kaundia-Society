@@ -1,96 +1,157 @@
 <main class="asp" aria-labelledby="asp-title">
   @switch (state()) {
     @case ('loading') {
-      <div class="asp-card asp-skeleton" aria-busy="true">
+      <div class="asp-card asp-loading" role="status" aria-busy="true">
         <p>{{ 'application.status.loading' | translate }}</p>
+        <span class="skeleton-line" aria-hidden="true"></span>
+        <span class="skeleton-line asp-w60" aria-hidden="true"></span>
       </div>
     }
     @case ('error') {
-      <div class="asp-card" role="alert">
-        <p>{{ 'application.status.loadFailed' | translate }}</p>
-        <button type="button" class="btn btn-secondary asp-btn" (click)="load()">
-          {{ 'application.status.retry' | translate }}
-        </button>
-      </div>
+      <app-load-error
+        [error]="error()"
+        fallbackKey="application.status.loadFailed"
+        (retry)="load()"
+      />
     }
     @case ('ready') {
       @if (app(); as a) {
         <header class="asp-hero">
-          <div class="asp-identity">
-            @if (a.photoUrl) {
-              <img class="asp-avatar" [src]="a.photoUrl" alt="" />
+          @if (a.photoUrl) {
+            <img class="asp-avatar" [src]="a.photoUrl" alt="" />
+          }
+          <div class="asp-identity-text">
+            <p class="asp-kicker">{{ 'application.status.kicker' | translate }}</p>
+            <h1 id="asp-title" class="asp-title">{{ a.fullName }}</h1>
+            @if (a.submittedAt) {
+              <p class="asp-meta">
+                {{
+                  'application.status.submittedOn' | translate: { date: (a.submittedAt | bnDate) }
+                }}
+              </p>
             }
-            <div class="asp-identity-text">
-              <p class="asp-kicker">{{ 'application.status.kicker' | translate }}</p>
-              <h1 id="asp-title" class="asp-title">{{ a.fullName }}</h1>
-              <p class="asp-email">{{ a.email }}</p>
-            </div>
           </div>
-          <span
-            class="asp-pill"
-            [class.asp-pill--rejected]="a.status === 'rejected'"
-            [class.asp-pill--pending]="a.status === 'pending'"
-            data-testid="application-status"
-          >
-            {{ statusKey() | translate }}
-          </span>
         </header>
 
         @if (justResubmitted()) {
-          <div class="asp-note asp-note--ok" role="status">
-            {{ 'application.status.resubmittedNotice' | translate }}
+          <div class="asp-note" role="status">
+            <app-icon name="check-circle" [size]="20" />
+            <span>{{ 'application.status.resubmittedNotice' | translate }}</span>
           </div>
         }
 
-        @if (a.canEdit) {
-          <section class="asp-card asp-card--alert" aria-labelledby="asp-fix">
-            <h2 id="asp-fix" class="asp-h2">{{ 'application.status.needsCorrection' | translate }}</h2>
-            @if (a.rejectionReason) {
-              <p class="asp-reason">
-                <strong>{{ 'application.status.reasonLabel' | translate }}:</strong>
-                {{ a.rejectionReason }}
-              </p>
-            }
-            @if (fieldsToFix().length) {
-              <p class="asp-sub">{{ 'application.edit.fixThese' | translate }}</p>
-              <ul class="asp-chips">
-                @for (f of fieldsToFix(); track f.key) {
-                  <li>{{ f.labelKey | translate }}</li>
+        <div class="asp-grid">
+          <section
+            class="asp-card asp-status"
+            [attr.data-state]="view()"
+            aria-labelledby="asp-status-title"
+          >
+            <span
+              class="asp-chip"
+              [class.asp-chip--fix]="view() === 'needsCorrection'"
+              data-testid="application-status"
+            >
+              <app-icon [name]="view() === 'needsCorrection' ? 'alert' : 'inbox'" [size]="16" />
+              {{ statusKey() | translate }}
+            </span>
+
+            @switch (view()) {
+              @case ('needsCorrection') {
+                <h2 id="asp-status-title" class="asp-h2">
+                  {{ 'application.status.needsCorrection' | translate }}
+                </h2>
+                @if (a.rejectionReason) {
+                  <div class="asp-reason" data-testid="reason-box">
+                    <strong>{{ 'application.status.reasonLabel' | translate }}</strong>
+                    <p>{{ a.rejectionReason }}</p>
+                  </div>
                 }
-              </ul>
+                @if (fieldsToFix().length) {
+                  <p class="asp-sub">{{ 'application.edit.fixThese' | translate }}</p>
+                  <ul class="asp-checklist">
+                    @for (f of fieldsToFix(); track f.key) {
+                      <li data-testid="fix-item">
+                        <span class="asp-box" aria-hidden="true"></span>{{ f.labelKey | translate }}
+                      </li>
+                    }
+                  </ul>
+                }
+                <a
+                  class="btn btn-primary asp-btn asp-cta"
+                  routerLink="/application/edit"
+                  data-testid="start-correction"
+                >
+                  <app-icon name="edit" [size]="18" />
+                  {{ 'application.status.correctCta' | translate }}
+                </a>
+              }
+              @case ('resubmitted') {
+                <h2 id="asp-status-title" class="asp-h2">
+                  {{ 'application.status.underReviewTitle' | translate }}
+                </h2>
+                <p class="asp-muted">{{ 'application.status.underReviewBody' | translate }}</p>
+              }
+              @default {
+                <h2 id="asp-status-title" class="asp-h2">
+                  {{ 'application.status.reviewingTitle' | translate }}
+                </h2>
+                <p class="asp-muted">{{ 'application.status.reviewingBody' | translate }}</p>
+              }
             }
-            <div class="asp-actions">
-              <a class="btn btn-primary asp-btn" routerLink="/application/edit" data-testid="start-correction">
-                {{ 'application.status.correctCta' | translate }}
-              </a>
-            </div>
           </section>
-        } @else {
-          <section class="asp-card" aria-labelledby="asp-review">
-            <h2 id="asp-review" class="asp-h2">{{ 'application.status.underReviewTitle' | translate }}</h2>
-            <p class="asp-muted">{{ 'application.status.underReviewBody' | translate }}</p>
+
+          <section class="asp-card" aria-labelledby="asp-history">
+            <h2 id="asp-history" class="asp-h2">{{ 'application.timeline.title' | translate }}</h2>
+            <ol class="asp-timeline">
+              @for (entry of history(); track $index) {
+                <li
+                  class="asp-entry"
+                  data-testid="history-entry"
+                  [attr.data-kind]="entry.kind"
+                  [attr.data-state]="entry.state"
+                >
+                  <span class="asp-dot" aria-hidden="true">
+                    @if (entry.state === 'done') {
+                      <app-icon name="check" [size]="14" />
+                    }
+                  </span>
+                  <div class="asp-entry-body">
+                    <strong>{{ 'application.history.' + entry.kind | translate }}</strong>
+                    @if (entry.state === 'upcoming') {
+                      <span class="asp-entry-date">{{
+                        'application.history.upcoming' | translate
+                      }}</span>
+                    } @else if (entry.date) {
+                      <time class="asp-entry-date" [attr.datetime]="entry.date">{{
+                        entry.date | bnDate
+                      }}</time>
+                    }
+                    @if (entry.reason) {
+                      <p class="asp-entry-reason">{{ entry.reason }}</p>
+                    }
+                    @if (entry.fields.length) {
+                      <ul class="asp-entry-fields">
+                        @for (key of entry.fields; track key) {
+                          <li>{{ fieldLabelKey(key) | translate }}</li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
           </section>
-        }
+        </div>
 
-        <ol class="asp-steps" [attr.aria-label]="'application.steps.label' | translate">
-          <li class="done">{{ 'application.steps.submitted' | translate }}</li>
-          <li [class.done]="a.reviews.length > 0">{{ 'application.steps.reviewed' | translate }}</li>
-          <li [class.current]="a.canEdit" [class.done]="!a.canEdit && a.resubmissionCount > 0">
-            {{ 'application.steps.corrected' | translate }}
-          </li>
-          <li [class.current]="!a.canEdit">{{ 'application.steps.finalReview' | translate }}</li>
-        </ol>
-
-        <section class="asp-card" aria-labelledby="asp-history">
-          <h2 id="asp-history" class="asp-h2">{{ 'application.timeline.title' | translate }}</h2>
-          <app-review-timeline [reviews]="a.reviews" />
-        </section>
+        <app-help-card titleKey="application.help.title" bodyKey="application.help.body" />
 
         <footer class="asp-footer">
           <a class="btn btn-secondary asp-btn" routerLink="/application/change-password">
+            <app-icon name="key" [size]="18" />
             {{ 'application.status.changePassword' | translate }}
           </a>
           <button type="button" class="btn btn-secondary asp-btn" (click)="logout()">
+            <app-icon name="logout" [size]="18" />
             {{ 'application.status.logout' | translate }}
           </button>
         </footer>

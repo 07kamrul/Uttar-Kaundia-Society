@@ -19,7 +19,12 @@ describe('ResetPasswordComponent (password_policy_v2)', () => {
       providers: [
         provideTranslateService(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (k: string) => (k === 'token' ? token : null) } } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: { get: (k: string) => (k === 'token' ? token : null) } },
+          },
+        },
         { provide: AuthService, useValue: { resetPassword } },
         { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => flags.includes(k) } },
       ],
@@ -47,7 +52,11 @@ describe('ResetPasswordComponent (password_policy_v2)', () => {
 
   it('v1 shows the old digit hint when the server rejects a weak password', () => {
     const { c, el } = setup([]);
-    resetPassword.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 422, error: { detail: { message: 'weak' } } })));
+    resetPassword.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({ status: 422, error: { detail: { message: 'weak' } } }),
+      ),
+    );
     fill(c, 'abcdefghij');
     c.onSubmit();
     expect(c.error).toBe(bn['auth']['resetPassword']['weakPasswordError']);
@@ -82,7 +91,13 @@ describe('ResetPasswordComponent (password_policy_v2)', () => {
   it('maps 422 PASSWORD_TOO_COMMON to its own message, never the server text', () => {
     const { c, el } = setup(['password_policy_v2']);
     resetPassword.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: { code: 'PASSWORD_TOO_COMMON', message: 'server words' } } })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 422,
+            error: { detail: { code: 'PASSWORD_TOO_COMMON', message: 'server words' } },
+          }),
+      ),
     );
     fill(c, 'abcdefghij');
     c.onSubmit();
@@ -96,5 +111,60 @@ describe('ResetPasswordComponent (password_policy_v2)', () => {
     fill(c, 'abcdefghij');
     c.onSubmit();
     expect(c.error).toBe(bn['auth']['resetPassword']['invalidTokenError']);
+  });
+});
+
+describe('ResetPasswordComponent live checklist', () => {
+  function setup(flags: string[]) {
+    TestBed.configureTestingModule({
+      imports: [ResetPasswordComponent],
+      providers: [
+        provideTranslateService(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: { get: () => 'tok-1' } } },
+        },
+        { provide: AuthService, useValue: { resetPassword: vi.fn() } },
+        { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => flags.includes(k) } },
+      ],
+    });
+    const t = TestBed.inject(TranslateService);
+    t.setTranslation('bn', bn);
+    t.use('bn');
+    const fixture = TestBed.createComponent(ResetPasswordComponent);
+    fixture.detectChanges();
+    return { c: fixture.componentInstance, fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  function items(el: HTMLElement): Record<string, boolean> {
+    const rows = [...el.querySelectorAll('[data-testid="password-checklist"] li')];
+    return Object.fromEntries(
+      rows.map((row) => [row.getAttribute('data-rule') ?? '', row.classList.contains('is-met')]),
+    );
+  }
+
+  it('starts with every rule unmet', () => {
+    const { el } = setup([]);
+    expect(items(el)).toEqual({ minLength: false, hasDigit: false, matches: false });
+  });
+
+  it('ticks rules off as the user types (v1 also asks for a digit)', () => {
+    const { c, fixture, el } = setup([]);
+    c.form.setValue({ newPassword: 'abcdefgh', confirmPassword: '' });
+    fixture.detectChanges();
+    expect(items(el)).toEqual({ minLength: true, hasDigit: false, matches: false });
+
+    c.form.setValue({ newPassword: 'abcdefg1', confirmPassword: 'abcdefg1' });
+    fixture.detectChanges();
+    expect(items(el)).toEqual({ minLength: true, hasDigit: true, matches: true });
+  });
+
+  it('v2 drops the digit rule and keeps the 8-character rule', () => {
+    const { c, fixture, el } = setup(['password_policy_v2']);
+    c.form.setValue({ newPassword: 'abcdefgh', confirmPassword: 'abcdefgh' });
+    fixture.detectChanges();
+    expect(items(el)).toEqual({ minLength: true, matches: true });
+    expect(el.textContent).toContain(bn.auth.resetPassword.checklist.minLength);
   });
 });

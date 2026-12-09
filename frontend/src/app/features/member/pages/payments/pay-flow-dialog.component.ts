@@ -1,6 +1,8 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
   computed,
   inject,
@@ -10,6 +12,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { catchError, concatMap, from, map, of, switchMap, toArray, type Observable } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toUserMessageKey } from '../../../../core/errors/user-error';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { InstallmentPaymentService } from '../../../../core/services/installment-payment.service';
@@ -58,6 +61,8 @@ const MAX_PROOF_BYTES = 5 * 1024 * 1024;
 const PROOF_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 const TRANSACTION_REF_PATTERN = /^[A-Za-z0-9\-_/ ]{4,64}$/;
 const MAX_ADDITIONAL_HEADS = 20;
+/** Pick, pay details, confirm. The confirm summary sits on the details screen to keep Home → submitted at 4 taps. */
+const TOTAL_STEPS = 3;
 
 const dueKey = (due: Pick<DueItem, 'kind' | 'refId'>): string => `${due.kind}:${due.refId}`;
 const feeKey = (fee: OtherFeeType): string => `fee:${fee.key}`;
@@ -92,6 +97,7 @@ export class PayFlowDialogComponent {
   private readonly feesService = inject(OtherFeesService);
   private readonly translate = inject(TranslateService);
   private readonly flags = inject(FeatureFlagService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly today = todayIso();
   readonly maxHeads = MAX_ADDITIONAL_HEADS;
@@ -115,7 +121,9 @@ export class PayFlowDialogComponent {
   );
   readonly pendingDues = computed(() => this.summary().dues.filter((d) => d.pending));
   readonly fees = computed(() =>
-    this.summary().payableFeeTypes.filter((f) => f.alreadyPaid !== true && !this.done().has(feeKey(f))),
+    this.summary().payableFeeTypes.filter(
+      (f) => f.alreadyPaid !== true && !this.done().has(feeKey(f)),
+    ),
   );
   readonly accounts = computed<RegistrationAccount[]>(() => this.summary().accounts);
   readonly selectedAccountId = signal<number | null>(null);
@@ -123,9 +131,15 @@ export class PayFlowDialogComponent {
     () => this.dues().length === 0 && this.pendingDues().length === 0 && this.fees().length === 0,
   );
 
-  readonly selection = computed<ReadonlySet<string>>(() => this.selected() ?? this.defaultSelection());
-  readonly selectedDues = computed(() => this.dues().filter((d) => this.selection().has(dueKey(d))));
-  readonly selectedFees = computed(() => this.fees().filter((f) => this.selection().has(feeKey(f))));
+  readonly selection = computed<ReadonlySet<string>>(
+    () => this.selected() ?? this.defaultSelection(),
+  );
+  readonly selectedDues = computed(() =>
+    this.dues().filter((d) => this.selection().has(dueKey(d))),
+  );
+  readonly selectedFees = computed(() =>
+    this.fees().filter((f) => this.selection().has(feeKey(f))),
+  );
   readonly total = computed(
     () =>
       this.selectedDues().reduce((sum, d) => sum + d.amount, 0) +
@@ -146,16 +160,40 @@ export class PayFlowDialogComponent {
     return referenceLabelKey(this.method());
   }
 
-  get canSubmit(): boolean {
+  /** Method, reference and date are all filled in and valid. */
+  get detailsValid(): boolean {
     const date = this.paidOn();
     return (
       PAYMENT_METHOD_KEYS.some((k) => k === this.method()) &&
       this.referenceValid &&
       !!date &&
       date <= this.today &&
-      !this.proofError() &&
-      !this.submitting()
+      !this.proofError()
     );
+  }
+
+  get canSubmit(): boolean {
+    return this.detailsValid && !this.submitting();
+  }
+
+  readonly totalSteps = TOTAL_STEPS;
+
+  /** Step 3 (confirm) is reached once the step-2 details are valid. */
+  get progressStep(): number {
+    if (this.step() === 1) return 1;
+    return this.detailsValid ? TOTAL_STEPS : 2;
+  }
+
+  get progressLabel(): string {
+    const lang = this.translate.currentLang() === 'en' ? 'en' : 'bn';
+    return this.translate.instant('member.pay.stepOf', {
+      n: formatBnNumber(this.progressStep, lang),
+      total: formatBnNumber(TOTAL_STEPS, lang),
+    });
+  }
+
+  get methodLabelKey(): string {
+    return `registration.simplified.payment.methods.${this.method()}`;
   }
 
   @HostListener('document:keydown.escape')
@@ -197,7 +235,10 @@ export class PayFlowDialogComponent {
 
   setAmount(fee: OtherFeeType, raw: string): void {
     const value = Number(raw);
-    this.amounts.set({ ...this.amounts(), [fee.key]: Number.isFinite(value) && value > 0 ? value : 0 });
+    this.amounts.set({
+      ...this.amounts(),
+      [fee.key]: Number.isFinite(value) && value > 0 ? value : 0,
+    });
   }
 
   feeAmount(fee: OtherFeeType): number {
@@ -215,9 +256,7 @@ export class PayFlowDialogComponent {
   /** Picking a method auto-picks its first active account, when it has one. */
   onMethodChange(key: string): void {
     this.method.set(key);
-    this.selectedAccountId.set(
-      this.accounts().find((a) => a.method === key)?.id ?? null,
-    );
+    this.selectedAccountId.set(this.accounts().find((a) => a.method === key)?.id ?? null);
   }
 
   onReferenceInput(event: Event): void {
@@ -281,6 +320,7 @@ export class PayFlowDialogComponent {
         ),
         toArray(),
       )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((outcomes) => this.finish(outcomes));
   }
 
@@ -297,12 +337,20 @@ export class PayFlowDialogComponent {
       return;
     }
     this.results.set(
-      outcomes.map((o) => ({ label: o.request.label, ok: o.errorKey === null, errorKey: o.errorKey })),
+      outcomes.map((o) => ({
+        label: o.request.label,
+        ok: o.errorKey === null,
+        errorKey: o.errorKey,
+      })),
     );
   }
 
   private buildRequests(): RequestItem[] {
-    const common = { method: this.method(), transactionRef: this.reference().trim(), paidOn: this.paidOn() };
+    const common = {
+      method: this.method(),
+      transactionRef: this.reference().trim(),
+      paidOn: this.paidOn(),
+    };
     const proof = this.proof();
     const requests: RequestItem[] = [];
     const installments = this.selectedDues().filter((d) => d.kind === 'installment');
@@ -323,7 +371,13 @@ export class PayFlowDialogComponent {
       requests.push({
         keys: [dueKey(share)],
         label: share.title,
-        run: () => this.paymentsService.submitCostShare({ ...common, shareId: share.refId, amount: share.amount, proof }),
+        run: () =>
+          this.paymentsService.submitCostShare({
+            ...common,
+            shareId: share.refId,
+            amount: share.amount,
+            proof,
+          }),
       });
     }
     for (const fee of this.selectedFees()) {

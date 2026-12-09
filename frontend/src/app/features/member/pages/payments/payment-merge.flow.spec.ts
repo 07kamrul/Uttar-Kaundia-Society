@@ -12,6 +12,7 @@ import {
   MemberPaymentsService,
   type PaymentHistoryItem,
 } from '../../../../core/services/member-payments.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { MemberService, type MemberProfile } from '../../../../core/services/member.service';
 import { OtherFeesService } from '../../../../core/services/other-fees.service';
 import { HomeStatusComponent } from '../home-status/home-status.component';
@@ -28,7 +29,14 @@ describe('payment merge flow: Home to submitted', () => {
   it('pays installments in at most four interactions and shows যাচাই চলছে in the history', async () => {
     let history: PaymentHistoryItem[] = [];
     const submit = vi.fn(() => {
-      history = [makeHistoryItem({ id: 7, title: 'কিস্তি 01/2026', status: 'pending', reference: 'TX12345' })];
+      history = [
+        makeHistoryItem({
+          id: 7,
+          title: 'কিস্তি 01/2026',
+          status: 'pending',
+          reference: 'TX12345',
+        }),
+      ];
       return of({ id: 7 });
     });
     const summary = makeSummary({
@@ -44,12 +52,20 @@ describe('payment merge flow: Home to submitted', () => {
           { path: 'dashboard', component: HomeStatusComponent },
           { path: 'payments', component: PaymentsComponent },
         ]),
-        { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => k === 'pay_merged_page' || k === 'nav_five_areas' } },
+        {
+          provide: FeatureFlagService,
+          useValue: { isEnabled: (k: string) => k === 'pay_merged_page' || k === 'nav_five_areas' },
+        },
         {
           provide: MemberService,
           useValue: {
             getProfile: () =>
-              of({ status: 'approved', fullName: 'রহিম', properties: [{ id: 1, dagNoCs: '১২৩' }], nominees: [] } as unknown as MemberProfile),
+              of({
+                status: 'approved',
+                fullName: 'রহিম',
+                properties: [{ id: 1, dagNoCs: '১২৩' }],
+                nominees: [],
+              } as unknown as MemberProfile),
           },
         },
         {
@@ -60,9 +76,13 @@ describe('payment merge flow: Home to submitted', () => {
             submitCostShare: vi.fn(),
           },
         },
+        { provide: AuthService, useValue: { hasPermission: () => false } },
         { provide: InstallmentPaymentService, useValue: { submit } },
         { provide: OtherFeesService, useValue: { createPayment: vi.fn() } },
-        { provide: ContentService, useValue: { listNotices: () => of([]), listEvents: () => of([]) } },
+        {
+          provide: ContentService,
+          useValue: { listNotices: () => of([]), listEvents: () => of([]) },
+        },
       ],
     });
     const t = TestBed.inject(TranslateService);
@@ -108,7 +128,13 @@ describe('payment merge flow: Home to submitted', () => {
 
     expect(interactions).toBeLessThanOrEqual(4);
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(submit).toHaveBeenCalledWith(expect.objectContaining({ installmentIds: [41, 42], method: 'bkash', transactionRef: 'TX12345' }));
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        installmentIds: [41, 42],
+        method: 'bkash',
+        transactionRef: 'TX12345',
+      }),
+    );
 
     // The dialog closed and the history shows the new payment as "যাচাই চলছে".
     expect(q('app-pay-flow-dialog')).toBeNull();

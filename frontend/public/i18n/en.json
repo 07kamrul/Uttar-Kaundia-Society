@@ -339,7 +339,10 @@
     "searchMenu": "Search menu…",
     "noResults": "No matching pages",
     "clearSearch": "Clear search",
-    "toggleSection": "Show or hide section"
+    "toggleSection": "Show or hide section",
+    "accountMenu": "Account menu",
+    "mainMenu": "Main menu",
+    "publicMenu": "Site menu"
   },
   "paymentAccounts": {
     "title": "Payment Accounts",
@@ -481,7 +484,9 @@
   },
   "footer": {
     "prototypeNotice": "© 2026 Uttar Kaundia Abashon Malik Kalyan Society. Developed by Anshin Tech.",
-    "publicNotice": "This is a member management portal. © 2026 Uttar Kaundia Abashon Malik Kalyan Society. Developed by Anshin Tech."
+    "publicNotice": "This is a member management portal. © 2026 Uttar Kaundia Abashon Malik Kalyan Society. Developed by Anshin Tech.",
+    "linksLabel": "Useful links",
+    "copyright": "© 2026 Uttar Kaundia Abashon Malik Kalyan Society. All rights reserved."
   },
   "home": {
     "hero": {
@@ -516,7 +521,28 @@
     "nextEvent": "Next event",
     "noNotice": "No notices right now",
     "noEvent": "No event planned",
-    "duesCard": "What I owe"
+    "duesCard": "What I owe",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "memberIdLabel": "Member ID",
+    "allPayments": "See all payments",
+    "details": "Details",
+    "tiles": {
+      "title": "Quick services",
+      "complaints": "Complaints / Help",
+      "resolutions": "Meeting decisions"
+    },
+    "landing": {
+      "howTitle": "How it works",
+      "latestNotices": "Latest notices",
+      "allNotices": "See all notices",
+      "upcomingEvents": "Upcoming events",
+      "allEvents": "See all events",
+      "helpSubtitle": "Talk to the office by phone or WhatsApp"
+    }
   },
   "notices": {
     "title": "Notices",
@@ -526,7 +552,16 @@
     "notFound": "This notice is no longer available.",
     "errors": {
       "loadFailed": "Could not load notices."
-    }
+    },
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search notices…",
+    "noMatch": "No notices match your search",
+    "loadMore": "Show more",
+    "readMore": "Details",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Could not copy the link",
+    "moreNotices": "More notices"
   },
   "events": {
     "title": "Events",
@@ -544,7 +579,8 @@
     },
     "errors": {
       "loadFailed": "Could not load events."
-    }
+    },
+    "done": "Done"
   },
   "member": {
     "profile": {
@@ -887,6 +923,13 @@
       "empty": {
         "title": "No transactions published yet",
         "hint": "Once the committee records and approves transactions, all income and expenses will appear here."
+      },
+      "readOnlyNote": "View only — nothing can be changed here",
+      "periodLabel": "Choose a period",
+      "summaryLabel": "Income, expense and net summary",
+      "vsPrevious": "vs previous period",
+      "reports": {
+        "view": "View"
       }
     },
     "roadmap": {
@@ -1316,7 +1359,8 @@
           "helpButton": "Help",
           "step": "{{n}} / {{total}}"
         }
-      }
+      },
+      "back": "Back"
     },
     "otherFees": {
       "title": "Other Fees",
@@ -1404,7 +1448,13 @@
       "customAmount": "How much are you paying",
       "paidOn": "Date you paid",
       "partial": "{{ok}} of {{total}} submitted",
-      "submitted": "Submitted. The office is checking it."
+      "submitted": "Submitted. The office is checking it.",
+      "stepOf": "Step {{n}} of {{total}}",
+      "step3Title": "Confirm",
+      "items": "Items",
+      "method": "Method",
+      "screenshotAttached": "Screenshot attached",
+      "noScreenshot": "No screenshot attached"
     },
     "payments": {
       "title": "Payments",
@@ -1434,6 +1484,19 @@
         "approved": "Accepted",
         "rejected": "Rejected",
         "recorded": "Recorded"
+      },
+      "duesTitle": "Dues",
+      "dueOn": "Due {{date}}",
+      "filterKind": "Filter by kind",
+      "filterStatus": "Filter by status",
+      "col": {
+        "title": "Description",
+        "kind": "Kind",
+        "amount": "Amount",
+        "method": "Method",
+        "reference": "TrxID",
+        "date": "Date",
+        "status": "Status"
       }
     }
   },
@@ -1471,7 +1534,8 @@
       "backToLogin": "Back to Login",
       "errors": {
         "requestFailed": "Could not send the reset request. Please try again."
-      }
+      },
+      "checkEmailTitle": "Check your email"
     },
     "resetPassword": {
       "title": "Set a New Password",
@@ -1490,7 +1554,21 @@
       "errors": {
         "resetFailed": "Could not reset the password. Please try again."
       },
-      "passwordHintV2": "The password must be at least 8 characters"
+      "passwordHintV2": "The password must be at least 8 characters",
+      "checklist": {
+        "title": "Password rules",
+        "minLength": "At least 8 characters",
+        "hasDigit": "At least one number",
+        "matches": "Both passwords match",
+        "met": "done",
+        "unmet": "not yet"
+      }
+    },
+    "brand": {
+      "title": "Member & admin portal",
+      "secureLogin": "Secure sign-in",
+      "dataSafe": "Your data is protected",
+      "duesAnytime": "Your dues, any time"
     }
   },
   "passwordField": {
@@ -1645,6 +1723,25 @@
         "label": "Upload photo",
         "hint": "Upload the photo on the member's behalf.",
         "uploading": "Uploading…"
+      },
+      "back": "Back",
+      "submittedOn": "Submitted:",
+      "memberCode": "Member ID",
+      "returnButton": "Return for correction",
+      "addressTitle": "Address",
+      "paymentTitle": "Payment",
+      "feeTotal": "Total",
+      "receiptOrTrx": "Receipt no. / TrxID",
+      "photoSignatureTitle": "Photo & signature",
+      "approveSummary": {
+        "outcome": "Approving will create a new member ID and login details.",
+        "confirm": "Confirm"
+      },
+      "returnModal": {
+        "title": "Return for correction",
+        "message": "{{name}}'s application will be returned for correction. The reason is shown to the applicant and kept in the audit log.",
+        "confirm": "Send back",
+        "reasonRequired": "A reason is required to send it back."
       }
     },
     "statusLabels": {
@@ -1714,7 +1811,50 @@
       "enableAll": "Enable all",
       "disableAll": "Disable all",
       "noSearchResults": "No permissions match your search.",
-      "superAdminNote": "Super Admin always has every permission — this role cannot be edited."
+      "superAdminNote": "Super Admin always has every permission — this role cannot be edited.",
+      "pageSubtitle": "Decide who can do what",
+      "tabs": {
+        "label": "Permission view",
+        "rolePermissions": "Role permissions",
+        "overrides": "Individual exceptions"
+      },
+      "roleList": {
+        "label": "Roles",
+        "selectLabel": "Choose a role",
+        "memberCount": "{{count}} people",
+        "locked": "Locked"
+      },
+      "groupAllOn": "Turn all on",
+      "override": {
+        "pickAdmin": "Choose an admin",
+        "roleNow": "Current role: {{role}}",
+        "choiceLabel": "{{permission}}: exception",
+        "states": {
+          "role": "From role",
+          "grant": "Extra grant",
+          "revoke": "Revoked",
+          "none": "Not allowed"
+        },
+        "options": {
+          "inherit": "Follow role",
+          "grant": "Grant extra",
+          "revoke": "Revoke"
+        },
+        "switchBlocked": "Save or cancel your changes before choosing another admin.",
+        "noUsers": "No admins found."
+      },
+      "unsaved": {
+        "count": "{{count}} unsaved changes",
+        "save": "Save",
+        "cancel": "Cancel"
+      },
+      "confirm": {
+        "title": "Save these changes?",
+        "message": "The changes below take effect immediately.",
+        "enabled": "On",
+        "disabled": "Off"
+      },
+      "saved": "Changes saved."
     },
     "membersList": {
       "title": "All Members",
@@ -1750,7 +1890,19 @@
         "deleteFailed": "Could not delete member.",
         "resetFailed": "Could not reset the password."
       },
-      "viewDetailsTitle": "View member details"
+      "viewDetailsTitle": "View member details",
+      "total": "Total {{count}}",
+      "view": "View",
+      "dueMonths": "{{count}} months due",
+      "filters": {
+        "label": "Filter members",
+        "all": "All",
+        "hasDues": "Has dues"
+      },
+      "pagination": {
+        "label": "Pages",
+        "range": "{{start}}–{{end}} of {{total}}"
+      }
     },
     "installments": {
       "title": "Subscription Management",
@@ -1943,7 +2095,10 @@
         "actor": "Admin",
         "action": "Action",
         "entity": "Entity",
-        "detail": "Detail"
+        "detail": "Detail",
+        "person": "Person",
+        "work": "Action",
+        "target": "Target"
       },
       "filters": {
         "dateFrom": "From date",
@@ -1951,7 +2106,12 @@
         "action": "Action",
         "actor": "Admin",
         "entityType": "Entity type",
-        "all": "All"
+        "all": "All",
+        "person": "Person",
+        "actionType": "Action type",
+        "search": "Search",
+        "searchPlaceholder": "Search action, target or detail",
+        "clear": "Clear filters"
       },
       "pagination": {
         "pageSize": "Per page",
@@ -1968,7 +2128,14 @@
       "noEntriesMatch": "No entries match the selected filters.",
       "errors": {
         "loadFailed": "Could not load the audit log."
-      }
+      },
+      "pageSubtitle": "A record of who changed what",
+      "expand": {
+        "show": "Show details",
+        "hide": "Hide details"
+      },
+      "noDetail": "No details",
+      "loadedNote": "Showing from the latest {{count}} entries"
     },
     "configLists": {
       "title": "Config Lists",
@@ -2020,14 +2187,29 @@
         "name": "Name",
         "mobile": "Mobile",
         "status": "Status",
-        "date": "Date"
+        "date": "Date",
+        "submitted": "Submitted",
+        "waiting": "Waiting"
       },
       "detailsLink": "Details",
       "noSubmissions": "No applications found",
       "errors": {
         "loadFailed": "Could not load list."
       },
-      "needsDag": "Dag needed"
+      "needsDag": "Dag needed",
+      "chips": {
+        "pending": "Under review",
+        "rejected": "Returned for correction",
+        "approved": "Approved",
+        "all": "All"
+      },
+      "sortLabel": "Sort",
+      "sort": {
+        "oldest": "Oldest first",
+        "newest": "Newest first"
+      },
+      "waitingDays": "{{n}} days",
+      "emptyPending": "No applications waiting"
     },
     "dashboard": {
       "pendingTitle": "Pending Applications",
@@ -2262,7 +2444,9 @@
       "memberPhoto": "Member photo",
       "receiptPhoto": "Payment receipt",
       "signature": "Signature",
-      "docsNone": "No documents uploaded."
+      "docsNone": "No documents uploaded.",
+      "duesSummary": "Dues summary",
+      "lastMonths": "Last {{count}} months"
     },
     "propertyRequests": {
       "title": "Property Requests",
@@ -2430,7 +2614,13 @@
         "monthNet": "This month's net",
         "balance": "Current balance",
         "recent": "Last 5 transactions",
-        "noRecent": "No transactions yet."
+        "noRecent": "No transactions yet.",
+        "title": "This month's finances",
+        "monthIncome": "Income this month",
+        "monthExpense": "Expense this month",
+        "deficit": "Deficit",
+        "viewPending": "View",
+        "loadFailed": "Couldn't load the finance summary. Please try again."
       },
       "status": {
         "all": "All",
@@ -2559,6 +2749,10 @@
         "justification": "Income-source justification (required)",
         "foreign": "Foreign funding",
         "govRef": "Government approval reference"
+      },
+      "topDues": {
+        "title": "Highest dues",
+        "none": "No one has dues."
       }
     },
     "roadmap": {
@@ -2634,7 +2828,60 @@
         "other_fee": "Other fees"
       },
       "costTitle": "Cost",
-      "remaining": "Remaining"
+      "remaining": "Remaining",
+      "searchPlaceholder": "Name / member ID / TrxID",
+      "statusLabel": "Status",
+      "methodAll": "All methods",
+      "methods": {
+        "bkash": "bKash",
+        "nagad": "Nagad",
+        "rocket": "Rocket",
+        "bank": "Bank",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "member": "Member",
+      "description": "Description",
+      "amount": "Amount",
+      "trxId": "TrxID",
+      "submittedOn": "Submitted on",
+      "proof": "Proof",
+      "noProof": "No proof",
+      "copy": "Copy",
+      "copyTrx": "Copy TrxID",
+      "copied": "TrxID copied",
+      "copyFailed": "Couldn't copy — select and copy it yourself",
+      "emptyQueue": "Nothing to verify",
+      "emptyStatus": "No payments with this status",
+      "noMatch": "No payments match the search or filters.",
+      "clearFilters": "Clear filters",
+      "review": "Review",
+      "details": "Details",
+      "clearSelection": "Clear selection",
+      "acceptAction": "Accept",
+      "rejectAction": "Reject",
+      "rejectConfirm": "Reject with reason",
+      "drawer": {
+        "title": "Payment verification",
+        "proof": "Payment proof",
+        "proofAlt": "Payment screenshot submitted by the member",
+        "proofNotImage": "The proof is not an image — open it in a new tab",
+        "noProof": "The member did not upload any proof",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "rotate": "Rotate",
+        "openNewTab": "Open in new tab",
+        "items": "Paying for",
+        "memberNote": "Member's note",
+        "reasonRequired": "A reason is required to reject — the member will see it."
+      },
+      "checklist": {
+        "title": "Check against statement",
+        "aidNote": "A checklist aid for you only — it is not saved anywhere.",
+        "amount": "Amount matches",
+        "trx": "TrxID found in statement",
+        "date": "Date is correct"
+      }
     },
     "feesManagement": {
       "title": "Fee Payments",
@@ -2836,7 +3083,12 @@
       "nidRequired": "NID number is required",
       "nidInvalid": "National ID must have 10, 13 or 17 digits",
       "photoTypeError": "Please select an image file (JPG/PNG)",
-      "photoSizeError": "Photo size must be less than 3 MB"
+      "photoSizeError": "Photo size must be less than 3 MB",
+      "cards": {
+        "photo": "Photo",
+        "identity": "Identity",
+        "contact": "Contact"
+      }
     },
     "addressInfo": {
       "currentAddressTitle": "Current Address",
@@ -2986,7 +3238,8 @@
       "methodLabel": "Method",
       "declarationTitle": "Declaration",
       "declarationAccepted": "Consent has been given",
-      "declarationNotAccepted": "Consent has not been given"
+      "declarationNotAccepted": "Consent has not been given",
+      "dagMissingWarning": "Dag number not given — you will need to give it at the office later"
     },
     "header": {
       "logoAlt": "Organization logo",
@@ -3241,8 +3494,26 @@
         "referenceLabel": "Your reference number",
         "copy": "Copy",
         "copied": "Copied",
-        "done": "OK"
+        "done": "OK",
+        "nextTitle": "What happens next",
+        "nextApproval": "Once approved, you will get a member ID and login details",
+        "home": "Back to home"
       }
+    },
+    "stepper": {
+      "progressLabel": "Registration progress",
+      "descriptions": {
+        "1": "Photo, identity, contact and address",
+        "2": "Khatian, dag and documents",
+        "3": "Emergency contact and nominee",
+        "4": "Fees and payment details",
+        "5": "Agree to the declaration",
+        "6": "Check everything and submit"
+      }
+    },
+    "help": {
+      "title": "Help",
+      "body": "Having trouble with the form? Call us directly."
     }
   },
   "idCard": {
@@ -3278,7 +3549,10 @@
       "applicant": "Applicant",
       "pending": "Pending",
       "rejected": "Rejected"
-    }
+    },
+    "sideToggle": "Which side of the card to show",
+    "flipHint": "Tap the card to see the other side",
+    "qrAlt": "Verification QR code"
   },
   "membershipGov": {
     "title": "Membership & Applications",
@@ -4197,19 +4471,67 @@
       "theme": "Screen colours",
       "textSize": "Make text bigger",
       "dataSaver": "Save data",
-      "dataSaverHint": "Images and maps use less internet"
+      "dataSaverHint": "Images and maps use less internet",
+      "textSizeLabel": "Text size",
+      "textSizeSm": "Small",
+      "textSizeMd": "Medium",
+      "textSizeLg": "Large"
+    },
+    "security": {
+      "title": "Security"
+    },
+    "account": {
+      "title": "My membership"
     }
   },
   "hub": {
     "myLand": {
-      "title": "My land"
+      "title": "My land",
+      "propertiesTitle": "My properties",
+      "empty": "No properties added yet",
+      "emptyHint": "Send a new property request to add your land details.",
+      "khatian": "Khatian no.",
+      "coOwners": "Co-owners",
+      "coOwnersCount": "{{count}}",
+      "statusPending": "Under verification",
+      "statusNeedsDag": "Dag number needed",
+      "requestEdit": "Request edit",
+      "docsTitle": "Documents",
+      "docUploaded": "Uploaded",
+      "docMissing": "Missing",
+      "upload": "Upload",
+      "docProperty": "Property {{n}}",
+      "propertyLabel": "Property {{n}}"
     },
     "organisation": {
       "title": "Organisation"
     },
     "complaintsHelp": "Complaints / help",
     "more": "More",
-    "electionActive": "Election in progress"
+    "electionActive": "Election in progress",
+    "election": {
+      "nominationsClose": "Nominations close: {{date}}",
+      "votingClose": "Voting closes: {{date}}",
+      "viewDetails": "View details"
+    },
+    "tileDesc": {
+      "notices": "Latest society announcements",
+      "events": "Upcoming meetings and events",
+      "resolutionBook": "Meeting decisions and attendance",
+      "accounts": "Published income and expense reports",
+      "roadmap": "The society's development plan",
+      "committeeRegistry": "List of committee members",
+      "elections": "Nominate and vote",
+      "welfareFund": "Apply for support",
+      "complaints": "Report a problem and track it",
+      "landProtection": "Report land encroachment or damage",
+      "serviceStandard": "How long each service takes",
+      "emergencyHelp": "Emergency contact numbers",
+      "petitions": "Joint requests from members",
+      "amendments": "Proposals to amend the constitution",
+      "neighbours": "Owners of the neighbouring dags",
+      "plotMap": "See your plot boundary on the map"
+    }
   },
   "adminConsole": {
     "search": {
@@ -4232,7 +4554,22 @@
       "propertyRequests": "Property requests",
       "boundaries": "Boundary checks",
       "committeeTerms": "Committee terms ending",
-      "phoneFixes": "Fix phone numbers"
+      "phoneFixes": "Fix phone numbers",
+      "updatedAt": "Last updated",
+      "refresh": "Refresh",
+      "view": "View →",
+      "allDone": "All done ✓",
+      "hint": {
+        "needsDag": "Applications missing a dag number"
+      },
+      "breakdown": {
+        "registrations": "New registrations {{count}}",
+        "membership": "Membership applications {{count}}",
+        "installment": "Installment {{count}}",
+        "costShare": "Cost share {{count}}",
+        "otherFee": "Other fees {{count}}",
+        "expiringSoon": "Ending soon {{count}}"
+      }
     },
     "applications": {
       "title": "Applications",
@@ -4359,7 +4696,10 @@
       "underReviewBody": "The committee will review it again. You will get an e-mail with the decision; once approved you will receive your member ID.",
       "resubmittedNotice": "Thank you! Your corrected application has been sent for review.",
       "changePassword": "Change password",
-      "logout": "Log out"
+      "logout": "Log out",
+      "reviewingTitle": "Your application is under review",
+      "reviewingBody": "The committee is checking your application. The decision will be emailed to you; once approved you will get a member ID.",
+      "submittedOn": "Submitted: {{date}}"
     },
     "edit": {
       "bannerTitle": "Correction round {{n}} — please fix the items below",
@@ -4380,6 +4720,21 @@
       "loginResent": "Login e-mail sent with a new temporary password.",
       "loginResendFailed": "The e-mail could not be sent. Try again later.",
       "resendLoginHint": "Creates a new temporary password and e-mails it with the rejection reason and the website link."
+    },
+    "history": {
+      "submitted": "Submitted",
+      "returned": "Returned for correction",
+      "resubmitted": "Resubmitted",
+      "approved": "Approved",
+      "upcoming": "Not yet"
+    },
+    "help": {
+      "title": "Questions?",
+      "body": "Call the office and we will help."
     }
+  },
+  "contentHub": {
+    "title": "Notices & events",
+    "tabsLabel": "Show notices or events"
   }
 }

@@ -1,83 +1,376 @@
 @use '../../../../../styles/responsive' as r;
 
-.audit-filters {
-  margin-bottom: 1.25rem;
+// Stitch ._27: filters card + full-width log table; stacked cards on phones.
+
+:host {
+  display: block;
 }
 
-.audit-flush {
+.al {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.al-flush {
   margin: 0;
 }
 
-// Keep long entity ids / JSON snippets from widening the detail sheet.
-.audit-sheet {
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+.al-retry {
+  margin-top: var(--space-sm);
 }
 
-.audit-sheet-meta {
-  margin-bottom: 0.75rem;
+.al-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+// --- Filters ---
+.al-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+
+  .field {
+    margin: 0;
+    min-width: 0;
+  }
+
+  select {
+    min-height: var(--touch-target-dense);
+  }
+}
+
+.al-search {
+  grid-column: 1 / -1;
+}
+
+.al-search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-target-dense);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+
+  &:focus-within {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: calc(var(--touch-target-dense) - 2px);
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: var(--text-body-md);
+    color: var(--color-on-surface);
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.al-filter-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.al-note {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.al-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-dense);
+}
+
+// --- Table ---
+.al-table-card {
+  overflow-x: auto;
+}
+
+.al-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--text-body-md);
+  color: var(--color-on-surface);
+
+  thead th {
+    position: sticky;
+    top: 0;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-background);
+    border-bottom: 1px solid var(--color-outline);
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--space-sm) var(--space-md);
+    vertical-align: middle;
+  }
+}
+
+.al-row {
+  border-top: 1px solid var(--color-outline);
+
+  &.is-open {
+    background: var(--color-background);
+  }
+}
+
+.al-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface-variant);
+
+  app-icon {
+    vertical-align: -3px;
+  }
+}
+
+.al-person {
+  font: var(--text-label-lg);
+}
+
+.al-action .action-badge {
+  font: var(--text-mono-sm);
   overflow-wrap: anywhere;
 }
 
-.table-pagination-controls {
-  flex-wrap: wrap;
-  justify-content: flex-end;
+.al-target code {
+  font: var(--text-mono-sm);
+  color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
 }
 
-@include r.down(sm) {
-  .audit-filters .form-grid {
-    grid-template-columns: minmax(0, 1fr);
+.al-expand-cell {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.al-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-dense);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: var(--text-label-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-primary-container);
   }
 
-  .table-pagination {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.al-chevron {
+  display: inline-flex;
+  transition: transform var(--motion-state);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+.al-muted {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.al-detail-row td {
+  padding-top: 0;
+  background: var(--color-background);
+}
+
+.al-detail {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.al-kv {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.al-kv-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-md);
+
+  dt {
+    min-width: 8rem;
+    font: var(--text-mono-sm);
+    color: var(--color-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    flex: 1 1 16rem;
+    min-width: 0;
+    font: var(--text-mono-sm);
+    color: var(--color-on-surface);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+// --- Pagination ---
+.al-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-outline);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.al-range {
+  font-variant-numeric: tabular-nums;
+}
+
+.al-pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+
+  select {
+    min-height: var(--touch-target-dense);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--touch-target-dense);
+  }
+}
+
+// --- Phones: each row becomes a stacked card ---
+@include r.down(md) {
+  .al-filters {
+    padding: var(--space-md);
+  }
+
+  .al-table-card {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .al-table,
+  .al-table tbody,
+  .al-table tr,
+  .al-table td {
+    display: block;
+  }
+
+  .al-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .al-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xs) var(--space-sm);
+    margin-top: var(--space-sm);
+    padding: var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+
+    td {
+      padding: 0;
+    }
+
+    &.is-open {
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      border-bottom: 0;
+      background: var(--color-surface);
+    }
+  }
+
+  .al-time {
+    grid-column: 1 / -1;
+  }
+
+  .al-action,
+  .al-target {
+    grid-column: 1 / -1;
+  }
+
+  .al-expand-cell {
+    grid-column: 1 / -1;
+    text-align: start;
+
+    .al-expand {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  .al-detail-row td {
+    padding: 0 var(--space-md) var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .al-pagination {
+    margin-top: var(--space-md);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
     flex-direction: column;
     align-items: stretch;
     text-align: center;
   }
 
-  .table-pagination-controls {
+  .al-pagination-controls {
     justify-content: space-between;
-  }
-
-  .table-pagination-controls .btn {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-  }
-
-  // Detail sheet: bottom sheet on phones, actions pinned and safe-area aware.
-  .audit-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .audit-sheet {
-    max-width: none;
-    max-height: 90dvh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    padding-bottom: 0;
-  }
-
-  .audit-sheet .detail-kv > div {
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-
-  .audit-sheet .detail-kv dt {
-    min-width: 0;
-  }
-
-  .audit-sheet .modal-actions {
-    position: sticky;
-    bottom: 0;
-    margin: 1rem -1.5rem 0;
-    padding: 0.75rem 1.5rem max(0.75rem, env(safe-area-inset-bottom));
-    background: var(--modal-surface);
-    border-top: 1px solid var(--gray-200);
-  }
-
-  .audit-sheet .modal-actions .btn {
-    flex: 1;
-    min-height: 2.75rem;
   }
 }

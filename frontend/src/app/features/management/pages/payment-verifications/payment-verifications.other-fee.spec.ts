@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import bn from '../../../../../../public/i18n/bn.json';
 import { CostSharePaymentService } from '../../../../core/services/cost-share-payment.service';
 import { ConfigListService } from '../../../../core/services/config-list.service';
-import { FeatureFlagService, type FeatureFlagKey } from '../../../../core/services/feature-flag.service';
+import {
+  FeatureFlagService,
+  type FeatureFlagKey,
+} from '../../../../core/services/feature-flag.service';
 import { InstallmentPaymentService } from '../../../../core/services/installment-payment.service';
 import {
   OtherFeeVerificationService,
@@ -42,16 +45,28 @@ function setup(flags: FeatureFlagKey[]) {
     reject: vi.fn(() => of({})),
     pendingCounts: vi.fn(() => of({ installment: 1, costShare: 0, otherFee: 4, total: 5 })),
     bulkApprove: vi.fn((_i: unknown[], _c: number, _t: string) =>
-      of({ batchId: 'b', approvedCount: 1, approvedTotal: 100, approved: [{ kind: 'other_fee', id: 1, id_ref: 'fee:1', amount: 100 }], failed: [] }),
+      of({
+        batchId: 'b',
+        approvedCount: 1,
+        approvedTotal: 100,
+        approved: [{ kind: 'other_fee', id: 1, id_ref: 'fee:1', amount: 100 }],
+        failed: [],
+      }),
     ),
   };
   TestBed.configureTestingModule({
     providers: [
       provideTranslateService(),
-      { provide: InstallmentPaymentService, useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) } },
+      {
+        provide: InstallmentPaymentService,
+        useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) },
+      },
       { provide: CostSharePaymentService, useValue: shares },
       { provide: OtherFeeVerificationService, useValue: others },
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: FeatureFlagKey) => flags.includes(k) } },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (k: FeatureFlagKey) => flags.includes(k) },
+      },
       { provide: ConfigListService, useValue: { getItems: () => of([]) } },
     ],
   });
@@ -90,24 +105,24 @@ describe('PaymentVerificationsComponent other-fee tab', () => {
     expect(el.textContent).toContain('পিকনিক ফি');
     expect(el.textContent).toContain('OF-REF-1');
     expect(q('a[href="/uploads/o.png"]')).not.toBeNull();
-    expect(el.querySelectorAll('[data-testid="approve"]').length).toBe(2);
+    expect(el.querySelectorAll('[data-testid^="review-"]').length).toBe(2);
   });
 
   it('approves through the kind-scoped endpoint and removes only that row', () => {
     const { f, el, click, others } = setup(['pay_verify_other_fees']);
     click('[data-testid="kind-other_fee"]');
-    const buttons = el.querySelectorAll<HTMLElement>('[data-testid="approve"]');
-    buttons[1].click();
+    click('[data-testid="review-other_fee-picnic-1"]');
+    click('[data-testid="approve"]');
     f.detectChanges();
     expect(others.approve).toHaveBeenCalledWith('picnic', 1);
-    expect(el.querySelectorAll('[data-testid="approve"]').length).toBe(1);
+    expect(el.querySelectorAll('[data-testid^="review-"]').length).toBe(1);
   });
 
   it('rejects with a reason through the reject endpoint', () => {
     const { f, q, el, click, others } = setup(['pay_verify_other_fees']);
     click('[data-testid="kind-other_fee"]');
-    el.querySelectorAll<HTMLElement>('[data-testid="reject"]')[0].click();
-    f.detectChanges();
+    click('[data-testid="review-other_fee-fee-1"]');
+    click('[data-testid="reject"]');
     const reason = q('#rejectReason') as HTMLTextAreaElement;
     reason.value = 'ভুল আইডি';
     reason.dispatchEvent(new Event('input'));

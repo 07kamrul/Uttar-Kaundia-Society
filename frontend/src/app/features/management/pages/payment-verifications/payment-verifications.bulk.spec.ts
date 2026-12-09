@@ -11,8 +11,14 @@ import {
   type AdminCostSharePayment,
   type BulkApproveResult,
 } from '../../../../core/services/cost-share-payment.service';
-import { FeatureFlagService, type FeatureFlagKey } from '../../../../core/services/feature-flag.service';
-import { InstallmentPaymentService, type AdminInstallmentPayment } from '../../../../core/services/installment-payment.service';
+import {
+  FeatureFlagService,
+  type FeatureFlagKey,
+} from '../../../../core/services/feature-flag.service';
+import {
+  InstallmentPaymentService,
+  type AdminInstallmentPayment,
+} from '../../../../core/services/installment-payment.service';
 import { PaymentVerificationsComponent } from './payment-verifications.component';
 
 const inst = (id: number, amount: number, ref: string) =>
@@ -58,9 +64,19 @@ const share = {
   createdAt: '2026-10-10T00:00:00Z',
 } as AdminCostSharePayment;
 
-function setup(flags: FeatureFlagKey[], bulk = vi.fn((): ReturnType<CostSharePaymentService['bulkApprove']> => of(EMPTY_RESULT))) {
+function setup(
+  flags: FeatureFlagKey[],
+  bulk = vi.fn((): ReturnType<CostSharePaymentService['bulkApprove']> => of(EMPTY_RESULT)),
+) {
   const installments = {
-    listForAdmin: vi.fn((s?: string) => of([inst(1, 400, 'REF-1'), inst(2, 600, 'REF-2')].map((r) => ({ ...r, status: (s ?? 'pending') as AdminInstallmentPayment['status'] })))),
+    listForAdmin: vi.fn((s?: string) =>
+      of(
+        [inst(1, 400, 'REF-1'), inst(2, 600, 'REF-2')].map((r) => ({
+          ...r,
+          status: (s ?? 'pending') as AdminInstallmentPayment['status'],
+        })),
+      ),
+    ),
     approve: vi.fn(() => of({})),
     reject: vi.fn(() => of({})),
   };
@@ -76,8 +92,14 @@ function setup(flags: FeatureFlagKey[], bulk = vi.fn((): ReturnType<CostSharePay
       provideTranslateService(),
       { provide: InstallmentPaymentService, useValue: installments },
       { provide: CostSharePaymentService, useValue: shares },
-      { provide: OtherFeeVerificationService, useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) } },
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: FeatureFlagKey) => flags.includes(k) } },
+      {
+        provide: OtherFeeVerificationService,
+        useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) },
+      },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (k: FeatureFlagKey) => flags.includes(k) },
+      },
       { provide: ConfigListService, useValue: { getItems: () => of([]) } },
     ],
   });
@@ -95,7 +117,13 @@ function setup(flags: FeatureFlagKey[], bulk = vi.fn((): ReturnType<CostSharePay
   return { f, el, q, click, installments, shares, bulk };
 }
 
-const EMPTY_RESULT: BulkApproveResult = { batchId: 'b', approvedCount: 0, approvedTotal: 0, approved: [], failed: [] };
+const EMPTY_RESULT: BulkApproveResult = {
+  batchId: 'b',
+  approvedCount: 0,
+  approvedTotal: 0,
+  approved: [],
+  failed: [],
+};
 
 describe('PaymentVerificationsComponent bulk approve', () => {
   it('shows no checkboxes and no bar while admin_bulk_verify is off', () => {
@@ -113,7 +141,9 @@ describe('PaymentVerificationsComponent bulk approve', () => {
 
   it('has no checkboxes on the approved tab', () => {
     const { q, f, el } = setup(['admin_bulk_verify']);
-    const approvedTab = [...el.querySelectorAll('button[role="tab"]')].find((b) => b.textContent?.includes('যাচাইকৃত')) as HTMLElement;
+    const approvedTab = [...el.querySelectorAll('button[role="tab"]')].find((b) =>
+      b.textContent?.includes('যাচাইকৃত'),
+    ) as HTMLElement;
     approvedTab.click();
     f.detectChanges();
     expect(q('[data-testid^="select-installment"]')).toBeNull();
@@ -194,7 +224,13 @@ describe('PaymentVerificationsComponent bulk approve', () => {
 
   it('refreshes the list and says it changed on a stale-selection 409', () => {
     const bulk = vi.fn(() =>
-      throwError(() => new HttpErrorResponse({ status: 409, error: { detail: { code: 'BULK_SELECTION_STALE' } } })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { detail: { code: 'BULK_SELECTION_STALE' } },
+          }),
+      ),
     );
     const { q, click, f, installments } = setup(['admin_bulk_verify'], bulk);
     click('[data-testid="select-installment-1"]');
@@ -210,6 +246,7 @@ describe('PaymentVerificationsComponent bulk approve', () => {
 describe('PaymentVerificationsComponent reject reasons', () => {
   it('uses the reason picker (chips fill the textarea) with admin_console on', () => {
     const { q, click, f } = setup(['admin_console']);
+    click('[data-testid="review-installment-1"]');
     click('[data-testid="reject"]');
     expect(q('[data-testid="reason-chip"]')).not.toBeNull();
     (q('[data-testid="reason-chip"]') as HTMLButtonElement).click();
@@ -220,6 +257,7 @@ describe('PaymentVerificationsComponent reject reasons', () => {
 
   it('keeps the plain textarea with every new flag off', () => {
     const { q, click } = setup([]);
+    click('[data-testid="review-installment-1"]');
     click('[data-testid="reject"]');
     expect(q('[data-testid="reason-chip"]')).toBeNull();
     expect(q('#rejectReason')).not.toBeNull();

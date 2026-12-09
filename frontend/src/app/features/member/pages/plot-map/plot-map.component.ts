@@ -15,6 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import type { Subscription } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import * as L from 'leaflet';
@@ -61,7 +62,10 @@ import {
 } from './edit-history';
 import { legendEntryFor } from './map-legend';
 import { ReportDialogComponent } from './report-dialog/report-dialog.component';
-import { MapLegendCardComponent, type StatusLegendItem } from './map-legend-card/map-legend-card.component';
+import {
+  MapLegendCardComponent,
+  type StatusLegendItem,
+} from './map-legend-card/map-legend-card.component';
 import { LayersSheetComponent } from './layers-sheet/layers-sheet.component';
 import { MapTourComponent, isMapTourDone } from './map-tour/map-tour.component';
 import { environment } from '../../../../../environments/environment';
@@ -114,11 +118,16 @@ const POPOVER_WIDTH_PX = 352;
 const POPOVER_GAP_PX = 8;
 const POPOVER_EDGE_PX = 8;
 
+/** Where the map's back button leads (the five-area "আমার জমি" hub). */
+const MY_LAND_ROUTE = '/my-land';
+
 @Component({
   selector: 'app-plot-map',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReportDialogComponent, MapLegendCardComponent, 
+  imports: [
+    ReportDialogComponent,
+    MapLegendCardComponent,
     FormsModule,
     NgTemplateOutlet,
     TranslatePipe,
@@ -141,6 +150,7 @@ export class PlotMapComponent implements AfterViewInit {
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly flags = inject(FeatureFlagService);
+  private readonly router = inject(Router);
   readonly lang = inject(LanguageService).lang;
 
   /** map_wizard: data-saver start, layers sheet, 3-step draw wizard, tour. Off = today's map. */
@@ -725,6 +735,11 @@ export class PlotMapComponent implements AfterViewInit {
     this.layersSheetOpen.set(true);
   }
 
+  /** Top-bar back button: returns to the "আমার জমি" hub. */
+  goBack(): void {
+    void this.router.navigateByUrl(MY_LAND_ROUTE);
+  }
+
   toggleHelpMenu(): void {
     this.helpMenuOpen.update((open) => !open);
   }
@@ -737,7 +752,10 @@ export class PlotMapComponent implements AfterViewInit {
     const btn = trigger.getBoundingClientRect();
     const area = wrap.getBoundingClientRect();
     const maxLeft = Math.max(POPOVER_EDGE_PX, area.width - POPOVER_WIDTH_PX - POPOVER_EDGE_PX);
-    const left = Math.min(Math.max(btn.right - area.left - POPOVER_WIDTH_PX, POPOVER_EDGE_PX), maxLeft);
+    const left = Math.min(
+      Math.max(btn.right - area.left - POPOVER_WIDTH_PX, POPOVER_EDGE_PX),
+      maxLeft,
+    );
     return { top: btn.bottom - area.top + POPOVER_GAP_PX, left };
   }
 

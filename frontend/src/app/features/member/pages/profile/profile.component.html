@@ -2,466 +2,832 @@
   @if (loading) {
     <app-section-loader variant="form" [count]="5" />
   } @else if (error) {
-    <div class="error-box"><p style="margin:0">{{ error }}</p></div>
+    <div class="error-box">
+      <p style="margin: 0">{{ error }}</p>
+    </div>
   } @else if (profile) {
-    <div class="profile-hero card">
-      <div class="profile-hero-main">
-        <div class="profile-hero-avatar" [class.profile-hero-avatar-fallback]="photoFailed() || !profile.memberPhotoUrl">
-          @if (profile.memberPhotoUrl && !photoFailed()) {
-            <img [src]="profile.memberPhotoUrl" [alt]="'member.profile.photoLabel' | translate" (error)="onPhotoError()" />
-          } @else {
-            {{ avatarInitial }}
-          }
-        </div>
-        <div class="profile-hero-info">
-          <h1 class="profile-hero-name">{{ profile.fullName || '—' }}</h1>
-          <div class="profile-hero-meta">
-            @if (profile.memberId) {
-              <span class="profile-hero-id">
-                <app-icon name="shield" [size]="12" />
-                {{ profile.memberId }}
+    <div class="profile-layout">
+      <div class="profile-side">
+        <section class="profile-hero card" data-testid="profile-header">
+          <div
+            class="profile-hero-avatar"
+            [class.profile-hero-avatar-fallback]="photoFailed() || !profile.memberPhotoUrl"
+          >
+            @if (profile.memberPhotoUrl && !photoFailed()) {
+              <img
+                [src]="profile.memberPhotoUrl"
+                [alt]="'member.profile.photoLabel' | translate"
+                (error)="onPhotoError()"
+              />
+            } @else {
+              {{ avatarInitial }}
+            }
+          </div>
+          <div class="profile-hero-info">
+            <h1 class="profile-hero-name">{{ profile.fullName || '—' }}</h1>
+            <div class="profile-hero-meta">
+              @if (profile.memberId) {
+                <span class="profile-hero-id">{{ profile.memberId }}</span>
+              }
+              <span [class]="'profile-status-badge ' + statusTone">
+                <span class="profile-status-dot" aria-hidden="true"></span>
+                {{ statusKey | translate }}
               </span>
-            }
-            <span [class]="'profile-status-badge ' + (profile.status === 'approved' ? 'approved' : profile.status === 'rejected' ? 'rejected' : 'pending')">
-              <span class="profile-status-dot"></span>
-              {{ statusKey | translate }}
-            </span>
-          </div>
-          <div class="profile-hero-contact">
-            @if (profile.mobile) {
-              <span class="profile-contact-chip">
-                <app-icon name="phone" [size]="13" /> <app-phone-link [value]="profile.mobile" />
-              </span>
-            }
-            @if (profile.email) {
-              <a class="profile-contact-chip" [href]="'mailto:' + profile.email">
-                <app-icon name="mail" [size]="13" /> {{ profile.email }}
-              </a>
-            }
-          </div>
-        </div>
-      </div>
-      <div class="profile-hero-actions">
-        <a routerLink="/installments" [queryParams]="{ pay: 1 }" class="btn btn-secondary">
-          <app-icon name="coin" [size]="16" /> {{ 'member.payDues.payNow' | translate }}
-        </a>
-        @if (!editing) {
-          <button type="button" class="btn btn-primary" (click)="startEdit()">
-            {{ 'member.profile.editButton' | translate }}
-          </button>
-        }
-      </div>
-    </div>
-
-    @if (fiveAreas) {
-      <app-profile-display />
-    }
-
-    @if (profile.status === 'pending') {
-      <div class="profile-banner profile-banner-warning">
-        <app-icon name="alert" [size]="18" />
-        <p>{{ 'member.profile.pendingReviewNotice' | translate }}</p>
-      </div>
-    }
-
-    @if (editing) {
-      <div class="card profile-section profile-editor">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="user" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.editTitle' | translate }}</h3>
-        </div>
-        @if (willRequeue) {
-          <div class="profile-banner profile-banner-warning profile-banner-inline">
-            <app-icon name="alert" [size]="18" />
-            <p>{{ 'member.profile.requeueWarning' | translate }}</p>
-          </div>
-        }
-        <div class="profile-edit-photo">
-          @if (photoPreviewUrl) {
-            <img [src]="photoPreviewUrl" [alt]="'member.profile.photoLabel' | translate" class="profile-edit-photo-preview" />
-            <button type="button" class="btn btn-secondary btn-sm" (click)="removeSelectedPhoto()">
-              {{ 'member.profile.removePhotoButton' | translate }}
-            </button>
-          } @else {
-            <div class="profile-edit-photo-preview profile-edit-photo-placeholder">{{ avatarInitial }}</div>
-            <div class="profile-edit-photo-controls">
-              <label class="btn btn-secondary btn-sm profile-edit-photo-label">
-                {{ 'member.profile.changePhotoButton' | translate }}
-                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" (change)="onPhotoSelected($event)" hidden />
-              </label>
             </div>
-          }
-        </div>
-        @if (photoInputError) {
-          <p class="field-hint profile-photo-error">{{ photoInputError }}</p>
-        }
-        @if (photoUploadError) {
-          <p class="error-box">{{ photoUploadError }}</p>
-        }
-        <div class="profile-form-grid">
-          <label class="profile-field">
-            <span>{{ 'member.profile.nameLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.fullName" name="fullName" (ngModelChange)="checkRequeue()" />
-          </label>
-          <label class="profile-field">
-            <span>{{ 'member.profile.fatherOrHusbandLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.fatherOrHusband" name="fatherOrHusband" (ngModelChange)="checkRequeue()" />
-          </label>
-          <label class="profile-field">
-            <span>{{ 'member.profile.motherLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.mother" name="mother" (ngModelChange)="checkRequeue()" />
-          </label>
-          <label class="profile-field">
-            <span>{{ 'member.profile.dobLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.dob" name="dob" (ngModelChange)="checkRequeue()" />
-          </label>
-          <label class="profile-field">
-            <span>{{ 'member.profile.nidLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.nid" name="nid" (ngModelChange)="checkRequeue()" />
-          </label>
-          <label class="profile-field">
-            <span>{{ 'member.profile.occupationLabel' | translate }}</span>
-            <input type="text" [(ngModel)]="draft.occupation" name="occupation" (ngModelChange)="checkRequeue()" />
-          </label>
-          <div class="profile-field">
-            <label for="profile-mobile">{{ 'member.profile.mobileLabel' | translate }}</label>
-            <app-phone-input inputId="profile-mobile" [(ngModel)]="draft.mobile" name="mobile" />
           </div>
-        </div>
-        @if (saveError) {
-          <p class="error-box">{{ saveError }}</p>
-        }
-        <div class="profile-form-actions">
-          <button type="button" class="btn btn-secondary" [disabled]="saving" (click)="cancelEdit()">
-            {{ 'member.profile.cancelButton' | translate }}
-          </button>
-          <button type="button" class="btn btn-primary" [disabled]="saving" (click)="saveProfile()">
-            {{ 'member.profile.saveButton' | translate }}
-          </button>
-        </div>
-      </div>
-    }
-
-    <div class="profile-grid">
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="user" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.personalInfoTitle' | translate }}</h3>
-        </div>
-        <div class="profile-rows">
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.memberIdLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ profile.memberId || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.nameLabel' | translate }}</span><span class="profile-row-value">{{ profile.fullName || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.fatherOrHusbandLabel' | translate }}</span><span class="profile-row-value">{{ profile.fatherOrHusband || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.motherLabel' | translate }}</span><span class="profile-row-value">{{ profile.mother || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.dobLabel' | translate }}</span><span class="profile-row-value">{{ profile.dob || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.genderLabel' | translate }}</span><span class="profile-row-value">{{ profile.gender || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.nationalityLabel' | translate }}</span><span class="profile-row-value">{{ profile.nationality || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.nidLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ profile.nid || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.occupationLabel' | translate }}</span><span class="profile-row-value">{{ profile.occupation || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.submissionDateLabel' | translate }}</span><span class="profile-row-value">{{ profile.submissionDate || '—' }}</span></div>
-        </div>
-      </div>
-
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="phone" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.contactTitle' | translate }}</h3>
-        </div>
-        <div class="profile-rows">
-          <div class="profile-row profile-row-stack">
-            <span class="profile-row-label">{{ 'member.profile.mobileLabel' | translate }}</span>
-            <span class="profile-row-value">@if (profile.mobile) {<app-phone-link [value]="profile.mobile" />} @else {—}</span>
-          </div>
-          <div class="profile-row profile-row-stack">
-            <span class="profile-row-label">{{ 'member.profile.emailLabel' | translate }}</span>
-            <span class="profile-row-value profile-row-value-wrap">@if (profile.email) {<a class="profile-link" [href]="'mailto:' + profile.email">{{ profile.email }}</a>} @else {—}</span>
-          </div>
-          <div class="profile-row profile-row-stack neighbour-directory-pref">
-            <span class="profile-row-label" id="neighbour-directory-label">{{ 'member.profile.neighbourDirectory.label' | translate }}</span>
-            <span class="profile-row-value neighbour-directory-control">
-              <label class="toggle-switch">
-                <input
-                  type="checkbox"
-                  aria-labelledby="neighbour-directory-label"
-                  aria-describedby="neighbour-directory-hint"
-                  [checked]="profile.showInNeighbourDirectory"
-                  [disabled]="directorySaving"
-                  (change)="toggleNeighbourDirectory($event)"
-                />
-                <span class="toggle-switch-track"></span>
-              </label>
-            </span>
-            <span class="field-hint" id="neighbour-directory-hint">{{ 'member.profile.neighbourDirectory.hint' | translate }}</span>
-            @if (directoryError) {
-              <span class="error-box neighbour-directory-error" role="alert">{{ directoryError }}</span>
+          <div class="profile-hero-actions">
+            @if (profile.status === 'approved') {
+              <button
+                type="button"
+                class="btn btn-primary"
+                data-testid="profile-idcard-btn"
+                (click)="idCardOpen.set(true)"
+              >
+                <app-icon name="id-card" [size]="18" /> {{ 'idCard.button' | translate }}
+              </button>
             }
-          </div>
-        </div>
-      </div>
-
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="pin" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.permanentAddressLabel' | translate }}</h3>
-        </div>
-        <div class="profile-rows">
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.houseLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentHouse || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.roadLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentRoad || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.postOfficeLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentPostOffice || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.upazilaLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentUpazila || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.districtLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentDistrict || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.divisionLabel' | translate }}</span><span class="profile-row-value">{{ profile.permanentDivision || '—' }}</span></div>
-        </div>
-      </div>
-
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="map" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.currentAddressLabel' | translate }}</h3>
-        </div>
-        @if (hasCurrentAddress(profile)) {
-          <div class="profile-rows">
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.houseLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentHouse || '—' }}</span></div>
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.roadLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentRoad || '—' }}</span></div>
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.postOfficeLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentPostOffice || '—' }}</span></div>
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.upazilaLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentUpazila || '—' }}</span></div>
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.districtLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentDistrict || '—' }}</span></div>
-            <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.divisionLabel' | translate }}</span><span class="profile-row-value">{{ profile.currentDivision || '—' }}</span></div>
-          </div>
-        } @else {
-          <div class="profile-empty">
-            <app-icon name="check-circle" [size]="20" />
-            <p>{{ 'member.profile.sameAsPermanentAddress' | translate }}</p>
-          </div>
-        }
-      </div>
-
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="alert" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.urgentContactTitle' | translate }}</h3>
-        </div>
-        <div class="profile-rows">
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.nameLabel' | translate }}</span><span class="profile-row-value">{{ profile.urgentContactName || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.relationLabel' | translate }}</span><span class="profile-row-value">{{ profile.urgentContactRelation || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.mobileLabel' | translate }}</span><span class="profile-row-value">@if (profile.urgentContactMobile) {<app-phone-link [value]="profile.urgentContactMobile" />} @else {—}</span></div>
-          <div class="profile-row profile-row-stack">
-            <span class="profile-row-label">{{ 'member.profile.addressLabel' | translate }}</span>
-            <span class="profile-row-value profile-row-value-wrap">{{ profile.urgentContactAddress || '—' }}</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card profile-section">
-        <div class="profile-section-head">
-          <span class="profile-section-icon"><app-icon name="coin" [size]="16" /></span>
-          <h3 class="profile-section-title">{{ 'member.profile.paymentTitle' | translate }}</h3>
-        </div>
-        <div class="profile-rows">
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.admissionFeeLabel' | translate }}</span><span class="profile-row-value">{{ profile.admissionFee || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.subscriptionLabel' | translate }}</span><span class="profile-row-value">{{ profile.subscription || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.receiptNoLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ profile.receiptNo || '—' }}</span></div>
-          <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.paymentMethodLabel' | translate }}</span><span class="profile-row-value">{{ profile.paymentMethod || '—' }}</span></div>
-        </div>
-      </div>
-    </div>
-
-    @if (profile.receiptPhotoUrl || isImageDataUrl(profile.memberSignature)) {
-      <div class="profile-grid">
-        @if (profile.receiptPhotoUrl) {
-          <div class="card profile-section">
-            <div class="profile-section-head">
-              <span class="profile-section-icon"><app-icon name="doc" [size]="16" /></span>
-              <h3 class="profile-section-title">{{ 'member.profile.receiptPhotoLabel' | translate }}</h3>
-            </div>
-            <a class="btn btn-secondary btn-sm profile-doc-button" [href]="profile.receiptPhotoUrl" target="_blank" rel="noopener noreferrer">
-              <app-icon name="eye" [size]="14" />
-              {{ 'member.profile.viewFile' | translate }}
+            @if (!editing) {
+              <button type="button" class="btn btn-secondary" (click)="startEdit()">
+                <app-icon name="edit" [size]="18" /> {{ 'member.profile.editButton' | translate }}
+              </button>
+            }
+            <a routerLink="/installments" [queryParams]="{ pay: 1 }" class="btn btn-secondary">
+              <app-icon name="coin" [size]="18" /> {{ 'member.payDues.payNow' | translate }}
             </a>
           </div>
+        </section>
+
+        @if (fiveAreas) {
+          <app-profile-display />
         }
-        @if (isImageDataUrl(profile.memberSignature)) {
+      </div>
+
+      <div class="profile-main">
+        @if (profile.status === 'pending') {
+          <div class="profile-banner profile-banner-warning">
+            <app-icon name="alert" [size]="18" />
+            <p>{{ 'member.profile.pendingReviewNotice' | translate }}</p>
+          </div>
+        }
+
+        @if (editing) {
+          <div class="card profile-section profile-editor">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="user" [size]="16" /></span>
+              <h3 class="profile-section-title">{{ 'member.profile.editTitle' | translate }}</h3>
+            </div>
+            @if (willRequeue) {
+              <div class="profile-banner profile-banner-warning profile-banner-inline">
+                <app-icon name="alert" [size]="18" />
+                <p>{{ 'member.profile.requeueWarning' | translate }}</p>
+              </div>
+            }
+            <div class="profile-edit-photo">
+              @if (photoPreviewUrl) {
+                <img
+                  [src]="photoPreviewUrl"
+                  [alt]="'member.profile.photoLabel' | translate"
+                  class="profile-edit-photo-preview"
+                />
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="removeSelectedPhoto()"
+                >
+                  {{ 'member.profile.removePhotoButton' | translate }}
+                </button>
+              } @else {
+                <div class="profile-edit-photo-preview profile-edit-photo-placeholder">
+                  {{ avatarInitial }}
+                </div>
+                <div class="profile-edit-photo-controls">
+                  <label class="btn btn-secondary btn-sm profile-edit-photo-label">
+                    {{ 'member.profile.changePhotoButton' | translate }}
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                      (change)="onPhotoSelected($event)"
+                      hidden
+                    />
+                  </label>
+                </div>
+              }
+            </div>
+            @if (photoInputError) {
+              <p class="field-hint profile-photo-error">{{ photoInputError }}</p>
+            }
+            @if (photoUploadError) {
+              <p class="error-box">{{ photoUploadError }}</p>
+            }
+            <div class="profile-form-grid">
+              <label class="profile-field">
+                <span>{{ 'member.profile.nameLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.fullName"
+                  name="fullName"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <label class="profile-field">
+                <span>{{ 'member.profile.fatherOrHusbandLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.fatherOrHusband"
+                  name="fatherOrHusband"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <label class="profile-field">
+                <span>{{ 'member.profile.motherLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.mother"
+                  name="mother"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <label class="profile-field">
+                <span>{{ 'member.profile.dobLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.dob"
+                  name="dob"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <label class="profile-field">
+                <span>{{ 'member.profile.nidLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.nid"
+                  name="nid"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <label class="profile-field">
+                <span>{{ 'member.profile.occupationLabel' | translate }}</span>
+                <input
+                  type="text"
+                  [(ngModel)]="draft.occupation"
+                  name="occupation"
+                  (ngModelChange)="checkRequeue()"
+                />
+              </label>
+              <div class="profile-field">
+                <label for="profile-mobile">{{ 'member.profile.mobileLabel' | translate }}</label>
+                <app-phone-input
+                  inputId="profile-mobile"
+                  [(ngModel)]="draft.mobile"
+                  name="mobile"
+                />
+              </div>
+            </div>
+            @if (saveError) {
+              <p class="error-box">{{ saveError }}</p>
+            }
+            <div class="profile-form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="saving"
+                (click)="cancelEdit()"
+              >
+                {{ 'member.profile.cancelButton' | translate }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="saving"
+                (click)="saveProfile()"
+              >
+                {{ 'member.profile.saveButton' | translate }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="profile-grid">
           <div class="card profile-section">
             <div class="profile-section-head">
-              <span class="profile-section-icon"><app-icon name="check-circle" [size]="16" /></span>
-              <h3 class="profile-section-title">{{ 'member.profile.signatureLabel' | translate }}</h3>
+              <span class="profile-section-icon"><app-icon name="user" [size]="16" /></span>
+              <h3 class="profile-section-title">
+                {{ 'member.profile.personalInfoTitle' | translate }}
+              </h3>
             </div>
-            <img [src]="profile.memberSignature" [alt]="'member.profile.signatureLabel' | translate" class="profile-signature" />
+            <div class="profile-rows">
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.memberIdLabel' | translate
+                }}</span
+                ><span class="profile-row-value profile-row-mono">{{
+                  profile.memberId || '—'
+                }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.nameLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.fullName || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.fatherOrHusbandLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.fatherOrHusband || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.motherLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.mother || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.dobLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.dob || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.genderLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.gender || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.nationalityLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.nationality || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.nidLabel' | translate }}</span
+                ><span class="profile-row-value profile-row-mono">{{ profile.nid || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.occupationLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.occupation || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.submissionDateLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.submissionDate || '—' }}</span>
+              </div>
+            </div>
           </div>
-        }
-      </div>
-    }
 
-    <section class="profile-full-section">
-      <div class="profile-full-section-head">
-        <span class="profile-section-icon"><app-icon name="users" [size]="16" /></span>
-        <h3 class="profile-section-title">{{ 'member.profile.nomineesTitle' | translate }}</h3>
-        @if (profile.nominees.length) {
-          <span class="profile-count-pill">{{ profile.nominees.length }}</span>
-        }
-      </div>
-      @if (profile.nominees.length) {
-        <div class="profile-grid">
-          @for (nominee of profile.nominees; track nominee.id) {
-            <div class="card profile-section">
-              <div class="profile-rows">
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.nameLabel' | translate }}</span><span class="profile-row-value">{{ nominee.name || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.relationLabel' | translate }}</span><span class="profile-row-value">{{ nominee.relation || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.mobileLabel' | translate }}</span><span class="profile-row-value">@if (nominee.mobile) {<app-phone-link [value]="nominee.mobile" />} @else {—}</span></div>
-                <div class="profile-row profile-row-stack">
-                  <span class="profile-row-label">{{ 'member.profile.addressLabel' | translate }}</span>
-                  <span class="profile-row-value profile-row-value-wrap">{{ nominee.address || '—' }}</span>
-                </div>
-              </div>
+          <div class="card profile-section">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="phone" [size]="16" /></span>
+              <h3 class="profile-section-title">{{ 'member.profile.contactTitle' | translate }}</h3>
             </div>
-          }
-        </div>
-      } @else {
-        <div class="card profile-empty profile-empty-block">
-          <app-icon name="users" [size]="22" />
-          <p>{{ 'member.profile.noNominees' | translate }}</p>
-        </div>
-      }
-    </section>
-
-    <section class="profile-full-section">
-      <div class="profile-full-section-head">
-        <span class="profile-section-icon"><app-icon name="doc" [size]="16" /></span>
-        <h3 class="profile-section-title">{{ 'member.profile.propertyTitle' | translate }}</h3>
-        @if (profile.properties.length) {
-          <span class="profile-count-pill">{{ profile.properties.length }}</span>
-        }
-        <a routerLink="/property-requests/new" class="btn btn-primary btn-sm profile-add-property-btn">
-          <app-icon name="plus" [size]="14" />
-          {{ 'member.propertyRequests.addButton' | translate }}
-        </a>
-      </div>
-      @if (profile.properties.length) {
-        <div class="profile-grid">
-          @for (property of profile.properties; track property.id; let i = $index) {
-            <div class="card profile-section">
-              <div class="profile-card-actions">
-                <a
-                  [routerLink]="['/property-requests', property.id, 'edit']"
-                  class="btn btn-secondary btn-sm"
-                >
-                  <app-icon name="edit" [size]="14" />
-                  {{ 'common.edit' | translate }}
-                </a>
-                <button type="button" class="btn btn-danger btn-sm" (click)="requestDelete(property)">
-                  <app-icon name="trash" [size]="14" />
-                  {{ 'common.delete' | translate }}
-                </button>
-                @if (hasPendingRequest(property.id)) {
-                  <span class="pr-pending-pill">{{ 'member.propertyRequests.pendingPill' | translate }}</span>
-                }
-              </div>
-              <div class="profile-rows">
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.propertyItemLabel' | translate }}</span><span class="profile-row-value">#{{ i + 1 }} — {{ propertyTypes(property) || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.khatianLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ property.khatianNo || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.dagNoCsLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ property.dagNoCs || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.dagNoRsLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ property.dagNoRs || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.holdingNumberLabel' | translate }}</span><span class="profile-row-value profile-row-mono">{{ property.holdingNumber || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.landQuantityLabel' | translate }}</span><span class="profile-row-value">{{ property.landQuantity || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.myShareQuantityLabel' | translate }}</span><span class="profile-row-value">{{ property.myShareQuantity || '—' }}</span></div>
-                <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.ownershipLabel' | translate }}</span><span class="profile-row-value">{{ property.ownership || '—' }}</span></div>
-                @for (owner of property.coOwners; track owner.id) {
-                  <div class="profile-row"><span class="profile-row-label">{{ 'member.profile.coOwnerLabel' | translate }}</span><span class="profile-row-value">{{ owner.ownerName }} (<app-phone-link [value]="owner.ownerPhone" />)</span></div>
-                }
-                @for (doc of property.applicableDocs; track doc.id) {
-                  <div class="profile-row profile-row-stack">
-                    <span class="profile-row-label">{{ 'member.profile.documentLabel' | translate }}</span>
-                    <span class="profile-row-value">
-                      <span class="profile-doc-entry">
-                        {{ doc.docType }}
-                        @if (doc.fileUrl) {
-                          <button type="button" class="btn btn-secondary btn-sm profile-doc-button" (click)="openDocPreview(doc)">
-                            <app-icon name="eye" [size]="14" />
-                            {{ 'member.profile.viewFile' | translate }}
-                          </button>
-                        }
-                      </span>
-                    </span>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      } @else {
-        <div class="card profile-empty profile-empty-block">
-          <app-icon name="doc" [size]="22" />
-          <p>{{ 'member.profile.noPropertyInfo' | translate }}</p>
-        </div>
-      }
-
-      <div class="profile-requests-block">
-        <h4 class="profile-requests-title">
-          {{ 'member.propertyRequests.listTitle' | translate }}
-          @if (!requestsLoading && !requestsError && requests.length) {
-            <span class="profile-count-pill">{{ requests.length }}</span>
-          }
-        </h4>
-        @if (requestSuccess) {
-          <div class="success-box pr-success-banner" role="status">
-            <p style="margin:0">{{ requestSuccess }}</p>
-            <button type="button" class="pr-dismiss" (click)="dismissRequestSuccess()" aria-label="Close">
-              <app-icon name="close" [size]="14" />
-            </button>
-          </div>
-        }
-        @if (requestActionError) {
-          <div class="error-box" role="alert"><p style="margin:0">{{ requestActionError }}</p></div>
-        }
-        @if (requestsLoading) {
-          <app-section-loader variant="rows" [count]="2" />
-        } @else if (requestsError) {
-          <div class="error-box"><p style="margin:0">{{ requestsError }}</p></div>
-        } @else if (requests.length) {
-          <div class="profile-requests-list">
-            @for (request of requests; track request.id) {
-              <div class="card profile-request-card">
-                <div class="profile-request-main">
-                  <div class="profile-request-line">
-                    <span class="profile-request-ref">{{ referenceFor(request) }}</span>
-                    <span
-                      class="status-badge"
-                      [class.status-pending]="request.status === 'pending'"
-                      [class.status-approved]="request.status === 'approved'"
-                      [class.status-cancelled]="request.status === 'cancelled'"
-                    >
-                      {{ requestStatusLabel(request.status) }}
-                    </span>
-                    <span class="pr-action-chip">{{ requestActionLabel(request.action) }}</span>
-                  </div>
-                  <div class="profile-request-line profile-request-summary">
-                    {{ requestPropertySummary(request) || '—' }}
-                  </div>
-                  <div class="profile-request-line pr-submitted">
-                    {{ 'member.propertyRequests.submittedLabel' | translate }}: {{ request.createdAt | date: 'yyyy-MM-dd' }}
-                  </div>
-                  @if (request.status === 'cancelled' && request.cancelReason) {
-                    <div class="pr-cancel-reason">
-                      <strong>{{ 'member.propertyRequests.cancelReasonLabel' | translate }}:</strong>
-                      {{ request.cancelReason }}
-                    </div>
+            <div class="profile-rows">
+              <div class="profile-row profile-row-stack">
+                <span class="profile-row-label">{{
+                  'member.profile.mobileLabel' | translate
+                }}</span>
+                <span class="profile-row-value">
+                  @if (profile.mobile) {
+                    <app-phone-link [value]="profile.mobile" />
+                  } @else {
+                    —
                   }
-                </div>
-                @if (request.status === 'pending') {
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="requestWithdraw(request)">
-                    {{ 'member.propertyRequests.withdrawButton' | translate }}
-                  </button>
+                </span>
+              </div>
+              <div class="profile-row profile-row-stack">
+                <span class="profile-row-label">{{ 'member.profile.emailLabel' | translate }}</span>
+                <span class="profile-row-value profile-row-value-wrap">
+                  @if (profile.email) {
+                    <a class="profile-link" [href]="'mailto:' + profile.email">{{
+                      profile.email
+                    }}</a>
+                  } @else {
+                    —
+                  }
+                </span>
+              </div>
+              <div class="profile-row profile-row-stack neighbour-directory-pref">
+                <span class="profile-row-label" id="neighbour-directory-label">{{
+                  'member.profile.neighbourDirectory.label' | translate
+                }}</span>
+                <span class="profile-row-value neighbour-directory-control">
+                  <label class="toggle-switch">
+                    <input
+                      type="checkbox"
+                      aria-labelledby="neighbour-directory-label"
+                      aria-describedby="neighbour-directory-hint"
+                      [checked]="profile.showInNeighbourDirectory"
+                      [disabled]="directorySaving"
+                      (change)="toggleNeighbourDirectory($event)"
+                    />
+                    <span class="toggle-switch-track"></span>
+                  </label>
+                </span>
+                <span class="field-hint" id="neighbour-directory-hint">{{
+                  'member.profile.neighbourDirectory.hint' | translate
+                }}</span>
+                @if (directoryError) {
+                  <span class="error-box neighbour-directory-error" role="alert">{{
+                    directoryError
+                  }}</span>
                 }
+              </div>
+            </div>
+          </div>
+
+          <div class="card profile-section">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="pin" [size]="16" /></span>
+              <h3 class="profile-section-title">
+                {{ 'member.profile.permanentAddressLabel' | translate }}
+              </h3>
+            </div>
+            <div class="profile-rows">
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.houseLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.permanentHouse || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.roadLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.permanentRoad || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.postOfficeLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.permanentPostOffice || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.upazilaLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.permanentUpazila || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.districtLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.permanentDistrict || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.divisionLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.permanentDivision || '—' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card profile-section">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="map" [size]="16" /></span>
+              <h3 class="profile-section-title">
+                {{ 'member.profile.currentAddressLabel' | translate }}
+              </h3>
+            </div>
+            @if (hasCurrentAddress(profile)) {
+              <div class="profile-rows">
+                <div class="profile-row">
+                  <span class="profile-row-label">{{
+                    'member.profile.houseLabel' | translate
+                  }}</span
+                  ><span class="profile-row-value">{{ profile.currentHouse || '—' }}</span>
+                </div>
+                <div class="profile-row">
+                  <span class="profile-row-label">{{ 'member.profile.roadLabel' | translate }}</span
+                  ><span class="profile-row-value">{{ profile.currentRoad || '—' }}</span>
+                </div>
+                <div class="profile-row">
+                  <span class="profile-row-label">{{
+                    'member.profile.postOfficeLabel' | translate
+                  }}</span
+                  ><span class="profile-row-value">{{ profile.currentPostOffice || '—' }}</span>
+                </div>
+                <div class="profile-row">
+                  <span class="profile-row-label">{{
+                    'member.profile.upazilaLabel' | translate
+                  }}</span
+                  ><span class="profile-row-value">{{ profile.currentUpazila || '—' }}</span>
+                </div>
+                <div class="profile-row">
+                  <span class="profile-row-label">{{
+                    'member.profile.districtLabel' | translate
+                  }}</span
+                  ><span class="profile-row-value">{{ profile.currentDistrict || '—' }}</span>
+                </div>
+                <div class="profile-row">
+                  <span class="profile-row-label">{{
+                    'member.profile.divisionLabel' | translate
+                  }}</span
+                  ><span class="profile-row-value">{{ profile.currentDivision || '—' }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="profile-empty">
+                <app-icon name="check-circle" [size]="20" />
+                <p>{{ 'member.profile.sameAsPermanentAddress' | translate }}</p>
               </div>
             }
           </div>
-        } @else {
-          <div class="card profile-empty profile-empty-block">
-            <p>{{ 'member.propertyRequests.noRequests' | translate }}</p>
+
+          <div class="card profile-section">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="alert" [size]="16" /></span>
+              <h3 class="profile-section-title">
+                {{ 'member.profile.urgentContactTitle' | translate }}
+              </h3>
+            </div>
+            <div class="profile-rows">
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.nameLabel' | translate }}</span
+                ><span class="profile-row-value">{{ profile.urgentContactName || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.relationLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.urgentContactRelation || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{ 'member.profile.mobileLabel' | translate }}</span
+                ><span class="profile-row-value">
+                  @if (profile.urgentContactMobile) {
+                    <app-phone-link [value]="profile.urgentContactMobile" />
+                  } @else {
+                    —
+                  }
+                </span>
+              </div>
+              <div class="profile-row profile-row-stack">
+                <span class="profile-row-label">{{
+                  'member.profile.addressLabel' | translate
+                }}</span>
+                <span class="profile-row-value profile-row-value-wrap">{{
+                  profile.urgentContactAddress || '—'
+                }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card profile-section">
+            <div class="profile-section-head">
+              <span class="profile-section-icon"><app-icon name="coin" [size]="16" /></span>
+              <h3 class="profile-section-title">{{ 'member.profile.paymentTitle' | translate }}</h3>
+            </div>
+            <div class="profile-rows">
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.admissionFeeLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.admissionFee || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.subscriptionLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.subscription || '—' }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.receiptNoLabel' | translate
+                }}</span
+                ><span class="profile-row-value profile-row-mono">{{
+                  profile.receiptNo || '—'
+                }}</span>
+              </div>
+              <div class="profile-row">
+                <span class="profile-row-label">{{
+                  'member.profile.paymentMethodLabel' | translate
+                }}</span
+                ><span class="profile-row-value">{{ profile.paymentMethod || '—' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        @if (profile.receiptPhotoUrl || isImageDataUrl(profile.memberSignature)) {
+          <div class="profile-grid">
+            @if (profile.receiptPhotoUrl) {
+              <div class="card profile-section">
+                <div class="profile-section-head">
+                  <span class="profile-section-icon"><app-icon name="doc" [size]="16" /></span>
+                  <h3 class="profile-section-title">
+                    {{ 'member.profile.receiptPhotoLabel' | translate }}
+                  </h3>
+                </div>
+                <a
+                  class="btn btn-secondary btn-sm profile-doc-button"
+                  [href]="profile.receiptPhotoUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <app-icon name="eye" [size]="14" />
+                  {{ 'member.profile.viewFile' | translate }}
+                </a>
+              </div>
+            }
+            @if (isImageDataUrl(profile.memberSignature)) {
+              <div class="card profile-section">
+                <div class="profile-section-head">
+                  <span class="profile-section-icon"
+                    ><app-icon name="check-circle" [size]="16"
+                  /></span>
+                  <h3 class="profile-section-title">
+                    {{ 'member.profile.signatureLabel' | translate }}
+                  </h3>
+                </div>
+                <img
+                  [src]="profile.memberSignature"
+                  [alt]="'member.profile.signatureLabel' | translate"
+                  class="profile-signature"
+                />
+              </div>
+            }
           </div>
         }
+
+        <section class="profile-full-section">
+          <div class="profile-full-section-head">
+            <span class="profile-section-icon"><app-icon name="users" [size]="16" /></span>
+            <h3 class="profile-section-title">{{ 'member.profile.nomineesTitle' | translate }}</h3>
+            @if (profile.nominees.length) {
+              <span class="profile-count-pill">{{ profile.nominees.length }}</span>
+            }
+          </div>
+          @if (profile.nominees.length) {
+            <div class="profile-grid">
+              @for (nominee of profile.nominees; track nominee.id) {
+                <div class="card profile-section">
+                  <div class="profile-rows">
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.nameLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">{{ nominee.name || '—' }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.relationLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">{{ nominee.relation || '—' }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.mobileLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">
+                        @if (nominee.mobile) {
+                          <app-phone-link [value]="nominee.mobile" />
+                        } @else {
+                          —
+                        }
+                      </span>
+                    </div>
+                    <div class="profile-row profile-row-stack">
+                      <span class="profile-row-label">{{
+                        'member.profile.addressLabel' | translate
+                      }}</span>
+                      <span class="profile-row-value profile-row-value-wrap">{{
+                        nominee.address || '—'
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="card profile-empty profile-empty-block">
+              <app-icon name="users" [size]="22" />
+              <p>{{ 'member.profile.noNominees' | translate }}</p>
+            </div>
+          }
+        </section>
+
+        <section class="profile-full-section">
+          <div class="profile-full-section-head">
+            <span class="profile-section-icon"><app-icon name="doc" [size]="16" /></span>
+            <h3 class="profile-section-title">{{ 'member.profile.propertyTitle' | translate }}</h3>
+            @if (profile.properties.length) {
+              <span class="profile-count-pill">{{ profile.properties.length }}</span>
+            }
+            <a
+              routerLink="/property-requests/new"
+              class="btn btn-primary btn-sm profile-add-property-btn"
+            >
+              <app-icon name="plus" [size]="14" />
+              {{ 'member.propertyRequests.addButton' | translate }}
+            </a>
+          </div>
+          @if (profile.properties.length) {
+            <div class="profile-grid">
+              @for (property of profile.properties; track property.id; let i = $index) {
+                <div class="card profile-section">
+                  <div class="profile-card-actions">
+                    <a
+                      [routerLink]="['/property-requests', property.id, 'edit']"
+                      class="btn btn-secondary btn-sm"
+                    >
+                      <app-icon name="edit" [size]="14" />
+                      {{ 'common.edit' | translate }}
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="requestDelete(property)"
+                    >
+                      <app-icon name="trash" [size]="14" />
+                      {{ 'common.delete' | translate }}
+                    </button>
+                    @if (hasPendingRequest(property.id)) {
+                      <span class="pr-pending-pill">{{
+                        'member.propertyRequests.pendingPill' | translate
+                      }}</span>
+                    }
+                  </div>
+                  <div class="profile-rows">
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.propertyItemLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value"
+                        >#{{ i + 1 }} — {{ propertyTypes(property) || '—' }}</span
+                      >
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.khatianLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value profile-row-mono">{{
+                        property.khatianNo || '—'
+                      }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.dagNoCsLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value profile-row-mono">{{
+                        property.dagNoCs || '—'
+                      }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.dagNoRsLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value profile-row-mono">{{
+                        property.dagNoRs || '—'
+                      }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.holdingNumberLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value profile-row-mono">{{
+                        property.holdingNumber || '—'
+                      }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.landQuantityLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">{{ property.landQuantity || '—' }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.myShareQuantityLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">{{ property.myShareQuantity || '—' }}</span>
+                    </div>
+                    <div class="profile-row">
+                      <span class="profile-row-label">{{
+                        'member.profile.ownershipLabel' | translate
+                      }}</span
+                      ><span class="profile-row-value">{{ property.ownership || '—' }}</span>
+                    </div>
+                    @for (owner of property.coOwners; track owner.id) {
+                      <div class="profile-row">
+                        <span class="profile-row-label">{{
+                          'member.profile.coOwnerLabel' | translate
+                        }}</span
+                        ><span class="profile-row-value"
+                          >{{ owner.ownerName }} (<app-phone-link
+                            [value]="owner.ownerPhone"
+                          />)</span
+                        >
+                      </div>
+                    }
+                    @for (doc of property.applicableDocs; track doc.id) {
+                      <div class="profile-row profile-row-stack">
+                        <span class="profile-row-label">{{
+                          'member.profile.documentLabel' | translate
+                        }}</span>
+                        <span class="profile-row-value">
+                          <span class="profile-doc-entry">
+                            {{ doc.docType }}
+                            @if (doc.fileUrl) {
+                              <button
+                                type="button"
+                                class="btn btn-secondary btn-sm profile-doc-button"
+                                (click)="openDocPreview(doc)"
+                              >
+                                <app-icon name="eye" [size]="14" />
+                                {{ 'member.profile.viewFile' | translate }}
+                              </button>
+                            }
+                          </span>
+                        </span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="card profile-empty profile-empty-block">
+              <app-icon name="doc" [size]="22" />
+              <p>{{ 'member.profile.noPropertyInfo' | translate }}</p>
+            </div>
+          }
+
+          <div class="profile-requests-block">
+            <h4 class="profile-requests-title">
+              {{ 'member.propertyRequests.listTitle' | translate }}
+              @if (!requestsLoading && !requestsError && requests.length) {
+                <span class="profile-count-pill">{{ requests.length }}</span>
+              }
+            </h4>
+            @if (requestSuccess) {
+              <div class="success-box pr-success-banner" role="status">
+                <p style="margin: 0">{{ requestSuccess }}</p>
+                <button
+                  type="button"
+                  class="pr-dismiss"
+                  (click)="dismissRequestSuccess()"
+                  [attr.aria-label]="'common.close' | translate"
+                >
+                  <app-icon name="close" [size]="14" />
+                </button>
+              </div>
+            }
+            @if (requestActionError) {
+              <div class="error-box" role="alert">
+                <p style="margin: 0">{{ requestActionError }}</p>
+              </div>
+            }
+            @if (requestsLoading) {
+              <app-section-loader variant="rows" [count]="2" />
+            } @else if (requestsError) {
+              <div class="error-box">
+                <p style="margin: 0">{{ requestsError }}</p>
+              </div>
+            } @else if (requests.length) {
+              <div class="profile-requests-list">
+                @for (request of requests; track request.id) {
+                  <div class="card profile-request-card">
+                    <div class="profile-request-main">
+                      <div class="profile-request-line">
+                        <span class="profile-request-ref">{{ referenceFor(request) }}</span>
+                        <span
+                          class="status-badge"
+                          [class.status-pending]="request.status === 'pending'"
+                          [class.status-approved]="request.status === 'approved'"
+                          [class.status-cancelled]="request.status === 'cancelled'"
+                        >
+                          {{ requestStatusLabel(request.status) }}
+                        </span>
+                        <span class="pr-action-chip">{{ requestActionLabel(request.action) }}</span>
+                      </div>
+                      <div class="profile-request-line profile-request-summary">
+                        {{ requestPropertySummary(request) || '—' }}
+                      </div>
+                      <div class="profile-request-line pr-submitted">
+                        {{ 'member.propertyRequests.submittedLabel' | translate }}:
+                        {{ request.createdAt | date: 'yyyy-MM-dd' }}
+                      </div>
+                      @if (request.status === 'cancelled' && request.cancelReason) {
+                        <div class="pr-cancel-reason">
+                          <strong
+                            >{{ 'member.propertyRequests.cancelReasonLabel' | translate }}:</strong
+                          >
+                          {{ request.cancelReason }}
+                        </div>
+                      }
+                    </div>
+                    @if (request.status === 'pending') {
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="requestWithdraw(request)"
+                      >
+                        {{ 'member.propertyRequests.withdrawButton' | translate }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="card profile-empty profile-empty-block">
+                <p>{{ 'member.propertyRequests.noRequests' | translate }}</p>
+              </div>
+            }
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
     <app-confirm-modal
       [open]="showDeleteModal"
@@ -487,10 +853,13 @@
 
     @if (previewUrl || previewLoading || previewError) {
       <div class="modal-backdrop" (click)="closePreview()">
-        <div appDialog (dismiss)="closePreview()"
+        <div
+          appDialog
+          (dismiss)="closePreview()"
           class="modal-card modal-card-wide"
           (click)="$event.stopPropagation()"
-          [attr.aria-label]="previewTitle">
+          [attr.aria-label]="previewTitle"
+        >
           <h3 class="modal-title">{{ previewTitle }}</h3>
           <div class="modal-body">
             @if (previewLoading) {
@@ -527,6 +896,10 @@
           </div>
         </div>
       </div>
+    }
+
+    @if (idCardOpen()) {
+      <app-id-card-modal [open]="true" (closed)="idCardOpen.set(false)" />
     }
   }
   <app-my-data-panel />

@@ -7,12 +7,15 @@ import {
   inject,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 import { DonutChartComponent } from '../../../../shared/charts/donut-chart.component';
 import { TrendChartComponent } from '../../../../shared/charts/trend-chart.component';
-import { SparklineComponent } from '../../../../shared/charts/sparkline.component';
+import { LoadErrorComponent } from '../../../../shared/load-error/load-error.component';
+import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { isSafePreviewUrl } from '../../../../shared/utils/safe-preview-url';
 import { AttachmentService } from '../../../../core/services/attachment.service';
 import {
   FundControlsService,
@@ -51,14 +54,17 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
   selector: 'app-fund-transparency',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, EmptyStateComponent, 
+  imports: [
+    DialogDirective,
+    EmptyStateComponent,
+    LoadErrorComponent,
+    SectionLoaderComponent,
     FormsModule,
     TranslatePipe,
     IconComponent,
     DatePickerComponent,
     DonutChartComponent,
     TrendChartComponent,
-    SparklineComponent,
   ],
   templateUrl: './fund-transparency.component.html',
   styleUrl: './fund-transparency.component.scss',
@@ -119,6 +125,8 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
   previewError = '';
   previewUrl: string | null = null;
   previewIsImage = false;
+  /** Sanitizer-approved iframe source for non-image previews (blob: URLs only). */
+  previewFrameUrl: SafeResourceUrl | null = null;
   private objectUrl: string | null = null;
 
   // ----- PDF -----
@@ -137,6 +145,7 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly attachments = inject(AttachmentService);
   private readonly fundControls = inject(FundControlsService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   constructor(
     private finance: FinanceService,
@@ -188,6 +197,25 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
         // Shown inline above the cards so one failed download never hides the
         // published summaries themselves.
         this.auditDownloadError = this.translate.instant('auditReports.downloadError');
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** "দেখুন": opens the published report file in the preview panel. */
+  viewAuditReport(report: AuditReport): void {
+    this.auditDownloadingId = report.id;
+    this.auditDownloadError = '';
+    this.startPreview();
+    this.fundControls.downloadMemberAuditFile(report.id).subscribe({
+      next: (blob) => {
+        this.auditDownloadingId = null;
+        this.showBlobPreview(blob);
+      },
+      error: () => {
+        this.auditDownloadingId = null;
+        this.previewLoading = false;
+        this.previewError = this.translate.instant('auditReports.downloadError');
         this.cdr.markForCheck();
       },
     });
@@ -251,7 +279,9 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
     const { period, dateFrom, dateTo } = this.periodQuery();
     // Only 'custom' carries dates; other periods are single-argument calls.
     const request$ =
-      period === 'custom' ? this.finance.getSummary(period, dateFrom, dateTo) : this.finance.getSummary(period);
+      period === 'custom'
+        ? this.finance.getSummary(period, dateFrom, dateTo)
+        : this.finance.getSummary(period);
     request$.subscribe({
       next: (summary) => {
         this.summary = summary;
@@ -561,16 +591,24 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
     }));
   }
 
-  get incomeSparkline(): number[] {
+  get incomeSeries(): number[] {
     return this.visibleSeries.map((point) => point.income);
   }
 
-  get expenseSparkline(): number[] {
+  get expenseSeries(): number[] {
     return this.visibleSeries.map((point) => point.expense);
   }
 
-  get netSparkline(): number[] {
+  get netSeries(): number[] {
     return this.visibleSeries.map((point) => point.net);
+  }
+
+  /** "বিদ্যুৎ বিল, অফিস খরচ" — the two biggest expense heads for the flag chip. */
+  get topExpenseCategoryNames(): string {
+    return this.topExpenseCategories
+      .slice(0, 2)
+      .map((row) => row.category)
+      .join(', ');
   }
 
   get isEmptyState(): boolean {
@@ -587,20 +625,35 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
 
   async openPreview(txn: FinanceTransaction): Promise<void> {
     if (!txn.attachmentUrl) return;
+    this.startPreview();
+    try {
+      const blob = await this.attachments.load(txn.attachmentUrl);
+      this.showBlobPreview(blob);
+    } catch {
+      this.previewLoading = false;
+      this.previewError = this.translate.instant('member.fundTransparency.preview.missing');
+      this.cdr.markForCheck();
+    }
+  }
+
+  private startPreview(): void {
     this.previewOpen = true;
     this.previewLoading = true;
     this.previewError = '';
     this.revokePreview();
-    try {
-      const blob = await this.attachments.load(txn.attachmentUrl);
-      this.objectUrl = URL.createObjectURL(blob);
-      this.previewUrl = this.objectUrl;
-      this.previewIsImage = blob.type.startsWith('image/');
-      this.previewLoading = false;
-    } catch {
-      this.previewLoading = false;
-      this.previewError = this.translate.instant('member.fundTransparency.preview.missing');
-    }
+    this.cdr.markForCheck();
+  }
+
+  private showBlobPreview(blob: Blob): void {
+    this.objectUrl = URL.createObjectURL(blob);
+    this.previewUrl = this.objectUrl;
+    this.previewIsImage = blob.type.startsWith('image/');
+    // Only our own blob: URL reaches the iframe (see shared/utils/safe-preview-url).
+    this.previewFrameUrl =
+      !this.previewIsImage && isSafePreviewUrl(this.objectUrl)
+        ? this.sanitizer.bypassSecurityTrustResourceUrl(this.objectUrl)
+        : null;
+    this.previewLoading = false;
     this.cdr.markForCheck();
   }
 
@@ -615,6 +668,7 @@ export class FundTransparencyComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.objectUrl);
       this.objectUrl = null;
       this.previewUrl = null;
+      this.previewFrameUrl = null;
     }
   }
 

@@ -1,6 +1,11 @@
 <div class="plot-map-page">
   <div class="map-wrap">
-    <div #mapEl class="map-canvas" [class.map-plain]="showTileGate()" [attr.aria-label]="'member.plotMap.title' | translate"></div>
+    <div
+      #mapEl
+      class="map-canvas"
+      [class.map-plain]="showTileGate()"
+      [attr.aria-label]="'member.plotMap.title' | translate"
+    ></div>
 
     @if (showTileGate() && !layersSheetOpen()) {
       <button type="button" class="tile-gate" data-testid="tile-gate" (click)="requestTiles()">
@@ -13,6 +18,17 @@
     <!-- Floating toolbar: search + actions above the map -->
     <div class="map-topbar">
       <div class="toolbar-row">
+        <button
+          type="button"
+          class="toolbar-btn back-btn"
+          data-testid="map-back"
+          [attr.aria-label]="'member.plotMap.back' | translate"
+          [title]="'member.plotMap.back' | translate"
+          (click)="goBack()"
+        >
+          <app-icon name="arrowleft" [size]="18" />
+          <span class="btn-label">{{ 'member.plotMap.back' | translate }}</span>
+        </button>
         @if (mapMode() === 'boundaries') {
           <div class="dag-search">
             <app-icon name="pin" [size]="16" />
@@ -61,11 +77,7 @@
           <span class="btn-label">{{ 'member.plotMap.myLocation' | translate }}</span>
         </button>
         @if (canDraw() && mapMode() === 'boundaries') {
-          <button
-            type="button"
-            class="toolbar-btn primary draw-btn"
-            (click)="openDrawPanel()"
-          >
+          <button type="button" class="toolbar-btn primary draw-btn" (click)="openDrawPanel()">
             <app-icon name="edit" [size]="16" />
             <span class="btn-label">{{ 'member.plotMap.draw.open' | translate }}</span>
           </button>
@@ -96,10 +108,18 @@
               [attr.aria-label]="'member.plotMap.wizard.tour.helpButton' | translate"
               [title]="'member.plotMap.wizard.tour.helpButton' | translate"
               (click)="toggleHelpMenu()"
-            >?</button>
+            >
+              ?
+            </button>
             @if (helpMenuOpen()) {
               <div class="help-menu" role="menu">
-                <button type="button" role="menuitem" class="help-item" data-testid="tour-again" (click)="restartTour()">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="help-item"
+                  data-testid="tour-again"
+                  (click)="restartTour()"
+                >
                   {{ 'member.plotMap.wizard.tour.again' | translate }}
                 </button>
               </div>
@@ -109,50 +129,61 @@
       </div>
 
       @if (!wizardOn()) {
-      <!-- Layer switcher: collapses into an expandable panel on phones -->
-      <div class="map-layers" [class.open]="layersPanelOpen()">
-        <button
-          type="button"
-          class="toolbar-btn layers-toggle"
-          (click)="toggleLayersPanel()"
-          [attr.aria-expanded]="layersPanelOpen()"
-        >
-          <app-icon name="layers" [size]="15" />
-          <span class="btn-label">{{ 'member.plotMap.views.layers' | translate }}</span>
-          <app-icon class="legend-caret" [class.open]="layersPanelOpen()" name="chevron-down" [size]="14" />
-        </button>
-        <div class="map-modes" role="tablist" [attr.aria-label]="'member.plotMap.views.title' | translate">
-          @for (view of mapModes; track view.mode) {
-            <button
-              type="button"
-              role="tab"
-              class="map-mode-tab"
-              [class.active]="mapMode() === view.mode"
-              [attr.aria-selected]="mapMode() === view.mode"
-              [title]="'member.plotMap.views.' + view.mode + 'Hint' | translate"
-              (click)="selectMapMode(view.mode)"
-            >
-              <app-icon [name]="view.icon" [size]="15" />
-              <span class="btn-label">{{ view.labelKey | translate }}</span>
-            </button>
-          }
+        <!-- Layer switcher: collapses into an expandable panel on phones -->
+        <div class="map-layers" [class.open]="layersPanelOpen()">
           <button
             type="button"
-            class="map-mode-tab rs-toggle"
-            [class.active]="rsOverlayOn()"
-            [attr.aria-pressed]="rsOverlayOn()"
-            [title]="'member.plotMap.views.rsHint' | translate"
-            (click)="toggleRsOverlay()"
+            class="toolbar-btn layers-toggle"
+            (click)="toggleLayersPanel()"
+            [attr.aria-expanded]="layersPanelOpen()"
           >
-            <app-icon name="doc" [size]="15" />
-            <span class="btn-label">{{ 'member.plotMap.views.rs' | translate }}</span>
+            <app-icon name="layers" [size]="15" />
+            <span class="btn-label">{{ 'member.plotMap.views.layers' | translate }}</span>
+            <app-icon
+              class="legend-caret"
+              [class.open]="layersPanelOpen()"
+              name="chevron-down"
+              [size]="14"
+            />
           </button>
+          <div
+            class="map-modes"
+            role="tablist"
+            [attr.aria-label]="'member.plotMap.views.title' | translate"
+          >
+            @for (view of mapModes; track view.mode) {
+              <button
+                type="button"
+                role="tab"
+                class="map-mode-tab"
+                [class.active]="mapMode() === view.mode"
+                [attr.aria-selected]="mapMode() === view.mode"
+                [title]="'member.plotMap.views.' + view.mode + 'Hint' | translate"
+                (click)="selectMapMode(view.mode)"
+              >
+                <app-icon [name]="view.icon" [size]="15" />
+                <span class="btn-label">{{ view.labelKey | translate }}</span>
+              </button>
+            }
+            <button
+              type="button"
+              class="map-mode-tab rs-toggle"
+              [class.active]="rsOverlayOn()"
+              [attr.aria-pressed]="rsOverlayOn()"
+              [title]="'member.plotMap.views.rsHint' | translate"
+              (click)="toggleRsOverlay()"
+            >
+              <app-icon name="doc" [size]="15" />
+              <span class="btn-label">{{ 'member.plotMap.views.rs' | translate }}</span>
+            </button>
+          </div>
         </div>
-      </div>
       }
 
       @if (dagNotFound()) {
-        <p class="locate-error" role="alert">{{ 'member.plotMap.views.dagNotFound' | translate }}</p>
+        <p class="locate-error" role="alert">
+          {{ 'member.plotMap.views.dagNotFound' | translate }}
+        </p>
       }
       @if (myLocationError()) {
         <p class="locate-error" role="alert">{{ 'member.plotMap.locationError' | translate }}</p>
@@ -160,20 +191,38 @@
       @if (outsideSociety()) {
         <p class="locate-error" role="alert">{{ 'member.plotMap.outsideSociety' | translate }}</p>
       }
+
+      <!-- Legend chips under the search bar -->
+      <app-map-legend-card
+        class="legend"
+        [hidden]="mapMode() !== 'boundaries'"
+        [wizard]="wizardOn()"
+        [rsOverlay]="rsOverlayOn()"
+        [statusItems]="legendItems"
+      />
     </div>
 
     <!-- Disclaimer toast (session-dismissible) -->
     @if (wizardOn()) {
       <div class="short-notice" role="note">
         <app-icon name="alert" [size]="15" />
-        <span class="short-notice-text" data-testid="notice-short">{{ 'member.plotMap.wizard.notice.short' | translate }}</span>
+        <span class="short-notice-text" data-testid="notice-short">{{
+          'member.plotMap.wizard.notice.short' | translate
+        }}</span>
         <button
           type="button"
           class="notice-more"
           data-testid="notice-more"
           [attr.aria-expanded]="noticeExpanded()"
           (click)="noticeExpanded.set(!noticeExpanded())"
-        >{{ (noticeExpanded() ? 'member.plotMap.wizard.notice.less' : 'member.plotMap.wizard.notice.more') | translate }}</button>
+        >
+          {{
+            (noticeExpanded()
+              ? 'member.plotMap.wizard.notice.less'
+              : 'member.plotMap.wizard.notice.more'
+            ) | translate
+          }}
+        </button>
         @if (noticeExpanded()) {
           <p class="short-notice-full" data-testid="notice-text">{{ disclaimerText() }}</p>
         }
@@ -192,15 +241,6 @@
         </button>
       </div>
     }
-
-    <!-- Collapsible legend card -->
-    <app-map-legend-card
-      class="legend"
-      [hidden]="mapMode() !== 'boundaries'"
-      [wizard]="wizardOn()"
-      [rsOverlay]="rsOverlayOn()"
-      [statusItems]="legendItems"
-    />
 
     <!-- Official-data status + disclaimer notices, stacked bottom-center -->
     <div class="map-notices">
@@ -232,113 +272,127 @@
     <!-- Polygon details sheet (bottom sheet on mobile, anchored card on desktop).
          Lives inside .map-wrap so its absolute position matches map container points. -->
     @if (selected(); as sel) {
-    <section
-      class="details-sheet"
-      role="dialog"
-      [attr.aria-label]="'member.plotMap.details.title' | translate"
-      [style.--sheet-x.px]="sheetPos()?.x"
-      [style.--sheet-y.px]="sheetPos()?.y"
-    >
-      <div class="sheet-grip" aria-hidden="true"></div>
-      <header class="sheet-head">
-        <h2 class="sheet-title">
-          {{ 'member.plotMap.details.title' | translate }}
-          @if (sel.feature.isMine) {
-            <span class="mine-chip">{{ 'member.plotMap.status.mine' | translate }}</span>
-          }
-          @if (sel.feature.reviewStatus !== 'approved') {
-            <span class="status-chip" [class]="'status-' + sel.feature.reviewStatus">
-              {{ 'member.plotMap.status.' + sel.feature.reviewStatus | translate }}
-            </span>
-          }
-          @if (sel.feature.isDisputed) {
-            <span class="status-chip status-disputed">
-              {{ (wizardOn() ? 'member.plotMap.wizard.disputed' : 'member.plotMap.status.disputed') | translate }}
-            </span>
-          }
-        </h2>
-        <button type="button" class="sheet-close" (click)="closeSheet()" [attr.aria-label]="'common.close' | translate">
-          <app-icon name="close" [size]="16" />
-        </button>
-      </header>
-
-      @if (sel.loading) {
-        <div class="owner-skeleton" aria-hidden="true">
-          <div class="skeleton-line skeleton-lg"></div>
-          <div class="skeleton-line"></div>
-          <div class="skeleton-line"></div>
-        </div>
-      } @else if (sel.errorKey; as key) {
-        <div class="error-box" role="alert">
-          <p class="error-text">{{ key | translate }}</p>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="onFeatureClick(sel.feature)">
-            {{ 'common.retry' | translate }}
+      <section
+        class="details-sheet"
+        role="dialog"
+        [attr.aria-label]="'member.plotMap.details.title' | translate"
+        [style.--sheet-x.px]="sheetPos()?.x"
+        [style.--sheet-y.px]="sheetPos()?.y"
+      >
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <header class="sheet-head">
+          <h2 class="sheet-title">
+            {{ 'member.plotMap.details.title' | translate }}
+            @if (sel.feature.isMine) {
+              <span class="mine-chip">{{ 'member.plotMap.status.mine' | translate }}</span>
+            }
+            @if (sel.feature.reviewStatus !== 'approved') {
+              <span class="status-chip" [class]="'status-' + sel.feature.reviewStatus">
+                {{ 'member.plotMap.status.' + sel.feature.reviewStatus | translate }}
+              </span>
+            }
+            @if (sel.feature.isDisputed) {
+              <span class="status-chip status-disputed">
+                {{
+                  (wizardOn() ? 'member.plotMap.wizard.disputed' : 'member.plotMap.status.disputed')
+                    | translate
+                }}
+              </span>
+            }
+          </h2>
+          <button
+            type="button"
+            class="sheet-close"
+            (click)="closeSheet()"
+            [attr.aria-label]="'common.close' | translate"
+          >
+            <app-icon name="close" [size]="16" />
           </button>
-        </div>
-      } @else if (sel.owner; as owner) {
-        <div class="owner-card">
-          <span class="owner-avatar" aria-hidden="true">{{ (owner.ownerName ?? '?').charAt(0) }}</span>
-          <div class="owner-id">
-            <p class="owner-name">{{ owner.ownerName }}</p>
-            <span class="meta-chip">
-              RS: {{ digits(owner.rsDag) }} · CS: {{ digits(owner.csDag) }}
-            </span>
+        </header>
+
+        @if (sel.loading) {
+          <div class="owner-skeleton" aria-hidden="true">
+            <div class="skeleton-line skeleton-lg"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line"></div>
           </div>
-        </div>
-        <dl class="fact-grid">
-          <div class="fact">
-            <dt>{{ 'member.plotMap.details.landQuantity' | translate }}</dt>
-            <dd>{{ digits(owner.landQuantity) }}</dd>
-          </div>
-          <div class="fact">
-            <dt>{{ 'member.plotMap.details.area' | translate }}</dt>
-            <dd>
-              {{ digits(owner.computedAreaSqm) }} m² ·
-              {{ digits(owner.computedAreaShotangsho) }}
-              {{ 'member.plotMap.details.shotangsho' | translate }}
-            </dd>
-          </div>
-        </dl>
-        <div class="contact-row">
-          @if (owner.contactHidden || !owner.mobile) {
-            <span class="contact-hidden">
-              {{ 'member.plotMap.details.contactHidden' | translate }}
-            </span>
-          } @else {
-            @if (ownerContactLinks(owner).tel; as telHrefValue) {
-              <a class="toolbar-btn contact-link call-link" [href]="telHrefValue">
-                <app-icon name="phone" [size]="16" />
-                <span class="btn-label">{{ owner.mobile | phoneText }}</span>
-              </a>
-            }
-            @if (ownerContactLinks(owner).wa; as waHrefValue) {
-              <a
-                class="toolbar-btn contact-link whatsapp-link"
-                [href]="waHrefValue"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <app-icon name="check-circle" [size]="16" />
-                <span class="btn-label">WhatsApp</span>
-              </a>
-            }
-          }
-        </div>
-        <div class="report-row">
-          @if (sel.reported) {
-            <p class="report-done">
-              <app-icon name="check-circle" [size]="16" />
-              {{ 'member.plotMap.report.thanks' | translate }}
-            </p>
-          } @else {
-            <button type="button" class="toolbar-btn ghost" (click)="openReport()">
-              <app-icon name="alert" [size]="16" />
-              <span class="btn-label">{{ 'member.plotMap.report.open' | translate }}</span>
+        } @else if (sel.errorKey; as key) {
+          <div class="error-box" role="alert">
+            <p class="error-text">{{ key | translate }}</p>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="onFeatureClick(sel.feature)"
+            >
+              {{ 'common.retry' | translate }}
             </button>
-          }
-        </div>
-      }
-    </section>
+          </div>
+        } @else if (sel.owner; as owner) {
+          <div class="owner-card">
+            <span class="owner-avatar" aria-hidden="true">{{
+              (owner.ownerName ?? '?').charAt(0)
+            }}</span>
+            <div class="owner-id">
+              <p class="owner-name">{{ owner.ownerName }}</p>
+              <span class="meta-chip">
+                RS: {{ digits(owner.rsDag) }} · CS: {{ digits(owner.csDag) }}
+              </span>
+            </div>
+          </div>
+          <dl class="fact-grid">
+            <div class="fact">
+              <dt>{{ 'member.plotMap.details.landQuantity' | translate }}</dt>
+              <dd>{{ digits(owner.landQuantity) }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'member.plotMap.details.area' | translate }}</dt>
+              <dd>
+                {{ digits(owner.computedAreaSqm) }} m² ·
+                {{ digits(owner.computedAreaShotangsho) }}
+                {{ 'member.plotMap.details.shotangsho' | translate }}
+              </dd>
+            </div>
+          </dl>
+          <div class="contact-row">
+            @if (owner.contactHidden || !owner.mobile) {
+              <span class="contact-hidden">
+                {{ 'member.plotMap.details.contactHidden' | translate }}
+              </span>
+            } @else {
+              @if (ownerContactLinks(owner).tel; as telHrefValue) {
+                <a class="toolbar-btn contact-link call-link" [href]="telHrefValue">
+                  <app-icon name="phone" [size]="16" />
+                  <span class="btn-label">{{ owner.mobile | phoneText }}</span>
+                </a>
+              }
+              @if (ownerContactLinks(owner).wa; as waHrefValue) {
+                <a
+                  class="toolbar-btn contact-link whatsapp-link"
+                  [href]="waHrefValue"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <app-icon name="check-circle" [size]="16" />
+                  <span class="btn-label">WhatsApp</span>
+                </a>
+              }
+            }
+          </div>
+          <div class="report-row">
+            @if (sel.reported) {
+              <p class="report-done">
+                <app-icon name="check-circle" [size]="16" />
+                {{ 'member.plotMap.report.thanks' | translate }}
+              </p>
+            } @else {
+              <button type="button" class="toolbar-btn report-btn" (click)="openReport()">
+                <app-icon name="alert" [size]="16" />
+                <span class="btn-label">{{ 'member.plotMap.report.open' | translate }}</span>
+              </button>
+            }
+          </div>
+        }
+      </section>
     }
 
     @if (layersSheetOpen()) {
@@ -362,19 +416,38 @@
 
   <!-- Draw panel -->
   @if (showDrawPanel()) {
-    <section class="details-sheet draw-panel" role="dialog" [attr.aria-label]="'member.plotMap.draw.open' | translate">
+    <section
+      class="details-sheet draw-panel"
+      role="dialog"
+      [attr.aria-label]="'member.plotMap.draw.open' | translate"
+    >
       <div class="sheet-grip" aria-hidden="true"></div>
       <header class="sheet-head">
         @if (wizardOn()) {
           <h2 class="sheet-title" data-testid="wizard-header">
-            {{ 'member.plotMap.wizard.stepHeader' | translate: { n: digits(wizardStepNumber()), title: ('member.plotMap.wizard.steps.' + wizardStep() | translate) } }}
+            {{
+              'member.plotMap.wizard.stepHeader'
+                | translate
+                  : {
+                      n: digits(wizardStepNumber()),
+                      title: ('member.plotMap.wizard.steps.' + wizardStep() | translate),
+                    }
+            }}
           </h2>
         } @else {
-        <h2 class="sheet-title">
-          {{ (editingBoundary() ? 'member.plotMap.draw.editTitle' : 'member.plotMap.draw.title') | translate }}
-        </h2>
+          <h2 class="sheet-title">
+            {{
+              (editingBoundary() ? 'member.plotMap.draw.editTitle' : 'member.plotMap.draw.title')
+                | translate
+            }}
+          </h2>
         }
-        <button type="button" class="sheet-close" (click)="closeDrawPanel()" [attr.aria-label]="'common.close' | translate">
+        <button
+          type="button"
+          class="sheet-close"
+          (click)="closeDrawPanel()"
+          [attr.aria-label]="'common.close' | translate"
+        >
           <app-icon name="close" [size]="16" />
         </button>
       </header>
@@ -389,7 +462,10 @@
               <ul class="property-list">
                 @for (property of availableProperties(); track property.id) {
                   <li>
-                    <label class="property-option" [class.checked]="selectedPropertyId() === property.id">
+                    <label
+                      class="property-option"
+                      [class.checked]="selectedPropertyId() === property.id"
+                    >
                       <input
                         type="radio"
                         name="wizard-property"
@@ -405,22 +481,36 @@
             }
             @switch (rsLookup()) {
               @case ('loading') {
-                <p class="draw-hint" role="status">{{ 'member.plotMap.wizard.find.looking' | translate }}</p>
+                <p class="draw-hint" role="status">
+                  {{ 'member.plotMap.wizard.find.looking' | translate }}
+                </p>
               }
               @case ('error') {
-                <p class="validation-error" role="alert">{{ 'member.plotMap.wizard.find.error' | translate }}</p>
+                <p class="validation-error" role="alert">
+                  {{ 'member.plotMap.wizard.find.error' | translate }}
+                </p>
               }
               @case ('none') {
-                <p class="validation-warning" role="status">{{ 'member.plotMap.wizard.find.notFound' | translate }}</p>
+                <p class="validation-warning" role="status">
+                  {{ 'member.plotMap.wizard.find.notFound' | translate }}
+                </p>
               }
               @case ('found') {
                 <p class="draw-hint" role="status">
-                  {{ (rsCandidates().length > 1 ? 'member.plotMap.wizard.find.foundMany' : 'member.plotMap.wizard.find.found') | translate }}
+                  {{
+                    (rsCandidates().length > 1
+                      ? 'member.plotMap.wizard.find.foundMany'
+                      : 'member.plotMap.wizard.find.found'
+                    ) | translate
+                  }}
                 </p>
                 <ul class="property-list">
                   @for (candidate of rsCandidates(); track $index) {
                     <li>
-                      <label class="property-option" [class.checked]="rsCandidateIndex() === $index">
+                      <label
+                        class="property-option"
+                        [class.checked]="rsCandidateIndex() === $index"
+                      >
                         <input
                           type="radio"
                           name="rs-candidate"
@@ -428,12 +518,20 @@
                           [checked]="rsCandidateIndex() === $index"
                           (change)="rsCandidateIndex.set($index)"
                         />
-                        <span>{{ 'member.plotMap.wizard.find.candidate' | translate: candidateLabel(candidate) }}</span>
+                        <span>{{
+                          'member.plotMap.wizard.find.candidate'
+                            | translate: candidateLabel(candidate)
+                        }}</span>
                       </label>
                     </li>
                   }
                 </ul>
-                <button type="button" class="toolbar-btn primary wizard-btn" data-testid="rs-confirm" (click)="confirmRsCandidate()">
+                <button
+                  type="button"
+                  class="toolbar-btn primary wizard-btn"
+                  data-testid="rs-confirm"
+                  (click)="confirmRsCandidate()"
+                >
                   {{ 'member.plotMap.wizard.find.thisIsMine' | translate }}
                 </button>
               }
@@ -450,11 +548,21 @@
                   (input)="otherDagQuery.set($any($event.target).value)"
                   (keydown.enter)="searchOtherDag()"
                 />
-                <button type="button" class="toolbar-btn wizard-btn" data-testid="rs-other" (click)="searchOtherDag()">
+                <button
+                  type="button"
+                  class="toolbar-btn wizard-btn"
+                  data-testid="rs-other"
+                  (click)="searchOtherDag()"
+                >
                   {{ 'member.plotMap.wizard.find.other' | translate }}
                 </button>
               </div>
-              <button type="button" class="toolbar-btn ghost wizard-btn" data-testid="rs-none" (click)="chooseDrawMyself()">
+              <button
+                type="button"
+                class="toolbar-btn ghost wizard-btn"
+                data-testid="rs-none"
+                (click)="chooseDrawMyself()"
+              >
                 {{ 'member.plotMap.wizard.find.drawMyself' | translate }}
               </button>
             }
@@ -463,11 +571,21 @@
           @case ('adjust') {
             <div class="adjust-modes" role="group">
               @if (chosenRs()) {
-                <button type="button" class="toolbar-btn wizard-btn" data-testid="adjust-from-dag" (click)="startFromDag()">
+                <button
+                  type="button"
+                  class="toolbar-btn wizard-btn"
+                  data-testid="adjust-from-dag"
+                  (click)="startFromDag()"
+                >
                   {{ 'member.plotMap.wizard.adjust.fromDag' | translate }}
                 </button>
               }
-              <button type="button" class="toolbar-btn wizard-btn" data-testid="adjust-draw" (click)="startFreehand()">
+              <button
+                type="button"
+                class="toolbar-btn wizard-btn"
+                data-testid="adjust-draw"
+                (click)="startFreehand()"
+              >
                 {{ 'member.plotMap.wizard.adjust.draw' | translate }}
               </button>
             </div>
@@ -475,14 +593,31 @@
               <p class="draw-hint">{{ 'member.plotMap.wizard.adjust.drawHint' | translate }}</p>
             }
             <div class="history-row">
-              <button type="button" class="toolbar-btn wizard-btn" data-testid="undo" [disabled]="!canUndoEdit()" (click)="undoEdit()">
+              <button
+                type="button"
+                class="toolbar-btn wizard-btn"
+                data-testid="undo"
+                [disabled]="!canUndoEdit()"
+                (click)="undoEdit()"
+              >
                 {{ 'member.plotMap.wizard.adjust.undo' | translate }}
               </button>
-              <button type="button" class="toolbar-btn wizard-btn" data-testid="redo" [disabled]="!canRedoEdit()" (click)="redoEdit()">
+              <button
+                type="button"
+                class="toolbar-btn wizard-btn"
+                data-testid="redo"
+                [disabled]="!canRedoEdit()"
+                (click)="redoEdit()"
+              >
                 {{ 'member.plotMap.wizard.adjust.redo' | translate }}
               </button>
             </div>
-            <button type="button" class="toolbar-btn ghost wizard-btn" data-testid="clear-all" (click)="clearAll()">
+            <button
+              type="button"
+              class="toolbar-btn ghost wizard-btn"
+              data-testid="clear-all"
+              (click)="clearAll()"
+            >
               {{ 'member.plotMap.wizard.adjust.clear' | translate }}
             </button>
             <ng-container [ngTemplateOutlet]="validationTpl" />
@@ -492,14 +627,18 @@
               </div>
             }
             <div class="draw-actions">
-              <button type="button" class="toolbar-btn ghost wizard-btn" (click)="cancelDraw()">{{ 'common.cancel' | translate }}</button>
+              <button type="button" class="toolbar-btn ghost wizard-btn" (click)="cancelDraw()">
+                {{ 'common.cancel' | translate }}
+              </button>
               <button
                 type="button"
                 class="toolbar-btn primary wizard-btn"
                 data-testid="adjust-next"
                 [disabled]="!validation().valid"
                 (click)="goToSubmitStep()"
-              >{{ 'member.plotMap.wizard.adjust.next' | translate }}</button>
+              >
+                {{ 'member.plotMap.wizard.adjust.next' | translate }}
+              </button>
             </div>
           }
           @case ('submit') {
@@ -523,7 +662,12 @@
                 <dt>{{ 'member.plotMap.wizard.submit.match' | translate }}</dt>
                 <dd>
                   @if (rsMatch(); as match) {
-                    {{ (match.diverges ? 'member.plotMap.draw.rsDiverges' : 'member.plotMap.draw.rsMatch') | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) } }}
+                    {{
+                      (match.diverges
+                        ? 'member.plotMap.draw.rsDiverges'
+                        : 'member.plotMap.draw.rsMatch'
+                      ) | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) }
+                    }}
                   } @else {
                     {{ 'member.plotMap.wizard.submit.noMatch' | translate }}
                   }
@@ -538,14 +682,22 @@
               </div>
             }
             <div class="draw-actions">
-              <button type="button" class="toolbar-btn ghost wizard-btn" (click)="backToAdjustStep()">{{ 'member.plotMap.wizard.adjust.back' | translate }}</button>
+              <button
+                type="button"
+                class="toolbar-btn ghost wizard-btn"
+                (click)="backToAdjustStep()"
+              >
+                {{ 'member.plotMap.wizard.adjust.back' | translate }}
+              </button>
               <button
                 type="button"
                 class="toolbar-btn primary wizard-btn"
                 data-testid="submit-go"
                 [disabled]="!validation().valid || saving()"
                 (click)="requestSave()"
-              >{{ 'member.plotMap.wizard.submit.go' | translate }}</button>
+              >
+                {{ 'member.plotMap.wizard.submit.go' | translate }}
+              </button>
             </div>
           }
         }
@@ -557,7 +709,10 @@
           <ul class="property-list">
             @for (property of availableProperties(); track property.id) {
               <li>
-                <label class="property-option" [class.checked]="selectedPropertyId() === property.id">
+                <label
+                  class="property-option"
+                  [class.checked]="selectedPropertyId() === property.id"
+                >
                   <input
                     type="radio"
                     name="draw-property"
@@ -567,9 +722,15 @@
                   <span>{{ propertyLabel(property) }}</span>
                   <span class="property-meta">
                     @if (property.khatianNo) {
-                      <span class="property-meta-item">{{ 'member.plotMap.draw.khatianShort' | translate }} {{ digits(property.khatianNo) }}</span>
+                      <span class="property-meta-item"
+                        >{{ 'member.plotMap.draw.khatianShort' | translate }}
+                        {{ digits(property.khatianNo) }}</span
+                      >
                     }
-                    <span class="property-meta-item">{{ 'member.plotMap.draw.propertyNoShort' | translate }} {{ digits(property.id) }}</span>
+                    <span class="property-meta-item"
+                      >{{ 'member.plotMap.draw.propertyNoShort' | translate }}
+                      {{ digits(property.id) }}</span
+                    >
                   </span>
                 </label>
               </li>
@@ -599,7 +760,9 @@
             <span>{{ 'member.plotMap.draw.snapToRs' | translate }}</span>
           </label>
           @if (isSnapped()) {
-            <span class="snap-badge" role="status">{{ 'member.plotMap.draw.snapped' | translate }}</span>
+            <span class="snap-badge" role="status">{{
+              'member.plotMap.draw.snapped' | translate
+            }}</span>
           }
           @if (!rsOverlayOn()) {
             <button type="button" class="toolbar-btn ghost" (click)="toggleRsOverlay()">
@@ -611,9 +774,15 @@
           <p class="rs-match" [class.diverges]="match.diverges" role="status">
             <app-icon [name]="match.diverges ? 'alert' : 'check-circle'" [size]="14" />
             @if (match.diverges) {
-              {{ 'member.plotMap.draw.rsDiverges' | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) } }}
+              {{
+                'member.plotMap.draw.rsDiverges'
+                  | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) }
+              }}
             } @else {
-              {{ 'member.plotMap.draw.rsMatch' | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) } }}
+              {{
+                'member.plotMap.draw.rsMatch'
+                  | translate: { dag: digits(match.rsPlotNo), pct: digits(match.matchPct) }
+              }}
             }
           </p>
         } @else if (drawnGeometry()) {
@@ -690,123 +859,124 @@
 </div>
 
 <ng-template #myBoundariesTpl>
-        @if (myBoundaries().length) {
-          <h3 class="mine-heading">{{ 'member.plotMap.draw.myBoundaries' | translate }}</h3>
-          <ul class="mine-list">
-            @for (boundary of myBoundaries(); track boundary.id) {
-              <li class="mine-item">
-                <div class="mine-info">
-                  <span class="status-chip" [class]="'status-' + boundary.reviewStatus">
-                    {{ 'member.plotMap.status.' + boundary.reviewStatus | translate }}
-                  </span>
-                  <span class="mine-dag">{{ boundaryLabel(boundary) }}</span>
-                </div>
+  @if (myBoundaries().length) {
+    <h3 class="mine-heading">{{ 'member.plotMap.draw.myBoundaries' | translate }}</h3>
+    <ul class="mine-list">
+      @for (boundary of myBoundaries(); track boundary.id) {
+        <li class="mine-item">
+          <div class="mine-info">
+            <span class="status-chip" [class]="'status-' + boundary.reviewStatus">
+              {{ 'member.plotMap.status.' + boundary.reviewStatus | translate }}
+            </span>
+            <span class="mine-dag">{{ boundaryLabel(boundary) }}</span>
+          </div>
 
-                <!-- Status timeline: submitted → under review → approved/rejected -->
-                <ol class="status-timeline" aria-label="review status">
-                  <li [class.done]="true">
-                    {{ 'member.plotMap.timeline.submitted' | translate }}
-                  </li>
-                  <li
-                    [class.done]="boundary.reviewStatus !== 'pending'"
-                    [class.active]="boundary.reviewStatus === 'pending'"
-                  >
-                    {{ 'member.plotMap.timeline.underReview' | translate }}
-                  </li>
-                  @if (boundary.reviewStatus === 'rejected') {
-                    <li class="done rejected">
-                      {{ 'member.plotMap.status.rejected' | translate }}
-                    </li>
-                  } @else {
-                    <li [class.done]="boundary.liveReviewStatus === 'approved'">
-                      {{ 'member.plotMap.timeline.approved' | translate }}
-                    </li>
-                  }
-                </ol>
-                @if (boundary.reviewStatus === 'pending') {
-                  <p class="pending-hint">
-                    {{ 'member.plotMap.timeline.pendingHint' | translate }}
-                  </p>
-                }
-                @if (boundary.reviewStatus === 'rejected' && boundary.reviewNote) {
-                  <p class="review-note">
-                    {{ 'member.plotMap.timeline.rejectionNote' | translate }}:
-                    {{ boundary.reviewNote }}
-                  </p>
-                }
-
-                <div class="mine-actions">
-                  <button
-                    type="button"
-                    class="toolbar-btn ghost"
-                    (click)="startEditing(boundary)"
-                  >
-                    <span class="btn-label">{{ 'member.plotMap.draw.edit' | translate }}</span>
-                  </button>
-                  @if (boundary.hasPending) {
-                    <button
-                      type="button"
-                      class="toolbar-btn danger"
-                      (click)="withdrawTarget.set(boundary)"
-                    >
-                      <span class="btn-label">{{ 'member.plotMap.draw.withdraw' | translate }}</span>
-                    </button>
-                  }
-                </div>
+          <!-- Status timeline: submitted → under review → approved/rejected -->
+          <ol class="status-timeline" aria-label="review status">
+            <li [class.done]="true">
+              {{ 'member.plotMap.timeline.submitted' | translate }}
+            </li>
+            <li
+              [class.done]="boundary.reviewStatus !== 'pending'"
+              [class.active]="boundary.reviewStatus === 'pending'"
+            >
+              {{ 'member.plotMap.timeline.underReview' | translate }}
+            </li>
+            @if (boundary.reviewStatus === 'rejected') {
+              <li class="done rejected">
+                {{ 'member.plotMap.status.rejected' | translate }}
+              </li>
+            } @else {
+              <li [class.done]="boundary.liveReviewStatus === 'approved'">
+                {{ 'member.plotMap.timeline.approved' | translate }}
               </li>
             }
-          </ul>
-        }
+          </ol>
+          @if (boundary.reviewStatus === 'pending') {
+            <p class="pending-hint">
+              {{ 'member.plotMap.timeline.pendingHint' | translate }}
+            </p>
+          }
+          @if (boundary.reviewStatus === 'rejected' && boundary.reviewNote) {
+            <p class="review-note">
+              {{ 'member.plotMap.timeline.rejectionNote' | translate }}:
+              {{ boundary.reviewNote }}
+            </p>
+          }
+
+          <div class="mine-actions">
+            <button type="button" class="toolbar-btn ghost" (click)="startEditing(boundary)">
+              <span class="btn-label">{{ 'member.plotMap.draw.edit' | translate }}</span>
+            </button>
+            @if (boundary.hasPending) {
+              <button
+                type="button"
+                class="toolbar-btn danger"
+                (click)="withdrawTarget.set(boundary)"
+              >
+                <span class="btn-label">{{ 'member.plotMap.draw.withdraw' | translate }}</span>
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
 </ng-template>
 
 <ng-template #validationTpl>
-        <div class="validation-panel" aria-live="polite">
-          @if (validation(); as v) {
-            @if (v.selfIntersection) {
-              <p class="validation-error">
-                <app-icon name="alert" [size]="14" />
-                {{ 'member.plotMap.validation.selfIntersection' | translate }}
-              </p>
-            }
-            @if (v.outsideSociety) {
-              <p class="validation-error">
-                <app-icon name="alert" [size]="14" />
-                {{ 'member.plotMap.validation.outsideSociety' | translate }}
-              </p>
-            }
-            @if (v.areaExceeds) {
-              <p class="validation-error" role="alert">
-                <app-icon name="alert" [size]="14" />
-                {{ 'member.plotMap.validation.areaExceeds' | translate }}
-              </p>
-            }
-            @if (v.areaMismatch && !v.areaExceeds) {
-              <p class="validation-warning">
-                <app-icon name="alert" [size]="14" />
-                {{ 'member.plotMap.validation.areaMismatch' | translate }}
-              </p>
-            }
-            @if (v.declaredShotangsho !== null) {
-              <p class="validation-meta">
-                {{ 'member.plotMap.validation.declared' | translate }}:
-                {{ digits(v.declaredShotangsho) }}
-                {{ 'member.plotMap.details.shotangsho' | translate }}
-              </p>
-            }
-            @if (v.areaSqM !== null) {
-              <p class="validation-meta">
-                {{ 'member.plotMap.validation.area' | translate }}:
-                {{ digits(v.areaSqM) }} m² ·
-                {{ digits(v.areaShotangsho) }}
-                {{ 'member.plotMap.details.shotangsho' | translate }}
-              </p>
-            }
-            @if (!v.selfIntersection && !v.outsideSociety && !v.areaMismatch && !v.areaExceeds && v.areaSqM !== null) {
-              <p class="validation-ok">
-                <app-icon name="check-circle" [size]="14" />
-                {{ 'member.plotMap.validation.ok' | translate }}
-              </p>
-            }
-          }
-        </div>
+  <div class="validation-panel" aria-live="polite">
+    @if (validation(); as v) {
+      @if (v.selfIntersection) {
+        <p class="validation-error">
+          <app-icon name="alert" [size]="14" />
+          {{ 'member.plotMap.validation.selfIntersection' | translate }}
+        </p>
+      }
+      @if (v.outsideSociety) {
+        <p class="validation-error">
+          <app-icon name="alert" [size]="14" />
+          {{ 'member.plotMap.validation.outsideSociety' | translate }}
+        </p>
+      }
+      @if (v.areaExceeds) {
+        <p class="validation-error" role="alert">
+          <app-icon name="alert" [size]="14" />
+          {{ 'member.plotMap.validation.areaExceeds' | translate }}
+        </p>
+      }
+      @if (v.areaMismatch && !v.areaExceeds) {
+        <p class="validation-warning">
+          <app-icon name="alert" [size]="14" />
+          {{ 'member.plotMap.validation.areaMismatch' | translate }}
+        </p>
+      }
+      @if (v.declaredShotangsho !== null) {
+        <p class="validation-meta">
+          {{ 'member.plotMap.validation.declared' | translate }}:
+          {{ digits(v.declaredShotangsho) }}
+          {{ 'member.plotMap.details.shotangsho' | translate }}
+        </p>
+      }
+      @if (v.areaSqM !== null) {
+        <p class="validation-meta">
+          {{ 'member.plotMap.validation.area' | translate }}: {{ digits(v.areaSqM) }} m² ·
+          {{ digits(v.areaShotangsho) }}
+          {{ 'member.plotMap.details.shotangsho' | translate }}
+        </p>
+      }
+      @if (
+        !v.selfIntersection &&
+        !v.outsideSociety &&
+        !v.areaMismatch &&
+        !v.areaExceeds &&
+        v.areaSqM !== null
+      ) {
+        <p class="validation-ok">
+          <app-icon name="check-circle" [size]="14" />
+          {{ 'member.plotMap.validation.ok' | translate }}
+        </p>
+      }
+    }
+  </div>
 </ng-template>

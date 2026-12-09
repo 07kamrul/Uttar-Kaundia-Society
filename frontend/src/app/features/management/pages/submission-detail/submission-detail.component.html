@@ -1,986 +1,588 @@
-<div style="max-width: 52rem; margin: 0 auto">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.submissionDetail.title' | translate }}</h1>
-    </div>
-  </div>
-
+<div class="sd-page">
   @if (loading) {
-    <div class="card" style="padding: 1.5rem">
+    <div class="card sd-state">
       <app-section-loader variant="form" [count]="6" />
     </div>
   } @else if (error) {
-    <div class="error-box">
-      <p style="margin: 0">{{ error }}</p>
-      <button type="button" class="btn btn-secondary btn-sm" style="margin-top: 0.5rem" (click)="load()">
+    <div class="error-box sd-state" role="alert">
+      <p class="sd-flush">{{ error }}</p>
+      <button type="button" class="btn btn-secondary sd-retry" (click)="load()">
         {{ 'common.retry' | translate }}
       </button>
     </div>
   } @else if (submission) {
-    <div class="card" style="padding: 1.5rem">
-      <div class="applicant-header">
-        <div class="applicant-avatar">
+    <!-- ========== Sticky header: who, status, decision actions ========== -->
+    <header class="sd-header" data-testid="sd-header">
+      <div class="sd-header-id">
+        <button
+          type="button"
+          class="btn btn-secondary sd-back"
+          data-testid="sd-back"
+          (click)="goBack()"
+        >
+          <app-icon name="arrowleft" [size]="18" />
+          <span>{{ 'admin.submissionDetail.back' | translate }}</span>
+        </button>
+        <span class="sd-avatar" aria-hidden="true">
           @if (submission.memberPhotoUrl && !isFileBroken(submission.memberPhotoUrl)) {
             <img
               [src]="submission.memberPhotoUrl"
-              [alt]="submission.fullName"
+              alt=""
               (error)="markFileBroken(submission.memberPhotoUrl)"
             />
           } @else {
             {{ applicantInitials }}
           }
-        </div>
-        <div class="applicant-header-body">
-          <div class="applicant-name-row">
-            <p class="applicant-name">{{ submission.fullName }}</p>
+        </span>
+        <div class="sd-header-text">
+          <h1 class="sd-title">{{ submission.fullName }}</h1>
+          <div class="sd-header-meta">
             <span
-              class="status-badge"
-              [class.status-pending]="submission.status === 'pending'"
-              [class.status-approved]="submission.status === 'approved'"
-              [class.status-rejected]="submission.status === 'rejected'"
+              class="sd-chip"
+              [class.sd-chip-gold]="submission.status === 'pending'"
+              [class.sd-chip-green]="submission.status === 'approved'"
+              [class.sd-chip-red]="submission.status === 'rejected'"
+              data-testid="sd-status"
             >
-              {{ submission.status }}
+              <app-icon [name]="statusIcon" [size]="14" />
+              {{ 'admin.statusLabels.' + submission.status | translate }}
             </span>
-          </div>
-          <div class="applicant-meta-row">
-            <span class="applicant-meta-item"
-              >{{ 'admin.submissionDetail.fields.mobile' | translate }}:
-              <app-phone-link [value]="submission.mobile"
-            /></span>
-            <span class="applicant-meta-item">NID: {{ submission.nid }}</span>
-            <span class="applicant-meta-item">
-              Date: {{ submission.createdAt | date: 'dd/MM/yyyy' }}
-              Time: {{ submission.createdAt | date: 'HH:mm:ss' }}
+            @if (submission.needsDag) {
+              <span class="sd-chip sd-chip-gold" data-testid="needs-dag-badge">
+                <app-icon name="alert" [size]="14" />
+                {{ 'admin.submissionDetail.needsDag' | translate }}
+              </span>
+            }
+            @if (submission.memberCode) {
+              <span class="sd-meta-item">
+                {{ 'admin.submissionDetail.memberCode' | translate }}:
+                <span class="sd-mono">{{ submission.memberCode }}</span>
+              </span>
+            }
+            <span class="sd-meta-item">
+              <app-icon name="clock" [size]="14" />
+              {{ 'admin.submissionDetail.submittedOn' | translate }}
+              {{ submission.createdAt | bnDate }}
             </span>
           </div>
         </div>
       </div>
-
-      @if (submission.needsDag) {
-        <p class="status-badge status-pending" data-testid="needs-dag-badge">
-          {{ 'admin.submissionDetail.needsDag' | translate }}
-        </p>
+      @if (submission.status === 'pending') {
+        <div class="sd-actions">
+          <button
+            type="button"
+            class="btn sd-btn-return"
+            data-testid="sd-return"
+            [disabled]="!isReviewReady"
+            (click)="openReturnDialog()"
+          >
+            <app-icon name="edit" [size]="18" />
+            <span>{{ 'admin.submissionDetail.returnButton' | translate }}</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="sd-approve"
+            [disabled]="!isReviewReady"
+            (click)="showApproveModal = true"
+          >
+            <app-icon name="check" [size]="18" />
+            <span>{{ 'admin.submissionDetail.approveButton' | translate }}</span>
+          </button>
+        </div>
       }
+    </header>
 
-      @if (propertiesNeedingDag.length) {
-        <div class="card dag-fill" data-testid="dag-form" style="padding: 1rem; margin: 1rem 0">
-          <h3 style="margin-top: 0">{{ 'admin.submissionDetail.dagForm.title' | translate }}</h3>
-          <p>{{ 'admin.submissionDetail.needsDagNote' | translate }}</p>
-          @for (property of propertiesNeedingDag; track property.id; let i = $index) {
-            <div class="grid-2" style="margin-bottom: 0.75rem">
-              <div class="field">
-                <label [attr.for]="'dag-cs-' + property.id">{{ 'admin.submissionDetail.dagForm.cs' | translate }}</label>
-                <input [id]="'dag-cs-' + property.id" data-testid="dag-cs" type="text" inputmode="text" [value]="dagDraft(property.id).cs" (input)="setDag(property.id, 'cs', $event)" />
+    @if (actionError) {
+      <div class="error-box sd-banner" role="alert">
+        <p class="sd-flush">{{ actionError }}</p>
+      </div>
+    }
+    @if (uploadError) {
+      <div class="error-box sd-banner" role="alert">
+        <p class="sd-flush">{{ uploadError }}</p>
+      </div>
+    }
+    @if (attachmentError) {
+      <div class="error-box sd-banner" role="alert">
+        <p class="sd-flush">{{ attachmentError }}</p>
+      </div>
+    }
+
+    <div class="sd-layout">
+      <div class="sd-main">
+        <!-- ========== Personal information ========== -->
+        <section class="sd-card" aria-labelledby="sd-personal-heading">
+          <h2 id="sd-personal-heading" class="sd-card-title">
+            <app-icon name="user" [size]="20" />
+            {{ 'admin.submissionDetail.personalInfo' | translate }}
+          </h2>
+          <dl class="sd-kv">
+            <div>
+              <dt>{{ 'admin.submissionDetail.fields.name' | translate }}</dt>
+              <dd>{{ submission.fullName }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'admin.submissionDetail.fieldLabels.nid' | translate }}</dt>
+              <dd class="sd-mono">{{ displayValue(submission.nid) || emptyValue() }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'admin.submissionDetail.fields.mobile' | translate }}</dt>
+              <dd><app-phone-link [value]="submission.mobile" /></dd>
+            </div>
+            @for (field of personalFields; track field.labelKey) {
+              <div>
+                <dt>{{ field.labelKey | translate }}</dt>
+                <dd [class.sd-empty]="!field.value">{{ field.value || emptyValue() }}</dd>
               </div>
-              <div class="field">
-                <label [attr.for]="'dag-rs-' + property.id">{{ 'admin.submissionDetail.dagForm.rs' | translate }}</label>
-                <input [id]="'dag-rs-' + property.id" data-testid="dag-rs" type="text" inputmode="text" [value]="dagDraft(property.id).rs" (input)="setDag(property.id, 'rs', $event)" />
-              </div>
-            </div>
-            <button type="button" class="btn btn-primary" style="min-height: 48px" data-testid="dag-save" [disabled]="dagSavingId === property.id" (click)="saveDag(property)">
-              {{ (dagSavingId === property.id ? 'admin.submissionDetail.dagForm.saving' : 'admin.submissionDetail.dagForm.save') | translate }}
-            </button>
-          }
-          @if (dagError) {
-            <p class="field-error">{{ dagError }}</p>
-          }
-        </div>
-      }
+            }
+          </dl>
+        </section>
 
-      <div class="photo-upload-row" style="margin: 0.75rem 0">
-        <label class="btn btn-secondary" style="min-height: 48px; display: inline-flex; align-items: center; gap: 0.5rem" data-testid="photo-upload">
-          <span aria-hidden="true">📷</span>
-          {{ (photoUploading ? 'admin.submissionDetail.photoUpload.uploading' : 'admin.submissionDetail.photoUpload.label') | translate }}
-          <input type="file" accept="image/*" style="display: none" [disabled]="photoUploading" (change)="uploadMemberPhoto($event)" />
-        </label>
-        <span class="field-hint">{{ 'admin.submissionDetail.photoUpload.hint' | translate }}</span>
-      </div>
-
-      @if (submission.rejectionReason) {
-        <div class="error-box">
-          <p style="margin: 0">
-            <strong>{{ 'admin.submissionDetail.fields.rejectionReason' | translate }}:</strong>
-            {{ submission.rejectionReason }}
-          </p>
-          @if (submission.notificationStatus === 'failed') {
-            <p style="margin: 0.5rem 0 0">
-              {{ 'admin.submissionDetail.notNotified' | translate }}
-              <button
-                type="button"
-                class="btn btn-secondary"
-                [disabled]="resending"
-                (click)="resendNotification()"
-              >
-                {{ 'admin.submissionDetail.resendButton' | translate }}
-              </button>
-            </p>
-          }
-        </div>
-      }
-
-      <app-application-history-panel
-        [submissionId]="submission.id"
-        [status]="submission.status"
-        [memberCode]="submission.memberCode"
-        [resubmissionCount]="submission.resubmissionCount ?? 0"
-      />
-
-      <h3 class="section-title">{{ 'admin.submissionDetail.personalInfo' | translate }}</h3>
-      @if (uploadError) {
-        <div class="error-box" role="alert">
-          <p style="margin: 0">{{ uploadError }}</p>
-        </div>
-      }
-      <div class="detail-card-grid">
-        <div class="card detail-card">
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.fatherOrHusband' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.fatherOrHusband }}</span>
-          </div>
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.mother' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.mother }}</span>
-          </div>
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.dob' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.dob }}</span>
-          </div>
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.gender' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.gender }}</span>
-          </div>
-        </div>
-        <div class="card detail-card">
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.nationality' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.nationality }}</span>
-          </div>
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.occupation' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.occupation }}</span>
-          </div>
-          <div class="detail-card-row">
-            <span class="detail-card-label">{{
-              'admin.submissionDetail.fields.email' | translate
-            }}</span>
-            <span class="detail-card-value">{{ submission.email }}</span>
-          </div>
-        </div>
-      </div>
-
-      <h3 class="section-title">{{ 'admin.submissionDetail.paymentSummary' | translate }}</h3>
-      <div class="payment-summary-grid">
-        <div class="card payment-tile">
-          <p class="payment-tile-label">
-            {{ 'admin.submissionDetail.fields.admissionFee' | translate }}
-          </p>
-          <p class="payment-tile-value">{{ submission.admissionFee }}</p>
-        </div>
-        <div class="card payment-tile">
-          <p class="payment-tile-label">
-            {{ 'admin.submissionDetail.fields.subscription' | translate }}
-          </p>
-          <p class="payment-tile-value">{{ submission.subscription }}</p>
-        </div>
-        <div class="card payment-tile">
-          <p class="payment-tile-label">
-            {{ 'admin.submissionDetail.fields.receiptNo' | translate }}
-          </p>
-          <p class="payment-tile-value">{{ submission.receiptNo || '—' }}</p>
-        </div>
-        <div class="card payment-tile">
-          <p class="payment-tile-label">
-            {{ 'admin.submissionDetail.fields.paymentMethod' | translate }}
-          </p>
-          <p class="payment-tile-value">{{ submission.paymentMethod }}</p>
-        </div>
-        @if (submission.paymentAccountSnapshot) {
-          <div class="card payment-tile">
-            <p class="payment-tile-label">
-              {{ 'admin.submissionDetail.fields.paymentAccount' | translate }}
-            </p>
-            <p class="payment-tile-value">{{ submission.paymentAccountSnapshot }}</p>
-          </div>
-        }
-      </div>
-
-      <h3 class="section-title">{{ 'admin.submissionDetail.attachments' | translate }}</h3>
-      @if (attachmentError) {
-        <div class="error-box" role="alert">
-          <p style="margin: 0">{{ attachmentError }}</p>
-        </div>
-      }
-      <div class="detail-card-grid">
-        <div class="card detail-card">
-          <p class="detail-card-title">
-            {{ 'admin.submissionDetail.fields.memberPhoto' | translate }}
-          </p>
-          @if (submission.memberPhotoUrl && isFileBroken(submission.memberPhotoUrl)) {
-            <p class="field-hint">{{ 'admin.submissionDetail.fileMissing' | translate }}</p>
-          } @else if (submission.memberPhotoUrl) {
-            <button
-              type="button"
-              class="attachment-thumb"
-              (click)="
-                openPreview(submission.memberPhotoUrl, 'admin.submissionDetail.fields.memberPhoto')
-              "
-            >
-              <span class="attachment-thumb-frame"
-                ><img [src]="submission.memberPhotoUrl" alt="" (error)="markFileBroken(submission.memberPhotoUrl)"
-              /></span>
-              <span class="attachment-thumb-label">{{
-                'admin.submissionDetail.viewFile' | translate
-              }}</span>
-            </button>
-          } @else {
-            <p class="field-hint">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
-          }
-          <label class="btn btn-secondary btn-sm attachment-replace">
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,.pdf"
-              hidden
-              [disabled]="uploadingKind !== null"
-              (change)="replaceAttachment('member_photo', $event)"
-            />
-            {{
-              (uploadingKind === 'member_photo'
-                ? 'admin.submissionDetail.uploading'
-                : 'admin.submissionDetail.replaceFile'
-              ) | translate
-            }}
-          </label>
-        </div>
-        <div class="card detail-card">
-          <p class="detail-card-title">
-            {{ 'admin.submissionDetail.fields.receiptPhoto' | translate }}
-          </p>
-          @if (submission.receiptPhotoUrl && isFileBroken(submission.receiptPhotoUrl)) {
-            <p class="field-hint">{{ 'admin.submissionDetail.fileMissing' | translate }}</p>
-          } @else if (submission.receiptPhotoUrl) {
-            <button
-              type="button"
-              class="attachment-thumb"
-              (click)="
-                openPreview(
-                  submission.receiptPhotoUrl,
-                  'admin.submissionDetail.fields.receiptPhoto'
-                )
-              "
-            >
-              <span class="attachment-thumb-frame"
-                ><img [src]="submission.receiptPhotoUrl" alt="" (error)="markFileBroken(submission.receiptPhotoUrl)"
-              /></span>
-              <span class="attachment-thumb-label">{{
-                'admin.submissionDetail.viewFile' | translate
-              }}</span>
-            </button>
-          } @else {
-            <p class="field-hint">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
-          }
-          <label class="btn btn-secondary btn-sm attachment-replace">
-            <input
-              type="file"
-              accept=".jpg,.jpeg,.png,.pdf"
-              hidden
-              [disabled]="uploadingKind !== null"
-              (change)="replaceAttachment('receipt_photo', $event)"
-            />
-            {{
-              (uploadingKind === 'receipt_photo'
-                ? 'admin.submissionDetail.uploading'
-                : 'admin.submissionDetail.replaceFile'
-              ) | translate
-            }}
-          </label>
-        </div>
-        <div class="card detail-card">
-          <p class="detail-card-title">
-            {{ 'admin.submissionDetail.fields.memberSignature' | translate }}
-          </p>
-          @if (submission.memberSignature) {
-            <button
-              type="button"
-              class="attachment-thumb"
-              (click)="
-                openPreview(
-                  submission.memberSignature,
-                  'admin.submissionDetail.fields.memberSignature'
-                )
-              "
-            >
-              <span class="attachment-thumb-frame"
-                ><img [src]="submission.memberSignature" alt=""
-              /></span>
-              <span class="attachment-thumb-label">{{
-                'admin.submissionDetail.viewFile' | translate
-              }}</span>
-            </button>
-          } @else {
-            <p class="field-hint">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
-          }
-        </div>
-      </div>
-
-      @if (previewImageUrl || previewLoading || previewError) {
-        <div class="modal-backdrop" (click)="closePreview()">
-          <div appDialog (dismiss)="closePreview()"
-            class="modal-card modal-card-wide"
-            (click)="$event.stopPropagation()"
-            [attr.aria-label]="previewImageAlt">
-            <h3 class="modal-title">{{ previewImageAlt }}</h3>
-            <div class="modal-body">
-              @if (previewLoading) {
-                <app-section-loader variant="rows" [count]="2" />
-              } @else if (previewError) {
-                <div class="error-box" role="alert">
-                  <p style="margin: 0">{{ previewError }}</p>
-                </div>
-              } @else if (previewIsImage) {
-                <img
-                  [src]="previewImageUrl"
-                  [alt]="previewImageAlt"
-                  class="preview-media"
-                  (error)="onPreviewImageError()"
-                />
-              } @else if (previewFrameUrl) {
-                <iframe
-                  [src]="previewFrameUrl"
-                  class="preview-frame"
-                  [title]="previewImageAlt"
-                ></iframe>
-              }
-            </div>
-            <div class="modal-actions">
-              @if (!previewError && !previewLoading) {
-                <button type="button" class="btn btn-secondary" (click)="downloadPreview()">
-                  {{ 'admin.submissionDetail.download' | translate }}
-                </button>
-              }
-              <button type="button" class="btn btn-primary" (click)="closePreview()">
-                {{ 'common.close' | translate }}
-              </button>
-            </div>
-          </div>
-        </div>
-      }
-
-      <div class="grid-2">
-        <div>
-          <h3 class="section-title">{{ 'admin.submissionDetail.permanentAddress' | translate }}</h3>
-          <div class="card detail-card">
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.house' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentHouse }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.road' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentRoad }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.postOffice' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentPostOffice }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.upazila' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentUpazila }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.district' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentDistrict }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.division' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.permanentDivision }}</span>
-            </div>
-          </div>
-        </div>
-        <div>
-          <h3 class="section-title">{{ 'admin.submissionDetail.currentAddress' | translate }}</h3>
-          <div class="card detail-card">
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.house' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentHouse }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.road' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentRoad }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.postOffice' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentPostOffice }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.upazila' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentUpazila }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.district' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentDistrict }}</span>
-            </div>
-            <div class="detail-card-row">
-              <span class="detail-card-label">{{
-                'admin.submissionDetail.fields.division' | translate
-              }}</span>
-              <span class="detail-card-value">{{ submission.currentDivision }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========== Emergency Contact ========== -->
-      @if (emergencyContact; as emergency) {
-        <section class="ds-card" aria-labelledby="emergency-heading">
-          <header class="ds-card-header">
-            <span class="ds-card-icon" aria-hidden="true">
-              <app-icon name="phone" [size]="18"></app-icon>
-            </span>
-            <div class="ds-card-heading">
-              <h3 id="emergency-heading" class="ds-card-title">
-                {{ 'admin.submissionDetail.urgentContact' | translate }}
+        <!-- ========== Addresses ========== -->
+        <section class="sd-card" aria-labelledby="sd-address-heading">
+          <h2 id="sd-address-heading" class="sd-card-title">
+            <app-icon name="pin" [size]="20" />
+            {{ 'admin.submissionDetail.addressTitle' | translate }}
+          </h2>
+          <div class="sd-address-grid">
+            <div>
+              <h3 class="sd-sub-title">
+                {{ 'admin.submissionDetail.currentAddress' | translate }}
               </h3>
+              <dl class="sd-kv sd-kv-single">
+                @for (field of currentAddressFields; track field.labelKey) {
+                  <div>
+                    <dt>{{ field.labelKey | translate }}</dt>
+                    <dd [class.sd-empty]="!field.value">{{ field.value || emptyValue() }}</dd>
+                  </div>
+                }
+              </dl>
             </div>
-            @if (emergencyAlsoNominee) {
-              <span class="ds-tag ds-tag-green">{{
-                'admin.submissionDetail.alsoNominee' | translate
-              }}</span>
-            }
-            @if (emergencyIsApplicant) {
-              <span class="ds-tag ds-tag-gold">{{
-                'admin.submissionDetail.roleApplicant' | translate
-              }}</span>
-            }
-          </header>
-          <div class="ds-card-body">
-            <div class="emergency-hero">
-              <span class="ds-avatar" aria-hidden="true">{{ initials(emergency.name) }}</span>
-              <div class="emergency-hero-body">
-                <div class="emergency-name-row">
-                  <p class="ds-name">
-                    @if (displayValue(emergency.name); as name) {
-                      {{ name }}
-                    } @else {
-                      <span class="ds-empty">{{ emptyValue() }}</span>
-                    }
-                  </p>
-                  @if (displayValue(emergency.relation); as relation) {
-                    <span class="ds-badge">{{ relation }}</span>
-                  }
-                </div>
-                <div class="emergency-fields">
-                  <div class="ds-field">
-                    <span class="ds-field-label">{{
-                      'admin.submissionDetail.fields.mobile' | translate
-                    }}</span>
-                    @if (displayValue(emergency.mobile); as mobile) {
-                      <app-phone-link class="ds-field-value" [value]="mobile" />
-                    } @else {
-                      <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                    }
+            <div>
+              <h3 class="sd-sub-title">
+                {{ 'admin.submissionDetail.permanentAddress' | translate }}
+              </h3>
+              <dl class="sd-kv sd-kv-single">
+                @for (field of permanentAddressFields; track field.labelKey) {
+                  <div>
+                    <dt>{{ field.labelKey | translate }}</dt>
+                    <dd [class.sd-empty]="!field.value">{{ field.value || emptyValue() }}</dd>
                   </div>
-                  <div class="ds-field ds-field-span">
-                    <span class="ds-field-label">{{
-                      'admin.submissionDetail.fields.address' | translate
-                    }}</span>
-                    @if (displayValue(emergency.address); as address) {
-                      <div class="ds-field-value-row">
-                        <span class="ds-leading-icon" aria-hidden="true"
-                          ><app-icon name="pin" [size]="15"></app-icon
-                        ></span>
-                        <span class="ds-field-value">{{ address }}</span>
-                      </div>
-                    } @else {
-                      <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                    }
-                  </div>
-                </div>
-              </div>
+                }
+              </dl>
             </div>
           </div>
         </section>
-      }
 
-      <!-- ========== Properties ========== -->
-      <section class="ds-card" aria-labelledby="properties-heading">
-        <header class="ds-card-header">
-          <span class="ds-card-icon" aria-hidden="true">
-            <app-icon name="map" [size]="18"></app-icon>
-          </span>
-          <div class="ds-card-heading">
-            <h3 id="properties-heading" class="ds-card-title">
-              {{ 'admin.submissionDetail.properties' | translate }}
-            </h3>
-            @if (submission.properties.length) {
-              <p class="ds-card-sub">
-                {{
-                  'admin.submissionDetail.propertyCount'
-                    | translate: { count: submission.properties.length }
-                }}
-              </p>
-            }
-          </div>
-        </header>
-        <div class="ds-card-body">
-          @if (submission.properties.length) {
-            <div class="prop-list">
-              @for (property of submission.properties; track property.id; let i = $index) {
-                <article class="prop-item" [class.is-open]="isPropertyExpanded(property.id)">
-                  <button
-                    type="button"
-                    class="prop-item-header"
-                    (click)="toggleProperty(property.id)"
-                    [attr.aria-expanded]="isPropertyExpanded(property.id)"
-                    [attr.aria-controls]="'prop-body-' + property.id"
-                  >
-                    <span class="prop-item-title">
-                      <span class="prop-item-index"
-                        >{{ 'admin.submissionDetail.propertyCardTitle' | translate }}
-                        {{ i + 1 }}</span
-                      >
-                      @if (propertyTypeLabel(property); as typeLabel) {
-                        <span class="ds-badge">{{ typeLabel }}</span>
-                      }
-                      @if (property.ownership; as ownership) {
-                        <span
-                          class="ds-badge"
-                          [class.ds-badge-green]="ownershipKind(ownership) === 'single'"
-                          [class.ds-badge-blue]="ownershipKind(ownership) === 'joint'"
-                          >{{ ownership }}</span
-                        >
-                      }
-                    </span>
-                    <span class="prop-item-meta">
-                      @if (formatLandQuantity(property.landQuantity); as qty) {
-                        @if (qty.value) {
-                          <span class="prop-qty">
-                            <strong class="ds-mono">{{ qty.value }}</strong>
-                            @if (qty.unit) {
-                              <span class="prop-qty-unit">{{ qty.unit }}</span>
-                            }
-                          </span>
-                        }
-                      }
-                      <span class="prop-chevron" aria-hidden="true">
-                        <app-icon name="chevron-down" [size]="16"></app-icon>
-                      </span>
-                    </span>
-                  </button>
-
-                  <div class="prop-item-body" [id]="'prop-body-' + property.id">
-                    <p class="prop-summary" [hidden]="isPropertyExpanded(property.id)">
-                      {{ propertySummary(property) }}
-                    </p>
-                    <div class="prop-details" [hidden]="!isPropertyExpanded(property.id)">
-                      <div class="ds-field-grid ds-field-grid-4">
-                        <div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.khatianNo' | translate
-                          }}</span>
-                          @if (displayValue(property.khatianNo); as khatian) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ khatian }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('khatian-' + property.id, khatian)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('khatian-' + property.id, khatian)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-                        <div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.dagNoCs' | translate
-                          }}</span>
-                          @if (displayValue(property.dagNoCs); as dagCs) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ dagCs }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('dag-cs-' + property.id, dagCs)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('dag-cs-' + property.id, dagCs)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-                        <div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.dagNoRs' | translate
-                          }}</span>
-                          @if (displayValue(property.dagNoRs); as dagRs) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ dagRs }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('dag-rs-' + property.id, dagRs)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('dag-rs-' + property.id, dagRs)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-<div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.holdingNumber' | translate
-                          }}</span>
-                          @if (displayValue(property.holdingNumber); as holding) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ holding }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('holding-' + property.id, holding)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('holding-' + property.id, holding)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-                        <div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.landQuantity' | translate
-                          }}</span>
-                          @if (displayValue(property.landQuantity); as landQty) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ landQty }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('land-qty-' + property.id, landQty)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('land-qty-' + property.id, landQty)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-                        <div class="ds-field">
-                          <span class="ds-field-label">{{
-                            'admin.submissionDetail.fieldLabels.myShareQuantity' | translate
-                          }}</span>
-                          @if (displayValue(property.myShareQuantity); as myShareQty) {
-                            <div class="ds-field-value-row">
-                              <span class="ds-field-value ds-mono">{{ myShareQty }}</span>
-                              <button
-                                type="button"
-                                class="ds-icon-btn no-print"
-                                [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
-                                [title]="'admin.submissionDetail.copyValue' | translate"
-                                (click)="copyText('my-share-qty-' + property.id, myShareQty)"
-                              >
-                                <app-icon
-                                  [name]="
-                                    isCopied('my-share-qty-' + property.id, myShareQty)
-                                      ? 'check-circle'
-                                      : 'copy'
-                                  "
-                                  [size]="14"
-                                ></app-icon>
-                              </button>
-                            </div>
-                          } @else {
-                            <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </div>
-                      </div>
-
-                                              <!-- Joint Owner Count -->
-                      <div class="ds-subblock">
-                        <div class="ds-subblock-header">
-                          <h4 class="ds-subblock-title">
-                            {{ 'admin.submissionDetail.jointOwnerCountLabel' | translate }}
-                          </h4>
-                        </div>
-                        @if (property.jointOwnerCount !== null && property.jointOwnerCount !== undefined) {
-                          <p class="ds-field-value">{{ property.jointOwnerCount }}</p>
-                        } @else {
-                          <p class="ds-empty-block">
-                            {{ 'admin.submissionDetail.notProvided' | translate }}
-                          </p>
-                        }
-                      </div>
-
-                      <!-- Applicable documents --><!-- Applicable documents -->
-                      <div class="ds-subblock">
-                        <div class="ds-subblock-header">
-                          <h4 class="ds-subblock-title">
-                            {{ 'admin.submissionDetail.applicableDocs' | translate }}
-                            <span class="ds-count">{{ property.applicableDocs.length }}</span>
-                          </h4>
-                        </div>
-                        @if (property.applicableDocs.length) {
-                          @if (attachmentError) {
-                            <div class="error-box" role="alert">
-                              <p style="margin: 0">{{ attachmentError }}</p>
-                            </div>
-                          }
-                          <div class="doc-grid">
-                            @for (doc of property.applicableDocs; track doc.id) {
-                              <div class="doc-tile">
-                                <span class="doc-thumb" aria-hidden="true">
-                                  @if (
-                                    doc.fileUrl &&
-                                    docFileKind(doc) === 'image' &&
-                                    !isFileBroken(doc.fileUrl)
-                                  ) {
-                                    <img
-                                      [src]="doc.fileUrl"
-                                      alt=""
-                                      (error)="markFileBroken(doc.fileUrl)"
-                                    />
-                                  } @else {
-                                    <app-icon name="doc" [size]="20"></app-icon>
-                                  }
-                                </span>
-                                <span class="doc-meta">
-                                  <span class="doc-name" lang="bn">{{ doc.docType }}</span>
-                                  <span class="doc-sub ds-mono">{{ docFileSizeLabel(doc) }}</span>
-                                </span>
-                                <span class="doc-actions no-print">
-                                  @if (!doc.fileUrl) {
-                                    <span class="ds-empty">{{
-                                      'admin.submissionDetail.noAttachment' | translate
-                                    }}</span>
-                                  } @else if (isFileBroken(doc.fileUrl)) {
-                                    <span class="ds-empty">{{
-                                      'admin.submissionDetail.fileMissing' | translate
-                                    }}</span>
-                                    <label class="btn btn-secondary btn-sm attachment-replace">
-                                      <input
-                                        type="file"
-                                        accept=".jpg,.jpeg,.png,.pdf"
-                                        hidden
-                                        [disabled]="uploadingDocId !== null"
-                                        (change)="replaceDocument(doc, $event)"
-                                      />
-                                      {{
-                                        (uploadingDocId === doc.id
-                                          ? 'admin.submissionDetail.uploading'
-                                          : 'admin.submissionDetail.uploadAgain'
-                                        ) | translate
-                                      }}
-                                    </label>
-                                  } @else {
-                                    <button
-                                      type="button"
-                                      class="btn btn-sm btn-secondary"
-                                      (click)="openDocPreview(doc)"
-                                    >
-                                      {{ 'admin.submissionDetail.view' | translate }}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      class="btn btn-sm btn-ghost"
-                                      (click)="downloadDoc(doc)"
-                                    >
-                                      {{ 'admin.submissionDetail.download' | translate }}
-                                    </button>
-                                  }
-                                </span>
-                              </div>
-                            }
-                          </div>
-                        } @else {
-                          <p class="ds-empty-block">
-                            {{ 'admin.submissionDetail.noApplicableDocs' | translate }}
-                          </p>
-                        }
-                      </div>
-                    </div>
-                  </div>
-                </article>
+        <!-- ========== Properties ========== -->
+        <section class="ds-card" aria-labelledby="properties-heading">
+          <header class="ds-card-header">
+            <span class="ds-card-icon" aria-hidden="true">
+              <app-icon name="map" [size]="18"></app-icon>
+            </span>
+            <div class="ds-card-heading">
+              <h3 id="properties-heading" class="ds-card-title">
+                {{ 'admin.submissionDetail.properties' | translate }}
+              </h3>
+              @if (submission.properties.length) {
+                <p class="ds-card-sub">
+                  {{
+                    'admin.submissionDetail.propertyCount'
+                      | translate: { count: submission.properties.length }
+                  }}
+                </p>
               }
             </div>
-          } @else {
-            <p class="ds-empty-block">{{ 'admin.submissionDetail.noProperties' | translate }}</p>
-          }
-        </div>
-      </section>
-
-      <!-- ========== Nominees ========== -->
-      <section class="ds-card" aria-labelledby="nominees-heading">
-        <header class="ds-card-header">
-          <span class="ds-card-icon" aria-hidden="true">
-            <app-icon name="users" [size]="18"></app-icon>
-          </span>
-          <div class="ds-card-heading">
-            <h3 id="nominees-heading" class="ds-card-title">
-              {{ 'admin.submissionDetail.nominees' | translate }}
-            </h3>
-            @if (submission.nominees.length) {
-              <p class="ds-card-sub">
-                {{
-                  'admin.submissionDetail.nomineeCount'
-                    | translate: { count: submission.nominees.length }
-                }}
-              </p>
-            }
-          </div>
-          @if (nomineeShareWarning) {
-            <span
-              class="ds-tag ds-tag-amber"
-              [title]="
-                'admin.submissionDetail.shareWarning' | translate: { value: nomineeShareTotal }
-              "
-            >
-              <app-icon name="alert" [size]="12"></app-icon>
-              {{ 'admin.submissionDetail.shareTotal' | translate: { value: nomineeShareTotal } }}
-            </span>
-          } @else if (nomineeShareDeclared) {
-            <span class="ds-tag ds-tag-green">
-              {{ 'admin.submissionDetail.shareTotal' | translate: { value: nomineeShareTotal } }}
-            </span>
-          }
-        </header>
-        <div class="ds-card-body">
-          @if (submission.nominees.length) {
-            <div class="nominee-grid">
-              @for (nominee of submission.nominees; track nominee.id; let i = $index) {
-                <article class="nominee-card">
-                  <header class="nominee-card-header">
-                    <span class="ds-avatar ds-avatar-sm" aria-hidden="true">{{
-                      initials(nominee.name)
-                    }}</span>
-                    <div class="nominee-card-id">
-                      <div class="nominee-name-row">
-                        <p class="ds-name">
-                          @if (displayValue(nominee.name); as name) {
-                            {{ name }}
-                          } @else {
-                            <span class="ds-empty">{{ emptyValue() }}</span>
-                          }
-                        </p>
-                        <span class="nominee-index">#{{ i + 1 }}</span>
-                      </div>
-                      <div class="nominee-badges">
-                        @if (displayValue(nominee.relation); as relation) {
-                          <span class="ds-badge">{{ relation }}</span>
+          </header>
+          <div class="ds-card-body">
+            @if (submission.properties.length) {
+              <div class="prop-list">
+                @for (property of submission.properties; track property.id; let i = $index) {
+                  <article class="prop-item" [class.is-open]="isPropertyExpanded(property.id)">
+                    <button
+                      type="button"
+                      class="prop-item-header"
+                      (click)="toggleProperty(property.id)"
+                      [attr.aria-expanded]="isPropertyExpanded(property.id)"
+                      [attr.aria-controls]="'prop-body-' + property.id"
+                    >
+                      <span class="prop-item-title">
+                        <span class="prop-item-index"
+                          >{{ 'admin.submissionDetail.propertyCardTitle' | translate }}
+                          {{ i + 1 }}</span
+                        >
+                        @if (propertyTypeLabel(property); as typeLabel) {
+                          <span class="ds-badge">{{ typeLabel }}</span>
                         }
-                        @if (typeof nominee.sharePercentage === 'number') {
-                          <span class="ds-badge ds-badge-green"
-                            >{{ nominee.sharePercentage }}%</span
+                        @if (property.ownership; as ownership) {
+                          <span
+                            class="ds-badge"
+                            [class.ds-badge-green]="ownershipKind(ownership) === 'single'"
+                            [class.ds-badge-blue]="ownershipKind(ownership) === 'joint'"
+                            >{{ ownership }}</span
                           >
                         }
-                        @if (nomineeMatchesEmergency(nominee)) {
-                          <span class="ds-tag ds-tag-blue">{{
-                            'admin.submissionDetail.alsoEmergency' | translate
-                          }}</span>
-                        } @else if (nomineeMatchesApplicant(nominee)) {
-                          <span class="ds-tag ds-tag-gold">{{
-                            'admin.submissionDetail.roleApplicant' | translate
-                          }}</span>
+                      </span>
+                      <span class="prop-item-meta">
+                        @if (formatLandQuantity(property.landQuantity); as qty) {
+                          @if (qty.value) {
+                            <span class="prop-qty">
+                              <strong class="ds-mono">{{ qty.value }}</strong>
+                              @if (qty.unit) {
+                                <span class="prop-qty-unit">{{ qty.unit }}</span>
+                              }
+                            </span>
+                          }
                         }
+                        <span class="prop-chevron" aria-hidden="true">
+                          <app-icon name="chevron-down" [size]="16"></app-icon>
+                        </span>
+                      </span>
+                    </button>
+
+                    <div class="prop-item-body" [id]="'prop-body-' + property.id">
+                      <p class="prop-summary" [hidden]="isPropertyExpanded(property.id)">
+                        {{ propertySummary(property) }}
+                      </p>
+                      <div class="prop-details" [hidden]="!isPropertyExpanded(property.id)">
+                        <div class="ds-field-grid ds-field-grid-4">
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.khatianNo' | translate
+                            }}</span>
+                            @if (displayValue(property.khatianNo); as khatian) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ khatian }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('khatian-' + property.id, khatian)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('khatian-' + property.id, khatian)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.dagNoCs' | translate
+                            }}</span>
+                            @if (displayValue(property.dagNoCs); as dagCs) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ dagCs }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('dag-cs-' + property.id, dagCs)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('dag-cs-' + property.id, dagCs)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.dagNoRs' | translate
+                            }}</span>
+                            @if (displayValue(property.dagNoRs); as dagRs) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ dagRs }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('dag-rs-' + property.id, dagRs)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('dag-rs-' + property.id, dagRs)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.holdingNumber' | translate
+                            }}</span>
+                            @if (displayValue(property.holdingNumber); as holding) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ holding }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('holding-' + property.id, holding)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('holding-' + property.id, holding)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.landQuantity' | translate
+                            }}</span>
+                            @if (displayValue(property.landQuantity); as landQty) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ landQty }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('land-qty-' + property.id, landQty)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('land-qty-' + property.id, landQty)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                          <div class="ds-field">
+                            <span class="ds-field-label">{{
+                              'admin.submissionDetail.fieldLabels.myShareQuantity' | translate
+                            }}</span>
+                            @if (displayValue(property.myShareQuantity); as myShareQty) {
+                              <div class="ds-field-value-row">
+                                <span class="ds-field-value ds-mono">{{ myShareQty }}</span>
+                                <button
+                                  type="button"
+                                  class="ds-icon-btn no-print"
+                                  [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                                  [title]="'admin.submissionDetail.copyValue' | translate"
+                                  (click)="copyText('my-share-qty-' + property.id, myShareQty)"
+                                >
+                                  <app-icon
+                                    [name]="
+                                      isCopied('my-share-qty-' + property.id, myShareQty)
+                                        ? 'check-circle'
+                                        : 'copy'
+                                    "
+                                    [size]="14"
+                                  ></app-icon>
+                                </button>
+                              </div>
+                            } @else {
+                              <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </div>
+                        </div>
+
+                        <!-- Joint Owner Count -->
+                        <div class="ds-subblock">
+                          <div class="ds-subblock-header">
+                            <h4 class="ds-subblock-title">
+                              {{ 'admin.submissionDetail.jointOwnerCountLabel' | translate }}
+                            </h4>
+                          </div>
+                          @if (
+                            property.jointOwnerCount !== null &&
+                            property.jointOwnerCount !== undefined
+                          ) {
+                            <p class="ds-field-value">{{ property.jointOwnerCount }}</p>
+                          } @else {
+                            <p class="ds-empty-block">
+                              {{ 'admin.submissionDetail.notProvided' | translate }}
+                            </p>
+                          }
+                        </div>
+
+                        <!-- Applicable documents --><!-- Applicable documents -->
+                        <div class="ds-subblock">
+                          <div class="ds-subblock-header">
+                            <h4 class="ds-subblock-title">
+                              {{ 'admin.submissionDetail.applicableDocs' | translate }}
+                              <span class="ds-count">{{ property.applicableDocs.length }}</span>
+                            </h4>
+                          </div>
+                          @if (property.applicableDocs.length) {
+                            <div class="doc-grid">
+                              @for (doc of property.applicableDocs; track doc.id) {
+                                <div class="doc-tile">
+                                  <span class="doc-thumb" aria-hidden="true">
+                                    @if (
+                                      doc.fileUrl &&
+                                      docFileKind(doc) === 'image' &&
+                                      !isFileBroken(doc.fileUrl)
+                                    ) {
+                                      <img
+                                        [src]="doc.fileUrl"
+                                        alt=""
+                                        (error)="markFileBroken(doc.fileUrl)"
+                                      />
+                                    } @else {
+                                      <app-icon name="doc" [size]="20"></app-icon>
+                                    }
+                                  </span>
+                                  <span class="doc-meta">
+                                    <span class="doc-name" lang="bn">{{ doc.docType }}</span>
+                                    <span class="doc-sub ds-mono">{{ docFileSizeLabel(doc) }}</span>
+                                  </span>
+                                  <span class="doc-actions no-print">
+                                    @if (!doc.fileUrl) {
+                                      <span class="ds-empty">{{
+                                        'admin.submissionDetail.noAttachment' | translate
+                                      }}</span>
+                                    } @else if (isFileBroken(doc.fileUrl)) {
+                                      <span class="ds-empty">{{
+                                        'admin.submissionDetail.fileMissing' | translate
+                                      }}</span>
+                                      <label class="btn btn-secondary btn-sm attachment-replace">
+                                        <input
+                                          type="file"
+                                          accept=".jpg,.jpeg,.png,.pdf"
+                                          hidden
+                                          [disabled]="uploadingDocId !== null"
+                                          (change)="replaceDocument(doc, $event)"
+                                        />
+                                        {{
+                                          (uploadingDocId === doc.id
+                                            ? 'admin.submissionDetail.uploading'
+                                            : 'admin.submissionDetail.uploadAgain'
+                                          ) | translate
+                                        }}
+                                      </label>
+                                    } @else {
+                                      <button
+                                        type="button"
+                                        class="btn btn-sm btn-secondary"
+                                        (click)="openDocPreview(doc)"
+                                      >
+                                        {{ 'admin.submissionDetail.view' | translate }}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        class="btn btn-sm btn-ghost"
+                                        (click)="downloadDoc(doc)"
+                                      >
+                                        {{ 'admin.submissionDetail.download' | translate }}
+                                      </button>
+                                    }
+                                  </span>
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <p class="ds-empty-block">
+                              {{ 'admin.submissionDetail.noApplicableDocs' | translate }}
+                            </p>
+                          }
+                        </div>
                       </div>
                     </div>
-                  </header>
-                  <div class="nominee-card-body">
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="ds-empty-block">{{ 'admin.submissionDetail.noProperties' | translate }}</p>
+            }
+          </div>
+        </section>
+
+        <!-- ========== Emergency Contact ========== -->
+        @if (emergencyContact; as emergency) {
+          <section class="ds-card" aria-labelledby="emergency-heading">
+            <header class="ds-card-header">
+              <span class="ds-card-icon" aria-hidden="true">
+                <app-icon name="phone" [size]="18"></app-icon>
+              </span>
+              <div class="ds-card-heading">
+                <h3 id="emergency-heading" class="ds-card-title">
+                  {{ 'admin.submissionDetail.urgentContact' | translate }}
+                </h3>
+              </div>
+              @if (emergencyAlsoNominee) {
+                <span class="ds-tag ds-tag-green">{{
+                  'admin.submissionDetail.alsoNominee' | translate
+                }}</span>
+              }
+              @if (emergencyIsApplicant) {
+                <span class="ds-tag ds-tag-gold">{{
+                  'admin.submissionDetail.roleApplicant' | translate
+                }}</span>
+              }
+            </header>
+            <div class="ds-card-body">
+              <div class="emergency-hero">
+                <span class="ds-avatar" aria-hidden="true">{{ initials(emergency.name) }}</span>
+                <div class="emergency-hero-body">
+                  <div class="emergency-name-row">
+                    <p class="ds-name">
+                      @if (displayValue(emergency.name); as name) {
+                        {{ name }}
+                      } @else {
+                        <span class="ds-empty">{{ emptyValue() }}</span>
+                      }
+                    </p>
+                    @if (displayValue(emergency.relation); as relation) {
+                      <span class="ds-badge">{{ relation }}</span>
+                    }
+                  </div>
+                  <div class="emergency-fields">
                     <div class="ds-field">
                       <span class="ds-field-label">{{
                         'admin.submissionDetail.fields.mobile' | translate
                       }}</span>
-                      @if (displayValue(nominee.mobile); as mobile) {
+                      @if (displayValue(emergency.mobile); as mobile) {
                         <app-phone-link class="ds-field-value" [value]="mobile" />
                       } @else {
                         <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
                       }
                     </div>
-                    <div class="ds-field">
+                    <div class="ds-field ds-field-span">
                       <span class="ds-field-label">{{
                         'admin.submissionDetail.fields.address' | translate
                       }}</span>
-                      @if (displayValue(nominee.address); as address) {
+                      @if (displayValue(emergency.address); as address) {
                         <div class="ds-field-value-row">
                           <span class="ds-leading-icon" aria-hidden="true"
                             ><app-icon name="pin" [size]="15"></app-icon
@@ -992,96 +594,561 @@
                       }
                     </div>
                   </div>
-                </article>
+                </div>
+              </div>
+            </div>
+          </section>
+        }
+
+        <!-- ========== Nominees ========== -->
+        <section class="ds-card" aria-labelledby="nominees-heading">
+          <header class="ds-card-header">
+            <span class="ds-card-icon" aria-hidden="true">
+              <app-icon name="users" [size]="18"></app-icon>
+            </span>
+            <div class="ds-card-heading">
+              <h3 id="nominees-heading" class="ds-card-title">
+                {{ 'admin.submissionDetail.nominees' | translate }}
+              </h3>
+              @if (submission.nominees.length) {
+                <p class="ds-card-sub">
+                  {{
+                    'admin.submissionDetail.nomineeCount'
+                      | translate: { count: submission.nominees.length }
+                  }}
+                </p>
               }
             </div>
             @if (nomineeShareWarning) {
-              <p class="ds-inline-warning" role="status">
-                <app-icon name="alert" [size]="14"></app-icon>
-                {{
+              <span
+                class="ds-tag ds-tag-amber"
+                [title]="
                   'admin.submissionDetail.shareWarning' | translate: { value: nomineeShareTotal }
-                }}
-              </p>
+                "
+              >
+                <app-icon name="alert" [size]="12"></app-icon>
+                {{ 'admin.submissionDetail.shareTotal' | translate: { value: nomineeShareTotal } }}
+              </span>
+            } @else if (nomineeShareDeclared) {
+              <span class="ds-tag ds-tag-green">
+                {{ 'admin.submissionDetail.shareTotal' | translate: { value: nomineeShareTotal } }}
+              </span>
             }
-          } @else {
-            <p class="ds-empty-block">{{ 'admin.submissionDetail.noNominees' | translate }}</p>
-          }
-        </div>
-      </section>
-
-      @if (submission.status === 'pending') {
-        @if (actionError) {
-          <div class="error-box">
-            <p style="margin: 0">{{ actionError }}</p>
+          </header>
+          <div class="ds-card-body">
+            @if (submission.nominees.length) {
+              <div class="nominee-grid">
+                @for (nominee of submission.nominees; track nominee.id; let i = $index) {
+                  <article class="nominee-card">
+                    <header class="nominee-card-header">
+                      <span class="ds-avatar ds-avatar-sm" aria-hidden="true">{{
+                        initials(nominee.name)
+                      }}</span>
+                      <div class="nominee-card-id">
+                        <div class="nominee-name-row">
+                          <p class="ds-name">
+                            @if (displayValue(nominee.name); as name) {
+                              {{ name }}
+                            } @else {
+                              <span class="ds-empty">{{ emptyValue() }}</span>
+                            }
+                          </p>
+                          <span class="nominee-index">#{{ i + 1 }}</span>
+                        </div>
+                        <div class="nominee-badges">
+                          @if (displayValue(nominee.relation); as relation) {
+                            <span class="ds-badge">{{ relation }}</span>
+                          }
+                          @if (typeof nominee.sharePercentage === 'number') {
+                            <span class="ds-badge ds-badge-green"
+                              >{{ nominee.sharePercentage }}%</span
+                            >
+                          }
+                          @if (nomineeMatchesEmergency(nominee)) {
+                            <span class="ds-tag ds-tag-blue">{{
+                              'admin.submissionDetail.alsoEmergency' | translate
+                            }}</span>
+                          } @else if (nomineeMatchesApplicant(nominee)) {
+                            <span class="ds-tag ds-tag-gold">{{
+                              'admin.submissionDetail.roleApplicant' | translate
+                            }}</span>
+                          }
+                        </div>
+                      </div>
+                    </header>
+                    <div class="nominee-card-body">
+                      <div class="ds-field">
+                        <span class="ds-field-label">{{
+                          'admin.submissionDetail.fields.mobile' | translate
+                        }}</span>
+                        @if (displayValue(nominee.mobile); as mobile) {
+                          <app-phone-link class="ds-field-value" [value]="mobile" />
+                        } @else {
+                          <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                        }
+                      </div>
+                      <div class="ds-field">
+                        <span class="ds-field-label">{{
+                          'admin.submissionDetail.fields.address' | translate
+                        }}</span>
+                        @if (displayValue(nominee.address); as address) {
+                          <div class="ds-field-value-row">
+                            <span class="ds-leading-icon" aria-hidden="true"
+                              ><app-icon name="pin" [size]="15"></app-icon
+                            ></span>
+                            <span class="ds-field-value">{{ address }}</span>
+                          </div>
+                        } @else {
+                          <span class="ds-field-value ds-empty">{{ emptyValue() }}</span>
+                        }
+                      </div>
+                    </div>
+                  </article>
+                }
+              </div>
+              @if (nomineeShareWarning) {
+                <p class="ds-inline-warning" role="status">
+                  <app-icon name="alert" [size]="14"></app-icon>
+                  {{
+                    'admin.submissionDetail.shareWarning' | translate: { value: nomineeShareTotal }
+                  }}
+                </p>
+              }
+            } @else {
+              <p class="ds-empty-block">{{ 'admin.submissionDetail.noNominees' | translate }}</p>
+            }
           </div>
+        </section>
+
+        <!-- ========== Payment ========== -->
+        <section class="sd-card" aria-labelledby="sd-payment-heading">
+          <h2 id="sd-payment-heading" class="sd-card-title">
+            <app-icon name="wallet" [size]="20" />
+            {{ 'admin.submissionDetail.paymentTitle' | translate }}
+          </h2>
+          <dl class="sd-kv">
+            <div>
+              <dt>{{ 'admin.submissionDetail.fields.admissionFee' | translate }}</dt>
+              <dd class="sd-num">{{ submission.admissionFee | taka }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'admin.submissionDetail.fields.subscription' | translate }}</dt>
+              <dd class="sd-num">{{ submission.subscription | taka }}</dd>
+            </div>
+            @if (feeTotal !== null) {
+              <div>
+                <dt>{{ 'admin.submissionDetail.feeTotal' | translate }}</dt>
+                <dd class="sd-num sd-strong">{{ feeTotal | taka }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'admin.submissionDetail.fields.paymentMethod' | translate }}</dt>
+              <dd [class.sd-empty]="!submission.paymentMethod">
+                {{ submission.paymentMethod || emptyValue() }}
+              </dd>
+            </div>
+            @if (submission.paymentAccountSnapshot) {
+              <div>
+                <dt>{{ 'admin.submissionDetail.fields.paymentAccount' | translate }}</dt>
+                <dd class="sd-mono">{{ submission.paymentAccountSnapshot }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'admin.submissionDetail.receiptOrTrx' | translate }}</dt>
+              @if (displayValue(submission.receiptNo); as receipt) {
+                <dd class="sd-value-row">
+                  <span class="sd-mono">{{ receipt }}</span>
+                  <button
+                    type="button"
+                    class="sd-icon-btn no-print"
+                    [attr.aria-label]="'admin.submissionDetail.copyValue' | translate"
+                    [title]="'admin.submissionDetail.copyValue' | translate"
+                    (click)="copyText('receipt', receipt)"
+                  >
+                    <app-icon
+                      [name]="isCopied('receipt', receipt) ? 'check-circle' : 'copy'"
+                      [size]="16"
+                    />
+                  </button>
+                </dd>
+              } @else {
+                <dd class="sd-empty">{{ emptyValue() }}</dd>
+              }
+            </div>
+          </dl>
+          <div class="sd-files">
+            <div class="sd-file">
+              <p class="sd-file-label">
+                {{ 'admin.submissionDetail.fields.receiptPhoto' | translate }}
+              </p>
+              @if (submission.receiptPhotoUrl && isFileBroken(submission.receiptPhotoUrl)) {
+                <p class="sd-empty">{{ 'admin.submissionDetail.fileMissing' | translate }}</p>
+              } @else if (submission.receiptPhotoUrl) {
+                <button
+                  type="button"
+                  class="sd-thumb"
+                  (click)="
+                    openPreview(
+                      submission.receiptPhotoUrl,
+                      'admin.submissionDetail.fields.receiptPhoto'
+                    )
+                  "
+                >
+                  <img
+                    [src]="submission.receiptPhotoUrl"
+                    alt=""
+                    (error)="markFileBroken(submission.receiptPhotoUrl)"
+                  />
+                  <span class="sd-thumb-label">
+                    <app-icon name="zoom-in" [size]="16" />
+                    {{ 'admin.submissionDetail.viewFile' | translate }}
+                  </span>
+                </button>
+              } @else {
+                <p class="sd-empty">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
+              }
+              <label class="btn btn-secondary btn-sm sd-replace">
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  hidden
+                  [disabled]="uploadingKind !== null"
+                  (change)="replaceAttachment('receipt_photo', $event)"
+                />
+                {{
+                  (uploadingKind === 'receipt_photo'
+                    ? 'admin.submissionDetail.uploading'
+                    : 'admin.submissionDetail.replaceFile'
+                  ) | translate
+                }}
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== Photo & signature ========== -->
+        <section class="sd-card" aria-labelledby="sd-files-heading">
+          <h2 id="sd-files-heading" class="sd-card-title">
+            <app-icon name="id-card" [size]="20" />
+            {{ 'admin.submissionDetail.photoSignatureTitle' | translate }}
+          </h2>
+          <div class="sd-files">
+            <div class="sd-file">
+              <p class="sd-file-label">
+                {{ 'admin.submissionDetail.fields.memberPhoto' | translate }}
+              </p>
+              @if (submission.memberPhotoUrl && isFileBroken(submission.memberPhotoUrl)) {
+                <p class="sd-empty">{{ 'admin.submissionDetail.fileMissing' | translate }}</p>
+              } @else if (submission.memberPhotoUrl) {
+                <button
+                  type="button"
+                  class="sd-thumb"
+                  (click)="
+                    openPreview(
+                      submission.memberPhotoUrl,
+                      'admin.submissionDetail.fields.memberPhoto'
+                    )
+                  "
+                >
+                  <img
+                    [src]="submission.memberPhotoUrl"
+                    alt=""
+                    (error)="markFileBroken(submission.memberPhotoUrl)"
+                  />
+                  <span class="sd-thumb-label">
+                    <app-icon name="zoom-in" [size]="16" />
+                    {{ 'admin.submissionDetail.viewFile' | translate }}
+                  </span>
+                </button>
+              } @else {
+                <p class="sd-empty">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
+              }
+              <label class="btn btn-secondary btn-sm sd-replace">
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  hidden
+                  [disabled]="uploadingKind !== null"
+                  (change)="replaceAttachment('member_photo', $event)"
+                />
+                {{
+                  (uploadingKind === 'member_photo'
+                    ? 'admin.submissionDetail.uploading'
+                    : 'admin.submissionDetail.replaceFile'
+                  ) | translate
+                }}
+              </label>
+            </div>
+            <div class="sd-file">
+              <p class="sd-file-label">
+                {{ 'admin.submissionDetail.fields.memberSignature' | translate }}
+              </p>
+              @if (submission.memberSignature) {
+                <button
+                  type="button"
+                  class="sd-thumb sd-thumb-signature"
+                  (click)="
+                    openPreview(
+                      submission.memberSignature,
+                      'admin.submissionDetail.fields.memberSignature'
+                    )
+                  "
+                >
+                  <img [src]="submission.memberSignature" alt="" />
+                  <span class="sd-thumb-label">
+                    <app-icon name="zoom-in" [size]="16" />
+                    {{ 'admin.submissionDetail.viewFile' | translate }}
+                  </span>
+                </button>
+              } @else {
+                <p class="sd-empty">{{ 'admin.submissionDetail.noAttachment' | translate }}</p>
+              }
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========== Right column: dag, photo upload, decision, review history ========== -->
+      <aside class="sd-side">
+        @if (propertiesNeedingDag.length) {
+          <section class="sd-card sd-card-gold" data-testid="dag-form">
+            <h2 class="sd-card-title">
+              <app-icon name="alert" [size]="20" />
+              {{ 'admin.submissionDetail.dagForm.title' | translate }}
+            </h2>
+            <p class="sd-note">{{ 'admin.submissionDetail.needsDagNote' | translate }}</p>
+            @for (property of propertiesNeedingDag; track property.id; let i = $index) {
+              <div class="sd-dag-row">
+                <div class="field">
+                  <label [attr.for]="'dag-cs-' + property.id">{{
+                    'admin.submissionDetail.dagForm.cs' | translate
+                  }}</label>
+                  <input
+                    [id]="'dag-cs-' + property.id"
+                    data-testid="dag-cs"
+                    type="text"
+                    inputmode="text"
+                    [value]="dagDraft(property.id).cs"
+                    (input)="setDag(property.id, 'cs', $event)"
+                  />
+                </div>
+                <div class="field">
+                  <label [attr.for]="'dag-rs-' + property.id">{{
+                    'admin.submissionDetail.dagForm.rs' | translate
+                  }}</label>
+                  <input
+                    [id]="'dag-rs-' + property.id"
+                    data-testid="dag-rs"
+                    type="text"
+                    inputmode="text"
+                    [value]="dagDraft(property.id).rs"
+                    (input)="setDag(property.id, 'rs', $event)"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary sd-block-btn"
+                data-testid="dag-save"
+                [disabled]="dagSavingId === property.id"
+                (click)="saveDag(property)"
+              >
+                {{
+                  (dagSavingId === property.id
+                    ? 'admin.submissionDetail.dagForm.saving'
+                    : 'admin.submissionDetail.dagForm.save'
+                  ) | translate
+                }}
+              </button>
+            }
+            @if (dagError) {
+              <p class="field-error">{{ dagError }}</p>
+            }
+          </section>
         }
-        <div class="review-action-bar">
-          <button
-            type="button"
-            class="btn btn-primary"
-            [disabled]="!isReviewReady"
-            (click)="showApproveModal = true"
-          >
-            {{ 'admin.submissionDetail.approveButton' | translate }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            [disabled]="!isReviewReady"
-            (click)="showRejectModal = true"
-          >
-            {{ 'admin.submissionDetail.rejectButton' | translate }}
-          </button>
+
+        @if (submission.rejectionReason) {
+          <section class="sd-card sd-card-red" aria-labelledby="sd-reason-heading">
+            <h2 id="sd-reason-heading" class="sd-card-title">
+              <app-icon name="alert" [size]="20" />
+              {{ 'admin.submissionDetail.fields.rejectionReason' | translate }}
+            </h2>
+            <p class="sd-note">{{ submission.rejectionReason }}</p>
+            @if (submission.notificationStatus === 'failed') {
+              <p class="sd-note">{{ 'admin.submissionDetail.notNotified' | translate }}</p>
+              <button
+                type="button"
+                class="btn btn-secondary sd-block-btn"
+                [disabled]="resending"
+                (click)="resendNotification()"
+              >
+                {{ 'admin.submissionDetail.resendButton' | translate }}
+              </button>
+            }
+          </section>
+        }
+
+        <section class="sd-card">
+          <h2 class="sd-card-title">
+            <app-icon name="user" [size]="20" />
+            {{ 'admin.submissionDetail.photoUpload.label' | translate }}
+          </h2>
+          <p class="sd-note">{{ 'admin.submissionDetail.photoUpload.hint' | translate }}</p>
+          <label class="btn btn-secondary sd-block-btn" data-testid="photo-upload">
+            <app-icon name="plus" [size]="18" />
+            {{
+              (photoUploading
+                ? 'admin.submissionDetail.photoUpload.uploading'
+                : 'admin.submissionDetail.photoUpload.label'
+              ) | translate
+            }}
+            <input
+              type="file"
+              accept="image/*"
+              hidden
+              [disabled]="photoUploading"
+              (change)="uploadMemberPhoto($event)"
+            />
+          </label>
+        </section>
+
+        <div class="sd-card sd-card-flush">
+          <app-application-history-panel
+            [submissionId]="submission.id"
+            [status]="submission.status"
+            [memberCode]="submission.memberCode"
+            [resubmissionCount]="submission.resubmissionCount ?? 0"
+          />
         </div>
-      }
+      </aside>
     </div>
+    @if (previewImageUrl || previewLoading || previewError) {
+      <div class="modal-backdrop" (click)="closePreview()">
+        <div
+          appDialog
+          (dismiss)="closePreview()"
+          class="modal-card modal-card-wide"
+          (click)="$event.stopPropagation()"
+          [attr.aria-label]="previewImageAlt"
+        >
+          <h3 class="modal-title">{{ previewImageAlt }}</h3>
+          <div class="modal-body">
+            @if (previewLoading) {
+              <app-section-loader variant="rows" [count]="2" />
+            } @else if (previewError) {
+              <div class="error-box" role="alert">
+                <p class="sd-flush">{{ previewError }}</p>
+              </div>
+            } @else if (previewIsImage) {
+              <img
+                [src]="previewImageUrl"
+                [alt]="previewImageAlt"
+                class="preview-media"
+                (error)="onPreviewImageError()"
+              />
+            } @else if (previewFrameUrl) {
+              <iframe
+                [src]="previewFrameUrl"
+                class="preview-frame"
+                [title]="previewImageAlt"
+              ></iframe>
+            }
+          </div>
+          <div class="modal-actions">
+            @if (!previewError && !previewLoading) {
+              <button type="button" class="btn btn-secondary" (click)="downloadPreview()">
+                {{ 'admin.submissionDetail.download' | translate }}
+              </button>
+            }
+            <button type="button" class="btn btn-primary" (click)="closePreview()">
+              {{ 'common.close' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   }
 
+  <!-- ========== Decision dialogs ========== -->
   <app-confirm-modal
     [open]="showApproveModal"
     [title]="'admin.submissionDetail.approveModal.title' | translate"
-    [message]="
-      submission
-        ? submission.fullName +
-          ' ' +
-          ('admin.submissionDetail.approveModal.messageSuffix' | translate)
-        : ''
-    "
-    [confirmLabel]="'admin.submissionDetail.approveModal.confirmLabel' | translate"
+    [confirmLabel]="'admin.submissionDetail.approveSummary.confirm' | translate"
     [loading]="approving"
     (confirm)="approve()"
     (cancel)="showApproveModal = false"
-  ></app-confirm-modal>
+  >
+    @if (submission) {
+      <div class="sd-dialog-summary" data-testid="approve-summary">
+        <dl class="sd-kv sd-kv-single">
+          <div>
+            <dt>{{ 'admin.submissionDetail.fields.name' | translate }}</dt>
+            <dd>{{ submission.fullName }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'admin.submissionDetail.properties' | translate }}</dt>
+            <dd class="sd-num">{{ submission.properties.length | bnNumber }}</dd>
+          </div>
+          @if (feeTotal !== null) {
+            <div>
+              <dt>{{ 'admin.submissionDetail.feeTotal' | translate }}</dt>
+              <dd class="sd-num">{{ feeTotal | taka }}</dd>
+            </div>
+          }
+        </dl>
+        <p class="sd-outcome">
+          <app-icon name="id-card" [size]="20" />
+          <span>{{ 'admin.submissionDetail.approveSummary.outcome' | translate }}</span>
+        </p>
+      </div>
+    }
+  </app-confirm-modal>
 
   <app-confirm-modal
     [open]="showRejectModal"
-    [title]="'admin.submissionDetail.rejectModal.title' | translate"
+    [title]="'admin.submissionDetail.returnModal.title' | translate"
     [message]="
       submission
-        ? submission.fullName +
-          ' ' +
-          ('admin.submissionDetail.rejectModal.messageSuffix' | translate)
+        ? ('admin.submissionDetail.returnModal.message' | translate: { name: submission.fullName })
         : ''
     "
-    [confirmLabel]="'admin.submissionDetail.rejectModal.confirmLabel' | translate"
+    [confirmLabel]="'admin.submissionDetail.returnModal.confirm' | translate"
     [danger]="true"
     [confirmDisabled]="!rejectReason.trim()"
     [loading]="rejecting"
     (confirm)="reject()"
     (cancel)="showRejectModal = false"
   >
-    @if (consoleOn) {
-      <app-reason-picker [category]="reasonCategory" [value]="rejectReason" (valueChange)="rejectReason = $event" />
-    } @else {
-    <textarea
-      rows="3"
-      [(ngModel)]="rejectReason"
-      [placeholder]="'admin.submissionDetail.rejectModal.placeholder' | translate"
-    ></textarea>
-    }
-    <app-correction-fields-picker
-      [value]="correctionFields"
-      (valueChange)="correctionFields = $event"
-    />
+    <div class="sd-dialog-body">
+      @if (consoleOn) {
+        <app-reason-picker
+          [category]="reasonCategory"
+          inputId="sd-return-reason"
+          [value]="rejectReason"
+          (valueChange)="rejectReason = $event"
+        />
+      } @else {
+        <label class="sd-field-label" for="sd-return-reason"
+          >{{ 'adminConsole.reason.label' | translate }} *</label
+        >
+        <textarea
+          id="sd-return-reason"
+          rows="3"
+          maxlength="500"
+          [(ngModel)]="rejectReason"
+          [placeholder]="'admin.submissionDetail.rejectModal.placeholder' | translate"
+        ></textarea>
+      }
+      @if (!rejectReason.trim()) {
+        <p class="sd-required" data-testid="return-reason-required">
+          <app-icon name="alert" [size]="16" />
+          {{ 'admin.submissionDetail.returnModal.reasonRequired' | translate }}
+        </p>
+      }
+      <app-correction-fields-picker
+        [value]="correctionFields"
+        (valueChange)="correctionFields = $event"
+      />
+    </div>
   </app-confirm-modal>
 </div>

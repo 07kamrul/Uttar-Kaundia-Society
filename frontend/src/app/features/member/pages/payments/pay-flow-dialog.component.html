@@ -6,13 +6,36 @@
     aria-labelledby="payFlowTitle"
     (click)="$event.stopPropagation()"
   >
-    <div class="pay-flow-head">
-      <h3 class="modal-title" id="payFlowTitle">
-        {{ (step() === 1 ? 'member.pay.step1Title' : 'member.pay.step2Title') | translate }}
-      </h3>
-      <button type="button" class="btn-icon" [attr.aria-label]="'member.pay.close' | translate" (click)="closed.emit()">
-        <app-icon name="x" [size]="18" />
-      </button>
+    <div class="pay-flow-head" data-testid="progress">
+      <div class="pay-flow-head-row">
+        <div class="pay-flow-head-text">
+          <span class="pay-flow-step">{{ progressLabel }}</span>
+          <h3 class="modal-title" id="payFlowTitle">
+            {{ (step() === 1 ? 'member.pay.step1Title' : 'member.pay.step2Title') | translate }}
+          </h3>
+        </div>
+        <button
+          type="button"
+          class="btn-icon pay-flow-close"
+          [attr.aria-label]="'member.pay.close' | translate"
+          (click)="closed.emit()"
+        >
+          <app-icon name="x" [size]="20" />
+        </button>
+      </div>
+      <div
+        class="pay-flow-progress"
+        role="progressbar"
+        aria-valuemin="1"
+        [attr.aria-valuemax]="totalSteps"
+        [attr.aria-valuenow]="progressStep"
+        [attr.aria-valuetext]="progressLabel"
+      >
+        <div
+          class="pay-flow-progress-fill"
+          [style.width.%]="(progressStep / totalSteps) * 100"
+        ></div>
+      </div>
     </div>
 
     @if (step() === 1) {
@@ -33,7 +56,9 @@
                   />
                   <span class="pay-flow-name">
                     {{ due.title | payTitle: due.kind }}
-                    <small class="pay-flow-kind">{{ 'member.payments.kind.' + due.kind | translate }}</small>
+                    <small class="pay-flow-kind">{{
+                      'member.payments.kind.' + due.kind | translate
+                    }}</small>
                   </span>
                   <span class="pay-flow-amount">{{ due.amount | taka }}</span>
                 </label>
@@ -43,9 +68,13 @@
               <li class="pay-flow-row pay-flow-row-pending" data-testid="pending-due">
                 <span class="pay-flow-name">
                   {{ due.title | payTitle: due.kind }}
-                  <small class="pay-flow-kind">{{ 'member.payments.kind.' + due.kind | translate }}</small>
+                  <small class="pay-flow-kind">{{
+                    'member.payments.kind.' + due.kind | translate
+                  }}</small>
                 </span>
-                <span class="status-chip status-pending">{{ 'member.payments.status.pending' | translate }}</span>
+                <span class="status-chip status-pending">{{
+                  'member.payments.status.pending' | translate
+                }}</span>
               </li>
             }
           </ul>
@@ -100,7 +129,9 @@
                     </div>
                   } @else if (fee.calculation === 'variable') {
                     <div class="pay-flow-extra">
-                      <label [for]="'amt-' + fee.key">{{ 'member.pay.customAmount' | translate }}</label>
+                      <label [for]="'amt-' + fee.key">{{
+                        'member.pay.customAmount' | translate
+                      }}</label>
                       <input
                         [id]="'amt-' + fee.key"
                         class="pay-flow-input"
@@ -125,7 +156,13 @@
           <span>{{ 'member.pay.total' | translate }}</span>
           <strong data-testid="total">{{ total() | taka }}</strong>
         </div>
-        <button type="button" class="btn btn-primary tap" data-testid="next" [disabled]="!canNext()" (click)="goTo(2)">
+        <button
+          type="button"
+          class="btn btn-primary tap"
+          data-testid="next"
+          [disabled]="!canNext()"
+          (click)="goTo(2)"
+        >
           {{ 'member.pay.next' | translate }}
         </button>
       </div>
@@ -138,7 +175,9 @@
       />
 
       <div class="pay-flow-field">
-        <label for="payFlowRef" data-testid="reference-label">{{ referenceLabel | translate }} *</label>
+        <label for="payFlowRef" data-testid="reference-label"
+          >{{ referenceLabel | translate }} *</label
+        >
         <input
           id="payFlowRef"
           class="pay-flow-input"
@@ -170,7 +209,9 @@
       </div>
 
       <div class="pay-flow-field">
-        <span class="pay-flow-label">{{ 'registration.simplified.payment.screenshot' | translate }}</span>
+        <span class="pay-flow-label">{{
+          'registration.simplified.payment.screenshot' | translate
+        }}</span>
         @if (proof(); as file) {
           <div class="pay-flow-file">
             <span class="pay-flow-filename">{{ file.name }}</span>
@@ -180,7 +221,8 @@
           </div>
         } @else {
           <label class="btn btn-secondary pay-flow-attach">
-            <span aria-hidden="true">📎</span> {{ 'registration.simplified.payment.screenshot' | translate }}
+            <app-icon name="plus" [size]="18" />
+            {{ 'registration.simplified.payment.screenshot' | translate }}
             <input
               type="file"
               accept="image/jpeg,image/png,application/pdf"
@@ -199,12 +241,62 @@
         {{ 'registration.simplified.payment.abroadNote' | translate }}
       </p>
 
+      @if (detailsValid) {
+        <section
+          class="pay-flow-confirm"
+          data-testid="confirm"
+          aria-labelledby="payFlowConfirmTitle"
+        >
+          <h4 class="pay-flow-confirm-title" id="payFlowConfirmTitle">
+            <app-icon name="check-circle" [size]="18" />
+            {{ 'member.pay.step3Title' | translate }}
+          </h4>
+          <span class="pay-flow-confirm-label">{{ 'member.pay.items' | translate }}</span>
+          <ul class="pay-flow-confirm-items">
+            @for (due of selectedDues(); track dueId(due)) {
+              <li>
+                <span>{{ due.title | payTitle: due.kind }}</span>
+                <strong>{{ due.amount | taka }}</strong>
+              </li>
+            }
+            @for (fee of selectedFees(); track fee.key) {
+              <li>
+                <span>{{ fee.label }}</span>
+                <strong>{{ feeAmount(fee) | taka }}</strong>
+              </li>
+            }
+          </ul>
+          <dl class="pay-flow-confirm-facts">
+            <div>
+              <dt>{{ 'member.pay.method' | translate }}</dt>
+              <dd>{{ methodLabelKey | translate }}</dd>
+            </div>
+            <div>
+              <dt>{{ referenceLabel | translate }}</dt>
+              <dd class="pay-flow-mono">{{ reference().trim() }}</dd>
+            </div>
+          </dl>
+          <p class="pay-flow-confirm-proof">
+            <app-icon [name]="proof() ? 'check' : 'x'" [size]="16" />
+            @if (proof(); as file) {
+              {{ 'member.pay.screenshotAttached' | translate }} · {{ file.name }}
+            } @else {
+              {{ 'member.pay.noScreenshot' | translate }}
+            }
+          </p>
+        </section>
+      }
+
       @if (results().length > 0) {
         <div class="pay-flow-results" data-testid="results" role="alert">
-          <p class="pay-flow-results-title">{{ summaryLine }}</p>
+          <p class="pay-flow-results-title">
+            <app-icon name="alert" [size]="18" />
+            {{ summaryLine }}
+          </p>
           <ul>
             @for (r of results(); track $index) {
               <li [class.is-failed]="!r.ok">
+                <app-icon [name]="r.ok ? 'check' : 'x'" [size]="14" />
                 <strong>{{ r.label }}</strong>
                 —
                 @if (r.ok) {
@@ -223,10 +315,22 @@
           <span>{{ 'member.pay.total' | translate }}</span>
           <strong>{{ total() | taka }}</strong>
         </div>
-        <button type="button" class="btn btn-secondary" data-testid="back" [disabled]="submitting()" (click)="goTo(1)">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-testid="back"
+          [disabled]="submitting()"
+          (click)="goTo(1)"
+        >
           {{ 'member.pay.back' | translate }}
         </button>
-        <button type="button" class="btn btn-primary tap" data-testid="submit" [disabled]="!canSubmit" (click)="submit()">
+        <button
+          type="button"
+          class="btn btn-primary tap"
+          data-testid="submit"
+          [disabled]="!canSubmit"
+          (click)="submit()"
+        >
           {{ (submitting() ? 'member.pay.submitting' : 'member.pay.submit') | translate }}
         </button>
       </div>

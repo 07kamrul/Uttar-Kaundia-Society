@@ -1,0 +1,171 @@
+/* Form-card content shared by the login / forgot / reset pages (lazy-loaded
+   with each page). The card frame itself lives in AuthLayoutComponent. */
+.auth-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.auth-title {
+  margin: 0;
+  font: var(--text-headline-md);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.auth-subtitle {
+  margin: 0;
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.auth-form .field {
+  margin: 0;
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.btn-block {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--touch-target);
+  font: var(--text-label-lg);
+  text-decoration: none;
+}
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+  font: var(--text-label-lg);
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
+
+.auth-link-small {
+  min-height: var(--touch-target);
+  font: var(--text-label-sm);
+}
+
+.auth-link-muted {
+  justify-content: center;
+  color: var(--color-on-surface-variant);
+}
+
+.auth-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-outline);
+  text-align: center;
+}
+
+.auth-alt-text {
+  margin: 0;
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+}
+
+/* Inline banners: error (red), rate-limited (gold + clock), offline (neutral). */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font: var(--text-label-lg);
+  overflow-wrap: anywhere;
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+
+  svg,
+  app-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.banner[data-kind='rateLimited'] {
+  background: var(--color-gold-container);
+  color: var(--color-on-gold-container);
+}
+
+.banner[data-kind='offline'] {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline);
+}
+
+.banner-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Success state (forgot / reset): icon badge + heading + message. */
+.success-state {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+}
+
+.success-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.success-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.success-title {
+  margin: 0;
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
+}
+
+.success-message {
+  margin: 0;
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+}

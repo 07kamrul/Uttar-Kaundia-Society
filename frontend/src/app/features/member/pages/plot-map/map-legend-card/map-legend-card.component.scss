@@ -1,5 +1,5 @@
-// Inner legend styles; the floating card position/frost lives on the host's
-// `.legend` class in plot-map.component.scss.
+// Legend as a chip row (toggle chip + one chip per colour). The parent places
+// the host under the search bar via its own `.legend` class.
 :host {
   display: block;
 }
@@ -9,26 +9,39 @@
   display: none;
 }
 
-.legend-toggle {
+.legend-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  min-height: 2.4rem;
-  padding: 0.35rem 0.7rem;
-  border: none;
-  background: transparent;
-  color: var(--gray-800);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: var(--space-xs);
+}
+
+.legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  box-shadow: var(--shadow-card);
+  font: var(--text-label-sm);
   cursor: pointer;
-  text-align: start;
+
+  &:hover {
+    background: var(--color-primary-container);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
 }
 
 .legend-caret {
-  margin-inline-start: auto;
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-state);
 
   &.open {
     transform: rotate(180deg);
@@ -36,24 +49,27 @@
 }
 
 .legend-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.15rem 0.7rem 0.6rem;
+  display: contents;
 }
 
 .legend-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  color: var(--gray-700);
+  gap: var(--space-xs);
+  min-height: 2rem;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  box-shadow: var(--shadow-card);
+  font: var(--text-label-sm);
   white-space: nowrap;
 }
 
 .legend-swatch {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
@@ -64,12 +80,6 @@
   background: transparent;
   border: 2px dashed #b5530a;
   box-sizing: border-box;
-}
-
-@media (pointer: coarse) {
-  .legend-toggle {
-    min-height: 2.75rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

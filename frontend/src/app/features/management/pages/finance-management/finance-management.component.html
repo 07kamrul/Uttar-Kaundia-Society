@@ -6,12 +6,20 @@
     </div>
     <div class="header-actions">
       <div class="notice-actions">
-        <select [(ngModel)]="noticePeriod" [attr.aria-label]="'admin.financeManagement.notice.period' | translate">
+        <select
+          [(ngModel)]="noticePeriod"
+          [attr.aria-label]="'admin.financeManagement.notice.period' | translate"
+        >
           <option value="month">{{ 'admin.financeManagement.notice.month' | translate }}</option>
           <option value="year">{{ 'admin.financeManagement.notice.year' | translate }}</option>
           <option value="all">{{ 'admin.financeManagement.notice.all' | translate }}</option>
         </select>
-        <button type="button" class="btn btn-secondary" (click)="publishNotice()" [disabled]="noticeBusy">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="publishNotice()"
+          [disabled]="noticeBusy"
+        >
           @if (noticeBusy) {
             <span class="spinner"></span>
           } @else {
@@ -29,62 +37,21 @@
     </div>
   </div>
 
-  <!-- Committee overview: what needs attention right now -->
+  <!-- Committee overview: month KPIs, pending, recent, highest dues -->
   @if (overviewLoading) {
-    <app-section-loader variant="cards" [count]="3" />
+    <app-section-loader variant="cards" [count]="4" />
   } @else if (overview) {
-    <div class="overview-grid">
-      <button type="button" class="stat-card overview-stat" (click)="setStatusFilter('pending')">
-        <div class="stat-card-icon stat-icon-due">
-          <app-icon name="alert" [size]="22" />
-        </div>
-        <div>
-          <p class="stat-card-label">{{ 'admin.financeManagement.overview.pending' | translate }}</p>
-          <p class="stat-card-value">{{ overview.pendingCount }}</p>
-        </div>
-      </button>
-      <div class="stat-card">
-        <div class="stat-card-icon stat-icon-count">
-          <app-icon name="coin" [size]="22" />
-        </div>
-        <div>
-          <p class="stat-card-label">{{ 'admin.financeManagement.overview.monthNet' | translate }}</p>
-          <p class="stat-card-value" [class.negative]="overview.monthNet < 0">
-            {{ taka(overview.monthNet) }}
-          </p>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card-icon stat-icon-paid">
-          <app-icon name="check-circle" [size]="22" />
-        </div>
-        <div>
-          <p class="stat-card-label">{{ 'admin.financeManagement.overview.balance' | translate }}</p>
-          <p class="stat-card-value">{{ taka(overview.balance) }}</p>
-        </div>
-      </div>
-      <div class="card recent-card">
-        <p class="recent-title">{{ 'admin.financeManagement.overview.recent' | translate }}</p>
-        <ul class="recent-list">
-          @for (txn of overview.recent; track txn.id) {
-            <li>
-              <span class="recent-desc" [title]="txn.description">{{ txn.description }}</span>
-              <span class="status-badge" [class]="statusClass(txn.status)">
-                {{ 'admin.financeManagement.status.' + txn.status | translate }}
-              </span>
-              <span
-                [class.amount-income]="txn.type === 'income'"
-                [class.amount-expense]="txn.type === 'expense'"
-                class="recent-amount"
-              >
-                {{ signedAmount(txn) }}
-              </span>
-            </li>
-          } @empty {
-            <li class="muted">{{ 'admin.financeManagement.overview.noRecent' | translate }}</li>
-          }
-        </ul>
-      </div>
+    <app-finance-overview
+      [overview]="overview"
+      [arrears]="arrears"
+      (showPending)="setStatusFilter('pending')"
+    />
+  } @else if (overviewFailed) {
+    <div class="overview-error" data-testid="overview-error">
+      <app-load-error
+        fallbackKey="admin.financeManagement.overview.loadFailed"
+        (retry)="loadOverview()"
+      />
     </div>
   }
 
@@ -97,10 +64,13 @@
             type="button"
             class="filter-chip"
             [class.filter-chip-active]="statusFilter === filter"
+            [attr.aria-pressed]="statusFilter === filter"
             [disabled]="loading && statusFilter === filter"
             (click)="setStatusFilter(filter)"
           >
-            {{ 'admin.financeManagement.status.' + (filter === 'all' ? 'all' : filter) | translate }}
+            {{
+              'admin.financeManagement.status.' + (filter === 'all' ? 'all' : filter) | translate
+            }}
           </button>
         }
       </div>
@@ -119,7 +89,9 @@
           (ngModelChange)="applyFilters()"
           [attr.aria-label]="'admin.financeManagement.filters.category' | translate"
         >
-          <option value="">{{ 'admin.financeManagement.filters.allCategories' | translate }}</option>
+          <option value="">
+            {{ 'admin.financeManagement.filters.allCategories' | translate }}
+          </option>
           @for (category of categories; track category.id) {
             <option [value]="category.id">{{ category.label }}</option>
           }
@@ -174,9 +146,13 @@
         </span>
         <span>
           {{ 'admin.financeManagement.overview.monthNet' | translate }}:
-          <strong [class.amount-expense]="ledger.totals.net < 0">{{ taka(ledger.totals.net) }}</strong>
+          <strong [class.amount-expense]="ledger.totals.net < 0">{{
+            taka(ledger.totals.net)
+          }}</strong>
         </span>
-        <span class="muted">{{ 'admin.financeManagement.ledger.count' | translate: { count: ledger.total } }}</span>
+        <span class="muted">{{
+          'admin.financeManagement.ledger.count' | translate: { count: ledger.total }
+        }}</span>
       </div>
     }
 
@@ -207,12 +183,22 @@
                 {{ txn.categoryLabel || '—' }}
               </td>
               <td [attr.data-label]="'admin.financeManagement.ledger.type' | translate">
-                <span class="type-pill" [class.type-income]="txn.type === 'income'" [class.type-expense]="txn.type === 'expense'">
+                <span
+                  class="type-pill"
+                  [class.type-income]="txn.type === 'income'"
+                  [class.type-expense]="txn.type === 'expense'"
+                >
                   {{ 'admin.financeManagement.type.' + txn.type | translate }}
                 </span>
               </td>
-              <td class="amount-col" [attr.data-label]="'admin.financeManagement.ledger.amount' | translate">
-                <span [class.amount-income]="txn.type === 'income'" [class.amount-expense]="txn.type === 'expense'">
+              <td
+                class="amount-col"
+                [attr.data-label]="'admin.financeManagement.ledger.amount' | translate"
+              >
+                <span
+                  [class.amount-income]="txn.type === 'income'"
+                  [class.amount-expense]="txn.type === 'expense'"
+                >
                   {{ signedAmount(txn) }}
                 </span>
               </td>
@@ -232,32 +218,58 @@
                 }
                 @if (txn.status === 'draft' || txn.status === 'pending') {
                   @if (awaitingSecondary(txn)) {
-                    <span class="ds-tag ds-tag-amber">{{ 'admin.financeManagement.actions.awaitingSecondary' | translate }}</span>
+                    <span class="ds-tag ds-tag-amber">{{
+                      'admin.financeManagement.actions.awaitingSecondary' | translate
+                    }}</span>
                     @if (canSecondaryApprove) {
-                      <button type="button" class="btn btn-primary btn-sm" (click)="secondaryApprove(txn)">
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        (click)="secondaryApprove(txn)"
+                      >
                         {{ 'admin.financeManagement.actions.secondaryApprove' | translate }}
                       </button>
                     }
                   } @else {
-                    <button type="button" class="btn btn-primary btn-sm" (click)="openAction('approve', txn)">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="openAction('approve', txn)"
+                    >
                       {{ 'admin.financeManagement.actions.approve' | translate }}
                     </button>
                   }
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="openAction('reject', txn)">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openAction('reject', txn)"
+                  >
                     {{ 'admin.financeManagement.actions.reject' | translate }}
                   </button>
                 }
                 @if (editable(txn)) {
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="openEditForm(txn)">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openEditForm(txn)"
+                  >
                     {{ 'common.edit' | translate }}
                   </button>
                 }
                 @if (txn.status === 'approved') {
-                  <button type="button" class="btn btn-secondary btn-sm" (click)="openAction('reverse', txn)">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="openAction('reverse', txn)"
+                  >
                     {{ 'admin.financeManagement.actions.reverse' | translate }}
                   </button>
                 }
-                <button type="button" class="btn btn-danger btn-sm" (click)="openAction('delete', txn)">
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="openAction('delete', txn)"
+                >
                   {{ 'common.delete' | translate }}
                 </button>
               </td>
@@ -268,38 +280,56 @@
                   <div class="txn-detail">
                     <div class="txn-detail-grid">
                       <div>
-                        <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.createdBy' | translate }}</p>
+                        <p class="txn-detail-label">
+                          {{ 'admin.financeManagement.ledger.createdBy' | translate }}
+                        </p>
                         <p>{{ txn.createdByName || '—' }}</p>
                       </div>
                       <div>
-                        <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.approvedBy' | translate }}</p>
+                        <p class="txn-detail-label">
+                          {{ 'admin.financeManagement.ledger.approvedBy' | translate }}
+                        </p>
                         <p>{{ txn.approvedByName || '—' }}</p>
                       </div>
                       @if (txn.linkedPaymentType) {
                         <div>
-                          <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.linkedPayment' | translate }}</p>
-                          <p>{{ paymentSourceLabel(txn.linkedPaymentType) }} #{{ txn.linkedPaymentId }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'admin.financeManagement.ledger.linkedPayment' | translate }}
+                          </p>
+                          <p>
+                            {{ paymentSourceLabel(txn.linkedPaymentType) }} #{{
+                              txn.linkedPaymentId
+                            }}
+                          </p>
                         </div>
                       }
                       @if (txn.reversalOfId) {
                         <div>
-                          <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.reversalOf' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'admin.financeManagement.ledger.reversalOf' | translate }}
+                          </p>
                           <p>#{{ txn.reversalOfId }}</p>
                         </div>
                       }
                       @if (txn.secondApprovedByName) {
                         <div>
-                          <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.secondApprover' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'admin.financeManagement.ledger.secondApprover' | translate }}
+                          </p>
                           <p>{{ txn.secondApprovedByName }}</p>
                         </div>
                       }
                       @if (txn.incomeSource) {
                         <div>
-                          <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.incomeSource' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'admin.financeManagement.ledger.incomeSource' | translate }}
+                          </p>
                           <p>
                             {{ txn.incomeSource }}
                             @if (txn.isForeignFunding) {
-                              <span class="ds-tag ds-tag-amber">{{ 'admin.financeManagement.ledger.foreignFunding' | translate }}</span>
+                              <span class="ds-tag ds-tag-amber">{{
+                                'admin.financeManagement.ledger.foreignFunding' | translate
+                              }}</span>
                             }
                           </p>
                           @if (txn.governmentApprovalRef) {
@@ -310,13 +340,17 @@
                     </div>
                     @if (txn.internalNotes) {
                       <div>
-                        <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.internalNotes' | translate }}</p>
+                        <p class="txn-detail-label">
+                          {{ 'admin.financeManagement.ledger.internalNotes' | translate }}
+                        </p>
                         <p class="internal-notes">{{ txn.internalNotes }}</p>
                       </div>
                     }
                     @if (txn.rejectionReason) {
                       <div>
-                        <p class="txn-detail-label">{{ 'admin.financeManagement.ledger.rejectionReason' | translate }}</p>
+                        <p class="txn-detail-label">
+                          {{ 'admin.financeManagement.ledger.rejectionReason' | translate }}
+                        </p>
                         <p class="rejection-reason">{{ txn.rejectionReason }}</p>
                       </div>
                     }
@@ -326,7 +360,12 @@
                       </p>
                     }
                     @if (txn.attachmentUrl) {
-                      <a [href]="txn.attachmentUrl" target="_blank" rel="noopener" class="receipt-link">
+                      <a
+                        [href]="txn.attachmentUrl"
+                        target="_blank"
+                        rel="noopener"
+                        class="receipt-link"
+                      >
                         <app-icon name="doc" [size]="16" />
                         {{ 'admin.financeManagement.ledger.viewAttachment' | translate }}
                       </a>
@@ -338,7 +377,11 @@
           } @empty {
             <tr>
               <td colspan="8" class="empty-state">
-                <app-empty-state icon="coin" titleKey="admin.financeManagement.ledger.empty" hintKey="admin.financeManagement.ledger.emptyHint" />
+                <app-empty-state
+                  icon="coin"
+                  titleKey="admin.financeManagement.ledger.empty"
+                  hintKey="admin.financeManagement.ledger.emptyHint"
+                />
               </td>
             </tr>
           }
@@ -352,10 +395,22 @@
           {{ 'admin.financeManagement.ledger.page' | translate: { page: page, total: totalPages } }}
         </span>
         <div class="pagination-controls">
-          <button type="button" class="btn btn-secondary btn-sm" [disabled]="page <= 1" (click)="changePage(-1)" [attr.aria-label]="'common.previousPage' | translate">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="page <= 1"
+            (click)="changePage(-1)"
+            [attr.aria-label]="'common.previousPage' | translate"
+          >
             <app-icon name="chevron-left" [size]="14" />
           </button>
-          <button type="button" class="btn btn-secondary btn-sm" [disabled]="page >= totalPages" (click)="changePage(1)" [attr.aria-label]="'common.nextPage' | translate">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="page >= totalPages"
+            (click)="changePage(1)"
+            [attr.aria-label]="'common.nextPage' | translate"
+          >
             <app-icon name="chevron-right" [size]="14" />
           </button>
         </div>
@@ -367,16 +422,31 @@
 <!-- Create / edit modal -->
 @if (showFormModal) {
   <div class="dlg-backdrop" (click)="closeFormModal()">
-    <div appDialog (dismiss)="closeFormModal()" class="dlg fin-dlg" (click)="$event.stopPropagation()">
+    <div
+      appDialog
+      (dismiss)="closeFormModal()"
+      class="dlg fin-dlg"
+      (click)="$event.stopPropagation()"
+    >
       <div class="dlg-head">
         <div class="dlg-heading">
           <h3 class="dlg-title">
             <span class="dlg-title-icon"><app-icon name="wallet" [size]="18" /></span>
-            {{ (editing ? 'admin.financeManagement.editTitle' : 'admin.financeManagement.createTitle') | translate }}
+            {{
+              (editing
+                ? 'admin.financeManagement.editTitle'
+                : 'admin.financeManagement.createTitle'
+              ) | translate
+            }}
           </h3>
           <p class="dlg-sub">{{ 'admin.financeManagement.formSubtitle' | translate }}</p>
         </div>
-        <button type="button" class="dlg-close" (click)="closeFormModal()" [attr.aria-label]="'common.close' | translate">
+        <button
+          type="button"
+          class="dlg-close"
+          (click)="closeFormModal()"
+          [attr.aria-label]="'common.close' | translate"
+        >
           <app-icon name="x" [size]="18" />
         </button>
       </div>
@@ -389,7 +459,11 @@
         <!-- Type first: it is the most important field -->
         <div class="field">
           <label>{{ 'admin.financeManagement.form.type' | translate }} *</label>
-          <div class="type-toggle" role="group" [attr.aria-label]="'admin.financeManagement.form.type' | translate">
+          <div
+            class="type-toggle"
+            role="group"
+            [attr.aria-label]="'admin.financeManagement.form.type' | translate"
+          >
             <button
               type="button"
               class="type-toggle-btn type-toggle-income"
@@ -409,7 +483,9 @@
           </div>
         </div>
 
-        <p class="dlg-section-title">{{ 'admin.financeManagement.form.sectionDetails' | translate }}</p>
+        <p class="dlg-section-title">
+          {{ 'admin.financeManagement.form.sectionDetails' | translate }}
+        </p>
         <div class="form-grid fin-form-grid">
           <div class="field">
             <label>{{ 'admin.financeManagement.form.date' | translate }} *</label>
@@ -424,7 +500,13 @@
             <div class="amount-input-row">
               <div class="amount-field">
                 <span class="amount-prefix" aria-hidden="true">৳</span>
-                <input id="finAmount" type="number" min="0.01" step="0.01" [(ngModel)]="formAmount" />
+                <input
+                  id="finAmount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  [(ngModel)]="formAmount"
+                />
               </div>
               @if (amountPreview) {
                 <span class="amount-live-preview">{{ amountPreview }}</span>
@@ -455,7 +537,9 @@
                       }
                     </li>
                   } @empty {
-                    <li class="cat-empty">{{ 'admin.financeManagement.form.categoryNoMatch' | translate }}</li>
+                    <li class="cat-empty">
+                      {{ 'admin.financeManagement.form.categoryNoMatch' | translate }}
+                    </li>
                   }
                 </ul>
               }
@@ -477,7 +561,9 @@
           </div>
 
           <div class="field fin-field-full">
-            <label for="finDescription">{{ 'admin.financeManagement.form.description' | translate }} *</label>
+            <label for="finDescription"
+              >{{ 'admin.financeManagement.form.description' | translate }} *</label
+            >
             <textarea id="finDescription" rows="2" [(ngModel)]="formDescription"></textarea>
             @if (formFieldErrors['description']) {
               <p class="field-error">{{ formFieldErrors['description'] }}</p>
@@ -485,10 +571,14 @@
           </div>
         </div>
 
-        <p class="dlg-section-title">{{ 'admin.financeManagement.form.sectionDocs' | translate }}</p>
+        <p class="dlg-section-title">
+          {{ 'admin.financeManagement.form.sectionDocs' | translate }}
+        </p>
         <div class="form-grid fin-form-grid">
           <div class="field">
-            <label for="finReference">{{ 'admin.financeManagement.form.reference' | translate }}</label>
+            <label for="finReference">{{
+              'admin.financeManagement.form.reference' | translate
+            }}</label>
             <input
               id="finReference"
               type="text"
@@ -499,11 +589,20 @@
           </div>
 
           <div class="field">
-            <label for="finAttachment">{{ 'admin.financeManagement.form.attachment' | translate }}</label>
+            <label for="finAttachment">{{
+              'admin.financeManagement.form.attachment' | translate
+            }}</label>
             <label class="file-drop" for="finAttachment">
-              <input id="finAttachment" type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="onAttachmentSelected($event)" />
+              <input
+                id="finAttachment"
+                type="file"
+                accept=".jpg,.jpeg,.png,.pdf"
+                (change)="onAttachmentSelected($event)"
+              />
               <span class="file-drop-icon"><app-icon name="download" [size]="16" /></span>
-              <span class="file-drop-text">{{ 'admin.financeManagement.form.attachment' | translate }}</span>
+              <span class="file-drop-text">{{
+                'admin.financeManagement.form.attachment' | translate
+              }}</span>
             </label>
             @if (attachmentPreviewUrl) {
               <img [src]="attachmentPreviewUrl" alt="" class="attachment-preview" />
@@ -511,21 +610,31 @@
           </div>
 
           <div class="field fin-field-full">
-            <label for="finNotes">{{ 'admin.financeManagement.form.internalNotes' | translate }}</label>
+            <label for="finNotes">{{
+              'admin.financeManagement.form.internalNotes' | translate
+            }}</label>
             <textarea id="finNotes" rows="2" [(ngModel)]="formInternalNotes"></textarea>
-            <p class="field-hint">{{ 'admin.financeManagement.form.internalNotesHint' | translate }}</p>
+            <p class="field-hint">
+              {{ 'admin.financeManagement.form.internalNotesHint' | translate }}
+            </p>
           </div>
         </div>
 
         <!-- Module 4: income-source policy (which constitutional source, other-income
              justification, foreign-funding government approval) -->
         @if (formType === 'income') {
-          <p class="dlg-section-title">{{ 'admin.financeManagement.form.sectionIncome' | translate }}</p>
+          <p class="dlg-section-title">
+            {{ 'admin.financeManagement.form.sectionIncome' | translate }}
+          </p>
           <div class="payment-link-box">
             <div class="field">
-              <label for="fm-income-source">{{ 'admin.financeManagement.incomeSource.label' | translate }}</label>
+              <label for="fm-income-source">{{
+                'admin.financeManagement.incomeSource.label' | translate
+              }}</label>
               <select id="fm-income-source" name="incomeSource" [(ngModel)]="formIncomeSource">
-                <option value="">{{ 'admin.financeManagement.incomeSource.unspecified' | translate }}</option>
+                <option value="">
+                  {{ 'admin.financeManagement.incomeSource.unspecified' | translate }}
+                </option>
                 @for (source of incomeSources; track source.key) {
                   <option [value]="source.key">{{ lang === 'bn' ? source.bn : source.en }}</option>
                 }
@@ -533,9 +642,17 @@
             </div>
             @if (formIncomeSource === 'other_income') {
               <div class="field">
-                <label for="fm-income-justification">{{ 'admin.financeManagement.incomeSource.justification' | translate }}</label>
-                <textarea id="fm-income-justification" class="field-control" rows="2" name="incomeJustification"
-                          [(ngModel)]="formIncomeJustification" required></textarea>
+                <label for="fm-income-justification">{{
+                  'admin.financeManagement.incomeSource.justification' | translate
+                }}</label>
+                <textarea
+                  id="fm-income-justification"
+                  class="field-control"
+                  rows="2"
+                  name="incomeJustification"
+                  [(ngModel)]="formIncomeJustification"
+                  required
+                ></textarea>
                 @if (formFieldErrors['incomeJustification']) {
                   <p class="field-error">{{ formFieldErrors['incomeJustification'] }}</p>
                 }
@@ -547,8 +664,16 @@
             </label>
             @if (formForeignFunding) {
               <div class="field">
-                <label for="fm-gov-ref">{{ 'admin.financeManagement.incomeSource.govRef' | translate }}</label>
-                <input id="fm-gov-ref" class="field-control" name="govRef" [(ngModel)]="formGovRef" required />
+                <label for="fm-gov-ref">{{
+                  'admin.financeManagement.incomeSource.govRef' | translate
+                }}</label>
+                <input
+                  id="fm-gov-ref"
+                  class="field-control"
+                  name="govRef"
+                  [(ngModel)]="formGovRef"
+                  required
+                />
                 @if (formFieldErrors['governmentApprovalRef']) {
                   <p class="field-error">{{ formFieldErrors['governmentApprovalRef'] }}</p>
                 }
@@ -559,7 +684,11 @@
           <!-- Payment linking: avoid double-counting collections already recorded -->
           <div class="payment-link-box">
             <label class="checkbox-label">
-              <input type="checkbox" [ngModel]="paymentLinkEnabled" (ngModelChange)="togglePaymentLink()" />
+              <input
+                type="checkbox"
+                [ngModel]="paymentLinkEnabled"
+                (ngModelChange)="togglePaymentLink()"
+              />
               {{ 'admin.financeManagement.paymentLink.title' | translate }}
             </label>
             @if (editing?.linkedPaymentType) {
@@ -567,30 +696,46 @@
                 {{
                   'admin.financeManagement.paymentLink.alreadyLinked'
                     | translate
-                      : { source: paymentSourceLabel(editing.linkedPaymentType), id: editing.linkedPaymentId }
+                      : {
+                          source: paymentSourceLabel(editing.linkedPaymentType),
+                          id: editing.linkedPaymentId,
+                        }
                 }}
               </p>
             }
             @if (paymentLinkEnabled) {
               <div class="payment-link-controls">
                 <select [(ngModel)]="paymentSourceFilter" (ngModelChange)="loadPaymentOptions()">
-                  <option value="">{{ 'admin.financeManagement.paymentLink.allSources' | translate }}</option>
-                  <option value="installment">{{ 'admin.financeManagement.source.installment' | translate }}</option>
-                  <option value="picnic_payment">{{ 'admin.financeManagement.source.picnic_payment' | translate }}</option>
-                  <option value="cost_share">{{ 'admin.financeManagement.source.cost_share' | translate }}</option>
+                  <option value="">
+                    {{ 'admin.financeManagement.paymentLink.allSources' | translate }}
+                  </option>
+                  <option value="installment">
+                    {{ 'admin.financeManagement.source.installment' | translate }}
+                  </option>
+                  <option value="picnic_payment">
+                    {{ 'admin.financeManagement.source.picnic_payment' | translate }}
+                  </option>
+                  <option value="cost_share">
+                    {{ 'admin.financeManagement.source.cost_share' | translate }}
+                  </option>
                 </select>
                 <input
                   type="text"
                   [(ngModel)]="paymentSearch"
                   (ngModelChange)="loadPaymentOptions()"
-                  [placeholder]="'admin.financeManagement.paymentLink.searchPlaceholder' | translate"
+                  [placeholder]="
+                    'admin.financeManagement.paymentLink.searchPlaceholder' | translate
+                  "
                 />
               </div>
               @if (paymentLoading) {
                 <app-section-loader variant="rows" [count]="3" />
               } @else {
                 <ul class="payment-list">
-                  @for (payment of paymentOptions; track payment.sourceType + '-' + payment.sourceId) {
+                  @for (
+                    payment of paymentOptions;
+                    track payment.sourceType + '-' + payment.sourceId
+                  ) {
                     <li
                       class="payment-row"
                       [class.selected]="selectedPayment === payment"
@@ -605,7 +750,9 @@
                       </span>
                     </li>
                   } @empty {
-                    <li class="cat-empty">{{ 'admin.financeManagement.paymentLink.empty' | translate }}</li>
+                    <li class="cat-empty">
+                      {{ 'admin.financeManagement.paymentLink.empty' | translate }}
+                    </li>
                   }
                 </ul>
               }
@@ -619,7 +766,12 @@
           {{ 'common.cancel' | translate }}
         </button>
         @if (!editing) {
-          <button type="button" class="btn btn-secondary" [disabled]="saving" (click)="save('draft')">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="saving"
+            (click)="save('draft')"
+          >
             {{ 'admin.financeManagement.actions.saveDraft' | translate }}
           </button>
         }
@@ -637,7 +789,12 @@
 <!-- Approve / reject / reverse / delete modals -->
 @if (modal && actionTarget) {
   <div class="dlg-backdrop" (click)="closeAction()">
-    <div appDialog (dismiss)="closeAction()" class="dlg fin-action-dlg" (click)="$event.stopPropagation()">
+    <div
+      appDialog
+      (dismiss)="closeAction()"
+      class="dlg fin-action-dlg"
+      (click)="$event.stopPropagation()"
+    >
       <div class="dlg-head">
         <div class="dlg-heading">
           <h3 class="dlg-title">
@@ -653,13 +810,22 @@
             }
           </p>
         </div>
-        <button type="button" class="dlg-close" (click)="closeAction()" [attr.aria-label]="'common.close' | translate">
+        <button
+          type="button"
+          class="dlg-close"
+          (click)="closeAction()"
+          [attr.aria-label]="'common.close' | translate"
+        >
           <app-icon name="x" [size]="18" />
         </button>
       </div>
       <div class="dlg-body">
-        @if (modal === 'approve' && actionTarget?.type === 'expense' && !actionTarget?.attachmentUrl) {
-          <p class="dlg-error">{{ 'admin.financeManagement.modals.approve.receiptRequired' | translate }}</p>
+        @if (
+          modal === 'approve' && actionTarget?.type === 'expense' && !actionTarget?.attachmentUrl
+        ) {
+          <p class="dlg-error">
+            {{ 'admin.financeManagement.modals.approve.receiptRequired' | translate }}
+          </p>
         }
         @if (modal === 'approve') {
           <p class="modal-message hint-text">

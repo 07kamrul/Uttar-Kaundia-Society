@@ -1,38 +1,47 @@
 <div class="fund-page">
-  <div class="page-header">
-    <div>
+  <header class="fund-head">
+    <div class="fund-head-text">
       <h1 class="page-title">{{ 'member.fundTransparency.title' | translate }}</h1>
       <p class="page-subtitle">{{ 'member.fundTransparency.subtitle' | translate }}</p>
+      <p class="fund-readonly">
+        <app-icon name="eye" [size]="16" />
+        {{ 'member.fundTransparency.readOnlyNote' | translate }}
+      </p>
     </div>
-    <div class="header-actions">
-      <button
-        type="button"
-        class="btn btn-secondary"
-        (click)="downloadPdf()"
-        [disabled]="pdfDownloading || summaryLoading"
-      >
-        @if (pdfDownloading) {
-          <span class="spinner"></span>
-        } @else {
-          <app-icon name="download" [size]="16" />
-        }
-        {{ 'member.fundTransparency.downloadPdf' | translate }}
-      </button>
-    </div>
-  </div>
+    <button
+      type="button"
+      class="btn btn-secondary fund-pdf-btn"
+      (click)="downloadPdf()"
+      [disabled]="pdfDownloading || summaryLoading"
+    >
+      @if (pdfDownloading) {
+        <span class="spinner"></span>
+      } @else {
+        <app-icon name="download" [size]="18" />
+      }
+      {{ 'member.fundTransparency.downloadPdf' | translate }}
+    </button>
+  </header>
 
   @if (pdfError) {
-    <div class="error-box"><p style="margin:0">{{ pdfError }}</p></div>
+    <div class="error-box" role="alert">
+      <p class="fund-msg">{{ pdfError }}</p>
+    </div>
   }
 
   <!-- Period selector: re-renders the whole page -->
-  <div class="period-bar card">
-    <div class="filter-chips">
+  <section class="period-bar" [attr.aria-label]="'member.fundTransparency.periodLabel' | translate">
+    <div
+      class="segmented"
+      role="group"
+      [attr.aria-label]="'member.fundTransparency.periodLabel' | translate"
+    >
       @for (period of periodTypes; track period) {
         <button
           type="button"
-          class="filter-chip"
-          [class.filter-chip-active]="periodType === period"
+          class="segmented-btn"
+          [class.is-active]="periodType === period"
+          [attr.aria-pressed]="periodType === period"
           (click)="setPeriod(period)"
         >
           {{ 'member.fundTransparency.period.' + period | translate }}
@@ -53,89 +62,98 @@
           [min]="customFrom"
           [clearable]="true"
         />
-        <button type="button" class="btn btn-secondary btn-sm" (click)="applyPeriod()">
+        <button type="button" class="btn btn-primary" (click)="applyPeriod()">
           {{ 'member.fundTransparency.period.apply' | translate }}
         </button>
       </div>
     }
     @if (periodError) {
-      <p class="field-error">{{ periodError }}</p>
+      <p class="field-error" role="alert">{{ periodError }}</p>
     }
-  </div>
+  </section>
 
-  <!-- Hero: balance + income/expense + one-line plain-language summary -->
   @if (summaryLoading) {
-    <div class="hero-skeleton">
-      <div class="skeleton-block skeleton-hero"></div>
-      <div class="skeleton-row-group">
-        <div class="skeleton-block"></div>
-        <div class="skeleton-block"></div>
-        <div class="skeleton-block"></div>
-      </div>
-    </div>
+    <app-section-loader variant="cards" [count]="3" />
   } @else if (summaryError) {
-    <div class="card card-pad error-card">
-      <p>{{ summaryError }}</p>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="loadSummary()">
-        {{ 'common.retry' | translate }}
-      </button>
-    </div>
+    <app-load-error
+      fallbackKey="member.fundTransparency.errors.loadFailed"
+      (retry)="loadSummary()"
+    />
   } @else if (summary) {
-    <section class="hero card">
-      <div class="hero-main">
-        <p class="hero-balance-label">{{ 'member.fundTransparency.currentBalance' | translate }}</p>
-        <p class="hero-balance">{{ taka(summary.balance) }}</p>
-        <p class="hero-updated">
+    <!-- 3 summary cards -->
+    <section
+      class="summary-cards"
+      [attr.aria-label]="'member.fundTransparency.summaryLabel' | translate"
+    >
+      <article class="summary-card" data-testid="fund-summary-card">
+        <span class="summary-label">
+          <app-icon name="coin" [size]="18" />
+          {{ 'member.fundTransparency.totalIncome' | translate }}
+        </span>
+        <p class="summary-value is-income">{{ taka(summary.totals.income) }}</p>
+        @if (incomeDelta !== null) {
+          <span
+            class="delta"
+            [class.delta-good]="incomeDelta >= 0"
+            [class.delta-bad]="incomeDelta < 0"
+          >
+            {{ incomeDelta >= 0 ? '▲' : '▼' }} {{ percent(abs(incomeDelta)) }}
+            {{ 'member.fundTransparency.vsPrevious' | translate }}
+          </span>
+        }
+      </article>
+      <article class="summary-card" data-testid="fund-summary-card">
+        <span class="summary-label">
+          <app-icon name="receipt" [size]="18" />
+          {{ 'member.fundTransparency.totalExpense' | translate }}
+        </span>
+        <p class="summary-value is-expense">{{ taka(summary.totals.expense) }}</p>
+        @if (expenseDelta !== null) {
+          <span
+            class="delta"
+            [class.delta-good]="expenseDelta <= 0"
+            [class.delta-bad]="expenseDelta > 0"
+          >
+            {{ expenseDelta > 0 ? '▲' : '▼' }} {{ percent(abs(expenseDelta)) }}
+            {{ 'member.fundTransparency.vsPrevious' | translate }}
+          </span>
+        }
+      </article>
+      <article class="summary-card is-net" data-testid="fund-summary-card">
+        <span class="summary-label">
+          <app-icon name="wallet" [size]="18" />
+          {{ 'member.fundTransparency.netSaved' | translate }}
+        </span>
+        <p class="summary-value" [class.is-expense]="summary.totals.net < 0">
+          {{ taka(summary.totals.net) }}
+        </p>
+        @if (netDelta !== null) {
+          <span class="delta" [class.delta-good]="netDelta >= 0" [class.delta-bad]="netDelta < 0">
+            {{ netDelta >= 0 ? '▲' : '▼' }} {{ percent(abs(netDelta)) }}
+            {{ 'member.fundTransparency.vsPrevious' | translate }}
+          </span>
+        }
+      </article>
+    </section>
+
+    <!-- Balance + plain-language summary -->
+    <section class="balance-strip">
+      <div class="balance-main">
+        <span class="balance-label">{{
+          'member.fundTransparency.currentBalance' | translate
+        }}</span>
+        <strong class="balance-value">{{ taka(summary.balance) }}</strong>
+        <span class="balance-updated">
           {{ 'member.fundTransparency.lastUpdated' | translate }}:
           {{ formatTimestamp(summary.lastUpdated) }}
-        </p>
+        </span>
       </div>
-      <div class="hero-side">
-        <div class="hero-stat">
-          <span class="hero-stat-label">
-            {{ 'member.fundTransparency.totalIncome' | translate }}
-            @if (incomeDelta !== null) {
-              <span class="delta" [class.delta-up]="incomeDelta >= 0" [class.delta-down]="incomeDelta < 0">
-                {{ incomeDelta >= 0 ? '▲' : '▼' }} {{ percent(abs(incomeDelta)) }}
-              </span>
-            }
-          </span>
-          <span class="hero-stat-value hero-income">{{ taka(summary.totals.income) }}</span>
-          <app-sparkline [values]="incomeSparkline" color="var(--emerald-600)" />
-        </div>
-        <div class="hero-stat">
-          <span class="hero-stat-label">
-            {{ 'member.fundTransparency.totalExpense' | translate }}
-            @if (expenseDelta !== null) {
-              <span class="delta" [class.delta-up]="expenseDelta <= 0" [class.delta-down]="expenseDelta > 0">
-                {{ expenseDelta > 0 ? '▲' : '▼' }} {{ percent(abs(expenseDelta)) }}
-              </span>
-            }
-          </span>
-          <span class="hero-stat-value hero-expense">{{ taka(summary.totals.expense) }}</span>
-          <app-sparkline [values]="expenseSparkline" color="var(--red-600)" />
-        </div>
-        <div class="hero-stat">
-          <span class="hero-stat-label">
-            {{ 'member.fundTransparency.netSaved' | translate }}
-            @if (netDelta !== null) {
-              <span class="delta" [class.delta-up]="netDelta >= 0" [class.delta-down]="netDelta < 0">
-                {{ netDelta >= 0 ? '▲' : '▼' }} {{ percent(abs(netDelta)) }}
-              </span>
-            }
-          </span>
-          <span class="hero-stat-value" [class.hero-net-negative]="summary.totals.net < 0">
-            {{ taka(summary.totals.net) }}
-          </span>
-          <app-sparkline [values]="netSparkline" color="var(--gold)" />
-        </div>
-      </div>
-      <p class="hero-summary-line">
+      <p class="balance-line">
         <app-icon name="sparkle" [size]="16" />
         {{ 'member.fundTransparency.summaryLine' | translate: summaryLineParams }}
       </p>
-      @if (expenseSpikes.length) {
-        <div class="hero-flags">
+      @if (expenseSpikes.length || topExpenseCategories.length > 1) {
+        <div class="flags">
           @for (spike of expenseSpikes; track spike.category) {
             <span class="flag-chip">
               <app-icon name="alert" [size]="14" />
@@ -145,79 +163,150 @@
               }}
             </span>
           }
+          @if (topExpenseCategories.length > 1) {
+            <span class="flag-chip flag-info">
+              <app-icon name="chart" [size]="14" />
+              {{
+                'member.fundTransparency.flags.topCategories'
+                  | translate: { categories: topExpenseCategoryNames }
+              }}
+            </span>
+          }
         </div>
       }
     </section>
 
     @if (isEmptyState) {
-      <div class="card card-pad empty-hero">
-        <span class="empty-state-icon"><app-icon name="coin" [size]="28" /></span>
-        <p class="empty-title">{{ 'member.fundTransparency.empty.title' | translate }}</p>
-        <p class="empty-hint">{{ 'member.fundTransparency.empty.hint' | translate }}</p>
-      </div>
+      <section class="fund-panel" data-testid="fund-empty">
+        <app-empty-state
+          icon="coin"
+          titleKey="member.fundTransparency.empty.title"
+          hintKey="member.fundTransparency.empty.hint"
+        />
+      </section>
     }
 
-    <!-- Breakdowns: collections & expenses by category with bars -->
-    <div class="breakdown-grid">
-      <section class="card breakdown-card">
-        <h2 class="breakdown-title">{{ 'member.fundTransparency.incomeBreakdown' | translate }}</h2>
-        @if (summary.incomeByCategory.length) {
-          <ul class="breakdown-list">
-            @for (row of summary.incomeByCategory; track row.category) {
-              <li>
-                <div class="breakdown-row">
-                  <span class="breakdown-label">
-                    {{ row.category }}
-                    @if (topIncomeCategories[0]?.category === row.category) {
-                      <span class="top-tag">{{ 'member.fundTransparency.topTag' | translate }}</span>
-                    }
-                  </span>
-                  <span class="breakdown-share">{{ percent(row.share) }}</span>
-                  <span class="breakdown-amount">{{ taka(row.amount) }}</span>
-                </div>
-                <div class="breakdown-track">
-                  <div class="breakdown-fill fill-income" [style.width]="breakdownBarWidth(row.share)"></div>
-                </div>
-              </li>
-            }
-          </ul>
-        } @else {
-          <p class="breakdown-empty">{{ 'member.fundTransparency.incomeBreakdownEmpty' | translate }}</p>
-        }
+    <!-- Charts: trend + expense bars, then income bars + expense donut -->
+    <div class="chart-grid">
+      <section class="fund-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">{{ 'member.fundTransparency.charts.trend' | translate }}</h2>
+          <div
+            class="segmented segmented-sm"
+            role="group"
+            [attr.aria-label]="'member.fundTransparency.charts.trend' | translate"
+          >
+            <button
+              type="button"
+              class="segmented-btn"
+              [class.is-active]="trendTab === 'monthly'"
+              [attr.aria-pressed]="trendTab === 'monthly'"
+              (click)="trendTab = 'monthly'"
+            >
+              {{ 'member.fundTransparency.charts.monthly' | translate }}
+            </button>
+            <button
+              type="button"
+              class="segmented-btn"
+              [class.is-active]="trendTab === 'yearly'"
+              [attr.aria-pressed]="trendTab === 'yearly'"
+              (click)="trendTab = 'yearly'"
+            >
+              {{ 'member.fundTransparency.charts.yearly' | translate }}
+            </button>
+          </div>
+        </div>
+        <div
+          class="chart-scroll"
+          tabindex="0"
+          [attr.aria-label]="'member.fundTransparency.charts.trend' | translate"
+        >
+          <div class="chart-scroll-inner">
+            <app-trend-chart
+              [labels]="seriesLabels"
+              [incomeValues]="incomeSeries"
+              [expenseValues]="expenseSeries"
+              [netValues]="netSeries"
+              [incomeLabel]="'member.fundTransparency.totalIncome' | translate"
+              [expenseLabel]="'member.fundTransparency.totalExpense' | translate"
+              [netLabel]="'member.fundTransparency.netSaved' | translate"
+              [emptyLabel]="'member.fundTransparency.charts.empty' | translate"
+              [formatValue]="taka.bind(this)"
+            />
+          </div>
+        </div>
       </section>
 
-      <section class="card breakdown-card">
-        <h2 class="breakdown-title">{{ 'member.fundTransparency.expenseBreakdown' | translate }}</h2>
+      <section class="fund-panel">
+        <h2 class="panel-title">{{ 'member.fundTransparency.expenseBreakdown' | translate }}</h2>
         @if (summary.expenseByCategory.length) {
-          <ul class="breakdown-list">
+          <ul class="bars">
             @for (row of summary.expenseByCategory; track row.category) {
-              <li>
-                <div class="breakdown-row">
-                  <span class="breakdown-label">
+              <li class="bar-item">
+                <div class="bar-row">
+                  <span class="bar-label">
                     {{ row.category }}
                     @if (topExpenseCategories[0]?.category === row.category) {
-                      <span class="top-tag">{{ 'member.fundTransparency.topTag' | translate }}</span>
+                      <span class="top-tag">{{
+                        'member.fundTransparency.topTag' | translate
+                      }}</span>
                     }
                   </span>
-                  <span class="breakdown-share">{{ percent(row.share) }}</span>
-                  <span class="breakdown-amount">{{ taka(row.amount) }}</span>
+                  <span class="bar-amount">{{ taka(row.amount) }}</span>
                 </div>
-                <div class="breakdown-track">
-                  <div class="breakdown-fill fill-expense" [style.width]="breakdownBarWidth(row.share)"></div>
+                <div class="bar-track" aria-hidden="true">
+                  <div
+                    class="bar-fill is-expense"
+                    [style.width]="breakdownBarWidth(row.share)"
+                  ></div>
                 </div>
+                <span class="bar-share">{{ percent(row.share) }}</span>
               </li>
             }
           </ul>
         } @else {
-          <p class="breakdown-empty">{{ 'member.fundTransparency.expenseBreakdownEmpty' | translate }}</p>
+          <p class="panel-empty">
+            {{ 'member.fundTransparency.expenseBreakdownEmpty' | translate }}
+          </p>
         }
       </section>
-    </div>
 
-    <!-- Charts -->
-    <div class="chart-grid">
-      <section class="card chart-card">
-        <h2 class="breakdown-title">{{ 'member.fundTransparency.charts.expenseDonut' | translate }}</h2>
+      <section class="fund-panel">
+        <h2 class="panel-title">{{ 'member.fundTransparency.incomeBreakdown' | translate }}</h2>
+        @if (summary.incomeByCategory.length) {
+          <ul class="bars">
+            @for (row of summary.incomeByCategory; track row.category) {
+              <li class="bar-item">
+                <div class="bar-row">
+                  <span class="bar-label">
+                    {{ row.category }}
+                    @if (topIncomeCategories[0]?.category === row.category) {
+                      <span class="top-tag">{{
+                        'member.fundTransparency.topTag' | translate
+                      }}</span>
+                    }
+                  </span>
+                  <span class="bar-amount">{{ taka(row.amount) }}</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <div
+                    class="bar-fill is-income"
+                    [style.width]="breakdownBarWidth(row.share)"
+                  ></div>
+                </div>
+                <span class="bar-share">{{ percent(row.share) }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="panel-empty">
+            {{ 'member.fundTransparency.incomeBreakdownEmpty' | translate }}
+          </p>
+        }
+      </section>
+
+      <section class="fund-panel">
+        <h2 class="panel-title">{{ 'member.fundTransparency.charts.expenseDonut' | translate }}</h2>
         @if (expenseDonutSegments.length) {
           <app-donut-chart
             [segments]="expenseDonutSegments"
@@ -227,69 +316,19 @@
             [formatValue]="taka.bind(this)"
           />
         } @else {
-          <p class="breakdown-empty">{{ 'member.fundTransparency.expenseBreakdownEmpty' | translate }}</p>
+          <p class="panel-empty">
+            {{ 'member.fundTransparency.expenseBreakdownEmpty' | translate }}
+          </p>
         }
       </section>
-
-      <section class="card chart-card">
-        <div class="trend-header">
-          <h2 class="breakdown-title">{{ 'member.fundTransparency.charts.trend' | translate }}</h2>
-          <div class="ds-tab-bar">
-            <button
-              type="button"
-              class="ds-tab"
-              [class.active]="trendTab === 'monthly'"
-              (click)="trendTab = 'monthly'"
-            >
-              {{ 'member.fundTransparency.charts.monthly' | translate }}
-            </button>
-            <button
-              type="button"
-              class="ds-tab"
-              [class.active]="trendTab === 'yearly'"
-              (click)="trendTab = 'yearly'"
-            >
-              {{ 'member.fundTransparency.charts.yearly' | translate }}
-            </button>
-          </div>
-        </div>
-        <app-trend-chart
-          [labels]="seriesLabels"
-          [incomeValues]="visibleSeries.map((p) => p.income)"
-          [expenseValues]="visibleSeries.map((p) => p.expense)"
-          [netValues]="visibleSeries.map((p) => p.net)"
-          [incomeLabel]="'member.fundTransparency.totalIncome' | translate"
-          [expenseLabel]="'member.fundTransparency.totalExpense' | translate"
-          [netLabel]="'member.fundTransparency.netSaved' | translate"
-          [emptyLabel]="'member.fundTransparency.charts.empty' | translate"
-          [formatValue]="taka.bind(this)"
-        />
-      </section>
     </div>
-
-    @if (topExpenseCategories.length > 1) {
-      <div class="top-categories-line">
-        <span class="flag-chip flag-info">
-          {{
-            'member.fundTransparency.flags.topCategories'
-              | translate
-                : {
-                    categories: topExpenseCategories
-                      .slice(0, 2)
-                      .map((row) => row.category)
-                      .join(', ')
-                  }
-          }}
-        </span>
-      </div>
-    }
   }
 
   <!-- Ledger: full transaction list with combinable filters -->
   <section class="ledger-section">
-    <div class="card ledger-filters-card">
+    <div class="fund-panel ledger-filters-card">
       <div class="filters-head">
-        <h2 class="filters-title">{{ 'member.fundTransparency.filters.title' | translate }}</h2>
+        <h2 class="panel-title">{{ 'member.fundTransparency.filters.title' | translate }}</h2>
         <button
           type="button"
           class="btn btn-ghost btn-sm filters-toggle"
@@ -301,7 +340,8 @@
           {{
             (showAdvanced
               ? 'member.fundTransparency.filters.hideAdvanced'
-              : 'member.fundTransparency.filters.showAdvanced') | translate
+              : 'member.fundTransparency.filters.showAdvanced'
+            ) | translate
           }}
         </button>
       </div>
@@ -321,13 +361,19 @@
           <select id="ftType" [(ngModel)]="typeFilter" (ngModelChange)="applyFilters()">
             <option value="">{{ 'member.fundTransparency.filters.allTypes' | translate }}</option>
             <option value="income">{{ 'member.fundTransparency.type.income' | translate }}</option>
-            <option value="expense">{{ 'member.fundTransparency.type.expense' | translate }}</option>
+            <option value="expense">
+              {{ 'member.fundTransparency.type.expense' | translate }}
+            </option>
           </select>
         </div>
         <div class="field">
-          <label for="ftCategory">{{ 'member.fundTransparency.filters.category' | translate }}</label>
+          <label for="ftCategory">{{
+            'member.fundTransparency.filters.category' | translate
+          }}</label>
           <select id="ftCategory" [(ngModel)]="categoryFilter" (ngModelChange)="applyFilters()">
-            <option value="">{{ 'member.fundTransparency.filters.allCategories' | translate }}</option>
+            <option value="">
+              {{ 'member.fundTransparency.filters.allCategories' | translate }}
+            </option>
             @for (row of summary?.incomeByCategory ?? []; track row.categoryId) {
               <option [value]="row.categoryId">{{ row.category }}</option>
             }
@@ -374,7 +420,9 @@
             </div>
           </div>
           <div class="field">
-            <label for="ftReference">{{ 'member.fundTransparency.filters.reference' | translate }}</label>
+            <label for="ftReference">{{
+              'member.fundTransparency.filters.reference' | translate
+            }}</label>
             <input
               id="ftReference"
               type="text"
@@ -383,7 +431,9 @@
             />
           </div>
           <div class="field">
-            <label for="ftApprover">{{ 'member.fundTransparency.filters.approvedBy' | translate }}</label>
+            <label for="ftApprover">{{
+              'member.fundTransparency.filters.approvedBy' | translate
+            }}</label>
             <input
               id="ftApprover"
               type="text"
@@ -419,15 +469,15 @@
       <div class="ledger-totals">
         <span class="ledger-total">
           {{ 'member.fundTransparency.totalIncome' | translate }}:
-          <strong class="hero-income">{{ taka(ledger.totals.income) }}</strong>
+          <strong class="is-income">{{ taka(ledger.totals.income) }}</strong>
         </span>
         <span class="ledger-total">
           {{ 'member.fundTransparency.totalExpense' | translate }}:
-          <strong class="hero-expense">{{ taka(ledger.totals.expense) }}</strong>
+          <strong class="is-expense">{{ taka(ledger.totals.expense) }}</strong>
         </span>
         <span class="ledger-total">
           {{ 'member.fundTransparency.netSaved' | translate }}:
-          <strong [class.hero-expense]="ledger.totals.net < 0">{{ taka(ledger.totals.net) }}</strong>
+          <strong [class.is-expense]="ledger.totals.net < 0">{{ taka(ledger.totals.net) }}</strong>
         </span>
         <span class="ledger-total muted">
           {{ 'member.fundTransparency.ledger.count' | translate: { count: ledger.total } }}
@@ -436,20 +486,12 @@
     }
 
     @if (ledgerLoading) {
-      <div class="card skeleton-card">
-        <div class="skeleton-rows">
-          @for (row of [1, 2, 3, 4, 5]; track row) {
-            <div class="skeleton-row"></div>
-          }
-        </div>
-      </div>
+      <app-section-loader variant="rows" [count]="5" />
     } @else if (ledgerError) {
-      <div class="card card-pad error-card">
-        <p>{{ ledgerError }}</p>
-        <button type="button" class="btn btn-secondary btn-sm" (click)="loadLedger()">
-          {{ 'common.retry' | translate }}
-        </button>
-      </div>
+      <app-load-error
+        fallbackKey="member.fundTransparency.errors.loadFailed"
+        (retry)="loadLedger()"
+      />
     } @else if (ledger) {
       <div class="data-table-wrap">
         <table class="data-table data-table-cards">
@@ -477,7 +519,11 @@
                   {{ txn.categoryLabel || '—' }}
                 </td>
                 <td [attr.data-label]="'member.fundTransparency.ledger.type' | translate">
-                  <span class="type-pill" [class.type-income]="txn.type === 'income'" [class.type-expense]="txn.type === 'expense'">
+                  <span
+                    class="type-pill"
+                    [class.type-income]="txn.type === 'income'"
+                    [class.type-expense]="txn.type === 'expense'"
+                  >
                     {{ 'member.fundTransparency.type.' + txn.type | translate }}
                   </span>
                 </td>
@@ -485,7 +531,10 @@
                   class="amount-col"
                   [attr.data-label]="'member.fundTransparency.ledger.amount' | translate"
                 >
-                  <span [class.amount-income]="txn.type === 'income'" [class.amount-expense]="txn.type === 'expense'">
+                  <span
+                    [class.amount-income]="txn.type === 'income'"
+                    [class.amount-expense]="txn.type === 'expense'"
+                  >
                     {{ signedAmount(txn) }}
                   </span>
                 </td>
@@ -498,7 +547,9 @@
                       type="button"
                       class="btn-icon receipt-btn"
                       (click)="openPreview(txn); $event.stopPropagation()"
-                      [attr.aria-label]="'member.fundTransparency.ledger.viewAttachment' | translate"
+                      [attr.aria-label]="
+                        'member.fundTransparency.ledger.viewAttachment' | translate
+                      "
                     >
                       <app-icon name="doc" [size]="16" />
                     </button>
@@ -520,30 +571,44 @@
                     <div class="txn-detail">
                       <div class="txn-detail-grid">
                         <div>
-                          <p class="txn-detail-label">{{ 'member.fundTransparency.ledger.date' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'member.fundTransparency.ledger.date' | translate }}
+                          </p>
                           <p>{{ formatDate(txn.txnDate) }}</p>
                         </div>
                         <div>
-                          <p class="txn-detail-label">{{ 'member.fundTransparency.ledger.category' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'member.fundTransparency.ledger.category' | translate }}
+                          </p>
                           <p>{{ txn.categoryLabel || '—' }}</p>
                         </div>
                         <div>
-                          <p class="txn-detail-label">{{ 'member.fundTransparency.ledger.approvedBy' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'member.fundTransparency.ledger.approvedBy' | translate }}
+                          </p>
                           <p>{{ txn.approvedByName || '—' }}</p>
                         </div>
                         <div>
-                          <p class="txn-detail-label">{{ 'member.fundTransparency.ledger.reference' | translate }}</p>
+                          <p class="txn-detail-label">
+                            {{ 'member.fundTransparency.ledger.reference' | translate }}
+                          </p>
                           <p>{{ txn.referenceNo || '—' }}</p>
                         </div>
                         @if (txn.reversalOfId) {
                           <div>
-                            <p class="txn-detail-label">{{ 'member.fundTransparency.ledger.reversalOf' | translate }}</p>
+                            <p class="txn-detail-label">
+                              {{ 'member.fundTransparency.ledger.reversalOf' | translate }}
+                            </p>
                             <p>#{{ txn.reversalOfId }}</p>
                           </div>
                         }
                       </div>
                       @if (txn.attachmentUrl) {
-                        <button type="button" class="btn btn-secondary btn-sm" (click)="openPreview(txn)">
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          (click)="openPreview(txn)"
+                        >
                           <app-icon name="doc" [size]="14" />
                           {{ 'member.fundTransparency.ledger.viewAttachment' | translate }}
                         </button>
@@ -555,7 +620,11 @@
             } @empty {
               <tr>
                 <td colspan="7" class="empty-state">
-                  <app-empty-state icon="doc" titleKey="member.fundTransparency.ledger.empty" hintKey="member.fundTransparency.ledger.emptyHint" />
+                  <app-empty-state
+                    icon="doc"
+                    titleKey="member.fundTransparency.ledger.empty"
+                    hintKey="member.fundTransparency.ledger.emptyHint"
+                  />
                 </td>
               </tr>
             }
@@ -566,10 +635,18 @@
       @if (ledger.total > pageSize) {
         <div class="table-pagination">
           <span class="pagination-info">
-            {{ 'member.fundTransparency.ledger.page' | translate: { page: page, total: totalPages } }}
+            {{
+              'member.fundTransparency.ledger.page' | translate: { page: page, total: totalPages }
+            }}
           </span>
           <div class="pagination-controls">
-            <button type="button" class="btn btn-secondary btn-sm" [disabled]="page <= 1" (click)="changePage(-1)" [attr.aria-label]="'common.previousPage' | translate">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              [disabled]="page <= 1"
+              (click)="changePage(-1)"
+              [attr.aria-label]="'common.previousPage' | translate"
+            >
               <app-icon name="chevron-left" [size]="14" />
             </button>
             <select [ngModel]="pageSize" (ngModelChange)="onPageSizeSelect($event)">
@@ -592,119 +669,124 @@
     }
   </section>
 
-  <!-- বার্ষিক অডিট সারসংক্ষেপ: published audit summaries (Module 4) -->
-  <section class="card card-pad audit-section" aria-labelledby="auditSectionTitle">
-    <div class="audit-section-head">
-      <span class="audit-section-icon"><app-icon name="shield" [size]="20" /></span>
-      <div class="audit-section-heading">
-        <h2 id="auditSectionTitle" class="breakdown-title">
+  <!-- প্রকাশিত প্রতিবেদন: published audit summaries (Module 4) -->
+  <section class="fund-panel audit-section" aria-labelledby="auditSectionTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="auditSectionTitle" class="panel-title">
           {{ 'auditReports.memberTitle' | translate }}
         </h2>
-        <p class="field-hint">{{ 'auditReports.memberHint' | translate }}</p>
+        <p class="panel-hint">{{ 'auditReports.memberHint' | translate }}</p>
       </div>
       @if (!auditLoading && !auditError && auditReports.length) {
-        <span class="audit-count-chip">{{ auditCountLabel(auditReports.length) }}</span>
+        <span class="count-chip">{{ auditCountLabel(auditReports.length) }}</span>
       }
     </div>
 
     @if (auditLoading) {
-      <div class="audit-grid" aria-hidden="true">
-        @for (i of [1, 2]; track i) {
-          <div class="audit-card audit-card-skeleton">
-            <div class="audit-card-head">
-              <div class="skeleton-line skeleton-square" style="width: 2.4rem; height: 2.4rem"></div>
-              <div class="skeleton-line" style="height: 1.1rem; width: 55%"></div>
-            </div>
-            <div class="skeleton-line" style="height: 0.85rem; width: 92%"></div>
-            <div class="skeleton-line" style="height: 0.85rem; width: 78%"></div>
-            <div class="skeleton-line" style="height: 2rem; width: 45%"></div>
-          </div>
-        }
-      </div>
+      <app-section-loader variant="rows" [count]="2" />
     } @else if (auditError) {
-      <div class="audit-alert" role="alert">
-        <app-icon name="alert" [size]="18" />
-        <p>{{ auditError }}</p>
-        <button type="button" class="btn btn-secondary btn-sm" (click)="loadAuditReports()">
-          {{ 'common.retry' | translate }}
-        </button>
-      </div>
+      <app-load-error fallbackKey="auditReports.loadError" (retry)="loadAuditReports()" />
     } @else if (auditReports.length === 0) {
-      <div class="gov-empty">
-        <span class="gov-empty-icon"><app-icon name="doc" [size]="26" /></span>
-        <p class="empty-title">{{ 'auditReports.memberEmpty' | translate }}</p>
-        <p class="empty-hint">{{ 'auditReports.memberEmptyHint' | translate }}</p>
-      </div>
+      <app-empty-state
+        icon="doc"
+        titleKey="auditReports.memberEmpty"
+        hintKey="auditReports.memberEmptyHint"
+      />
     } @else {
       @if (auditDownloadError) {
-        <div class="audit-alert" role="alert">
-          <app-icon name="alert" [size]="18" />
-          <p>{{ auditDownloadError }}</p>
+        <div class="error-box" role="alert">
+          <p class="fund-msg">{{ auditDownloadError }}</p>
         </div>
       }
-      <div class="audit-grid">
+      <ul class="report-list">
         @for (report of sortedAuditReports; track report.id) {
-          <article class="audit-card">
-            <header class="audit-card-head">
-              <span class="audit-card-icon"><app-icon name="doc" [size]="20" /></span>
-              <div class="audit-card-title">
-                <h3>{{ 'auditReports.fyLabel' | translate: { fy: report.fiscalYear } }}</h3>
-                <p class="audit-card-date">
-                  {{ 'auditReports.reportDate' | translate }}: {{ formatDate(report.reportDate) }}
-                </p>
-              </div>
-              <span class="ds-tag ds-tag-green">
+          <li class="report-row" data-testid="audit-report">
+            <span class="report-icon" aria-hidden="true"><app-icon name="doc" [size]="22" /></span>
+            <div class="report-body">
+              <h3 class="report-title">
+                {{ 'auditReports.fyLabel' | translate: { fy: report.fiscalYear } }}
+              </h3>
+              <p class="report-meta">
+                {{ 'auditReports.reportDate' | translate }}: {{ formatDate(report.reportDate) }}
+                @if (report.publishedAt) {
+                  · {{ 'auditReports.published' | translate }}: {{ formatDate(report.publishedAt) }}
+                }
+              </p>
+              <span class="status-badge status-approved">
                 <app-icon name="check" [size]="12" />
                 {{ 'auditReports.published' | translate }}
               </span>
-            </header>
-            @if (report.summaryText) {
-              <p class="audit-summary-text">{{ report.summaryText }}</p>
-            } @else {
-              <p class="audit-summary-text audit-summary-none">{{ 'auditReports.noSummary' | translate }}</p>
-            }
-            <footer class="audit-card-foot">
+              @if (report.summaryText) {
+                <p class="report-summary">{{ report.summaryText }}</p>
+              } @else {
+                <p class="report-summary is-none">{{ 'auditReports.noSummary' | translate }}</p>
+              }
+            </div>
+            <div class="report-actions">
               @if (report.hasFile) {
                 <button
                   type="button"
-                  class="btn btn-secondary btn-sm"
+                  class="btn btn-secondary"
+                  data-testid="audit-view"
                   [disabled]="auditDownloadingId === report.id"
+                  (click)="viewAuditReport(report)"
+                >
+                  <app-icon name="eye" [size]="16" />
+                  {{ 'member.fundTransparency.reports.view' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-testid="audit-download"
+                  [disabled]="auditDownloadingId === report.id"
+                  [attr.title]="report.originalName"
                   (click)="downloadAuditReport(report)"
                 >
                   @if (auditDownloadingId === report.id) {
                     <span class="spinner"></span>
                   } @else {
-                    <app-icon name="download" [size]="15" />
+                    <app-icon name="download" [size]="16" />
                   }
                   {{ 'auditReports.download' | translate }}
                 </button>
-                @if (report.originalName) {
-                  <span class="audit-file-name" [title]="report.originalName">{{ report.originalName }}</span>
-                }
               } @else {
-                <span class="audit-no-file">{{ 'auditReports.noFile' | translate }}</span>
+                <span class="report-no-file">{{ 'auditReports.noFile' | translate }}</span>
               }
-            </footer>
-          </article>
+            </div>
+          </li>
         }
-      </div>
+      </ul>
     }
   </section>
 
   <!-- Attachment preview modal -->
   @if (previewOpen) {
     <div class="modal-backdrop" (click)="closePreview()">
-      <div appDialog (dismiss)="closePreview()" class="modal-card modal-card-wide preview-modal" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="closePreview()"
+        class="modal-card modal-card-wide preview-modal"
+        (click)="$event.stopPropagation()"
+      >
         <h3 class="modal-title">{{ 'member.fundTransparency.preview.title' | translate }}</h3>
         @if (previewLoading) {
-          <div class="loading-state"><span class="spinner"></span> {{ 'common.loading' | translate }}</div>
+          <div class="loading-state">
+            <span class="spinner"></span> {{ 'common.loading' | translate }}
+          </div>
         } @else if (previewError) {
-          <div class="error-box"><p style="margin:0">{{ previewError }}</p></div>
+          <div class="error-box" role="alert">
+            <p class="fund-msg">{{ previewError }}</p>
+          </div>
         } @else if (previewUrl) {
           @if (previewIsImage) {
             <img [src]="previewUrl" alt="" class="preview-image" />
-          } @else {
-            <iframe [src]="previewUrl" class="preview-frame" title="preview"></iframe>
+          } @else if (previewFrameUrl) {
+            <iframe
+              [src]="previewFrameUrl"
+              class="preview-frame"
+              [title]="'member.fundTransparency.preview.title' | translate"
+            ></iframe>
           }
         }
         <div class="modal-actions">

@@ -1,0 +1,277 @@
+@use '../../../../../../styles/responsive' as r;
+
+// Finance overview (stitch ._25): KPI grid, pending strip, recent + top dues side by side.
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.fo-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.fo-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.fo-kpi-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}
+
+.fo-kpi-label {
+  margin: var(--space-sm) 0 0;
+  font: var(--text-label-lg);
+  color: var(--color-on-surface-variant);
+}
+
+.fo-kpi-value {
+  margin: 0;
+  font: var(--text-kpi-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.fo-kpi.is-negative {
+  .fo-kpi-icon {
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
+  }
+
+  .fo-kpi-value {
+    color: var(--color-error);
+  }
+}
+
+.fo-kpi-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font: var(--text-label-sm);
+  color: var(--color-error);
+}
+
+.fo-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-lg);
+  background: var(--color-gold-container);
+  color: var(--color-on-gold-container);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow var(--motion-state);
+
+  &:hover {
+    box-shadow: var(--shadow-card);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-strong);
+    outline-offset: 2px;
+  }
+}
+
+.fo-pending-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-gold-strong);
+}
+
+.fo-pending-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fo-pending-label {
+  font: var(--text-label-lg);
+}
+
+.fo-pending-count {
+  font: var(--text-headline-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-pending-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-label-lg);
+  white-space: nowrap;
+}
+
+.fo-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.fo-panels-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fo-card {
+  min-width: 0;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.fo-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-sm);
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
+}
+
+.fo-recent,
+.fo-dues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fo-recent-row,
+.fo-due-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--touch-target-dense);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-outline);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.fo-recent-date {
+  flex: none;
+  width: 6rem;
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-recent-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fo-recent-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-body-md);
+  color: var(--color-on-surface);
+}
+
+.fo-recent-meta {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.fo-recent-amount,
+.fo-due-amount {
+  flex: none;
+  font: var(--text-label-lg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fo-income {
+  color: var(--color-primary);
+}
+
+.fo-expense,
+.fo-due-amount {
+  color: var(--color-error);
+}
+
+.fo-due-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--text-body-md);
+}
+
+.fo-empty {
+  padding: var(--space-md) 0;
+  color: var(--color-on-surface-variant);
+}
+
+@include r.down(lg) {
+  .fo-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fo-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include r.down(md) {
+  .fo-kpi {
+    padding: var(--space-md);
+  }
+
+  .fo-kpi-value {
+    font: var(--text-headline-sm);
+  }
+
+  .fo-recent-row {
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+  }
+
+  .fo-recent-date {
+    width: auto;
+  }
+
+  .fo-recent-main {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .fo-pending-cta {
+    display: none;
+  }
+}

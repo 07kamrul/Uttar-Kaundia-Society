@@ -95,4 +95,43 @@ describe('ReviewSummaryComponent', () => {
     expect(steps).toEqual([1, 2, 3, 4, 5]);
     buttons.forEach((b) => expect(b.classList.contains('tap-48')).toBe(true));
   });
+  it('every section card collapses and expands from its header toggle', () => {
+    // Arrange
+    const fixture = create(true);
+    const root = fixture.nativeElement as HTMLElement;
+    const toggle = root.querySelector<HTMLButtonElement>('[data-testid="toggle-2"]')!;
+    const body = () => root.querySelector('#review-body-2');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(body()).not.toBeNull();
+
+    // Act
+    toggle.click();
+    fixture.detectChanges();
+
+    // Assert
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(body()).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(body()).not.toBeNull();
+  });
+
+  it('legacy: section cards collapse too and keep their edit buttons', () => {
+    const fixture = create(false);
+    const root = fixture.nativeElement as HTMLElement;
+    const steps: number[] = [];
+    fixture.componentInstance.editStep.subscribe((s) => steps.push(s));
+    root.querySelector<HTMLButtonElement>('[data-testid="toggle-1"]')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('#review-body-1')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[data-testid="edit-1"]')!.click();
+    expect(steps).toEqual([1]);
+  });
+
+  it('shows the gold dag-missing warning on a property whose dag is unknown', () => {
+    const root = create(true).nativeElement as HTMLElement;
+    const warnings = root.querySelectorAll('[data-testid="dag-missing"]');
+    expect(warnings.length).toBe(1);
+    expect(warnings[0].textContent).toContain('দাগ নম্বর দেওয়া হয়নি — পরে অফিসে দিতে হবে');
+  });
 });

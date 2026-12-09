@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { of, Subject, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, vi } from 'vitest';
 
@@ -18,7 +19,10 @@ afterEach(() => vi.unstubAllGlobals());
 import { AuthService } from '../../../../core/services/auth.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { LanguageService } from '../../../../core/services/language.service';
-import { LandDataService, type LandFeatureCollection } from '../../../../core/services/land-data.service';
+import {
+  LandDataService,
+  type LandFeatureCollection,
+} from '../../../../core/services/land-data.service';
 import { MemberService } from '../../../../core/services/member.service';
 import { PlotMapService } from '../../../../core/services/plot-map.service';
 import { toBoundaryOwner, toPlotMapPage } from '../../../../core/models/plot-boundary.model';
@@ -219,16 +223,17 @@ const OWNER_OK = {
 };
 
 export function setup(options: SetupOptions = {}) {
-  const listFeatures = vi.fn(() =>
-    options.listFeatures$ ??
-    of(
-      toPlotMapPage({
-        disclaimer_en: 'Disclaimer EN',
-        disclaimer_bn: 'ডিসক্লেইমার',
-        count: 1,
-        features: [featurePatch()],
-      }),
-    ),
+  const listFeatures = vi.fn(
+    () =>
+      options.listFeatures$ ??
+      of(
+        toPlotMapPage({
+          disclaimer_en: 'Disclaimer EN',
+          disclaimer_bn: 'ডিসক্লেইমার',
+          count: 1,
+          features: [featurePatch()],
+        }),
+      ),
   );
   // Subject-backed so the skeleton state is observable before the response.
   const ownerSubject = new Subject<ReturnType<typeof toBoundaryOwner>>();
@@ -317,6 +322,20 @@ describe('PlotMapComponent', () => {
     } finally {
       sessionStorage.removeItem('krmf_boundary_disclaimer_dismissed');
     }
+  });
+
+  it('has a back button in the top bar that returns to the "আমার জমি" hub', () => {
+    const { el } = setup();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const back = el.querySelector('.toolbar-row [data-testid="map-back"]') as HTMLButtonElement;
+    expect(back.getAttribute('aria-label')).toBeTruthy();
+    back.click();
+    expect(navigate).toHaveBeenCalledWith('/my-land');
+  });
+
+  it('places the legend chips in the top bar, under the search row', () => {
+    const { el } = setup();
+    expect(el.querySelector('.map-topbar app-map-legend-card.legend')).not.toBeNull();
   });
 
   it('renders the legend chips for every status colour', () => {
@@ -477,7 +496,10 @@ describe('plot-map dag search (BDS / RAJUK views)', () => {
   });
 
   it('turns the RS overlay back on when a search hit would otherwise be invisible', () => {
-    localStorage.setItem('krmf_plot_map_layers', JSON.stringify({ rsOverlay: false, snapToRs: true }));
+    localStorage.setItem(
+      'krmf_plot_map_layers',
+      JSON.stringify({ rsOverlay: false, snapToRs: true }),
+    );
     const { component, lookupRsPlot } = setup();
     lookupRsPlot.mockReturnValue(of(dagCollection({ rs_plot_no: 'RS-105', plot_no: 105 })));
     expect(component.rsOverlayOn()).toBe(false);
@@ -579,7 +601,11 @@ describe('plot-map dag search (BDS / RAJUK views)', () => {
     component.selectMapMode('bds');
     const renderers = L.geoJSON.mock.calls.map((call) => call[1]?.renderer);
     expect(renderers.length).toBeGreaterThan(0);
-    expect(renderers.every((renderer) => renderer && (renderer as { kind?: string }).kind === 'canvas-renderer')).toBe(true);
+    expect(
+      renderers.every(
+        (renderer) => renderer && (renderer as { kind?: string }).kind === 'canvas-renderer',
+      ),
+    ).toBe(true);
   });
 });
 
@@ -601,7 +627,10 @@ describe('plot-map RS dag overlay and snapping', () => {
   });
 
   it('only prefetches RS parcels into the cache on load when the overlay is off', () => {
-    localStorage.setItem('krmf_plot_map_layers', JSON.stringify({ rsOverlay: false, snapToRs: true }));
+    localStorage.setItem(
+      'krmf_plot_map_layers',
+      JSON.stringify({ rsOverlay: false, snapToRs: true }),
+    );
     const { component, masterplanInBbox } = setup();
     expect(masterplanInBbox).toHaveBeenCalledTimes(1);
     expect(component.rsLoading()).toBe(false);

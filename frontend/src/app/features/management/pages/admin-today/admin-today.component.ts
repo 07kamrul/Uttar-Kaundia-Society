@@ -1,9 +1,21 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AdminTodayService, type AdminToday } from '../../../../core/services/admin-today.service';
 import { IconComponent, type IconName } from '../../../../shared/icon/icon.component';
-import { BnNumberPipe } from '../../../../shared/pipes/bn-pipes';
+import { BnDatePipe, BnNumberPipe } from '../../../../shared/pipes/bn-pipes';
+import { BnTimePipe } from '../../../../shared/date-block/bn-time.pipe';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 
 export interface TodayCard {
@@ -16,6 +28,24 @@ export interface TodayCard {
   /** Late work: shown in red with the words "দেরি হয়েছে". */
   overdue?: number;
   dueSoon?: number;
+  /** Short parts under the big count, e.g. "নতুন নিবন্ধন ৪ · সদস্যপদের আবেদন ২". */
+  breakdown?: TodayBreakdown[];
+  /** One-line description when there is no breakdown. */
+  hintKey?: string;
+}
+
+export interface TodayBreakdown {
+  key: string;
+  count: number;
+}
+
+const BREAKDOWN = 'adminConsole.today.breakdown';
+
+/** Parts with a known (non-null) count; zero parts are kept out of the line. */
+function parts(entries: readonly [string, number | null][]): TodayBreakdown[] {
+  return entries
+    .filter((e): e is [string, number] => e[1] !== null && e[1] > 0)
+    .map(([key, count]) => ({ key: `${BREAKDOWN}.${key}`, count }));
 }
 
 /** One card per section the admin may see (null sections are skipped), in working order. */
@@ -30,14 +60,38 @@ export function todayCards(today: AdminToday): TodayCard[] {
       count: a.total,
       link: '/applications',
       query: { tab: a.registrationsPending !== null ? 'registrations' : 'membership' },
+      breakdown: parts([
+        ['registrations', a.registrationsPending],
+        ['membership', a.membershipApplicationsOpen],
+      ]),
     });
   }
   if (today.needsDag !== null) {
-    cards.push({ key: 'needs-dag', labelKey: 'adminConsole.today.needsDag', icon: 'alert', count: today.needsDag, link: '/submissions', query: { needs_dag: '1' } });
+    cards.push({
+      key: 'needs-dag',
+      labelKey: 'adminConsole.today.needsDag',
+      icon: 'alert',
+      count: today.needsDag,
+      link: '/submissions',
+      query: { needs_dag: '1' },
+      hintKey: 'adminConsole.today.hint.needsDag',
+    });
   }
   const p = today.paymentVerifications;
   if (p) {
-    cards.push({ key: 'payments', labelKey: 'adminConsole.today.payments', icon: 'wallet', count: p.total, link: '/payment-verifications', query: { status: 'pending' } });
+    cards.push({
+      key: 'payments',
+      labelKey: 'adminConsole.today.payments',
+      icon: 'wallet',
+      count: p.total,
+      link: '/payment-verifications',
+      query: { status: 'pending' },
+      breakdown: parts([
+        ['installment', p.installment],
+        ['costShare', p.costShare],
+        ['otherFee', p.otherFee],
+      ]),
+    });
   }
   const c = today.complaints;
   if (c) {
@@ -53,10 +107,22 @@ export function todayCards(today: AdminToday): TodayCard[] {
     });
   }
   if (today.propertyRequests) {
-    cards.push({ key: 'property-requests', labelKey: 'adminConsole.today.propertyRequests', icon: 'doc', count: today.propertyRequests.pending, link: '/property-requests' });
+    cards.push({
+      key: 'property-requests',
+      labelKey: 'adminConsole.today.propertyRequests',
+      icon: 'doc',
+      count: today.propertyRequests.pending,
+      link: '/property-requests',
+    });
   }
   if (today.boundaries) {
-    cards.push({ key: 'boundaries', labelKey: 'adminConsole.today.boundaries', icon: 'pin', count: today.boundaries.pending, link: '/plot-boundaries' });
+    cards.push({
+      key: 'boundaries',
+      labelKey: 'adminConsole.today.boundaries',
+      icon: 'pin',
+      count: today.boundaries.pending,
+      link: '/plot-boundaries',
+    });
   }
   const t = today.committeeTerms;
   if (t) {
@@ -67,12 +133,41 @@ export function todayCards(today: AdminToday): TodayCard[] {
       count: t.expiringSoon + t.expired,
       link: '/committee-registry',
       overdue: t.expired,
+      breakdown: parts([['expiringSoon', t.expiringSoon]]),
     });
   }
   if (today.phoneFixes) {
-    cards.push({ key: 'phone-fixes', labelKey: 'adminConsole.today.phoneFixes', icon: 'user', count: today.phoneFixes.open, link: '/phone-fixes' });
+    cards.push({
+      key: 'phone-fixes',
+      labelKey: 'adminConsole.today.phoneFixes',
+      icon: 'user',
+      count: today.phoneFixes.open,
+      link: '/phone-fixes',
+    });
   }
   return cards;
+}
+
+/** 0 = has late work, 1 = has waiting work, 2 = nothing left. */
+function urgency(card: TodayCard): number {
+  if (card.overdue) return 0;
+  return card.count > 0 ? 1 : 2;
+}
+
+/**
+ * Late work first (most late on top), then waiting queues, then finished ones.
+ * Ties keep the working order of {@link todayCards}. Returns a new array.
+ */
+export function sortTodayCards(cards: readonly TodayCard[]): TodayCard[] {
+  return cards
+    .map((card, index) => ({ card, index }))
+    .sort(
+      (a, b) =>
+        urgency(a.card) - urgency(b.card) ||
+        (b.card.overdue ?? 0) - (a.card.overdue ?? 0) ||
+        a.index - b.index,
+    )
+    .map((entry) => entry.card);
 }
 
 type LoadState = 'loading' | 'error' | 'ready';
@@ -82,60 +177,29 @@ type LoadState = 'loading' | 'error' | 'ready';
   selector: 'app-admin-today',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, BnNumberPipe, IconComponent, SectionLoaderComponent],
-  template: `
-    <div class="today-page">
-      <h1 class="page-title">{{ 'adminConsole.today.title' | translate }}</h1>
-      @switch (state()) {
-        @case ('loading') {
-          <app-section-loader variant="cards" [count]="4" />
-        }
-        @case ('error') {
-          <div class="error-box" role="alert" data-testid="today-error">
-            <p style="margin: 0 0 0.5rem">{{ 'adminConsole.today.loadError' | translate }}</p>
-            <button type="button" class="btn btn-secondary" data-testid="today-retry" (click)="load()">{{ 'common.retry' | translate }}</button>
-          </div>
-        }
-        @default {
-          @if (isEmpty()) {
-            <p class="empty-state" data-testid="today-empty">{{ 'adminConsole.today.empty' | translate }}</p>
-          } @else {
-            <div class="today-grid">
-              @for (card of cards(); track card.key) {
-                <a class="today-card card" data-testid="today-card" [attr.data-key]="card.key" [routerLink]="card.link" [queryParams]="card.query ?? null">
-                  <app-icon [name]="card.icon" [size]="28" />
-                  <span class="today-label">{{ card.labelKey | translate }}</span>
-                  <strong class="today-count">{{ card.count | bnNumber }}</strong>
-                  @if (card.overdue) {
-                    <span class="today-late">{{ 'adminConsole.today.overdue' | translate }}: {{ card.overdue | bnNumber }}</span>
-                  }
-                  @if (card.dueSoon) {
-                    <span class="today-soon">{{ 'adminConsole.today.dueSoon' | translate }}: {{ card.dueSoon | bnNumber }}</span>
-                  }
-                </a>
-              }
-            </div>
-          }
-        }
-      }
-    </div>
-  `,
-  styles: `
-    .today-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; }
-    .today-card { display: flex; flex-direction: column; gap: 0.25rem; min-height: 48px; padding: 1rem; text-decoration: none; color: inherit; }
-    .today-label { font-weight: 600; }
-    .today-count { font-size: 2rem; line-height: 1.1; }
-    .today-late { color: var(--red-700); font-weight: 700; }
-    .today-soon { color: var(--gold-strong); }
-  `,
+  imports: [
+    NgTemplateOutlet,
+    RouterLink,
+    TranslatePipe,
+    BnNumberPipe,
+    BnDatePipe,
+    BnTimePipe,
+    IconComponent,
+    SectionLoaderComponent,
+    EmptyStateComponent,
+  ],
+  templateUrl: './admin-today.component.html',
+  styleUrl: './admin-today.component.scss',
 })
 export class AdminTodayComponent implements OnInit {
   private readonly service = inject(AdminTodayService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly state = signal<LoadState>('loading');
   private readonly today = signal<AdminToday | null>(null);
+  readonly asOf = computed(() => this.today()?.asOf ?? null);
   readonly cards = computed(() => {
     const today = this.today();
-    return today ? todayCards(today) : [];
+    return today ? sortTodayCards(todayCards(today)) : [];
   });
   /** Nothing is waiting: every shown count (and late count) is zero. */
   readonly isEmpty = computed(() => this.cards().every((c) => c.count === 0 && !c.overdue));
@@ -146,12 +210,15 @@ export class AdminTodayComponent implements OnInit {
 
   load(): void {
     this.state.set('loading');
-    this.service.today().subscribe({
-      next: (today) => {
-        this.today.set(today);
-        this.state.set('ready');
-      },
-      error: () => this.state.set('error'),
-    });
+    this.service
+      .today()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (today) => {
+          this.today.set(today);
+          this.state.set('ready');
+        },
+        error: () => this.state.set('error'),
+      });
   }
 }

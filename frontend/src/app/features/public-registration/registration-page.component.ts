@@ -46,6 +46,9 @@ import { buildRegistrationForm, propertiesArray, nomineesArray } from './registr
 import { mapSubmissionError } from './services/submission-error.mapper';
 import { isPossibleInternationalPhone } from '../../shared/phone-input/phone-number';
 import { CorrectionBannerComponent } from './components/correction-banner/correction-banner.component';
+import { HelpCardComponent } from '../../shared/help-card/help-card.component';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { progressPercent, stepState, type StepState } from './wizard-progress';
 
 const DUPLICATE_CODES = [
   'APPLICATION_PENDING',
@@ -127,6 +130,8 @@ export const REGISTRATION_PAGE_IMPORTS = [
   ConfirmModalComponent,
   SignaturePadComponent,
   CorrectionBannerComponent,
+  HelpCardComponent,
+  IconComponent,
   BnNumberPipe,
   TranslatePipe,
 ];
@@ -180,6 +185,12 @@ export class RegistrationPageComponent implements OnInit {
   private readonly flags = inject(FeatureFlagService);
 
   readonly draftLastSaved = this.draftService.lastSaved;
+
+  /**
+   * True when this page writes the public draft. The applicant correction page
+   * turns it off: its record lives on the server, so "draft saved" would lie.
+   */
+  protected readonly autosaveEnabled: boolean = true;
 
   constructor(
     protected fb: FormBuilder,
@@ -281,6 +292,27 @@ export class RegistrationPageComponent implements OnInit {
           this.cdr.markForCheck();
         },
       });
+  }
+
+  /** The "খসড়া সংরক্ষিত" chip: only after the draft service has really written a draft. */
+  get showAutosaveChip(): boolean {
+    return this.autosaveEnabled && !this.correction && this.draftLastSaved() !== null;
+  }
+
+  stepState(stepId: number): StepState {
+    return stepState(stepId, this.currentStep);
+  }
+
+  get progressPercent(): number {
+    return progressPercent(this.currentStep, this.steps.length);
+  }
+
+  get currentShortLabelKey(): string {
+    return this.steps.find((step) => step.id === this.currentStep)?.shortLabel ?? '';
+  }
+
+  stepDescriptionKey(stepId: number): string {
+    return `registration.stepper.descriptions.${stepId}`;
   }
 
   /** True when the reviewer flagged a section that lives on this step. */

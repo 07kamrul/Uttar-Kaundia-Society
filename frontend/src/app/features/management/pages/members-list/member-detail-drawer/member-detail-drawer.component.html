@@ -23,46 +23,164 @@
           <app-section-loader variant="form" [count]="6" />
         } @else if (error) {
           <div class="error-box">
-            <p style="margin: 0 0 0.75rem">{{ 'admin.memberDetail.loadFailed' | translate }}</p>
+            <p class="md-msg">{{ 'admin.memberDetail.loadFailed' | translate }}</p>
             <button type="button" class="btn btn-secondary btn-sm" (click)="load()">
               {{ 'admin.memberDetail.retry' | translate }}
             </button>
           </div>
         } @else if (profile; as p) {
+          <section class="md-hero">
+            @if (p.memberPhotoUrl) {
+              <a [href]="p.memberPhotoUrl" target="_blank" rel="noopener">
+                <img
+                  class="md-avatar"
+                  [src]="p.memberPhotoUrl"
+                  [alt]="'admin.memberDetail.memberPhoto' | translate"
+                />
+              </a>
+            } @else {
+              <span class="md-avatar md-avatar-fallback" aria-hidden="true">{{ initials(p) }}</span>
+            }
+            <div class="md-hero-text">
+              <p class="md-name">{{ p.fullName }}</p>
+              <p class="md-id">{{ p.memberId ?? '—' }}</p>
+              <span
+                class="status-badge"
+                [class.status-pending]="p.status === 'pending'"
+                [class.status-approved]="p.status === 'approved'"
+                [class.status-rejected]="p.status === 'rejected'"
+                >{{ 'admin.statusLabels.' + p.status | translate }}</span
+              >
+            </div>
+          </section>
+
+          @if (p.status === 'approved') {
+            <section
+              class="md-dues"
+              [attr.aria-label]="'admin.memberDetail.duesSummary' | translate"
+            >
+              <dl class="md-dues-grid">
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.dueTotal' | translate }}</dt>
+                  <dd [class.md-due]="p.feeSummary.dueTotal > 0">
+                    {{ p.feeSummary.dueTotal | taka }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.contribution' | translate }}</dt>
+                  <dd>
+                    @if (p.feeSummary.dueCount === 0) {
+                      {{ 'admin.memberDetail.fullyPaid' | translate }}
+                    } @else {
+                      {{ p.feeSummary.dueCount | bnNumber }}
+                      {{ 'admin.memberDetail.monthsOverdue' | translate }}
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.paidTotal' | translate }}</dt>
+                  <dd>{{ p.feeSummary.paidTotal | taka }}</dd>
+                </div>
+              </dl>
+              @if (recentMonths(p); as months) {
+                @if (months.length) {
+                  <div class="md-months" data-testid="month-dots">
+                    <p class="md-months-title">
+                      {{
+                        'admin.memberDetail.lastMonths'
+                          | translate: { count: (months.length | bnNumber) }
+                      }}
+                    </p>
+                    <ol class="md-month-list">
+                      @for (i of months; track i.id) {
+                        <li class="md-month" data-testid="month-dot" [attr.data-status]="i.status">
+                          <span
+                            class="md-dot"
+                            [class.md-dot-due]="i.status === 'due'"
+                            aria-hidden="true"
+                          >
+                            <app-icon [name]="i.status === 'paid' ? 'check' : 'x'" [size]="14" />
+                          </span>
+                          <span class="md-month-label">{{ monthKey(i.month) | translate }}</span>
+                          <span class="sr-only">{{
+                            (i.status === 'paid'
+                              ? 'admin.memberDetail.paid'
+                              : 'admin.memberDetail.due'
+                            ) | translate
+                          }}</span>
+                        </li>
+                      }
+                    </ol>
+                  </div>
+                }
+              }
+            </section>
+          }
+
           <section class="drawer-section">
             <h3>{{ 'admin.memberDetail.sections.identity' | translate }}</h3>
-            <div class="drawer-identity">
-              @if (p.memberPhotoUrl) {
-                <a [href]="p.memberPhotoUrl" target="_blank" rel="noopener">
-                  <img class="drawer-avatar" [src]="p.memberPhotoUrl" [alt]="'admin.memberDetail.memberPhoto' | translate" />
-                </a>
-              } @else {
-                <span class="drawer-avatar drawer-avatar-fallback">{{ initials(p) }}</span>
-              }
-              <dl class="drawer-grid">
-                <div><dt>{{ 'admin.memberDetail.f.memberId' | translate }}</dt><dd>{{ p.memberId ?? '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.name' | translate }}</dt><dd>{{ p.fullName }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.fatherOrHusband' | translate }}</dt><dd>{{ p.fatherOrHusband }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.mother' | translate }}</dt><dd>{{ p.mother }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.nid' | translate }}</dt><dd>{{ p.nid }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.dob' | translate }}</dt><dd>{{ p.dob }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.gender' | translate }}</dt><dd>{{ p.gender }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.occupation' | translate }}</dt><dd>{{ p.occupation }}</dd></div>
-              </dl>
-            </div>
+            <dl class="drawer-grid">
+              <div>
+                <dt>{{ 'admin.memberDetail.f.memberId' | translate }}</dt>
+                <dd class="md-mono">{{ p.memberId ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.name' | translate }}</dt>
+                <dd>{{ p.fullName }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.fatherOrHusband' | translate }}</dt>
+                <dd>{{ p.fatherOrHusband }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.mother' | translate }}</dt>
+                <dd>{{ p.mother }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.nid' | translate }}</dt>
+                <dd>{{ p.nid }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.dob' | translate }}</dt>
+                <dd>{{ p.dob | bnDate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.gender' | translate }}</dt>
+                <dd>{{ p.gender }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.occupation' | translate }}</dt>
+                <dd>{{ p.occupation }}</dd>
+              </div>
+            </dl>
           </section>
 
           <section class="drawer-section">
             <h3>{{ 'admin.memberDetail.sections.contact' | translate }}</h3>
             <dl class="drawer-grid">
-              <div><dt>{{ 'admin.memberDetail.f.mobile' | translate }}</dt><dd><app-phone-link [value]="p.mobile" /></dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.email' | translate }}</dt><dd>{{ p.email }}</dd></div>
-              <div class="span-2"><dt>{{ 'admin.memberDetail.f.presentAddress' | translate }}</dt><dd>{{ presentAddress(p) || '—' }}</dd></div>
-              <div class="span-2"><dt>{{ 'admin.memberDetail.f.permanentAddress' | translate }}</dt><dd>{{ permanentAddress(p) || '—' }}</dd></div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.mobile' | translate }}</dt>
+                <dd><app-phone-link [value]="p.mobile" /></dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.email' | translate }}</dt>
+                <dd>{{ p.email }}</dd>
+              </div>
+              <div class="span-2">
+                <dt>{{ 'admin.memberDetail.f.presentAddress' | translate }}</dt>
+                <dd>{{ presentAddress(p) || '—' }}</dd>
+              </div>
+              <div class="span-2">
+                <dt>{{ 'admin.memberDetail.f.permanentAddress' | translate }}</dt>
+                <dd>{{ permanentAddress(p) || '—' }}</dd>
+              </div>
               @if (p.urgentContactName) {
                 <div class="span-2">
                   <dt>{{ 'admin.memberDetail.f.urgentContact' | translate }}</dt>
-                  <dd>{{ p.urgentContactName }} ({{ p.urgentContactRelation }}) · <app-phone-link [value]="p.urgentContactMobile" /></dd>
+                  <dd>
+                    {{ p.urgentContactName }} ({{ p.urgentContactRelation }}) ·
+                    <app-phone-link [value]="p.urgentContactMobile" />
+                  </dd>
                 </div>
               }
             </dl>
@@ -79,14 +197,27 @@
                     [class.status-pending]="p.status === 'pending'"
                     [class.status-approved]="p.status === 'approved'"
                     [class.status-rejected]="p.status === 'rejected'"
-                  >{{ p.status }}</span>
+                    >{{ 'admin.statusLabels.' + p.status | translate }}</span
+                  >
                 </dd>
               </div>
-              <div><dt>{{ 'admin.memberDetail.f.joined' | translate }}</dt><dd>{{ p.createdAt | date: 'mediumDate' }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.approvedBy' | translate }}</dt><dd>{{ p.reviewedByName ?? '—' }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.reviewedAt' | translate }}</dt><dd>{{ p.reviewedAt ? (p.reviewedAt | date: 'medium') : '—' }}</dd></div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.joined' | translate }}</dt>
+                <dd>{{ p.createdAt | bnDate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.approvedBy' | translate }}</dt>
+                <dd>{{ p.reviewedByName ?? '—' }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.reviewedAt' | translate }}</dt>
+                <dd>{{ p.reviewedAt ? (p.reviewedAt | bnDate) : '—' }}</dd>
+              </div>
               @if (p.status === 'rejected' && p.rejectionReason) {
-                <div class="span-2"><dt>{{ 'admin.memberDetail.f.rejectionReason' | translate }}</dt><dd>{{ p.rejectionReason }}</dd></div>
+                <div class="span-2">
+                  <dt>{{ 'admin.memberDetail.f.rejectionReason' | translate }}</dt>
+                  <dd>{{ p.rejectionReason }}</dd>
+                </div>
               }
             </dl>
           </section>
@@ -95,12 +226,30 @@
             <h3>{{ 'admin.memberDetail.sections.property' | translate }}</h3>
             @for (prop of p.properties; track prop.id) {
               <dl class="drawer-grid drawer-card">
-                <div><dt>{{ 'admin.memberDetail.f.holding' | translate }}</dt><dd>{{ prop.holdingNumber || '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.khatian' | translate }}</dt><dd>{{ prop.khatianNo || '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.dag' | translate }}</dt><dd>{{ prop.dagNoCs || '—' }} / {{ prop.dagNoRs || '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.ownership' | translate }}</dt><dd>{{ prop.ownership || '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.landSize' | translate }}</dt><dd>{{ prop.landQuantity || '—' }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.myShare' | translate }}</dt><dd>{{ prop.myShareQuantity || '—' }}</dd></div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.holding' | translate }}</dt>
+                  <dd>{{ prop.holdingNumber || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.khatian' | translate }}</dt>
+                  <dd>{{ prop.khatianNo || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.dag' | translate }}</dt>
+                  <dd>{{ prop.dagNoCs || '—' }} / {{ prop.dagNoRs || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.ownership' | translate }}</dt>
+                  <dd>{{ prop.ownership || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.landSize' | translate }}</dt>
+                  <dd>{{ prop.landQuantity || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.myShare' | translate }}</dt>
+                  <dd>{{ prop.myShareQuantity || '—' }}</dd>
+                </div>
               </dl>
             } @empty {
               <p class="drawer-empty">{{ 'admin.memberDetail.noProperties' | translate }}</p>
@@ -111,9 +260,18 @@
             <h3>{{ 'admin.memberDetail.sections.nominees' | translate }}</h3>
             @for (n of p.nominees; track n.id) {
               <dl class="drawer-grid drawer-card">
-                <div><dt>{{ 'admin.memberDetail.f.name' | translate }}</dt><dd>{{ n.name }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.nomineeRelation' | translate }}</dt><dd>{{ n.relation }}</dd></div>
-                <div><dt>{{ 'admin.memberDetail.f.nomineeMobile' | translate }}</dt><dd><app-phone-link [value]="n.mobile" /></dd></div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.name' | translate }}</dt>
+                  <dd>{{ n.name }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.nomineeRelation' | translate }}</dt>
+                  <dd>{{ n.relation }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'admin.memberDetail.f.nomineeMobile' | translate }}</dt>
+                  <dd><app-phone-link [value]="n.mobile" /></dd>
+                </div>
               </dl>
             } @empty {
               <p class="drawer-empty">{{ 'admin.memberDetail.noNominees' | translate }}</p>
@@ -129,35 +287,62 @@
                   @if (p.status !== 'approved') {
                     —
                   } @else {
-                    <span class="status-badge" [class.status-paid]="p.feeSummary.dueCount === 0" [class.status-due]="p.feeSummary.dueCount > 0">
-                      {{ p.feeSummary.dueCount === 0 ? ('admin.memberDetail.fullyPaid' | translate) : p.feeSummary.dueCount + ' ' + ('admin.memberDetail.monthsOverdue' | translate) }}
+                    <span
+                      class="status-badge"
+                      [class.status-paid]="p.feeSummary.dueCount === 0"
+                      [class.status-due]="p.feeSummary.dueCount > 0"
+                    >
+                      {{
+                        p.feeSummary.dueCount === 0
+                          ? ('admin.memberDetail.fullyPaid' | translate)
+                          : p.feeSummary.dueCount +
+                            ' ' +
+                            ('admin.memberDetail.monthsOverdue' | translate)
+                      }}
                     </span>
                   }
                 </dd>
               </div>
-              <div><dt>{{ 'admin.memberDetail.f.monthly' | translate }}</dt><dd>৳{{ p.subscription }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.admissionFee' | translate }}</dt><dd>৳{{ p.admissionFee }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.receiptNo' | translate }}</dt><dd>{{ p.receiptNo }} · {{ p.paymentMethod }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.dueTotal' | translate }}</dt><dd>৳{{ p.feeSummary.dueTotal }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.paidTotal' | translate }}</dt><dd>৳{{ p.feeSummary.paidTotal }}</dd></div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.monthly' | translate }}</dt>
+                <dd>{{ p.subscription | taka }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.admissionFee' | translate }}</dt>
+                <dd>{{ p.admissionFee | taka }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.receiptNo' | translate }}</dt>
+                <dd>{{ p.receiptNo }} · {{ p.paymentMethod }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.dueTotal' | translate }}</dt>
+                <dd>{{ p.feeSummary.dueTotal | taka }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.paidTotal' | translate }}</dt>
+                <dd>{{ p.feeSummary.paidTotal | taka }}</dd>
+              </div>
             </dl>
 
             <h4>{{ 'admin.memberDetail.sections.picnic' | translate }}</h4>
             @if (p.picnicPayments.length) {
               <div class="data-table-wrap table-scroll">
                 <table class="data-table">
-                  <thead><tr>
-                    <th>{{ 'admin.memberDetail.f.date' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.extraHeads' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.total' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.receiptNo' | translate }}</th>
-                  </tr></thead>
+                  <thead>
+                    <tr>
+                      <th>{{ 'admin.memberDetail.f.date' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.extraHeads' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.total' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.receiptNo' | translate }}</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     @for (pay of p.picnicPayments; track pay.id) {
                       <tr>
-                        <td>{{ pay.paymentDate }}</td>
-                        <td>{{ pay.additionalCount }}</td>
-                        <td>৳{{ pay.total }}</td>
+                        <td>{{ pay.paymentDate | bnDate }}</td>
+                        <td>{{ pay.additionalCount | bnNumber }}</td>
+                        <td>{{ pay.total | taka }}</td>
                         <td>{{ pay.receiptNo || '—' }}</td>
                       </tr>
                     }
@@ -174,23 +359,34 @@
             @if (p.installments.length) {
               <div class="data-table-wrap table-scroll">
                 <table class="data-table">
-                  <thead><tr>
-                    <th>{{ 'admin.memberDetail.f.month' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.amount' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.status' | translate }}</th>
-                    <th>{{ 'admin.memberDetail.f.paidOn' | translate }}</th>
-                  </tr></thead>
+                  <thead>
+                    <tr>
+                      <th>{{ 'admin.memberDetail.f.month' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.amount' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.status' | translate }}</th>
+                      <th>{{ 'admin.memberDetail.f.paidOn' | translate }}</th>
+                    </tr>
+                  </thead>
                   <tbody>
                     @for (i of p.installments; track i.id) {
                       <tr>
                         <td>{{ monthKey(i.month) | translate }} {{ i.year }}</td>
-                        <td>৳{{ i.amount }}</td>
+                        <td>{{ i.amount | taka }}</td>
                         <td>
-                          <span class="status-badge" [class.status-paid]="i.status === 'paid'" [class.status-due]="i.status === 'due'">
-                            {{ (i.status === 'paid' ? 'admin.memberDetail.paid' : 'admin.memberDetail.due') | translate }}
+                          <span
+                            class="status-badge"
+                            [class.status-paid]="i.status === 'paid'"
+                            [class.status-due]="i.status === 'due'"
+                          >
+                            {{
+                              (i.status === 'paid'
+                                ? 'admin.memberDetail.paid'
+                                : 'admin.memberDetail.due'
+                              ) | translate
+                            }}
                           </span>
                         </td>
-                        <td>{{ i.paidAt ? (i.paidAt | date: 'mediumDate') : '—' }}</td>
+                        <td>{{ i.paidAt ? (i.paidAt | bnDate) : '—' }}</td>
                       </tr>
                     }
                   </tbody>
@@ -199,11 +395,6 @@
             } @else {
               <p class="drawer-empty">{{ 'admin.memberDetail.noInstallments' | translate }}</p>
             }
-            @if (p.status === 'approved' && canManageInstallments) {
-              <button type="button" class="btn btn-secondary btn-sm" style="margin-top: 0.75rem" (click)="manageInstallments.emit(p.id)">
-                {{ 'admin.memberDetail.openInstallments' | translate }}
-              </button>
-            }
           </section>
 
           <section class="drawer-section">
@@ -211,26 +402,42 @@
             <div class="drawer-docs">
               @if (p.memberPhotoUrl) {
                 <a class="drawer-doc" [href]="p.memberPhotoUrl" target="_blank" rel="noopener">
-                  <img [src]="p.memberPhotoUrl" [alt]="'admin.memberDetail.memberPhoto' | translate" />
+                  <img
+                    [src]="p.memberPhotoUrl"
+                    [alt]="'admin.memberDetail.memberPhoto' | translate"
+                  />
                   <span>{{ 'admin.memberDetail.memberPhoto' | translate }}</span>
                 </a>
               }
               @if (p.receiptPhotoUrl) {
-                <a class="drawer-doc drawer-doc-file" [href]="p.receiptPhotoUrl" target="_blank" rel="noopener">
+                <a
+                  class="drawer-doc drawer-doc-file"
+                  [href]="p.receiptPhotoUrl"
+                  target="_blank"
+                  rel="noopener"
+                >
                   <app-icon name="eye" [size]="20" />
                   <span>{{ 'admin.memberDetail.receiptPhoto' | translate }}</span>
                 </a>
               }
               @if (p.memberSignature) {
                 <a class="drawer-doc" [href]="p.memberSignature" target="_blank" rel="noopener">
-                  <img [src]="p.memberSignature" [alt]="'admin.memberDetail.signature' | translate" />
+                  <img
+                    [src]="p.memberSignature"
+                    [alt]="'admin.memberDetail.signature' | translate"
+                  />
                   <span>{{ 'admin.memberDetail.signature' | translate }}</span>
                 </a>
               }
               @for (prop of p.properties; track prop.id) {
                 @for (doc of prop.applicableDocs; track doc.id) {
                   @if (doc.fileUrl) {
-                    <a class="drawer-doc drawer-doc-file" [href]="doc.fileUrl" target="_blank" rel="noopener">
+                    <a
+                      class="drawer-doc drawer-doc-file"
+                      [href]="doc.fileUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
                       <app-icon name="eye" [size]="20" />
                       <span>{{ doc.docType }}</span>
                     </a>
@@ -243,16 +450,27 @@
           <section class="drawer-section">
             <h3>{{ 'admin.memberDetail.sections.audit' | translate }}</h3>
             <dl class="drawer-grid">
-              <div><dt>{{ 'admin.memberDetail.f.created' | translate }}</dt><dd>{{ p.createdAt | date: 'medium' }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.updated' | translate }}</dt><dd>{{ p.updatedAt | date: 'medium' }}</dd></div>
-              <div><dt>{{ 'admin.memberDetail.f.lastModifiedBy' | translate }}</dt><dd>{{ p.auditTrail[0]?.actorName ?? '—' }}</dd></div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.created' | translate }}</dt>
+                <dd>{{ p.createdAt | bnDate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.updated' | translate }}</dt>
+                <dd>{{ p.updatedAt | bnDate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin.memberDetail.f.lastModifiedBy' | translate }}</dt>
+                <dd>{{ p.auditTrail[0]?.actorName ?? '—' }}</dd>
+              </div>
             </dl>
             <ul class="drawer-audit">
               @for (a of p.auditTrail; track a.id) {
                 <li>
                   <strong>{{ a.action }}</strong>
-                  <span>{{ a.actorName ?? '—' }} · {{ a.createdAt | date: 'medium' }}</span>
-                  @if (a.detail) { <em>{{ a.detail }}</em> }
+                  <span>{{ a.actorName ?? '—' }} · {{ a.createdAt | bnDate }}</span>
+                  @if (a.detail) {
+                    <em>{{ a.detail }}</em>
+                  }
                 </li>
               } @empty {
                 <li class="drawer-empty">{{ 'admin.memberDetail.noAudit' | translate }}</li>
@@ -261,6 +479,18 @@
           </section>
         }
       </div>
+      @if (profile?.status === 'approved' && canManageInstallments) {
+        <footer class="md-footer">
+          <button
+            type="button"
+            class="btn btn-primary md-footer-btn"
+            (click)="manageInstallments.emit(profile!.id)"
+          >
+            <app-icon name="wallet" [size]="18" />
+            {{ 'admin.memberDetail.openInstallments' | translate }}
+          </button>
+        </footer>
+      }
     </aside>
   </div>
 }

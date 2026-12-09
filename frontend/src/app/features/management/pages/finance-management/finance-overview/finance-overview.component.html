@@ -1,0 +1,85 @@
+<section class="fo-kpis" [attr.aria-label]="'admin.financeManagement.overview.title' | translate">
+  @for (k of kpis(); track k.key) {
+    <div class="fo-kpi" [attr.data-kpi]="k.key" [class.is-negative]="k.isNegative">
+      <span class="fo-kpi-icon" aria-hidden="true"><app-icon [name]="k.icon" [size]="20" /></span>
+      <p class="fo-kpi-label">{{ k.labelKey | translate }}</p>
+      <p class="fo-kpi-value">{{ k.value | taka }}</p>
+      @if (k.isNegative) {
+        <p class="fo-kpi-note">
+          <app-icon name="alert" [size]="14" />
+          {{ 'admin.financeManagement.overview.deficit' | translate }}
+        </p>
+      }
+    </div>
+  }
+</section>
+
+<button type="button" class="fo-pending" data-testid="pending-card" (click)="showPending.emit()">
+  <span class="fo-pending-icon" aria-hidden="true"><app-icon name="clock" [size]="22" /></span>
+  <span class="fo-pending-text">
+    <span class="fo-pending-label">{{
+      'admin.financeManagement.overview.pending' | translate
+    }}</span>
+    <span class="fo-pending-count">{{ overview().pendingCount | bnNumber }}</span>
+  </span>
+  <span class="fo-pending-cta">
+    {{ 'admin.financeManagement.overview.viewPending' | translate }}
+    <app-icon name="chevron-right" [size]="16" />
+  </span>
+</button>
+
+<div class="fo-panels" [class.fo-panels-single]="topDues() === null">
+  <section class="fo-card">
+    <h2 class="fo-card-title">
+      <app-icon name="history" [size]="18" />
+      {{ 'admin.financeManagement.overview.recent' | translate }}
+    </h2>
+    <ul class="fo-recent">
+      @for (txn of overview().recent; track txn.id) {
+        <li class="fo-recent-row" data-testid="recent-row">
+          <span class="fo-recent-date">{{ txn.txnDate | bnDate: 'short' }}</span>
+          <span class="fo-recent-main">
+            <span class="fo-recent-desc" [title]="txn.description">{{ txn.description }}</span>
+            <span class="fo-recent-meta">
+              {{ txn.categoryLabel ?? '—' }}
+              @if (txn.createdByName) {
+                · {{ txn.createdByName }}
+              }
+            </span>
+          </span>
+          <span class="status-badge" [class]="statusClass(txn.status)">
+            {{ 'admin.financeManagement.status.' + txn.status | translate }}
+          </span>
+          <span
+            class="fo-recent-amount"
+            [class.fo-income]="txn.type === 'income'"
+            [class.fo-expense]="txn.type === 'expense'"
+          >
+            {{ 'admin.financeManagement.type.' + txn.type | translate }} {{ txn.amount | taka }}
+          </span>
+        </li>
+      } @empty {
+        <li class="fo-empty">{{ 'admin.financeManagement.overview.noRecent' | translate }}</li>
+      }
+    </ul>
+  </section>
+
+  @if (topDues(); as dues) {
+    <section class="fo-card" data-testid="top-dues">
+      <h2 class="fo-card-title">
+        <app-icon name="alert" [size]="18" />
+        {{ 'admin.financeManagement.topDues.title' | translate }}
+      </h2>
+      <ol class="fo-dues">
+        @for (d of dues; track d.member_id) {
+          <li class="fo-due-row" data-testid="top-due-row">
+            <span class="fo-due-name">{{ d.full_name }}</span>
+            <span class="fo-due-amount">{{ d.arrears_amount | taka }}</span>
+          </li>
+        } @empty {
+          <li class="fo-empty">{{ 'admin.financeManagement.topDues.none' | translate }}</li>
+        }
+      </ol>
+    </section>
+  }
+</div>

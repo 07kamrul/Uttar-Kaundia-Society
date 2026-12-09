@@ -3,58 +3,79 @@
     <div class="site-header-inner">
       <a class="site-header-brand" routerLink="/" (click)="$event.preventDefault(); goHome()">
         <div class="brand-mark">
-          <img src="/images/logo.jpeg" [attr.alt]="'brand.name' | translate" class="brand-mark-logo" />
+          <img
+            src="/images/logo.jpeg"
+            [attr.alt]="'brand.name' | translate"
+            class="brand-mark-logo"
+          />
         </div>
         <div>
           <div class="site-header-brand-name">{{ 'brand.name' | translate }}</div>
           <div class="site-header-brand-org">{{ 'brand.org' | translate }}</div>
         </div>
       </a>
-      <div class="site-header-actions" [class.is-open]="isMobileMenuOpen" id="site-header-actions">
-        <a routerLink="/notices" class="btn btn-ghost btn-sm" (click)="closeMobileMenu()">{{
+      <nav
+        class="site-header-actions"
+        [class.is-open]="isMobileMenuOpen"
+        id="site-header-actions"
+        [attr.aria-label]="'nav.publicMenu' | translate"
+      >
+        <a routerLink="/notices" class="public-nav-link" (click)="closeMobileMenu()">{{
           'nav.notices' | translate
         }}</a>
-        <a routerLink="/events" class="btn btn-ghost btn-sm" (click)="closeMobileMenu()">{{
+        <a routerLink="/events" class="public-nav-link" (click)="closeMobileMenu()">{{
           'nav.events' | translate
         }}</a>
         @if (isAuthenticated) {
-          <a routerLink="/dashboard" class="btn btn-ghost btn-sm" (click)="closeMobileMenu()">{{
+          <a routerLink="/dashboard" class="public-nav-link" (click)="closeMobileMenu()">{{
             'nav.dashboard' | translate
           }}</a>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">
+          <button type="button" class="btn btn-sm public-login-btn" (click)="logout()">
             {{ 'nav.logout' | translate }}
           </button>
         } @else {
-          <a routerLink="/register" class="btn btn-ghost btn-sm" (click)="closeMobileMenu()">{{
+          <a routerLink="/register" class="public-nav-link" (click)="closeMobileMenu()">{{
             'nav.register' | translate
           }}</a>
-          <a routerLink="/login" class="btn btn-ghost btn-sm" (click)="closeMobileMenu()">{{
-            'nav.login' | translate
-          }}</a>
+          <a
+            routerLink="/login"
+            class="btn btn-sm public-login-btn"
+            data-testid="public-login"
+            (click)="closeMobileMenu()"
+            >{{ 'nav.login' | translate }}</a
+          >
         }
         <button
           type="button"
           class="btn btn-ghost btn-sm"
           [title]="'nav.changeTheme' | translate"
           (click)="theme.toggle()"
-          [attr.aria-label]="(theme.theme() === 'dark' ? 'nav.lightTheme' : 'nav.darkTheme') | translate"
+          [attr.aria-label]="
+            (theme.theme() === 'dark' ? 'nav.lightTheme' : 'nav.darkTheme') | translate
+          "
         >
           <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="16" />
         </button>
         @if (fiveAreas) {
           <app-lang-switch />
         } @else {
-        <button
-          type="button"
-          class="btn btn-ghost btn-sm"
-          (click)="lang.toggle()"
-          [attr.aria-label]="(lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla') | translate"
-          [title]="(lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla') | translate"
-        >
-          {{ lang.lang() === 'bn' ? 'EN' : 'অ-A' }}
-        </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm"
+            (click)="lang.toggle()"
+            [attr.aria-label]="
+              (lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla')
+                | translate
+            "
+            [title]="
+              (lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla')
+                | translate
+            "
+          >
+            {{ lang.lang() === 'bn' ? 'EN' : 'অ-A' }}
+          </button>
         }
-      </div>
+      </nav>
       <button
         type="button"
         class="site-header-menu-toggle btn btn-ghost btn-sm"
@@ -77,7 +98,22 @@
     <router-outlet />
   </main>
 
-  <footer class="site-footer">
-    {{ 'footer.publicNotice' | translate }}
+  <footer class="site-footer public-footer">
+    <div class="public-footer-inner">
+      <div class="public-footer-brand">
+        <span class="public-footer-name">{{ 'brand.org' | translate }}</span>
+        <span class="public-footer-copy" data-testid="public-copyright">{{
+          'footer.copyright' | translate
+        }}</span>
+      </div>
+      <nav class="public-footer-links" [attr.aria-label]="'footer.linksLabel' | translate">
+        <a routerLink="/notices">{{ 'nav.notices' | translate }}</a>
+        <a routerLink="/events">{{ 'nav.events' | translate }}</a>
+        @if (!isAuthenticated) {
+          <a routerLink="/login">{{ 'nav.login' | translate }}</a>
+          <a routerLink="/register">{{ 'nav.register' | translate }}</a>
+        }
+      </nav>
+    </div>
   </footer>
 </div>

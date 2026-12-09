@@ -26,6 +26,7 @@ import { AttachmentService } from '../../../../core/services/attachment.service'
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { ProfileDisplayComponent } from './profile-display.component';
 import { MyDataPanelComponent } from './my-data-panel.component';
+import { IdCardModalComponent } from '../../components/id-card-modal/id-card-modal.component';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { PhoneInputComponent } from '../../../../shared/phone-input/phone-input.component';
@@ -62,7 +63,8 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
   selector: 'app-member-profile',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, 
+  imports: [
+    DialogDirective,
     SectionLoaderComponent,
     TranslatePipe,
     FormsModule,
@@ -74,6 +76,7 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
     ConfirmModalComponent,
     MyDataPanelComponent,
     ProfileDisplayComponent,
+    IdCardModalComponent,
   ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss',
@@ -89,6 +92,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   saveError = '';
   willRequeue = false;
   readonly photoFailed = signal(false);
+  /** "আইডি কার্ড" in the header card opens the shared member ID card modal. */
+  readonly idCardOpen = signal(false);
 
   // Neighbour-directory visibility: a non-core preference saved on toggle.
   directorySaving = false;
@@ -301,6 +306,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   get avatarInitial(): string {
     return (this.profile?.fullName ?? '').trim().charAt(0) || '—';
+  }
+
+  /** Status chip colour; the chip always carries the status text too. */
+  get statusTone(): 'approved' | 'rejected' | 'pending' {
+    const status = this.profile?.status;
+    return status === 'approved' || status === 'rejected' ? status : 'pending';
   }
 
   get statusKey(): string {

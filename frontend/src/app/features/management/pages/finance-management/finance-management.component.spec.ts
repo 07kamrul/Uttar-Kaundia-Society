@@ -43,7 +43,8 @@ const ledgerPage = {
 };
 
 describe('FinanceManagementComponent', () => {
-  function setup() {
+  function setup(perms: string[] = []) {
+    const membersArrears = vi.fn(() => of({ base_monthly: 60, items: [] as unknown[] }));
     const adminTransactions = vi.fn((_filters: unknown) => of(ledgerPage));
     const overviewFn = vi.fn(() => of(overview));
     const createTransaction = vi.fn(() => of(ledgerPage.items[0]));
@@ -58,7 +59,7 @@ describe('FinanceManagementComponent', () => {
         provideTranslateService(),
         {
           provide: GovernanceService,
-          useValue: { constants: vi.fn(() => of({ income_sources: [] })) },
+          useValue: { constants: vi.fn(() => of({ income_sources: [] })), membersArrears },
         },
         {
           provide: FinanceService,
@@ -89,7 +90,10 @@ describe('FinanceManagementComponent', () => {
         },
         {
           provide: AuthService,
-          useValue: { hasPermission: () => false, hasAnyPermission: () => false },
+          useValue: {
+            hasPermission: (p: string) => perms.includes(p),
+            hasAnyPermission: () => false,
+          },
         },
       ],
     });
@@ -104,6 +108,7 @@ describe('FinanceManagementComponent', () => {
       approveTransaction,
       rejectTransaction,
       deleteTransaction,
+      membersArrears,
     };
   }
 
@@ -196,5 +201,40 @@ describe('FinanceManagementComponent', () => {
     const freshApproval = { ...approvedRecent, approvedAt: new Date().toISOString() };
     expect(fixture.componentInstance.editable(freshApproval)).toBe(true);
     expect(fixture.componentInstance.editable(ledgerPage.items[0])).toBe(true); // pending
+  });
+
+  it('renders the KPI overview and filters the ledger to pending from the pending card', () => {
+    const { fixture, adminTransactions } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('app-finance-overview [data-kpi]').length).toBe(4);
+    adminTransactions.mockClear();
+    (el.querySelector('[data-testid="pending-card"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.statusFilter).toBe('pending');
+    expect((adminTransactions.mock.calls[0][0] as Record<string, unknown>)['status']).toBe(
+      'pending',
+    );
+  });
+
+  it('loads the highest-dues list only for admins with member.view_all', () => {
+    const without = setup();
+    expect(without.membersArrears).not.toHaveBeenCalled();
+    expect(without.fixture.componentInstance.arrears).toBeNull();
+    TestBed.resetTestingModule();
+
+    const withPerm = setup(['member.view_all']);
+    expect(withPerm.membersArrears).toHaveBeenCalled();
+    expect(withPerm.fixture.componentInstance.arrears).toEqual([]);
+  });
+
+  it('shows a retry error when the overview fails to load', () => {
+    const { fixture } = setup();
+    const cmp = fixture.componentInstance;
+    const finance = TestBed.inject(FinanceService) as unknown as {
+      overview: ReturnType<typeof vi.fn>;
+    };
+    finance.overview.mockReturnValueOnce(throwError(() => new Error('x')));
+    cmp.loadOverview();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="overview-error"]')).not.toBeNull();
   });
 });

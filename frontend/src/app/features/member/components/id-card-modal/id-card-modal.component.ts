@@ -1,12 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   EventEmitter,
   Input,
   OnInit,
   Output,
+  inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MemberProfile, MemberService } from '../../../../core/services/member.service';
 import { AttachmentService } from '../../../../core/services/attachment.service';
@@ -33,6 +36,16 @@ const CARD = {
 
 const FONT = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
 
+/** Which face of the card is shown on phones/tablets (desktop shows both). */
+export type IdCardSide = 'front' | 'back';
+
+const STATUS_KEYS: Readonly<Record<string, string>> = {
+  approved: 'idCard.status.approved',
+  applicant: 'idCard.status.applicant',
+  pending: 'idCard.status.pending',
+  rejected: 'idCard.status.rejected',
+};
+
 /** Logical card scale used for the exported PNG (2x ≈ print quality at CR80). */
 const EXPORT_SCALE = 2;
 
@@ -43,7 +56,7 @@ const EXPORT_SCALE = 2;
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './id-card-modal.component.html',
   styleUrl: './id-card-modal.component.scss',
-  host: {'(document:keydown.escape)': 'close()'},
+  host: { '(document:keydown.escape)': 'close()' },
 })
 export class IdCardModalComponent implements OnInit {
   @Input() open = false;
@@ -56,6 +69,11 @@ export class IdCardModalComponent implements OnInit {
   readonly profile = signal<MemberProfile | null>(null);
   /** The stored photo URL 404'd (file lost on disk): show the initial instead. */
   readonly photoFailed = signal(false);
+  readonly side = signal<IdCardSide>('front');
+  /** On-screen copy of the same QR drawn into the PNG; null until it is ready. */
+  readonly qrDataUrl = signal<string | null>(null);
+
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private memberService: MemberService,
@@ -81,16 +99,44 @@ export class IdCardModalComponent implements OnInit {
   load(): void {
     if (this.profile() || this.loading() || this.loadError()) return;
     this.loading.set(true);
-    this.memberService.getProfile().subscribe({
+    this.memberService
+      .getProfile()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (profile) => {
         this.profile.set(profile);
         this.loading.set(false);
+        void this.previewQr(profile);
       },
       error: () => {
         this.loadError.set(true);
         this.loading.set(false);
       },
     });
+  }
+
+  showSide(side: IdCardSide): void {
+    this.side.set(side);
+  }
+
+  /** Tapping the card turns it over (the side buttons are the keyboard path). */
+  flip(): void {
+    this.side.update((side) => (side === 'front' ? 'back' : 'front'));
+  }
+
+  statusKey(profile: MemberProfile): string {
+    return STATUS_KEYS[profile.status] ?? STATUS_KEYS['pending'];
+  }
+
+  /** Reuses the PNG's QR renderer. If it fails the card simply shows no QR on
+   * screen; the download path reports its own errors. */
+  private async previewQr(profile: MemberProfile): Promise<void> {
+    try {
+      const canvas = await this.renderQr(profile);
+      this.qrDataUrl.set(canvas.toDataURL('image/png'));
+    } catch {
+      this.qrDataUrl.set(null);
+    }
   }
 
   async download(): Promise<void> {
@@ -185,11 +231,11 @@ export class IdCardModalComponent implements OnInit {
     const canvas = document.createElement('canvas');
     // Loaded only when a card is drawn, so every signed-in page does not pay for it.
     const { default: QRCode } = await import('qrcode');
-    await QRCode.toCanvas(
-      canvas,
-      `KAUNDIA|${profile.memberId}|${profile.fullName}`,
-      { width: 240, margin: 1, errorCorrectionLevel: 'M' },
-    );
+    await QRCode.toCanvas(canvas, `KAUNDIA|${profile.memberId}|${profile.fullName}`, {
+      width: 240,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+    });
     return canvas;
   }
 
@@ -256,7 +302,11 @@ export class IdCardModalComponent implements OnInit {
       ctx.font = `700 16px ${FONT}`;
       ctx.fillStyle = CARD.green700;
       ctx.textAlign = 'right';
-      ctx.fillText(this.instant('idCard.status.' + profile.status.toLowerCase(), profile.status), W - 44, 152);
+      ctx.fillText(
+        this.instant('idCard.status.' + profile.status.toLowerCase(), profile.status),
+        W - 44,
+        152,
+      );
       ctx.textAlign = 'left';
     }
 
@@ -305,9 +355,20 @@ export class IdCardModalComponent implements OnInit {
     // Detail grid: 2 columns, gold accent bars
     const cells: { x: number; y: number; label: string; value: string; wide?: boolean }[] = [
       { x: 296, y: 296, label: this.instant('idCard.dob'), value: this.formatDate(profile.dob) },
-      { x: 660, y: 296, label: this.instant('idCard.mobile'), value: this.phoneText(profile.mobile) },
+      {
+        x: 660,
+        y: 296,
+        label: this.instant('idCard.mobile'),
+        value: this.phoneText(profile.mobile),
+      },
       { x: 296, y: 372, label: this.instant('idCard.nid'), value: profile.nid || '—' },
-      { x: 660, y: 372, label: this.instant('idCard.address'), value: this.shortAddress(profile), wide: true },
+      {
+        x: 660,
+        y: 372,
+        label: this.instant('idCard.address'),
+        value: this.shortAddress(profile),
+        wide: true,
+      },
     ];
     for (const cell of cells) {
       ctx.fillStyle = CARD.gold;
@@ -361,7 +422,11 @@ export class IdCardModalComponent implements OnInit {
     ctx.restore();
   }
 
-  private drawBack(ctx: CanvasRenderingContext2D, profile: MemberProfile, signatureImg: HTMLImageElement | null): void {
+  private drawBack(
+    ctx: CanvasRenderingContext2D,
+    profile: MemberProfile,
+    signatureImg: HTMLImageElement | null,
+  ): void {
     const W = CARD.width;
     const H = CARD.height;
     this.roundRect(ctx, 0, 0, W, H, 24);
@@ -392,7 +457,13 @@ export class IdCardModalComponent implements OnInit {
     let yL = 136;
     let yR = 136;
 
-    const section = (x: number, right: number, atY: number, title: string, lines: { label: string; value: string }[]): number => {
+    const section = (
+      x: number,
+      right: number,
+      atY: number,
+      title: string,
+      lines: { label: string; value: string }[],
+    ): number => {
       let y = atY;
       ctx.font = `700 15px ${FONT}`;
       ctx.fillStyle = CARD.gold;
@@ -420,9 +491,7 @@ export class IdCardModalComponent implements OnInit {
       { label: this.instant('idCard.mobile'), value: this.phoneText(profile.mobile) },
       {
         label: this.instant('idCard.emergency'),
-        value: profile.urgentContactMobile
-          ? this.emergencyText(profile)
-          : '—',
+        value: profile.urgentContactMobile ? this.emergencyText(profile) : '—',
       },
     ]);
     yR = section(colR.x, colR.right, yR, this.instant('idCard.sectionMembership'), [
@@ -482,12 +551,26 @@ export class IdCardModalComponent implements OnInit {
 
   // ---------------------------------------------------------------- helpers
 
-  private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  private roundRect(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ): void {
     ctx.beginPath();
     this.roundRectPath(ctx, x, y, w, h, r);
   }
 
-  private roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  private roundRectPath(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ): void {
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
     ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -496,7 +579,14 @@ export class IdCardModalComponent implements OnInit {
     ctx.closePath();
   }
 
-  private drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number): void {
+  private drawCover(
+    ctx: CanvasRenderingContext2D,
+    img: HTMLImageElement,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void {
     const ratio = Math.max(w / img.width, h / img.height);
     const dw = img.width * ratio;
     const dh = img.height * ratio;
@@ -546,7 +636,12 @@ export class IdCardModalComponent implements OnInit {
     return cursorY;
   }
 
-  private ellipsis(ctx: CanvasRenderingContext2D, line: string, rest: string, maxWidth: number): string {
+  private ellipsis(
+    ctx: CanvasRenderingContext2D,
+    line: string,
+    rest: string,
+    maxWidth: number,
+  ): string {
     let out = `${line} ${rest}`.trim();
     while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) {
       out = out.slice(0, -1);
@@ -582,12 +677,28 @@ export class IdCardModalComponent implements OnInit {
   fullAddress(profile: MemberProfile): string {
     const c = profile;
     const current = [
-      c.currentHouse, c.currentRoad, c.currentPostOffice, c.currentUpazila, c.currentDistrict, c.currentDivision,
-    ].filter(Boolean).join(', ');
+      c.currentHouse,
+      c.currentRoad,
+      c.currentPostOffice,
+      c.currentUpazila,
+      c.currentDistrict,
+      c.currentDivision,
+    ]
+      .filter(Boolean)
+      .join(', ');
     if (current) return current;
-    return [
-      c.permanentHouse, c.permanentRoad, c.permanentPostOffice, c.permanentUpazila, c.permanentDistrict, c.permanentDivision,
-    ].filter(Boolean).join(', ') || '—';
+    return (
+      [
+        c.permanentHouse,
+        c.permanentRoad,
+        c.permanentPostOffice,
+        c.permanentUpazila,
+        c.permanentDistrict,
+        c.permanentDivision,
+      ]
+        .filter(Boolean)
+        .join(', ') || '—'
+    );
   }
 
   private formatDate(iso?: string): string {

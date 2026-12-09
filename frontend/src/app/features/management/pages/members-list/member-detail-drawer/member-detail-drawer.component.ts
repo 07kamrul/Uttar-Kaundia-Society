@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -14,11 +13,15 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import type { Subscription } from 'rxjs';
 import { AdminService } from '../../../../../core/services/admin.service';
-import type { MemberProfile } from '../../../../../core/models/admin.model';
+import type { Installment, MemberProfile } from '../../../../../core/models/admin.model';
 import { SectionLoaderComponent } from '../../../../../shared/section-loader/section-loader.component';
 import { IconComponent } from '../../../../../shared/icon/icon.component';
 import { monthNameKey } from '../../../../../shared/constants/months';
 import { PhoneLinkComponent } from '../../../../../shared/phone/phone-link.component';
+import { BnDatePipe, BnNumberPipe, TakaPipe } from '../../../../../shared/pipes/bn-pipes';
+
+/** How many recent months the dues strip shows. */
+const RECENT_MONTHS = 6;
 
 interface AddressParts {
   house?: string;
@@ -40,7 +43,15 @@ function joinAddress(a: AddressParts): string {
   selector: 'app-member-detail-drawer',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, TranslatePipe, IconComponent, SectionLoaderComponent, PhoneLinkComponent],
+  imports: [
+    TranslatePipe,
+    IconComponent,
+    SectionLoaderComponent,
+    PhoneLinkComponent,
+    BnDatePipe,
+    BnNumberPipe,
+    TakaPipe,
+  ],
   templateUrl: './member-detail-drawer.component.html',
   styleUrl: './member-detail-drawer.component.scss',
 })
@@ -127,6 +138,13 @@ export class MemberDetailDrawerComponent implements OnChanges, OnDestroy {
       district: p.permanentDistrict,
       division: p.permanentDivision,
     });
+  }
+
+  /** The last RECENT_MONTHS installments, oldest first (empty when there are none). */
+  recentMonths(p: MemberProfile): Installment[] {
+    return [...p.installments]
+      .sort((a, b) => a.year * 12 + a.month - (b.year * 12 + b.month))
+      .slice(-RECENT_MONTHS);
   }
 
   initials(p: MemberProfile): string {

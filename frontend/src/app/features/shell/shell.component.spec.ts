@@ -45,10 +45,12 @@ function setup(opts: Setup = {}) {
   const flags = new Set(opts.flags ?? []);
   const lang = { lang: signal<'bn' | 'en'>('bn'), toggle: vi.fn(), setLang: vi.fn() };
   const theme = { theme: signal<'light' | 'dark'>('light'), toggle: vi.fn() };
-  vi.stubGlobal(
-    'matchMedia',
-    (query: string) => ({ media: query, matches: !!opts.narrow, addEventListener: () => undefined, removeEventListener: () => undefined }),
-  );
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    media: query,
+    matches: !!opts.narrow,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
   TestBed.configureTestingModule({
     providers: [
       provideTranslateService(),
@@ -65,13 +67,26 @@ function setup(opts: Setup = {}) {
       },
       { provide: FeatureFlagService, useValue: { isEnabled: (k: FeatureFlagKey) => flags.has(k) } },
       { provide: LanguageService, useValue: lang },
-      { provide: CostSharePaymentService, useValue: { pendingCounts: () => of({ installment: 2, costShare: 1, total: 3 }) } },
+      {
+        provide: CostSharePaymentService,
+        useValue: { pendingCounts: () => of({ installment: 2, costShare: 1, total: 3 }) },
+      },
       { provide: ThemeService, useValue: theme },
-      { provide: MemberService, useValue: { getProfile: () => of({ fullName: 'রহিম', memberId: 'M-1', memberPhotoUrl: undefined }) } },
+      {
+        provide: MemberService,
+        useValue: {
+          getProfile: () => of({ fullName: 'রহিম', memberId: 'M-1', memberPhotoUrl: undefined }),
+        },
+      },
       {
         provide: HelplineService,
         useValue: {
-          helpline: signal({ phone: '+8801711000000', whatsapp: null, hoursText: null, enabled: !!opts.helplineEnabled }).asReadonly(),
+          helpline: signal({
+            phone: '+8801711000000',
+            whatsapp: null,
+            hoursText: null,
+            enabled: !!opts.helplineEnabled,
+          }).asReadonly(),
           ensureLoaded: vi.fn(),
         },
       },
@@ -86,8 +101,10 @@ function setup(opts: Setup = {}) {
 }
 
 type F = ReturnType<typeof setup>['fixture'];
-const all = (f: F, sel: string) => [...(f.nativeElement as HTMLElement).querySelectorAll(sel)] as HTMLElement[];
-const one = (f: F, sel: string) => (f.nativeElement as HTMLElement).querySelector(sel) as HTMLElement | null;
+const all = (f: F, sel: string) =>
+  [...(f.nativeElement as HTMLElement).querySelectorAll(sel)] as HTMLElement[];
+const one = (f: F, sel: string) =>
+  (f.nativeElement as HTMLElement).querySelector(sel) as HTMLElement | null;
 const sidebarHrefs = (f: F) => all(f, '.sidebar-link').map((a) => a.getAttribute('href'));
 const sectionTitles = (f: F) => all(f, '.sidebar-section-label').map((e) => e.textContent?.trim());
 
@@ -99,7 +116,15 @@ describe('ShellComponent with every new flag off (unchanged)', () => {
     expect(sectionTitles(fixture).slice(0, 3)).toEqual(['সাধারণ', 'আমার পেমেন্ট', 'সমাজ ও এলাকা']);
     const hrefs = sidebarHrefs(fixture);
     expect(hrefs.slice(0, 3)).toEqual(['/dashboard', '/profile', '/change-password']);
-    expect(hrefs).toEqual(expect.arrayContaining(['/installments', '/other-fees', '/cost-shares', '/service-standard', '/emergency-help']));
+    expect(hrefs).toEqual(
+      expect.arrayContaining([
+        '/installments',
+        '/other-fees',
+        '/cost-shares',
+        '/service-standard',
+        '/emergency-help',
+      ]),
+    );
     expect(hrefs).not.toContain('/payments');
     expect(hrefs).not.toContain('/my-land');
   });
@@ -118,15 +143,20 @@ describe('ShellComponent with every new flag off (unchanged)', () => {
 describe('ShellComponent with pay_merged_page', () => {
   it('shows one পেমেন্ট entry instead of three', () => {
     const off = setup();
-    const offPayments = ['/installments', '/other-fees', '/cost-shares'].filter((h) => sidebarHrefs(off.fixture).includes(h));
+    const offPayments = ['/installments', '/other-fees', '/cost-shares'].filter((h) =>
+      sidebarHrefs(off.fixture).includes(h),
+    );
     expect(offPayments.length).toBe(3);
     TestBed.resetTestingModule();
 
     const { fixture } = setup({ flags: ['pay_merged_page'] });
     const hrefs = sidebarHrefs(fixture);
     expect(hrefs).toContain('/payments');
-    for (const old of ['/installments', '/other-fees', '/cost-shares']) expect(hrefs).not.toContain(old);
-    const paymentsLink = all(fixture, '.sidebar-link').find((a) => a.getAttribute('href') === '/payments');
+    for (const old of ['/installments', '/other-fees', '/cost-shares'])
+      expect(hrefs).not.toContain(old);
+    const paymentsLink = all(fixture, '.sidebar-link').find(
+      (a) => a.getAttribute('href') === '/payments',
+    );
     expect(paymentsLink?.textContent).toContain('পেমেন্ট');
   });
 });
@@ -147,7 +177,11 @@ describe('ShellComponent with nav_merged_entries', () => {
   });
 
   it('does not show the help button to non-member tiers', () => {
-    const { fixture } = setup({ flags: ['nav_merged_entries'], helplineEnabled: true, role: 'executive_committee' });
+    const { fixture } = setup({
+      flags: ['nav_merged_entries'],
+      helplineEnabled: true,
+      role: 'executive_committee',
+    });
     expect(one(fixture, 'app-help-fab')).toBeNull();
   });
 });
@@ -165,7 +199,13 @@ describe('ShellComponent with nav_five_areas', () => {
 
   it('sends the payments tab to /payments when pay_merged_page is on', () => {
     const { fixture } = setup({ flags: ['nav_five_areas', 'pay_merged_page'] });
-    expect(sidebarHrefs(fixture).slice(0, 5)).toEqual(['/dashboard', '/payments', '/my-land', '/organisation', '/profile']);
+    expect(sidebarHrefs(fixture).slice(0, 5)).toEqual([
+      '/dashboard',
+      '/payments',
+      '/my-land',
+      '/organisation',
+      '/profile',
+    ]);
   });
 
   it('keeps the three old payment pages in the drawer while pay_merged_page is off', () => {
@@ -200,7 +240,9 @@ describe('ShellComponent with nav_five_areas', () => {
     expect(active[0].getAttribute('aria-current')).toBe('page');
     await router.navigateByUrl('/notices/5');
     fixture.detectChanges();
-    expect(all(fixture, '[data-testid="bottom-bar"] a.active')[0].getAttribute('href')).toBe('/organisation');
+    expect(all(fixture, '[data-testid="bottom-bar"] a.active')[0].getAttribute('href')).toBe(
+      '/organisation',
+    );
   });
 
   it('shows the বাংলা | English switch in the header and moves the theme toggle out of the top menu', () => {
@@ -216,15 +258,44 @@ describe('ShellComponent with nav_five_areas', () => {
   });
 
   it('shows the help button for members when nav_merged_entries is on and a helpline exists', () => {
-    const { fixture } = setup({ flags: ['nav_five_areas', 'nav_merged_entries'], helplineEnabled: true });
+    const { fixture } = setup({
+      flags: ['nav_five_areas', 'nav_merged_entries'],
+      helplineEnabled: true,
+    });
     expect(one(fixture, '[data-testid="help-fab"]')).not.toBeNull();
+  });
+});
+
+describe('ShellComponent avatar menu', () => {
+  it('offers profile, change password and logout to members', () => {
+    const { fixture } = setup({ flags: ['nav_five_areas'] });
+    const btn = one(fixture, '.topbar-avatar-btn')!;
+    expect(btn.textContent).toContain('রহিম');
+    btn.click();
+    fixture.detectChanges();
+    expect(one(fixture, '[data-testid="menu-profile"]')?.getAttribute('href')).toBe('/profile');
+    expect(one(fixture, '[data-testid="menu-change-password"]')?.getAttribute('href')).toBe(
+      '/change-password',
+    );
+    expect(one(fixture, '.topbar-menu-panel')?.textContent).toContain('বের হোন');
+  });
+
+  it('hides profile links from admin accounts without a member profile and shows their role', () => {
+    const { fixture } = setup({ permissions: ['manage_finance'], role: 'executive_committee' });
+    one(fixture, '.topbar-avatar-btn')!.click();
+    fixture.detectChanges();
+    expect(one(fixture, '[data-testid="menu-profile"]')).toBeNull();
+    expect(one(fixture, '[data-testid="menu-change-password"]')).toBeNull();
+    expect(one(fixture, '[data-testid="sidebar-role"]')?.textContent).toContain('নির্বাহী কমিটি');
   });
 });
 
 describe('ShellComponent pending payments badge', () => {
   it('shows the combined pending count (installments + cost shares) on the payment verification entry', () => {
     const { fixture } = setup({ permissions: ['manage_finance'], role: 'executive_committee' });
-    const link = all(fixture, '.sidebar-link').find((a) => a.getAttribute('href') === '/payment-verifications');
+    const link = all(fixture, '.sidebar-link').find(
+      (a) => a.getAttribute('href') === '/payment-verifications',
+    );
     expect(link?.querySelector('[data-testid="pending-badge"]')?.textContent).toContain('৩');
   });
 
@@ -322,6 +393,23 @@ describe('ShellComponent collapsible desktop sidebar', () => {
     one(fixture, '.sidebar-search-expand')!.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.sidebarCollapsed()).toBe(false);
+  });
+
+  it('folds to a rail from the sidebar footer button and relabels it', () => {
+    const { fixture } = setup();
+    const btn = one(fixture, '[data-testid="sidebar-collapse"]')!;
+    expect(btn.textContent).toContain('মেনু ছোট করুন');
+
+    btn.click();
+    fixture.detectChanges();
+    expect(one(fixture, '.sidebar')!.classList).toContain('sidebar-rail');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(btn.textContent).toContain('মেনু বড় করুন');
+  });
+
+  it('has no sidebar collapse button on a narrow screen', () => {
+    const { fixture } = setup({ narrow: true });
+    expect(one(fixture, '[data-testid="sidebar-collapse"]')).toBeNull();
   });
 
   it('falls back to expanded when storage throws', () => {

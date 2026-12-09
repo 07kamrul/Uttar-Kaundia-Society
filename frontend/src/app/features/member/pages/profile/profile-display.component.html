@@ -1,0 +1,128 @@
+<section
+  class="card settings-card"
+  data-testid="display-card"
+  aria-labelledby="profileDisplayTitle"
+>
+  <h2 id="profileDisplayTitle" class="settings-title">{{ 'profile.display.title' | translate }}</h2>
+
+  <div class="setting-row">
+    <span class="setting-label" id="profileThemeLabel">{{
+      'profile.display.theme' | translate
+    }}</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="profileThemeLabel">
+      @for (choice of themeChoices; track choice.value) {
+        <button
+          type="button"
+          role="radio"
+          class="segment"
+          [attr.data-testid]="'theme-' + choice.value"
+          [attr.aria-checked]="theme.theme() === choice.value"
+          [class.is-active]="theme.theme() === choice.value"
+          (click)="chooseTheme(choice.value)"
+        >
+          <app-icon [name]="choice.value === 'dark' ? 'moon' : 'sun'" [size]="16" />
+          {{ choice.labelKey | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (a11yOn) {
+    <div class="setting-row">
+      <span class="setting-label" id="profileTextSizeLabel">{{
+        'profile.display.textSizeLabel' | translate
+      }}</span>
+      <div
+        class="segmented"
+        role="radiogroup"
+        data-testid="text-size-toggle"
+        aria-labelledby="profileTextSizeLabel"
+      >
+        @for (choice of textSizeChoices; track choice.value) {
+          <button
+            type="button"
+            role="radio"
+            class="segment"
+            [attr.data-testid]="'text-size-' + choice.value"
+            [attr.aria-checked]="textSize.size() === choice.value"
+            [class.is-active]="textSize.size() === choice.value"
+            (click)="textSize.setSize(choice.value)"
+          >
+            {{ choice.labelKey | translate }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="setting-row">
+    <span class="setting-label" id="profileLanguageLabel">{{ 'nav.language' | translate }}</span>
+    <div class="segmented" role="radiogroup" aria-labelledby="profileLanguageLabel">
+      @for (choice of languageChoices; track choice.value) {
+        <button
+          type="button"
+          role="radio"
+          class="segment"
+          [attr.data-testid]="'lang-' + choice.value"
+          [attr.aria-checked]="language.lang() === choice.value"
+          [class.is-active]="language.lang() === choice.value"
+          (click)="chooseLanguage(choice.value)"
+        >
+          {{ choice.labelKey | translate }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (dataSaverOn) {
+    <label class="switch-row" data-testid="data-saver-toggle">
+      <span class="switch-text">
+        {{ 'profile.display.dataSaver' | translate }}
+        <small class="switch-hint">{{ 'profile.display.dataSaverHint' | translate }}</small>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        class="switch-input"
+        [checked]="dataSaver.enabled()"
+        (change)="dataSaver.setEnabled(!dataSaver.enabled())"
+      />
+    </label>
+  }
+</section>
+
+@if (membershipLinks.length > 0) {
+  <section class="card settings-card" aria-labelledby="profileAccountTitle">
+    <h2 id="profileAccountTitle" class="settings-title">
+      {{ 'profile.account.title' | translate }}
+    </h2>
+    @for (link of membershipLinks; track link.route) {
+      <a class="link-row" data-testid="profile-link" [routerLink]="link.route">
+        <app-icon [name]="link.icon" [size]="20" />
+        <span class="link-row-label">{{ link.labelKey | translate }}</span>
+        <app-icon name="chevron-right" [size]="18" />
+      </a>
+    }
+  </section>
+}
+
+<section
+  class="card settings-card"
+  data-testid="security-card"
+  aria-labelledby="profileSecurityTitle"
+>
+  <h2 id="profileSecurityTitle" class="settings-title">
+    {{ 'profile.security.title' | translate }}
+  </h2>
+  @for (link of securityLinks; track link.route) {
+    <a class="link-row" data-testid="profile-link" [routerLink]="link.route">
+      <app-icon [name]="link.icon" [size]="20" />
+      <span class="link-row-label">{{ link.labelKey | translate }}</span>
+      <app-icon name="chevron-right" [size]="18" />
+    </a>
+  }
+  <button type="button" class="btn logout-btn" data-testid="logout-button" (click)="logout()">
+    <app-icon name="logout" [size]="18" />
+    {{ 'nav.logout' | translate }}
+  </button>
+</section>

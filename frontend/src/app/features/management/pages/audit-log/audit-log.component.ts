@@ -1,211 +1,182 @@
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import type { AuditLogEntry } from '../../../../core/models/admin.model';
 import { AdminService } from '../../../../core/services/admin.service';
 import { RbacService } from '../../../../core/services/rbac.service';
-import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
-import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
-import type { AuditLogEntry } from '../../../../core/models/admin.model';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { IconComponent } from '../../../../shared/icon/icon.component';
+import { BnDatePipe, BnNumberPipe } from '../../../../shared/pipes/bn-pipes';
+import { BnTimePipe } from '../../../../shared/date-block/bn-time.pipe';
+import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import {
+  type AuditFilters,
+  EMPTY_FILTERS,
+  type DetailPair,
+  actionVerb,
+  filterEntries,
+  parseDetail,
+} from './audit-log.util';
 
 const PAGE_SIZES: readonly number[] = [10, 25, 50];
-const DATE_TIME_FORMAT = 'dd MMM YYYY, hh:mm a';
-
-interface DetailPair {
-  key: string;
-  value: string;
-}
 
 @Component({
   selector: 'app-audit-log',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, TranslatePipe, IconComponent, DatePickerComponent, SectionLoaderComponent],
+  imports: [
+    BnTimePipe,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    DatePickerComponent,
+    SectionLoaderComponent,
+    EmptyStateComponent,
+    BnNumberPipe,
+    BnDatePipe,
+  ],
   templateUrl: './audit-log.component.html',
   styleUrl: './audit-log.component.scss',
 })
-export class AuditLogComponent implements OnInit {
+export class AuditLogComponent {
+  private readonly adminService = inject(AdminService);
+  private readonly rbacService = inject(RbacService);
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly pageSizes = PAGE_SIZES;
-  readonly dateTimeFormat = DATE_TIME_FORMAT;
 
-  entries: AuditLogEntry[] = [];
-  loading = true;
-  error = '';
-
+  readonly entries = signal<readonly AuditLogEntry[]>([]);
+  readonly loading = signal(true);
+  readonly errorKey = signal<string | null>(null);
   /** admin id -> "Name (role)" for actor resolution. */
-  actorNames = new Map<string, string>();
+  readonly actorNames = signal<ReadonlyMap<string, string>>(new Map());
 
-  // Filters (all client-side; endpoint has no query params).
-  filterDateFrom = '';
-  filterDateTo = '';
-  filterAction = '';
-  filterActor = '';
-  filterEntityType = '';
+  readonly filters = signal<AuditFilters>(EMPTY_FILTERS);
+  readonly page = signal(1);
+  readonly pageSize = signal(25);
+  readonly expandedId = signal<string | null>(null);
 
-  page = 1;
-  pageSize = 25;
+  readonly distinctActions = computed(() =>
+    [...new Set(this.entries().map((e) => e.action))].sort(),
+  );
+  readonly distinctActors = computed(() =>
+    [
+      ...new Set(
+        this.entries()
+          .map((e) => e.actorAdminId)
+          .filter((a): a is string => a !== null),
+      ),
+    ].sort((a, b) => Number(a) - Number(b)),
+  );
+  readonly distinctEntityTypes = computed(() =>
+    [...new Set(this.entries().map((e) => e.entityType))].sort(),
+  );
 
-  detailEntry: AuditLogEntry | null = null;
-  detailPairs: DetailPair[] = [];
+  readonly filtered = computed(() =>
+    filterEntries(this.entries(), this.filters(), (id) => this.actorLabel(id)),
+  );
+  readonly hasActiveFilters = computed(() =>
+    Object.values(this.filters()).some((value) => value !== ''),
+  );
+  readonly total = computed(() => this.filtered().length);
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
+  readonly pageEntries = computed(() => {
+    const start = (this.page() - 1) * this.pageSize();
+    return this.filtered().slice(start, start + this.pageSize());
+  });
+  readonly rangeFrom = computed(() =>
+    this.total() === 0 ? 0 : (this.page() - 1) * this.pageSize() + 1,
+  );
+  readonly rangeTo = computed(() => Math.min(this.page() * this.pageSize(), this.total()));
 
-  constructor(
-    private adminService: AdminService,
-    private rbacService: RbacService,
-    private cdr: ChangeDetectorRef,
-    private translate: TranslateService,
-  ) {}
-
-  ngOnInit(): void {
+  constructor() {
     this.loadActors();
     this.load();
   }
 
   private loadActors(): void {
     // Best-effort enrichment; a failure just leaves raw IDs visible.
-    this.rbacService.listUsers().subscribe({
-      next: (users) => {
-        this.actorNames = new Map(
-          users.map((u) => [String(u.id), u.role ? `${u.name} (${u.role})` : u.name]),
-        );
-        this.cdr.markForCheck();
-      },
-      error: () => undefined,
-    });
+    this.rbacService
+      .listUsers()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (users) =>
+          this.actorNames.set(
+            new Map(users.map((u) => [String(u.id), u.role ? `${u.name} (${u.role})` : u.name])),
+          ),
+        error: () => undefined,
+      });
   }
 
   load(): void {
-    this.loading = true;
-    this.error = '';
-    this.adminService.listAuditLog().subscribe({
-      next: (rows) => {
-        this.entries = rows;
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.error = this.translate.instant('admin.auditLog.errors.loadFailed');
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-    });
-  }
-
-  get distinctActions(): string[] {
-    return [...new Set(this.entries.map((e) => e.action))].sort();
-  }
-
-  get distinctActors(): string[] {
-    return [
-      ...new Set(this.entries.map((e) => e.actorAdminId).filter((a): a is string => a !== null)),
-    ].sort((a, b) => Number(a) - Number(b));
-  }
-
-  get distinctEntityTypes(): string[] {
-    return [...new Set(this.entries.map((e) => e.entityType))].sort();
+    this.loading.set(true);
+    this.errorKey.set(null);
+    this.adminService
+      .listAuditLog()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => {
+          this.entries.set(rows);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.errorKey.set('admin.auditLog.errors.loadFailed');
+          this.loading.set(false);
+        },
+      });
   }
 
   actorLabel(id: string | null): string {
     if (id === null) return '—';
-    return this.actorNames.get(id) ?? `#${id}`;
+    return this.actorNames().get(id) ?? `#${id}`;
   }
 
-  get filtered(): AuditLogEntry[] {
-    return this.entries.filter((e) => {
-      if (this.filterAction && e.action !== this.filterAction) return false;
-      if (this.filterActor && e.actorAdminId !== this.filterActor) return false;
-      if (this.filterEntityType && e.entityType !== this.filterEntityType) return false;
-      const created = new Date(e.createdAt).getTime();
-      if (this.filterDateFrom && created < new Date(this.filterDateFrom).getTime()) return false;
-      // End date is inclusive: allow the whole day.
-      if (this.filterDateTo) {
-        const to = new Date(this.filterDateTo);
-        to.setHours(23, 59, 59, 999);
-        if (created > to.getTime()) return false;
-      }
-      return true;
-    });
+  setFilter<K extends keyof AuditFilters>(key: K, value: AuditFilters[K]): void {
+    this.filters.update((f) => ({ ...f, [key]: value ?? '' }));
+    this.page.set(1);
+    this.expandedId.set(null);
   }
 
-  get hasActiveFilters(): boolean {
-    return !!(
-      this.filterDateFrom ||
-      this.filterDateTo ||
-      this.filterAction ||
-      this.filterActor ||
-      this.filterEntityType
-    );
+  clearFilters(): void {
+    this.filters.set(EMPTY_FILTERS);
+    this.page.set(1);
   }
 
-  get total(): number {
-    return this.filtered.length;
-  }
-
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.total / this.pageSize));
-  }
-
-  get pageEntries(): AuditLogEntry[] {
-    const start = (this.page - 1) * this.pageSize;
-    return this.filtered.slice(start, start + this.pageSize);
-  }
-
-  get rangeFrom(): number {
-    return this.total === 0 ? 0 : (this.page - 1) * this.pageSize + 1;
-  }
-
-  get rangeTo(): number {
-    return Math.min(this.page * this.pageSize, this.total);
-  }
-
-  onFiltersChanged(): void {
-    this.page = 1;
+  setPageSize(size: number | string): void {
+    this.pageSize.set(Number(size));
+    this.page.set(1);
   }
 
   prevPage(): void {
-    if (this.page > 1) this.page--;
+    this.page.update((p) => Math.max(1, p - 1));
   }
 
   nextPage(): void {
-    if (this.page < this.totalPages) this.page++;
+    this.page.update((p) => Math.min(this.totalPages(), p + 1));
   }
 
-  /** Badge modifier for the action verb (approve/reject/create/update/delete). */
   actionClass(action: string): string {
-    const verb = action.split(/[._]/)[0];
-    return ['approve', 'reject', 'create', 'update', 'delete'].includes(verb) ? verb : '';
+    return actionVerb(action);
   }
 
-  truncate(text: string, max = 40): string {
-    return text.length > max ? `${text.slice(0, max)}…` : text;
+  isExpanded(entry: AuditLogEntry): boolean {
+    return this.expandedId() === entry.id;
   }
 
-  openDetail(entry: AuditLogEntry): void {
-    this.detailEntry = entry;
-    this.detailPairs = this.parseDetail(entry.detail);
-    // Move focus into the popup so Escape and Tab work from the keyboard.
-    setTimeout(() => document.querySelector<HTMLElement>('.audit-sheet')?.focus());
+  toggleExpanded(entry: AuditLogEntry): void {
+    this.expandedId.update((id) => (id === entry.id ? null : entry.id));
   }
 
-  closeDetail(): void {
-    this.detailEntry = null;
-    this.detailPairs = [];
-  }
-
-  /** Parses the detail column as JSON into key-value pairs, raw fallback. */
-  private parseDetail(detail: string | null): DetailPair[] {
-    if (!detail) return [];
-    try {
-      const parsed: unknown = JSON.parse(detail);
-      if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return Object.entries(parsed as Record<string, unknown>).map(([key, value]) => ({
-          key,
-          value: typeof value === 'object' ? JSON.stringify(value) : String(value),
-        }));
-      }
-      return [{ key: 'detail', value: JSON.stringify(parsed) }];
-    } catch {
-      return [{ key: 'detail', value: detail }];
-    }
+  detailPairs(entry: AuditLogEntry): DetailPair[] {
+    return parseDetail(entry.detail);
   }
 }

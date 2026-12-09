@@ -1,0 +1,252 @@
+@let r = row();
+@let mk = methodKey();
+<div class="drawer-scrim" (click)="closed.emit()"></div>
+<aside appDialog class="drawer" data-testid="pv-drawer" (dismiss)="closed.emit()">
+  <header class="drawer-head">
+    <div class="drawer-head-text">
+      <h2 class="drawer-title">{{ 'admin.paymentVerifications.drawer.title' | translate }}</h2>
+      <p class="drawer-member">
+        {{ r.memberName || '—' }}
+        @if (r.memberDisplayId) {
+          <span class="drawer-member-id">{{ r.memberDisplayId }}</span>
+        }
+      </p>
+    </div>
+    <button
+      type="button"
+      class="icon-btn"
+      data-testid="drawer-close"
+      [attr.aria-label]="'common.close' | translate"
+      (click)="closed.emit()"
+    >
+      <app-icon name="close" [size]="22" />
+    </button>
+  </header>
+
+  <div class="drawer-body">
+    <section
+      class="proof"
+      [attr.aria-label]="'admin.paymentVerifications.drawer.proof' | translate"
+    >
+      @if (r.proofUrl && isImage()) {
+        <div class="proof-stage">
+          <img
+            class="proof-img"
+            data-testid="proof-image"
+            [src]="r.proofUrl"
+            [alt]="'admin.paymentVerifications.drawer.proofAlt' | translate"
+            [style.transform]="proofTransform()"
+          />
+        </div>
+      } @else {
+        <div class="proof-stage proof-empty">
+          <app-icon name="receipt" [size]="32" />
+          <span>{{
+            (r.proofUrl
+              ? 'admin.paymentVerifications.drawer.proofNotImage'
+              : 'admin.paymentVerifications.drawer.noProof'
+            ) | translate
+          }}</span>
+        </div>
+      }
+      @if (r.proofUrl) {
+        <div class="proof-tools">
+          @if (isImage()) {
+            <button
+              type="button"
+              class="tool-btn"
+              data-testid="proof-zoom-in"
+              [disabled]="zoom() >= zoomMax"
+              (click)="zoomIn()"
+            >
+              <app-icon name="zoom-in" [size]="18" />
+              {{ 'admin.paymentVerifications.drawer.zoomIn' | translate }}
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              data-testid="proof-zoom-out"
+              [disabled]="zoom() <= zoomMin"
+              (click)="zoomOut()"
+            >
+              <app-icon name="zoom-out" [size]="18" />
+              {{ 'admin.paymentVerifications.drawer.zoomOut' | translate }}
+            </button>
+            <button type="button" class="tool-btn" data-testid="proof-rotate" (click)="rotate()">
+              <app-icon name="rotate" [size]="18" />
+              {{ 'admin.paymentVerifications.drawer.rotate' | translate }}
+            </button>
+          }
+          <a class="tool-btn tool-link" [href]="r.proofUrl" target="_blank" rel="noopener">
+            <app-icon name="external" [size]="18" />
+            {{ 'admin.paymentVerifications.drawer.openNewTab' | translate }}
+          </a>
+        </div>
+      }
+    </section>
+
+    <dl class="facts">
+      <div class="fact fact-wide">
+        <dt>{{ 'admin.paymentVerifications.amount' | translate }}</dt>
+        <dd class="fact-amount">{{ r.amount | taka }}</dd>
+      </div>
+      <div class="fact">
+        <dt>{{ 'admin.paymentVerifications.method' | translate }}</dt>
+        <dd>{{ mk ? (mk | translate) : r.method || '—' }}</dd>
+      </div>
+      <div class="fact">
+        <dt>{{ 'admin.paymentVerifications.trxId' | translate }}</dt>
+        <dd class="mono">{{ r.transactionRef || '—' }}</dd>
+      </div>
+      @if (r.senderAccount) {
+        <div class="fact">
+          <dt>{{ 'admin.paymentVerifications.sender' | translate }}</dt>
+          <dd class="mono">{{ r.senderAccount }}</dd>
+        </div>
+      }
+      @if (r.accountSnapshot) {
+        <div class="fact">
+          <dt>{{ 'admin.paymentVerifications.account' | translate }}</dt>
+          <dd>{{ r.accountSnapshot }}</dd>
+        </div>
+      }
+      <div class="fact">
+        <dt>{{ 'admin.paymentVerifications.paidOn' | translate }}</dt>
+        <dd>{{ r.paidOn | bnDate }}</dd>
+      </div>
+      @if (r.submittedAt) {
+        <div class="fact">
+          <dt>{{ 'admin.paymentVerifications.submittedOn' | translate }}</dt>
+          <dd>{{ r.submittedAt | bnDate }}</dd>
+        </div>
+      }
+      @if (r.remaining !== null) {
+        <div class="fact">
+          <dt>{{ 'admin.paymentVerifications.remaining' | translate }}</dt>
+          <dd>{{ r.remaining | taka }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (isPending()) {
+      <fieldset class="checklist" data-testid="pv-checklist">
+        <legend class="section-label">
+          {{ 'admin.paymentVerifications.checklist.title' | translate }}
+          <span class="checklist-progress" data-testid="pv-checklist-progress">
+            {{ checkedCount() | bnNumber }}/{{ checklistItems.length | bnNumber }}
+          </span>
+        </legend>
+        <p class="checklist-note">
+          {{ 'admin.paymentVerifications.checklist.aidNote' | translate }}
+        </p>
+        @for (item of checklistItems; track item) {
+          <label class="check-row">
+            <input type="checkbox" [checked]="isChecked(item)" (change)="toggleCheck(item)" />
+            <span>{{ 'admin.paymentVerifications.checklist.' + item | translate }}</span>
+          </label>
+        }
+      </fieldset>
+    }
+
+    <section class="items">
+      <h3 class="section-label">{{ 'admin.paymentVerifications.drawer.items' | translate }}</h3>
+      <ul class="item-list">
+        @for (item of r.items; track $index) {
+          <li class="item" data-testid="pv-item">
+            <span>{{ item.label }}</span>
+            @if (item.amount !== null) {
+              <span class="item-amount">{{ item.amount | taka }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (r.note) {
+      <p class="note">
+        <span class="section-label">{{
+          'admin.paymentVerifications.drawer.memberNote' | translate
+        }}</span>
+        {{ r.note }}
+      </p>
+    }
+    @if (r.rejectionReason) {
+      <p class="rejected-reason">
+        {{ 'member.payDues.rejectedReason' | translate }}: {{ r.rejectionReason }}
+      </p>
+    }
+
+    @if (isPending() && rejecting()) {
+      <section class="reject-form" data-testid="pv-reject-form">
+        <h3 class="section-label">
+          {{ 'admin.paymentVerifications.rejectTitle' | translate }}
+        </h3>
+        <p class="reject-hint">
+          {{ 'admin.paymentVerifications.drawer.reasonRequired' | translate }}
+        </p>
+        @if (useReasonPicker()) {
+          <app-reason-picker
+            [category]="reasonCategory"
+            inputId="rejectReason"
+            [value]="reason()"
+            (valueChange)="reason.set($event)"
+          />
+        } @else {
+          <label class="reason-label" for="rejectReason">
+            {{ 'admin.paymentVerifications.reason' | translate }} *
+          </label>
+          <textarea
+            id="rejectReason"
+            class="reason-text"
+            rows="3"
+            maxlength="500"
+            [value]="reason()"
+            [placeholder]="'admin.paymentVerifications.reasonPlaceholder' | translate"
+            (input)="onReasonInput($event)"
+          ></textarea>
+        }
+      </section>
+    }
+  </div>
+
+  @if (isPending()) {
+    <footer class="drawer-foot">
+      @if (rejecting()) {
+        <button type="button" class="btn btn-secondary" (click)="cancelReject()">
+          {{ 'admin.paymentVerifications.cancel' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-testid="confirm-reject"
+          [disabled]="!canReject()"
+          (click)="confirmReject()"
+        >
+          <app-icon name="x" [size]="18" />
+          {{ 'admin.paymentVerifications.rejectConfirm' | translate }}
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-reject-outline"
+          data-testid="reject"
+          [disabled]="busy()"
+          (click)="startReject()"
+        >
+          <app-icon name="x" [size]="18" />
+          {{ 'admin.paymentVerifications.rejectAction' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="approve"
+          [disabled]="busy()"
+          (click)="approve.emit()"
+        >
+          <app-icon name="check" [size]="18" />
+          {{ 'admin.paymentVerifications.acceptAction' | translate }}
+        </button>
+      }
+    </footer>
+  }
+</aside>

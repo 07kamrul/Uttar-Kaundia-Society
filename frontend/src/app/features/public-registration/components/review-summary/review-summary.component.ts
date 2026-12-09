@@ -1,9 +1,19 @@
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+  signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormArray, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PhoneTextPipe } from '../../../../shared/phone/phone-text.pipe';
 import { BnDatePipe, BnNumberPipe, TakaPipe } from '../../../../shared/pipes/bn-pipes';
 import { PAYMENT_METHOD_KEYS } from '../../../../core/models/registration.model';
+import { IconComponent } from '../../../../shared/icon/icon.component';
 
 const BANGLA_DIGITS = '০১২৩৪৫৬৭৮৯';
 
@@ -20,7 +30,16 @@ interface AddressValue {
   selector: 'app-review-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, PhoneTextPipe, BnDatePipe, BnNumberPipe, TakaPipe],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    PhoneTextPipe,
+    BnDatePipe,
+    BnNumberPipe,
+    TakaPipe,
+    IconComponent,
+    NgTemplateOutlet,
+  ],
   templateUrl: './review-summary.component.html',
 })
 export class ReviewSummaryComponent {
@@ -30,6 +49,33 @@ export class ReviewSummaryComponent {
   @Output() editStep = new EventEmitter<number>();
 
   private readonly translate = inject(TranslateService);
+
+  /** Section cards (by wizard step) the member folded away; all start open. */
+  private readonly collapsed = signal<ReadonlySet<number>>(new Set());
+
+  isOpen(section: number): boolean {
+    return !this.collapsed().has(section);
+  }
+
+  toggle(section: number): void {
+    this.collapsed.update((prev) => {
+      const next = new Set(prev);
+      if (next.has(section)) next.delete(section);
+      else next.add(section);
+      return next;
+    });
+  }
+
+  /** reg_dag_unknown: the member left the dag blank for the office to fill in. */
+  isDagMissing(property: { dagUnknown?: boolean }): boolean {
+    return property.dagUnknown === true;
+  }
+
+  get anyDagMissing(): boolean {
+    return (this.properties.getRawValue() as { dagUnknown?: boolean }[]).some((p) =>
+      this.isDagMissing(p),
+    );
+  }
 
   get properties(): FormArray {
     return this.form.get('properties') as FormArray;
@@ -56,7 +102,14 @@ export class ReviewSummaryComponent {
 
   addressText(address: AddressValue | null | undefined): string {
     if (!address) return '';
-    return [address.house, address.road, address.postOffice, address.upazila, address.district, address.division]
+    return [
+      address.house,
+      address.road,
+      address.postOffice,
+      address.upazila,
+      address.district,
+      address.division,
+    ]
       .map((part) => (part ?? '').trim())
       .filter(Boolean)
       .join(', ');

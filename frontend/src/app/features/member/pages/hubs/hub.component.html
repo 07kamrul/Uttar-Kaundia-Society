@@ -1,28 +1,66 @@
-<div class="hub-page">
-  <div class="page-header">
+<div class="hub-page" [attr.data-hub]="kind">
+  <div class="hub-header">
     <h1 class="page-title">{{ titleKey | translate }}</h1>
-  </div>
-
-  <div class="hub-grid">
-    @for (tile of mainTiles(); track tile.route) {
-      <a class="hub-tile" data-testid="hub-tile" [routerLink]="tile.route" [class.is-highlight]="isElection(tile)">
-        <app-icon [name]="tile.icon" [size]="28" />
-        <span class="hub-tile-label">{{ tile.labelKey | translate }}</span>
-        @if (isElection(tile)) {
-          <span class="hub-badge">{{ 'hub.electionActive' | translate }}</span>
-        }
+    @if (newPropertyTile(); as tile) {
+      <a class="btn btn-primary new-property" data-testid="new-property" [routerLink]="tile.route">
+        <app-icon name="plus" [size]="20" />
+        {{ tile.labelKey | translate }}
       </a>
     }
   </div>
 
+  @if (electionBanner(); as banner) {
+    <section class="election-banner" data-testid="election-banner" aria-labelledby="hubElection">
+      <span class="election-icon" aria-hidden="true"
+        ><app-icon name="check-circle" [size]="28"
+      /></span>
+      <div class="election-body">
+        <h2 id="hubElection" class="election-heading">{{ 'hub.electionActive' | translate }}</h2>
+        <p class="election-title">{{ banner.title }}</p>
+        <p class="election-closes">
+          {{ banner.closesKey | translate: { date: (banner.closesOn | bnDate) } }}
+        </p>
+      </div>
+      <a class="btn btn-primary election-cta" routerLink="/elections">
+        {{ 'hub.election.viewDetails' | translate }}
+        <app-icon name="chevron-right" [size]="18" />
+      </a>
+    </section>
+  }
+
+  @if (kind === 'my-land' && newPropertyTile()) {
+    <app-my-land-properties />
+  }
+
+  @if (mainTiles().length > 0) {
+    <div class="hub-grid" [class.hub-grid-large]="kind === 'my-land'">
+      @for (tile of mainTiles(); track tile.route) {
+        <a class="hub-tile" data-testid="hub-tile" [routerLink]="tile.route">
+          <span class="hub-tile-icon" aria-hidden="true"
+            ><app-icon [name]="tile.icon" [size]="28"
+          /></span>
+          <span class="hub-tile-label">{{ tile.labelKey | translate }}</span>
+          @if (descriptionKey(tile); as desc) {
+            <span class="hub-tile-desc" data-testid="hub-tile-desc">{{ desc | translate }}</span>
+          }
+        </a>
+      }
+    </div>
+  }
+
   @if (helpTiles().length > 0) {
-    <section data-testid="group-help" aria-labelledby="hubHelp">
+    <section class="hub-section" data-testid="group-help" aria-labelledby="hubHelp">
       <h2 id="hubHelp" class="section-title">{{ 'hub.complaintsHelp' | translate }}</h2>
       <div class="hub-grid">
         @for (tile of helpTiles(); track tile.route) {
           <a class="hub-tile" data-testid="hub-tile" [routerLink]="tile.route">
-            <app-icon [name]="tile.icon" [size]="28" />
+            <span class="hub-tile-icon" aria-hidden="true"
+              ><app-icon [name]="tile.icon" [size]="28"
+            /></span>
             <span class="hub-tile-label">{{ tile.labelKey | translate }}</span>
+            @if (descriptionKey(tile); as desc) {
+              <span class="hub-tile-desc" data-testid="hub-tile-desc">{{ desc | translate }}</span>
+            }
           </a>
         }
       </div>
@@ -30,16 +68,26 @@
   }
 
   @if (moreTiles().length > 0) {
-    <section data-testid="group-more" aria-labelledby="hubMore">
+    <section class="hub-section" data-testid="group-more" aria-labelledby="hubMore">
       <h2 id="hubMore" class="section-title">{{ 'hub.more' | translate }}</h2>
-      <div class="hub-grid">
+      <ul class="card hub-list">
         @for (tile of moreTiles(); track tile.route) {
-          <a class="hub-tile" data-testid="hub-tile" [routerLink]="tile.route">
-            <app-icon [name]="tile.icon" [size]="28" />
-            <span class="hub-tile-label">{{ tile.labelKey | translate }}</span>
-          </a>
+          <li>
+            <a class="hub-row" data-testid="hub-row" [routerLink]="tile.route">
+              <span class="hub-row-icon" aria-hidden="true"
+                ><app-icon [name]="tile.icon" [size]="22"
+              /></span>
+              <span class="hub-row-text">
+                <span class="hub-row-label">{{ tile.labelKey | translate }}</span>
+                @if (descriptionKey(tile); as desc) {
+                  <span class="hub-row-desc">{{ desc | translate }}</span>
+                }
+              </span>
+              <app-icon class="hub-row-chevron" name="chevron-right" [size]="20" />
+            </a>
+          </li>
         }
-      </div>
+      </ul>
     </section>
   }
 </div>

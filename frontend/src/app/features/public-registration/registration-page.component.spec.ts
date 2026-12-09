@@ -395,4 +395,96 @@ describe('RegistrationPageComponent', () => {
       expect(page.errors).toEqual([t('registration.submit.photoRequired')]);
     });
   });
+  describe('wizard frame', () => {
+    const chip = (f: ComponentFixture<RegistrationPageComponent>) =>
+      (f.nativeElement as HTMLElement).querySelector('[data-testid="autosave-chip"]');
+
+    it('lists the six short labels and marks done, current and upcoming steps', () => {
+      // Arrange
+      const fixture = create();
+      const page = fixture.componentInstance;
+      fillMember(page);
+
+      // Act
+      page.goToStep(2);
+      fixture.detectChanges();
+
+      // Assert
+      const items = [
+        ...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-testid="step-item"]'),
+      ];
+      expect(items.map((i) => i.dataset['state'])).toEqual([
+        'done',
+        'current',
+        'upcoming',
+        'upcoming',
+        'upcoming',
+        'upcoming',
+      ]);
+      expect(items[1].querySelector('button')?.getAttribute('aria-current')).toBe('step');
+      expect(items.map((i) => i.querySelector('.rw-step-label')?.textContent?.trim())).toEqual([
+        'সদস্য',
+        'সম্পত্তি',
+        'নমিনি',
+        'পেমেন্ট',
+        'স্বাক্ষর',
+        'পর্যালোচনা',
+      ]);
+    });
+
+    it('shows the current short label and a progress bar on the compact stepper', () => {
+      const fixture = create();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('[data-testid="current-step-label"]')?.textContent).toContain('সদস্য');
+      const bar = root.querySelector('[role="progressbar"]')!;
+      expect(bar.getAttribute('aria-valuenow')).toBe('1');
+      expect(bar.getAttribute('aria-valuemax')).toBe('6');
+    });
+
+    it('hides the autosave chip until the draft service has really saved', () => {
+      const fixture = create();
+      expect(chip(fixture)).toBeNull();
+      TestBed.inject(RegistrationDraftService).saveNow(fixture.componentInstance.form, 1);
+      fixture.detectChanges();
+      expect(chip(fixture)?.textContent).toContain('খসড়া সংরক্ষিত');
+    });
+
+    it('never shows the autosave chip when storage refuses the save', () => {
+      const fixture = create();
+      Object.defineProperty(globalThis, 'localStorage', {
+        value: {
+          getItem: () => null,
+          setItem: () => {
+            throw new Error('quota');
+          },
+          removeItem: () => undefined,
+        },
+        configurable: true,
+        writable: true,
+      });
+      TestBed.inject(RegistrationDraftService).saveNow(fixture.componentInstance.form, 1);
+      fixture.detectChanges();
+      expect(chip(fixture)).toBeNull();
+    });
+
+    it('hides the autosave chip again after the draft is discarded', () => {
+      const fixture = create();
+      TestBed.inject(RegistrationDraftService).saveNow(fixture.componentInstance.form, 1);
+      fixture.detectChanges();
+      fixture.componentInstance.discardDraft();
+      fixture.detectChanges();
+      expect(chip(fixture)).toBeNull();
+    });
+
+    it('puts back and next in the sticky action bar', () => {
+      const fixture = create();
+      const page = fixture.componentInstance;
+      fillMember(page);
+      page.goToStep(2);
+      fixture.detectChanges();
+      const bar = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="action-bar"]')!;
+      expect(bar.textContent).toContain('পরবর্তী');
+      expect(bar.textContent).toContain('পূর্ববর্তী');
+    });
+  });
 });

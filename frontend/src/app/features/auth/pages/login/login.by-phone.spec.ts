@@ -66,7 +66,9 @@ describe('LoginComponent (mobile / email / member-ID login)', () => {
     submit(fixture);
     auth.fail(409, { detail: { code: 'LOGIN_AMBIGUOUS_IDENTIFIER', message: 'internal wording' } });
     fixture.detectChanges();
-    expect(fixture.componentInstance.error).toBe(bn['errors']['code']['LOGIN_AMBIGUOUS_IDENTIFIER']);
+    expect(fixture.componentInstance.error).toBe(
+      bn['errors']['code']['LOGIN_AMBIGUOUS_IDENTIFIER'],
+    );
     expect(fixture.componentInstance.error).not.toContain('internal');
   });
 
@@ -76,5 +78,32 @@ describe('LoginComponent (mobile / email / member-ID login)', () => {
     auth.fail(429, { detail: { message: 'Too many attempts' } });
     fixture.detectChanges();
     expect(fixture.componentInstance.error).toBe(bn['auth']['login']['errorRateLimited']);
+  });
+
+  it('shows each failure as its own banner variant', () => {
+    const { fixture, auth, el } = create([]);
+    submit(fixture);
+    auth.fail(429, { detail: { message: 'Too many attempts' } });
+    fixture.detectChanges();
+    const banner = el.querySelector('[role="alert"]');
+    expect(banner?.getAttribute('data-kind')).toBe('rateLimited');
+    expect(banner?.textContent).toContain(bn['auth']['login']['errorRateLimited']);
+  });
+
+  it('maps a network failure (status 0) to the offline banner, not invalid credentials', () => {
+    const { fixture, auth, el } = create([]);
+    submit(fixture);
+    auth.fail(0, null);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.error).toBe(bn['errors']['network']);
+    expect(el.querySelector('[role="alert"]')?.getAttribute('data-kind')).toBe('offline');
+  });
+
+  it('marks a 401 as the invalid-credentials banner', () => {
+    const { fixture, auth, el } = create([]);
+    submit(fixture);
+    auth.fail(401, { detail: { message: 'Invalid credentials' } });
+    fixture.detectChanges();
+    expect(el.querySelector('[role="alert"]')?.getAttribute('data-kind')).toBe('invalid');
   });
 });

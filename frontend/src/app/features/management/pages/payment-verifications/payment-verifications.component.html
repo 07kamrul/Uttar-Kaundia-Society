@@ -1,120 +1,386 @@
-<div class="pv-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.paymentVerifications.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.paymentVerifications.subtitle' | translate }}</p>
+<div class="pv-page" [class.has-bulk-bar]="selectedCount() > 0">
+  <header class="pv-header">
+    <h1 class="pv-title">{{ 'admin.paymentVerifications.title' | translate }}</h1>
+    <p class="pv-subtitle">{{ 'admin.paymentVerifications.subtitle' | translate }}</p>
+  </header>
+
+  <div
+    class="pv-tabs"
+    role="tablist"
+    [attr.aria-label]="'admin.paymentVerifications.title' | translate"
+  >
+    @for (k of kinds(); track k) {
+      <button
+        type="button"
+        role="tab"
+        class="pv-tab"
+        [attr.data-testid]="'kind-' + k"
+        [class.is-active]="kind() === k"
+        [attr.aria-selected]="kind() === k"
+        (click)="setKind(k)"
+      >
+        {{ 'admin.paymentVerifications.kind.' + k | translate }}
+        @if (countOf(k); as n) {
+          <span class="pv-tab-count">{{ n | bnNumber }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <div class="pv-toolbar">
+    <div class="pv-search">
+      <app-icon name="search" [size]="18" class="pv-search-icon" />
+      <input
+        type="search"
+        inputmode="search"
+        class="pv-search-input"
+        data-testid="pv-search"
+        [value]="search()"
+        [placeholder]="'admin.paymentVerifications.searchPlaceholder' | translate"
+        [attr.aria-label]="'admin.paymentVerifications.searchPlaceholder' | translate"
+        (input)="onSearch($event)"
+      />
+    </div>
+
+    <div class="pv-chip-group">
+      <span class="pv-chip-label">{{ 'admin.paymentVerifications.statusLabel' | translate }}</span>
+      <div
+        class="pv-chips"
+        role="tablist"
+        [attr.aria-label]="'admin.paymentVerifications.statusLabel' | translate"
+      >
+        @for (f of filters; track f) {
+          <button
+            type="button"
+            role="tab"
+            class="pv-chip"
+            [attr.data-testid]="'status-' + f"
+            [class.is-active]="filter() === f"
+            [attr.aria-selected]="filter() === f"
+            [disabled]="loading() && filter() === f"
+            (click)="setFilter(f)"
+          >
+            @if (filter() === f) {
+              <app-icon name="check" [size]="16" />
+            }
+            {{ 'member.payDues.paymentStatus.' + f | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="pv-chip-group">
+      <span class="pv-chip-label">{{ 'admin.paymentVerifications.method' | translate }}</span>
+      <div
+        class="pv-chips"
+        role="group"
+        [attr.aria-label]="'admin.paymentVerifications.method' | translate"
+      >
+        <button
+          type="button"
+          class="pv-chip"
+          data-testid="method-all"
+          [class.is-active]="method() === null"
+          [attr.aria-pressed]="method() === null"
+          (click)="setMethod(null)"
+        >
+          @if (method() === null) {
+            <app-icon name="check" [size]="16" />
+          }
+          {{ 'admin.paymentVerifications.methodAll' | translate }}
+        </button>
+        @for (m of methodFilters; track m) {
+          <button
+            type="button"
+            class="pv-chip"
+            [attr.data-testid]="'method-' + m"
+            [class.is-active]="method() === m"
+            [attr.aria-pressed]="method() === m"
+            (click)="setMethod(m)"
+          >
+            @if (method() === m) {
+              <app-icon name="check" [size]="16" />
+            }
+            {{ 'admin.paymentVerifications.methods.' + m | translate }}
+          </button>
+        }
+      </div>
     </div>
   </div>
 
-  <div class="tab-row" role="tablist" [attr.aria-label]="'admin.paymentVerifications.title' | translate">
-    @for (k of kinds(); track k) {
-      <button type="button" role="tab" class="tab" [attr.data-testid]="'kind-' + k" [class.active]="kind() === k" [attr.aria-selected]="kind() === k" (click)="setKind(k)">
-        {{ 'admin.paymentVerifications.kind.' + k | translate }}
-        @if (countOf(k); as n) { <span class="tab-count">{{ n | bnNumber }}</span> }
-      </button>
-    }
-  </div>
-
-  <div class="tab-row" role="tablist">
-    @for (f of filters; track f) {
-      <button type="button" role="tab" class="tab" [class.active]="filter() === f" [attr.aria-selected]="filter() === f" [disabled]="loading() && filter() === f" (click)="setFilter(f)">
-        {{ 'member.payDues.paymentStatus.' + f | translate }}
-      </button>
-    }
-  </div>
-
   @if (error()) {
-    <div class="error-box" role="alert"><p style="margin:0 0 0.5rem">{{ error() }}</p><button type="button" class="btn btn-secondary btn-sm" [disabled]="loading()" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+    <div class="pv-error" role="alert">
+      <app-icon name="alert" [size]="20" />
+      <p>{{ error() }}</p>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        [disabled]="loading()"
+        (click)="load()"
+      >
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   }
 
   @if (bulkMessage(); as m) {
-    <p class="pv-bulk-message" role="status" [attr.data-testid]="'bulk-' + m.kind">{{ m.text }}</p>
+    <p
+      class="pv-bulk-message"
+      role="status"
+      [class.is-error]="m.kind !== 'result'"
+      [attr.data-testid]="'bulk-' + m.kind"
+    >
+      {{ m.text }}
+    </p>
   }
 
-  @if (bulkOn() && filter() === 'pending' && payments().length > 1 && !loading()) {
-    <label class="pv-check pv-select-all">
-      <input type="checkbox" data-testid="select-all" [checked]="allSelected()" (change)="toggleAll()" />
-      {{ 'adminConsole.bulk.selectAll' | translate }}
-    </label>
-  }
+  <p
+    class="pv-toast"
+    role="status"
+    data-testid="copy-status"
+    [class.is-visible]="copyStatus() !== null"
+  >
+    @if (copyStatus(); as c) {
+      <app-icon [name]="c.ok ? 'check' : 'alert'" [size]="16" />
+      {{
+        (c.ok ? 'admin.paymentVerifications.copied' : 'admin.paymentVerifications.copyFailed')
+          | translate
+      }}
+    }
+  </p>
 
   @if (loading()) {
-    <app-section-loader variant="cards" [count]="3" />
+    <app-section-loader variant="rows" [count]="4" />
   } @else if (!error()) {
-    <ul class="pv-list">
-      @for (p of payments(); track rowKey(p)) {
-        <li class="pv-card card">
-          <div class="pv-card-head">
-            @if (bulkOn() && p.status === 'pending') {
-              <label class="pv-check">
-                <input
-                  type="checkbox"
-                  [attr.data-testid]="testId('select', p)"
-                  [checked]="isSelected(p)"
-                  [attr.aria-label]="'adminConsole.bulk.select' | translate"
-                  (change)="toggle(p)"
-                />
-              </label>
+    @if (payments().length === 0) {
+      <app-empty-state
+        [titleKey]="
+          filter() === 'pending'
+            ? 'admin.paymentVerifications.emptyQueue'
+            : 'admin.paymentVerifications.emptyStatus'
+        "
+        icon="check-circle"
+      />
+    } @else if (visibleRows().length === 0) {
+      <div class="pv-no-match" data-testid="pv-no-match">
+        <p>{{ 'admin.paymentVerifications.noMatch' | translate }}</p>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+          {{ 'admin.paymentVerifications.clearFilters' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="pv-table-wrap">
+        <table class="pv-table">
+          <thead>
+            <tr>
+              @if (showCheckboxes()) {
+                <th class="col-check" scope="col">
+                  <label class="pv-check">
+                    <input
+                      type="checkbox"
+                      data-testid="select-all"
+                      [checked]="allSelected()"
+                      [attr.aria-label]="'adminConsole.bulk.selectAll' | translate"
+                      (change)="toggleAll()"
+                    />
+                  </label>
+                </th>
+              }
+              <th scope="col">{{ 'admin.paymentVerifications.member' | translate }}</th>
+              <th scope="col">{{ 'admin.paymentVerifications.description' | translate }}</th>
+              <th scope="col" class="col-num">
+                {{ 'admin.paymentVerifications.amount' | translate }}
+              </th>
+              <th scope="col">{{ 'admin.paymentVerifications.method' | translate }}</th>
+              <th scope="col">{{ 'admin.paymentVerifications.trxId' | translate }}</th>
+              <th scope="col">{{ 'admin.paymentVerifications.paidOn' | translate }}</th>
+              <th scope="col">{{ 'admin.paymentVerifications.submittedOn' | translate }}</th>
+              <th scope="col">{{ 'admin.paymentVerifications.proof' | translate }}</th>
+              <th scope="col">
+                <span class="sr-only">{{ 'common.actions' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of visibleRows(); track rowKey(p)) {
+              @let mk = methodKey(p.method);
+              <tr
+                class="pv-row"
+                [attr.data-testid]="testId('row', p)"
+                [class.is-selected]="isSelected(p)"
+                (click)="review(p)"
+              >
+                @if (showCheckboxes()) {
+                  <td class="col-check" (click)="$event.stopPropagation()">
+                    @if (p.status === 'pending') {
+                      <label class="pv-check">
+                        <input
+                          type="checkbox"
+                          [attr.data-testid]="testId('select', p)"
+                          [checked]="isSelected(p)"
+                          [attr.aria-label]="'adminConsole.bulk.select' | translate"
+                          (change)="toggle(p)"
+                        />
+                      </label>
+                    }
+                  </td>
+                }
+                <td class="col-member">
+                  <span class="pv-member">{{ p.memberName || '—' }}</span>
+                  @if (p.memberDisplayId) {
+                    <span class="pv-member-id">{{ p.memberDisplayId }}</span>
+                  }
+                </td>
+                <td
+                  class="col-desc"
+                  [attr.data-label]="'admin.paymentVerifications.description' | translate"
+                >
+                  <span>{{ p.headline }}</span>
+                  @if (p.remaining !== null) {
+                    <span class="pv-secondary">
+                      {{ 'admin.paymentVerifications.remaining' | translate }}
+                      {{ p.remaining | taka }}
+                    </span>
+                  }
+                  @if (p.rejectionReason) {
+                    <span class="pv-reject-reason">
+                      {{ 'member.payDues.rejectedReason' | translate }}: {{ p.rejectionReason }}
+                    </span>
+                  }
+                </td>
+                <td
+                  class="col-num col-amount"
+                  [attr.data-label]="'admin.paymentVerifications.amount' | translate"
+                >
+                  {{ p.amount | taka }}
+                </td>
+                <td
+                  class="col-method"
+                  [attr.data-label]="'admin.paymentVerifications.method' | translate"
+                >
+                  <span class="pv-method">{{ mk ? (mk | translate) : p.method || '—' }}</span>
+                  @if (p.accountSnapshot) {
+                    <span class="pv-secondary">{{ p.accountSnapshot }}</span>
+                  }
+                </td>
+                <td
+                  class="col-trx"
+                  [attr.data-label]="'admin.paymentVerifications.trxId' | translate"
+                >
+                  <span class="pv-trx-cell">
+                    <span class="pv-trx">{{ p.transactionRef || '—' }}</span>
+                    @if (p.transactionRef) {
+                      <button
+                        type="button"
+                        class="pv-copy"
+                        [attr.data-testid]="testId('copy', p)"
+                        [attr.aria-label]="'admin.paymentVerifications.copyTrx' | translate"
+                        (click)="$event.stopPropagation(); copyRef(p)"
+                      >
+                        <app-icon name="copy" [size]="16" />
+                        <span>{{ 'admin.paymentVerifications.copy' | translate }}</span>
+                      </button>
+                    }
+                  </span>
+                </td>
+                <td [attr.data-label]="'admin.paymentVerifications.paidOn' | translate">
+                  {{ p.paidOn | bnDate }}
+                </td>
+                <td [attr.data-label]="'admin.paymentVerifications.submittedOn' | translate">
+                  {{ p.submittedAt ? (p.submittedAt | bnDate) : '—' }}
+                </td>
+                <td
+                  class="col-proof"
+                  [attr.data-label]="'admin.paymentVerifications.proof' | translate"
+                >
+                  @if (p.proofUrl) {
+                    <a
+                      class="pv-thumb-link"
+                      [href]="p.proofUrl"
+                      target="_blank"
+                      rel="noopener"
+                      (click)="$event.stopPropagation()"
+                    >
+                      @if (hasImageProof(p)) {
+                        <img
+                          class="pv-thumb"
+                          loading="lazy"
+                          [src]="p.proofUrl"
+                          [alt]="'admin.paymentVerifications.viewProof' | translate"
+                        />
+                      } @else {
+                        <app-icon name="receipt" [size]="18" />
+                        <span>{{ 'admin.paymentVerifications.viewProof' | translate }}</span>
+                      }
+                    </a>
+                  } @else {
+                    <span class="pv-secondary">{{
+                      'admin.paymentVerifications.noProof' | translate
+                    }}</span>
+                  }
+                </td>
+                <td class="col-action">
+                  @if (p.status === 'pending') {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm pv-review"
+                      [attr.data-testid]="testId('review', p)"
+                      [disabled]="isBusy(p)"
+                      (click)="$event.stopPropagation(); review(p)"
+                    >
+                      {{ 'admin.paymentVerifications.review' | translate }}
+                      <app-icon name="chevron-right" [size]="16" />
+                    </button>
+                  } @else {
+                    <span
+                      class="status-badge pv-status"
+                      [class.is-rejected]="p.status === 'rejected'"
+                    >
+                      <app-icon [name]="p.status === 'rejected' ? 'x' : 'check'" [size]="14" />
+                      {{ 'member.payDues.paymentStatus.' + p.status | translate }}
+                    </span>
+                    <button
+                      type="button"
+                      class="btn btn-ghost btn-sm pv-review"
+                      [attr.data-testid]="testId('review', p)"
+                      (click)="$event.stopPropagation(); review(p)"
+                    >
+                      {{ 'admin.paymentVerifications.details' | translate }}
+                    </button>
+                  }
+                </td>
+              </tr>
             }
-            <div>
-              <p class="pv-member">{{ p.memberName || '—' }} <span class="pv-member-id">{{ p.memberDisplayId }}</span></p>
-              <p class="pv-months">{{ p.headline }}</p>
-            </div>
-            <strong class="pv-amount">৳ {{ formatAmount(p.amount) }}</strong>
-          </div>
-
-          <dl class="pv-details">
-            <div><dt>{{ 'admin.paymentVerifications.method' | translate }}</dt><dd>{{ p.method }}</dd></div>
-            @if (p.accountSnapshot) {
-              <div><dt>{{ 'admin.paymentVerifications.account' | translate }}</dt><dd>{{ p.accountSnapshot }}</dd></div>
-            }
-            <div><dt>{{ 'admin.paymentVerifications.reference' | translate }}</dt><dd class="pv-mono">{{ p.transactionRef }}</dd></div>
-            <div><dt>{{ 'admin.paymentVerifications.paidOn' | translate }}</dt><dd>{{ p.paidOn }}</dd></div>
-            @if (p.remaining !== null) {
-              <div><dt>{{ 'admin.paymentVerifications.remaining' | translate }}</dt><dd>৳ {{ p.remaining | bnNumber }}</dd></div>
-            }
-            @if (p.senderAccount) {
-              <div><dt>{{ 'admin.paymentVerifications.sender' | translate }}</dt><dd>{{ p.senderAccount }}</dd></div>
-            }
-          </dl>
-          @if (p.note) {
-            <p class="pv-note">“{{ p.note }}”</p>
-          }
-          @if (p.rejectionReason) {
-            <p class="pv-reason">{{ 'member.payDues.rejectedReason' | translate }}: {{ p.rejectionReason }}</p>
-          }
-
-          <div class="pv-actions">
-            @if (p.proofUrl) {
-              <a class="btn btn-ghost btn-sm" [href]="p.proofUrl" target="_blank" rel="noopener">
-                <app-icon name="eye" [size]="14" /> {{ 'admin.paymentVerifications.viewProof' | translate }}
-              </a>
-            }
-            @if (p.status === 'pending') {
-              <button type="button" class="btn btn-danger btn-sm" data-testid="reject" [disabled]="busyKey() === rowKey(p)" (click)="openReject(p)">
-                {{ 'admin.paymentVerifications.reject' | translate }}
-              </button>
-              <button type="button" class="btn btn-primary btn-sm" data-testid="approve" [disabled]="busyKey() === rowKey(p)" (click)="approve(p)">
-                <app-icon name="check" [size]="14" /> {{ 'admin.paymentVerifications.approve' | translate }}
-              </button>
-            }
-          </div>
-        </li>
-      } @empty {
-        <li class="empty-state">
-          <app-icon class="empty-icon" name="check-circle" [size]="34" />
-          <p class="empty-title">{{ 'admin.paymentVerifications.empty' | translate }}</p>
-        </li>
-      }
-    </ul>
+          </tbody>
+        </table>
+      </div>
+    }
   }
 
   @if (selectedCount() > 0) {
     <div class="pv-bulk-bar" data-testid="bulk-bar">
       <span class="pv-bulk-text">{{ bulkBarText() }}</span>
-      <button type="button" class="btn btn-primary" data-testid="bulk-approve" [disabled]="bulkBusy()" (click)="askBulk()">
-        {{ 'adminConsole.bulk.approve' | translate }}
-      </button>
+      <div class="pv-bulk-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          data-testid="bulk-clear"
+          [disabled]="bulkBusy()"
+          (click)="clearSelection()"
+        >
+          {{ 'admin.paymentVerifications.clearSelection' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-testid="bulk-approve"
+          [disabled]="bulkBusy()"
+          (click)="askBulk()"
+        >
+          <app-icon name="check" [size]="18" />
+          {{ 'adminConsole.bulk.approve' | translate }}
+        </button>
+      </div>
     </div>
   }
 
@@ -129,27 +395,14 @@
     (cancel)="confirmingBulk.set(false)"
   />
 
-  @if (rejecting(); as r) {
-    <div class="modal-backdrop" (click)="rejecting.set(null)">
-      <div appDialog (dismiss)="rejecting.set(null)" class="modal-card" (click)="$event.stopPropagation()">
-        <h3 class="modal-title">{{ 'admin.paymentVerifications.rejectTitle' | translate }}</h3>
-        <p class="modal-message">{{ r.memberName }} · ৳ {{ formatAmount(r.amount) }} · {{ r.transactionRef }}</p>
-        <div class="field">
-          <label for="rejectReason">{{ 'admin.paymentVerifications.reason' | translate }} *</label>
-          @if (consoleOn()) {
-            <app-reason-picker [category]="paymentReasonCategory" inputId="rejectReason" [value]="rejectReason" (valueChange)="rejectReason = $event" />
-          } @else {
-          <textarea id="rejectReason" rows="3" maxlength="500" [(ngModel)]="rejectReason"
-            [placeholder]="'admin.paymentVerifications.reasonPlaceholder' | translate"></textarea>
-          }
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" (click)="rejecting.set(null)">{{ 'admin.paymentVerifications.cancel' | translate }}</button>
-          <button type="button" class="btn btn-danger" data-testid="confirm-reject" [disabled]="!canReject" (click)="confirmReject()">
-            {{ 'admin.paymentVerifications.reject' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
+  @if (reviewing(); as r) {
+    <app-payment-review-drawer
+      [row]="r"
+      [busy]="isBusy(r)"
+      [useReasonPicker]="consoleOn()"
+      (approve)="approve(r)"
+      (reject)="reject(r, $event)"
+      (closed)="closeReview()"
+    />
   }
 </div>

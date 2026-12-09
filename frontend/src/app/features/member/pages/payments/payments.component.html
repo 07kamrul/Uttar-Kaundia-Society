@@ -4,115 +4,278 @@
   </div>
 
   @if (thanks()) {
-    <div class="success-box" role="status">{{ 'member.pay.submitted' | translate }}</div>
+    <div class="success-box" role="status">
+      <app-icon name="check-circle" [size]="24" />
+      <span>{{ 'member.pay.submitted' | translate }}</span>
+    </div>
   }
 
-  @switch (summaryState()) {
-    @case ('loading') {
-      <app-section-loader variant="cards" [count]="2" />
-    }
-    @case ('error') {
-      <div class="error-box" role="alert">
-        <p>{{ 'member.payments.loadError' | translate }}</p>
-        <button type="button" class="btn btn-secondary" data-testid="summary-retry" (click)="loadSummary()">
-          {{ 'common.retry' | translate }}
-        </button>
-      </div>
-    }
-    @default {
-      @if (summary(); as s) {
-        <div class="pay-cards">
-          <div class="card pay-card pay-card-due" data-testid="card-due">
-            <span class="pay-card-label">{{ 'member.payments.myDue' | translate }}</span>
-            <strong class="pay-card-value">{{ s.totalDue | taka }}</strong>
-            @if (s.totalDue <= 0 && s.dues.length === 0) {
-              <span class="pay-card-note">{{ 'member.payments.emptyDue' | translate }}</span>
-            }
-          </div>
-          <div class="card pay-card" data-testid="card-paid">
-            <span class="pay-card-label">{{ 'member.payments.paid' | translate }}</span>
-            <strong class="pay-card-value">{{ s.totalPaid | taka }}</strong>
-          </div>
+  <section class="summary-section">
+    @switch (summaryState()) {
+      @case ('loading') {
+        <app-section-loader variant="cards" [count]="2" />
+      }
+      @case ('error') {
+        <div class="error-box" role="alert">
+          <p>{{ 'member.payments.loadError' | translate }}</p>
+          <button
+            type="button"
+            class="btn btn-secondary retry-btn"
+            data-testid="summary-retry"
+            (click)="loadSummary()"
+          >
+            {{ 'common.retry' | translate }}
+          </button>
         </div>
-        @if (s.pendingCount > 0) {
-          <p class="pay-chip" data-testid="chip-pending">
-            {{ 'member.payments.verifying' | translate }} {{ s.pendingAmount | taka }}
-          </p>
-        }
       }
-    }
-  }
-
-  <button type="button" class="btn btn-primary pay-now" data-testid="pay-now" [disabled]="summaryState() !== 'ready'" (click)="openPay()">
-    {{ 'member.payments.payNow' | translate }}
-  </button>
-
-  <section class="pay-history" aria-labelledby="payHistoryTitle">
-    <h2 id="payHistoryTitle" class="section-title">{{ 'member.payments.historyTitle' | translate }}</h2>
-
-    <div class="chip-row" role="group" [attr.aria-label]="'member.payments.historyTitle' | translate">
-      <button type="button" class="chip" data-testid="kind-all" [class.is-active]="kind() === null" [attr.aria-pressed]="kind() === null" (click)="setKind(null)">
-        {{ 'member.payments.all' | translate }}
-      </button>
-      @for (k of kinds; track k) {
-        <button type="button" class="chip" [attr.data-testid]="'kind-' + k" [class.is-active]="kind() === k" [attr.aria-pressed]="kind() === k" (click)="setKind(k)">
-          {{ 'member.payments.kind.' + k | translate }}
-        </button>
-      }
-    </div>
-    <div class="chip-row" role="group">
-      <button type="button" class="chip" data-testid="status-all" [class.is-active]="status() === null" [attr.aria-pressed]="status() === null" (click)="setStatus(null)">
-        {{ 'member.payments.all' | translate }}
-      </button>
-      @for (st of statuses; track st) {
-        <button type="button" class="chip" [attr.data-testid]="'status-' + st" [class.is-active]="status() === st" [attr.aria-pressed]="status() === st" (click)="setStatus(st)">
-          {{ 'member.payments.statusName.' + st | translate }}
-        </button>
-      }
-    </div>
-
-    @if (historyState() === 'error') {
-      <div class="error-box" role="alert">
-        <p>{{ 'member.payments.loadError' | translate }}</p>
-        <button type="button" class="btn btn-secondary" data-testid="history-retry" (click)="retryHistory()">
-          {{ 'common.retry' | translate }}
-        </button>
-      </div>
-    } @else {
-      <ul class="history-list">
-        @for (item of items(); track item.kind + item.id) {
-          <li class="card history-row" data-testid="history-row">
-            <div class="history-main">
-              <strong>{{ item.title | payTitle: item.kind }}</strong>
-              <small>{{ 'member.payments.kind.' + item.kind | translate }} · {{ item.date | bnDate }}</small>
-              @if (item.reference) {
-                <small class="history-ref">{{ item.reference }}</small>
-              }
-            </div>
-            <div class="history-side">
-              <strong>{{ item.amount | taka }}</strong>
-              <span class="status-chip" [class]="'status-chip status-' + statusOf(item)">
-                {{ 'member.payments.status.' + statusOf(item) | translate: { reason: item.rejectionReason ?? '' } }}
+      @default {
+        @if (summary(); as s) {
+          <div class="pay-cards">
+            <div class="pay-card pay-card-due" data-testid="card-due">
+              <span class="pay-card-label">
+                <app-icon name="wallet" [size]="18" />
+                {{ 'member.payments.myDue' | translate }}
               </span>
+              <strong class="pay-card-value" [class.has-due]="s.totalDue > 0">{{
+                s.totalDue | taka
+              }}</strong>
             </div>
-          </li>
-        } @empty {
-          @if (historyState() === 'ready') {
-            <li class="empty-state"><p class="empty-title">{{ 'member.payments.emptyHistory' | translate }}</p></li>
+            <div class="pay-card pay-card-paid" data-testid="card-paid">
+              <span class="pay-card-label">
+                <app-icon name="check-circle" [size]="18" />
+                {{ 'member.payments.paid' | translate }}
+              </span>
+              <strong class="pay-card-value">{{ s.totalPaid | taka }}</strong>
+            </div>
+          </div>
+          @if (s.pendingCount > 0) {
+            <p class="pay-chip" data-testid="chip-pending">
+              <app-icon name="search" [size]="16" />
+              {{ 'member.payments.verifying' | translate }} {{ s.pendingAmount | taka }}
+            </p>
           }
         }
-      </ul>
-      @if (historyState() === 'loading') {
-        <app-section-loader variant="cards" [count]="2" />
-      } @else if (hasMore) {
-        <button type="button" class="btn btn-secondary" data-testid="history-more" (click)="loadHistory(false)">
-          {{ 'member.payments.loadMore' | translate }}
-        </button>
       }
     }
+
+    <button
+      type="button"
+      class="btn btn-primary pay-now"
+      data-testid="pay-now"
+      [disabled]="summaryState() !== 'ready'"
+      (click)="openPay()"
+    >
+      <app-icon name="wallet" [size]="22" />
+      {{ 'member.payments.payNow' | translate }}
+    </button>
   </section>
+
+  <div class="pay-columns">
+    @if (summaryState() === 'ready' && summary(); as s) {
+      <section class="pay-panel dues-panel" aria-labelledby="payDuesTitle">
+        <h2 id="payDuesTitle" class="section-title">
+          {{ 'member.payments.duesTitle' | translate }}
+        </h2>
+        @if (s.dues.length > 0) {
+          <ul class="dues-list">
+            @for (due of s.dues; track due.kind + due.refId) {
+              <li class="due-row" data-testid="due-row">
+                <div class="due-main">
+                  <strong class="due-title">{{ due.title | payTitle: due.kind }}</strong>
+                  <div class="due-meta">
+                    <span class="kind-chip">{{
+                      'member.payments.kind.' + due.kind | translate
+                    }}</span>
+                    @if (due.dueDate) {
+                      <small>{{
+                        'member.payments.dueOn' | translate: { date: (due.dueDate | bnDate) }
+                      }}</small>
+                    }
+                  </div>
+                </div>
+                <div class="due-side">
+                  <strong class="due-amount">{{ due.amount | taka }}</strong>
+                  @if (due.pending) {
+                    <span class="status-chip status-pending">
+                      <app-icon name="search" [size]="14" />
+                      {{ 'member.payments.status.pending' | translate }}
+                    </span>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div data-testid="dues-empty">
+            <app-empty-state icon="check-circle" titleKey="member.payments.emptyDue" />
+          </div>
+        }
+      </section>
+    }
+
+    <section class="pay-panel pay-history" aria-labelledby="payHistoryTitle">
+      <h2 id="payHistoryTitle" class="section-title">
+        {{ 'member.payments.historyTitle' | translate }}
+      </h2>
+
+      <div
+        class="chip-row"
+        role="group"
+        [attr.aria-label]="'member.payments.filterKind' | translate"
+      >
+        <button
+          type="button"
+          class="chip"
+          data-testid="kind-all"
+          [class.is-active]="kind() === null"
+          [attr.aria-pressed]="kind() === null"
+          (click)="setKind(null)"
+        >
+          {{ 'member.payments.all' | translate }}
+        </button>
+        @for (k of kinds; track k) {
+          <button
+            type="button"
+            class="chip"
+            [attr.data-testid]="'kind-' + k"
+            [class.is-active]="kind() === k"
+            [attr.aria-pressed]="kind() === k"
+            (click)="setKind(k)"
+          >
+            {{ 'member.payments.kind.' + k | translate }}
+          </button>
+        }
+      </div>
+      <div
+        class="chip-row"
+        role="group"
+        [attr.aria-label]="'member.payments.filterStatus' | translate"
+      >
+        <button
+          type="button"
+          class="chip"
+          data-testid="status-all"
+          [class.is-active]="status() === null"
+          [attr.aria-pressed]="status() === null"
+          (click)="setStatus(null)"
+        >
+          {{ 'member.payments.all' | translate }}
+        </button>
+        @for (st of statuses; track st) {
+          <button
+            type="button"
+            class="chip"
+            [attr.data-testid]="'status-' + st"
+            [class.is-active]="status() === st"
+            [attr.aria-pressed]="status() === st"
+            (click)="setStatus(st)"
+          >
+            {{ 'member.payments.statusName.' + st | translate }}
+          </button>
+        }
+      </div>
+
+      @if (historyState() === 'error') {
+        <div class="error-box" role="alert">
+          <p>{{ 'member.payments.loadError' | translate }}</p>
+          <button
+            type="button"
+            class="btn btn-secondary retry-btn"
+            data-testid="history-retry"
+            (click)="retryHistory()"
+          >
+            {{ 'common.retry' | translate }}
+          </button>
+        </div>
+      } @else {
+        @if (items().length > 0) {
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'member.payments.col.title' | translate }}</th>
+                <th scope="col">{{ 'member.payments.col.kind' | translate }}</th>
+                <th scope="col" class="num">{{ 'member.payments.col.amount' | translate }}</th>
+                <th scope="col">{{ 'member.payments.col.method' | translate }}</th>
+                <th scope="col">{{ 'member.payments.col.reference' | translate }}</th>
+                <th scope="col">{{ 'member.payments.col.date' | translate }}</th>
+                <th scope="col">{{ 'member.payments.col.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.kind + item.id) {
+                @let st = statusOf(item);
+                <tr class="history-row" data-testid="history-row">
+                  <td class="cell-title">
+                    <strong>{{ item.title | payTitle: item.kind }}</strong>
+                  </td>
+                  <td [attr.data-label]="'member.payments.col.kind' | translate">
+                    <span class="kind-chip">{{
+                      'member.payments.kind.' + item.kind | translate
+                    }}</span>
+                  </td>
+                  <td
+                    class="num cell-amount"
+                    [attr.data-label]="'member.payments.col.amount' | translate"
+                  >
+                    {{ item.amount | taka }}
+                  </td>
+                  <td [attr.data-label]="'member.payments.col.method' | translate">
+                    @if (methodLabel(item.method); as m) {
+                      {{ m | translate }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td
+                    class="history-ref"
+                    [attr.data-label]="'member.payments.col.reference' | translate"
+                  >
+                    {{ item.reference ?? '—' }}
+                  </td>
+                  <td [attr.data-label]="'member.payments.col.date' | translate">
+                    {{ item.date | bnDate }}
+                  </td>
+                  <td
+                    class="cell-status"
+                    [attr.data-label]="'member.payments.col.status' | translate"
+                  >
+                    <span class="status-chip" [class]="'status-chip status-' + st">
+                      <app-icon [name]="statusIcons[st]" [size]="14" />
+                      {{
+                        'member.payments.status.' + st
+                          | translate: { reason: item.rejectionReason ?? '' }
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else if (historyState() === 'ready') {
+          <app-empty-state icon="receipt" titleKey="member.payments.emptyHistory" />
+        }
+        @if (historyState() === 'loading') {
+          <app-section-loader variant="cards" [count]="2" />
+        } @else if (hasMore) {
+          <button
+            type="button"
+            class="btn btn-secondary more-btn"
+            data-testid="history-more"
+            (click)="loadHistory(false)"
+          >
+            {{ 'member.payments.loadMore' | translate }}
+          </button>
+        }
+      }
+    </section>
+  </div>
 </div>
 
 @if (dialogOpen() && summary(); as s) {
-  <app-pay-flow-dialog [summary]="s" [preselect]="preselect()" (closed)="closePay()" (finished)="onFinished()" />
+  <app-pay-flow-dialog
+    [summary]="s"
+    [preselect]="preselect()"
+    (closed)="closePay()"
+    (finished)="onFinished()"
+  />
 }

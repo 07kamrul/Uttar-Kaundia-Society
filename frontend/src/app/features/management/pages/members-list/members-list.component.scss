@@ -1,0 +1,183 @@
+@use '../../../../../styles/responsive' as r;
+
+// Members list (stitch ._24): header with total, filter chips, sticky-header table,
+// pagination. Phones get the global card layout from .data-table-cards.
+
+:host {
+  display: block;
+}
+
+.ml-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.ml-total {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font: var(--text-label-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.ml-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.ml-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target-dense);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    border-color var(--motion-state);
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+  }
+}
+
+.ml-chip-due.is-active {
+  border-color: var(--color-error);
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.ml-msg {
+  margin: 0 0 var(--space-sm);
+}
+
+.ml-table-wrap {
+  border-radius: var(--radius-lg);
+  border-color: var(--color-outline);
+  box-shadow: var(--shadow-card);
+}
+
+@include r.up(md) {
+  // Scroll inside the card so the header row can stick.
+  .ml-table-wrap {
+    max-height: 70vh;
+  }
+
+  .ml-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-background);
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.ml-row {
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+
+  &:hover {
+    background: var(--color-primary-container);
+  }
+}
+
+.ml-id {
+  font: var(--text-mono-sm);
+  white-space: nowrap;
+}
+
+.ml-due,
+.ml-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-label-lg);
+}
+
+.ml-due {
+  color: var(--color-error);
+}
+
+.ml-paid {
+  color: var(--color-primary);
+}
+
+.ml-muted {
+  color: var(--color-on-surface-variant);
+}
+
+.ml-action {
+  min-height: var(--touch-target-dense);
+  min-width: var(--touch-target-dense);
+  gap: var(--space-xs);
+}
+
+.ml-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.ml-range {
+  font: var(--text-label-lg);
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.ml-pager-controls {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+@include r.down(md) {
+  .ml-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: var(--space-xs);
+  }
+
+  .ml-chip {
+    flex: none;
+  }
+
+  .ml-pager {
+    justify-content: center;
+  }
+}

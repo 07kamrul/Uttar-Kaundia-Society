@@ -121,8 +121,8 @@ describe('SubmissionDetailComponent (OnPush + memoized derived values)', () => {
     const links = root.querySelectorAll('app-phone-link');
     // applicant meta row + emergency contact + two nominees
     expect(links.length).toBe(4);
-    const tel = [...root.querySelectorAll<HTMLAnchorElement>('app-phone-link a[href^="tel:"]')].map((a) =>
-      a.getAttribute('href'),
+    const tel = [...root.querySelectorAll<HTMLAnchorElement>('app-phone-link a[href^="tel:"]')].map(
+      (a) => a.getAttribute('href'),
     );
     expect(tel).toContain('tel:+8801711111111');
     expect(tel).toContain('tel:+8801933333333');
@@ -135,7 +135,9 @@ describe('SubmissionDetailComponent (OnPush + memoized derived values)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     try {
       const fixture = create();
-      const button = fixture.nativeElement.querySelector('app-phone-link button.phone-link-copy') as HTMLButtonElement;
+      const button = fixture.nativeElement.querySelector(
+        'app-phone-link button.phone-link-copy',
+      ) as HTMLButtonElement;
       button.click();
       await fixture.whenStable();
       expect(writeText).toHaveBeenCalledWith('+8801711111111');
@@ -251,7 +253,10 @@ describe('SubmissionDetailComponent review mode (pending queue)', () => {
             getReviewHistory: () => of([]),
           },
         },
-        { provide: AttachmentService, useValue: { load: attachmentLoad, download: attachmentDownload } },
+        {
+          provide: AttachmentService,
+          useValue: { load: attachmentLoad, download: attachmentDownload },
+        },
       ],
     });
     const fixture = TestBed.createComponent(SubmissionDetailComponent);
@@ -263,16 +268,16 @@ describe('SubmissionDetailComponent review mode (pending queue)', () => {
   it('a pending submission shows the full review mode (approve + reject actions)', () => {
     const fixture = createWithStatus('pending');
     const html: string = fixture.nativeElement.innerHTML;
-    expect(html).toContain('review-action-bar');
+    expect(html).toContain('sd-actions');
     expect(html).toContain('admin.submissionDetail.approveButton');
-    expect(html).toContain('admin.submissionDetail.rejectButton');
+    expect(html).toContain('admin.submissionDetail.returnButton');
   });
 
   it('an approved submission renders read-only, without the review action bar', () => {
     const fixture = createWithStatus('approved');
     const html: string = fixture.nativeElement.innerHTML;
-    expect(html).not.toContain('review-action-bar');
+    expect(html).not.toContain('sd-actions');
     expect(html).not.toContain('admin.submissionDetail.approveButton');
-    expect(html).not.toContain('admin.submissionDetail.rejectButton');
+    expect(html).not.toContain('admin.submissionDetail.returnButton');
   });
 });

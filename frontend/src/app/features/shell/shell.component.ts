@@ -21,6 +21,8 @@ import { activeAreaFor, isNavItemVisible, memberAreaItems } from './nav-areas';
 
 /** Below this width the five areas become a bottom bar. */
 const NARROW_QUERY = '(max-width: 959.98px)';
+/** Same permission app.routes.ts uses to guard /profile and /change-password. */
+const PROFILE_PERMISSION = 'profile.view_own';
 const PAYMENTS_SECTION = 'nav.section.payments';
 const ADMIN_SECTIONS = ['nav.section.management', 'nav.section.administration'];
 // Moved into "অভিযোগ / সাহায্য" and the floating help button (nav_merged_entries).
@@ -120,10 +122,13 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.auth.hasPermission('manage_finance')) {
-      this.injector.get(CostSharePaymentService).pendingCounts().subscribe({
-        next: (counts) => this.pendingVerifications.set(counts.total),
-        error: () => this.pendingVerifications.set(0),
-      });
+      this.injector
+        .get(CostSharePaymentService)
+        .pendingCounts()
+        .subscribe({
+          next: (counts) => this.pendingVerifications.set(counts.total),
+          error: () => this.pendingVerifications.set(0),
+        });
     }
     // Not a permission check: /api/member/me only exists for actual Member-role
     // accounts (member JWTs), regardless of which permissions a role holds -
@@ -157,6 +162,17 @@ export class ShellComponent implements OnInit {
     return this.displayName() || (this.auth.landingTier() !== 'member' ? this.adminLabel : '');
   }
 
+  /** Profile and change-password pages sit behind the member-area permission. */
+  get canOpenProfile(): boolean {
+    return this.auth.hasPermission(PROFILE_PERMISSION);
+  }
+
+  /** Admin accounts have no member ID, so the sidebar footer shows their role instead. */
+  get roleLabelKey(): string | null {
+    const role = this.auth.role;
+    return role && role !== 'member' ? `admin.roleManagement.roles.${role}` : null;
+  }
+
   private get adminLabel(): string {
     return this.lang.lang() === 'bn' ? 'প্রশাসক' : 'Admin';
   }
@@ -176,7 +192,9 @@ export class ShellComponent implements OnInit {
   }
 
   get areaItems(): NavItem[] {
-    return memberAreaItems({ payMerged: this.flags.isEnabled('pay_merged_page') }).filter((item) => this.isVisible(item));
+    return memberAreaItems({ payMerged: this.flags.isEnabled('pay_merged_page') }).filter((item) =>
+      this.isVisible(item),
+    );
   }
 
   /** Sections for the sidebar/drawer. On a phone with five areas the bar holds the areas, the drawer the rest. */
@@ -184,7 +202,9 @@ export class ShellComponent implements OnInit {
     const payMerged = this.flags.isEnabled('pay_merged_page');
     const legacy = this.visibleSections(NAV_SECTIONS);
     if (this.fiveAreas) {
-      const rest = legacy.filter((s) => s.labelKey === PAYMENTS_SECTION || ADMIN_SECTIONS.includes(s.labelKey));
+      const rest = legacy.filter(
+        (s) => s.labelKey === PAYMENTS_SECTION || ADMIN_SECTIONS.includes(s.labelKey),
+      );
       const tail = payMerged ? rest.filter((s) => s.labelKey !== PAYMENTS_SECTION) : rest;
       const areas: NavSection[] = this.isNarrow()
         ? []
@@ -252,7 +272,10 @@ export class ShellComponent implements OnInit {
 
   private visibleSections(sections: NavSection[]): NavSection[] {
     return sections
-      .map((section) => ({ ...section, items: section.items.filter((item) => this.isVisible(item)) }))
+      .map((section) => ({
+        ...section,
+        items: section.items.filter((item) => this.isVisible(item)),
+      }))
       .filter((section) => section.items.length > 0);
   }
 
@@ -260,14 +283,19 @@ export class ShellComponent implements OnInit {
   private adjustMemberSection(section: NavSection, payMerged: boolean): NavSection {
     if (payMerged && section.labelKey === PAYMENTS_SECTION) {
       const first = section.items[0];
-      return { ...section, items: first ? [{ ...first, labelKey: 'nav.payments', route: '/payments' }] : [] };
+      return {
+        ...section,
+        items: first ? [{ ...first, labelKey: 'nav.payments', route: '/payments' }] : [],
+      };
     }
     if (!this.flags.isEnabled('nav_merged_entries')) return section;
     const dropEmergency = this.showHelpFab && this.helplineEnabled();
     return {
       ...section,
       items: section.items.filter(
-        (item) => item.route !== SERVICE_STANDARD_ROUTE && !(dropEmergency && item.route === EMERGENCY_HELP_ROUTE),
+        (item) =>
+          item.route !== SERVICE_STANDARD_ROUTE &&
+          !(dropEmergency && item.route === EMERGENCY_HELP_ROUTE),
       ),
     };
   }
@@ -339,7 +367,9 @@ function readCollapsedSections(): ReadonlySet<string> {
   try {
     const raw = localStorage.getItem(COLLAPSED_STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : []);
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [],
+    );
   } catch {
     return new Set();
   }

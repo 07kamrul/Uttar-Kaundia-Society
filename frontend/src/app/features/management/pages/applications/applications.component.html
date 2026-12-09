@@ -1,0 +1,33 @@
+<div class="applications-page">
+  <header class="applications-header">
+    <h1 class="applications-title">{{ 'adminConsole.applications.title' | translate }}</h1>
+    <p class="applications-subtitle">{{ 'admin.submissionsList.subtitle' | translate }}</p>
+  </header>
+  <div
+    class="applications-tabs"
+    role="tablist"
+    [attr.aria-label]="'adminConsole.applications.title' | translate"
+  >
+    @for (t of tabs(); track t) {
+      <button
+        type="button"
+        role="tab"
+        class="applications-tab"
+        [attr.data-testid]="'tab-' + t"
+        [class.is-active]="active() === t"
+        [attr.aria-selected]="active() === t"
+        (click)="select(t)"
+      >
+        {{ 'adminConsole.applications.tabs.' + t | translate }}
+        @if (countFor(t) !== null) {
+          <span class="tab-count">({{ countFor(t) | bnNumber }})</span>
+        }
+      </button>
+    }
+  </div>
+  @if (active() === 'registrations') {
+    <app-submissions-list [embedded]="true" />
+  } @else if (active() === 'membership') {
+    <app-membership-review />
+  }
+</div>

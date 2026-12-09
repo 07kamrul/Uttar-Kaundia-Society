@@ -7,13 +7,31 @@
           class="topbar-menu-btn"
           (click)="toggleSidebar()"
           [attr.aria-expanded]="isNarrow() ? sidebarOpen() : !sidebarCollapsed()"
-          [attr.aria-label]="(isNarrow() ? 'nav.openMenu' : sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | translate"
-          [title]="(isNarrow() ? 'nav.openMenu' : sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | translate"
+          [attr.aria-label]="
+            (isNarrow()
+              ? 'nav.openMenu'
+              : sidebarCollapsed()
+                ? 'nav.expandSidebar'
+                : 'nav.collapseSidebar'
+            ) | translate
+          "
+          [title]="
+            (isNarrow()
+              ? 'nav.openMenu'
+              : sidebarCollapsed()
+                ? 'nav.expandSidebar'
+                : 'nav.collapseSidebar'
+            ) | translate
+          "
         >
           <app-icon [name]="sidebarOpen() ? 'close' : 'menu'" [size]="20" />
         </button>
         <div class="brand-mark">
-          <img src="/images/logo.jpeg" [attr.alt]="'brand.name' | translate" class="brand-mark-logo" />
+          <img
+            src="/images/logo.jpeg"
+            [attr.alt]="'brand.name' | translate"
+            class="brand-mark-logo"
+          />
         </div>
         <div>
           <div class="site-header-brand-name">{{ 'brand.name' | translate }}</div>
@@ -21,52 +39,83 @@
         </div>
       </div>
       <div class="site-header-actions">
-        @if (welcomeName) {
-          <span class="topbar-welcome">{{ 'welcome' | translate: { name: welcomeName } }}</span>
-        }
         @if (fiveAreas) {
           <app-lang-switch />
         }
         <div class="topbar-user-menu">
           <button
             type="button"
-            class="topbar-menu-btn topbar-more-btn"
+            class="topbar-more-btn topbar-avatar-btn"
             (click)="toggleUserMenu()"
             [attr.aria-expanded]="isUserMenuOpen"
             aria-haspopup="menu"
-            [attr.aria-label]="'nav.moreOptions' | translate"
-            [title]="'nav.moreOptions' | translate"
+            [attr.aria-label]="'nav.accountMenu' | translate"
+            [title]="'nav.accountMenu' | translate"
           >
-            <app-icon name="more-vertical" [size]="20" />
+            <span class="topbar-avatar" aria-hidden="true">
+              @if (avatarPhotoUrl(); as url) {
+                <img [src]="url" alt="" class="topbar-avatar-img" (error)="onAvatarError()" />
+              } @else {
+                {{ avatarInitial }}
+              }
+            </span>
+            @if (welcomeName) {
+              <span class="topbar-avatar-name">{{ welcomeName }}</span>
+            }
+            <app-icon name="chevron-down" [size]="16" class="topbar-avatar-chevron" />
           </button>
 
           @if (isUserMenuOpen) {
             <div class="topbar-menu-backdrop" (click)="closeUserMenu()"></div>
             <div class="topbar-menu-panel" role="menu">
+              @if (canOpenProfile) {
+                <a
+                  routerLink="/profile"
+                  class="topbar-menu-item"
+                  role="menuitem"
+                  data-testid="menu-profile"
+                  (click)="closeUserMenu()"
+                >
+                  <app-icon name="user" [size]="18" />
+                  <span>{{ 'nav.myProfile' | translate }}</span>
+                </a>
+                <a
+                  routerLink="/change-password"
+                  class="topbar-menu-item"
+                  role="menuitem"
+                  data-testid="menu-change-password"
+                  (click)="closeUserMenu()"
+                >
+                  <app-icon name="lock" [size]="18" />
+                  <span>{{ 'nav.changePassword' | translate }}</span>
+                </a>
+                <div class="topbar-menu-divider" role="separator"></div>
+              }
               @if (!fiveAreas) {
-              <button
-                type="button"
-                class="topbar-menu-item"
-                role="menuitem"
-                (click)="theme.toggle(); closeUserMenu()"
-              >
-                <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
-                <span>{{
-                  (theme.theme() === 'dark' ? 'nav.lightTheme' : 'nav.darkTheme') | translate
-                }}</span>
-              </button>
-              <button
-                type="button"
-                class="topbar-menu-item"
-                role="menuitem"
-                (click)="lang.toggle(); closeUserMenu()"
-              >
-                <span class="topbar-menu-lang">{{ lang.lang() === 'bn' ? 'EN' : 'অ-A' }}</span>
-                <span>{{
-                  (lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla') | translate
-                }}</span>
-              </button>
-              <div class="topbar-menu-divider" role="separator"></div>
+                <button
+                  type="button"
+                  class="topbar-menu-item"
+                  role="menuitem"
+                  (click)="theme.toggle(); closeUserMenu()"
+                >
+                  <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" />
+                  <span>{{
+                    (theme.theme() === 'dark' ? 'nav.lightTheme' : 'nav.darkTheme') | translate
+                  }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="topbar-menu-item"
+                  role="menuitem"
+                  (click)="lang.toggle(); closeUserMenu()"
+                >
+                  <span class="topbar-menu-lang">{{ lang.lang() === 'bn' ? 'EN' : 'অ-A' }}</span>
+                  <span>{{
+                    (lang.lang() === 'bn' ? 'common.switchToEnglish' : 'common.switchToBangla')
+                      | translate
+                  }}</span>
+                </button>
+                <div class="topbar-menu-divider" role="separator"></div>
               }
               <button
                 type="button"
@@ -87,36 +136,11 @@
   <app-net-status-banner />
 
   <div class="app-body">
-    <aside class="sidebar" [class.sidebar-open]="sidebarOpen()" [class.sidebar-rail]="sidebarCollapsed() && !isNarrow()">
-      @if (welcomeName) {
-        <div class="sidebar-user-card">
-          <div class="sidebar-avatar">
-            @if (avatarPhotoUrl(); as url) {
-              <img [src]="url" [alt]="welcomeName" class="sidebar-avatar-img" (error)="onAvatarError()" loading="lazy" />
-            } @else {
-              {{ avatarInitial }}
-            }
-          </div>
-          <div class="sidebar-user-text">
-            <p class="sidebar-user-name" [title]="welcomeName">{{ welcomeName }}</p>
-            @if (memberId()) {
-              <p class="sidebar-user-id">{{ memberId() }}</p>
-            }
-          </div>
-          @if (auth.role === 'member') {
-            <button
-              type="button"
-              class="sidebar-idcard-btn"
-              (click)="openIdCard()"
-              [attr.aria-label]="'idCard.button' | translate"
-              [title]="'idCard.button' | translate"
-            >
-              <app-icon name="id-card" [size]="17" />
-            </button>
-          }
-        </div>
-      }
-
+    <aside
+      class="sidebar"
+      [class.sidebar-open]="sidebarOpen()"
+      [class.sidebar-rail]="sidebarCollapsed() && !isNarrow()"
+    >
       <button
         type="button"
         class="sidebar-search-expand"
@@ -150,7 +174,7 @@
         }
       </div>
 
-      <nav class="sidebar-nav" aria-label="Main navigation">
+      <nav class="sidebar-nav" [attr.aria-label]="'nav.mainMenu' | translate">
         @for (section of filteredSections; track section.labelKey) {
           @let expanded = isSectionExpanded(section);
           <div class="sidebar-section" [class.collapsed]="!expanded">
@@ -193,7 +217,9 @@
                       <app-icon [name]="item.icon" [size]="18" />
                       <span class="sidebar-link-label">{{ item.labelKey | translate }}</span>
                       @if (item.route === '/payment-verifications' && pendingVerifications() > 0) {
-                        <span class="sidebar-badge" data-testid="pending-badge">{{ pendingVerifications() | bnNumber }}</span>
+                        <span class="sidebar-badge" data-testid="pending-badge">{{
+                          pendingVerifications() | bnNumber
+                        }}</span>
                       }
                     </a>
                   }
@@ -205,6 +231,65 @@
           <p class="sidebar-empty">{{ 'nav.noResults' | translate }}</p>
         }
       </nav>
+
+      <div class="sidebar-footer">
+        @if (welcomeName) {
+          <div class="sidebar-user-card">
+            <div class="sidebar-avatar">
+              @if (avatarPhotoUrl(); as url) {
+                <img
+                  [src]="url"
+                  [alt]="welcomeName"
+                  class="sidebar-avatar-img"
+                  (error)="onAvatarError()"
+                  loading="lazy"
+                />
+              } @else {
+                {{ avatarInitial }}
+              }
+            </div>
+            <div class="sidebar-user-text">
+              <p class="sidebar-user-name" [title]="welcomeName">{{ welcomeName }}</p>
+              @if (memberId()) {
+                <p class="sidebar-user-id">{{ memberId() }}</p>
+              } @else if (roleLabelKey) {
+                <p class="sidebar-user-id" data-testid="sidebar-role">
+                  {{ roleLabelKey | translate }}
+                </p>
+              }
+            </div>
+            @if (auth.role === 'member') {
+              <button
+                type="button"
+                class="sidebar-idcard-btn"
+                (click)="openIdCard()"
+                [attr.aria-label]="'idCard.button' | translate"
+                [title]="'idCard.button' | translate"
+              >
+                <app-icon name="id-card" [size]="17" />
+              </button>
+            }
+          </div>
+        }
+        @if (!isNarrow()) {
+          <button
+            type="button"
+            class="sidebar-collapse-btn"
+            data-testid="sidebar-collapse"
+            (click)="toggleSidebar()"
+            [attr.aria-expanded]="!sidebarCollapsed()"
+            [attr.aria-label]="
+              (sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | translate
+            "
+            [title]="(sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | translate"
+          >
+            <app-icon [name]="sidebarCollapsed() ? 'chevron-right' : 'chevron-left'" [size]="18" />
+            <span class="sidebar-link-label">{{
+              (sidebarCollapsed() ? 'nav.expandSidebar' : 'nav.collapseSidebar') | translate
+            }}</span>
+          </button>
+        }
+      </div>
     </aside>
 
     @if (sidebarOpen()) {
@@ -217,7 +302,11 @@
   </div>
 
   @if (showBottomBar) {
-    <nav class="bottom-bar" data-testid="bottom-bar" [attr.aria-label]="'nav.areasLabel' | translate">
+    <nav
+      class="bottom-bar"
+      data-testid="bottom-bar"
+      [attr.aria-label]="'nav.areasLabel' | translate"
+    >
       @for (item of areaItems; track item.route) {
         <a
           class="bottom-bar-link"

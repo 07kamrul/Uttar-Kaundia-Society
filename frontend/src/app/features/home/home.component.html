@@ -1,69 +1,205 @@
-<section class="hero-section">
-  <div class="hero-grid">
-    <div>
+<section class="hero">
+  <!-- Decorative emerald plot-map line art (no imagery of people). -->
+  <svg
+    class="hero-art"
+    viewBox="0 0 1200 500"
+    preserveAspectRatio="xMidYMid slice"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M0 120H1200M0 260H1200M0 400H1200M220 0V500M520 0V500M820 0V500M1060 0V500"
+      stroke="currentColor"
+      stroke-width="1.5"
+    />
+    <path d="M0 40H1200M0 330H1200M370 0V500M940 0V500" stroke="currentColor" stroke-width="0.75" />
+    <rect
+      x="540"
+      y="140"
+      width="260"
+      height="100"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-dasharray="6 4"
+    />
+    <rect x="840" y="280" width="200" height="100" stroke="currentColor" stroke-width="2" />
+    <rect
+      x="240"
+      y="280"
+      width="120"
+      height="100"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-dasharray="6 4"
+    />
+    <rect x="80" y="140" width="120" height="100" stroke="currentColor" stroke-width="1.5" />
+    <path d="M820 120L1060 260M220 400L520 260" stroke="currentColor" stroke-width="1" />
+  </svg>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
       <span class="eyebrow">
-        <app-icon name="sparkle" [size]="14" />
+        <app-icon name="shield" [size]="20" />
         {{ 'home.hero.eyebrow' | translate }}
       </span>
-      <h1 class="hero-heading" [innerHTML]="'home.hero.title' | translate"></h1>
-      <p class="hero-copy">
-        {{ 'home.hero.subtitle' | translate }}
-      </p>
+      <h1 class="hero-title" [innerHTML]="'home.hero.title' | translate"></h1>
+      <p class="hero-subtitle">{{ 'home.hero.subtitle' | translate }}</p>
       <div class="hero-actions">
-        <a routerLink="/register" class="btn btn-primary">
-          <app-icon name="doc" [size]="16" />
+        <a routerLink="/register" class="btn btn-primary hero-cta">
+          <app-icon name="doc" [size]="20" />
           {{ 'home.hero.applyButton' | translate }}
         </a>
-        <a routerLink="/login" class="btn btn-ghost">
-          <app-icon name="user" [size]="16" />
+        <a routerLink="/login" class="btn btn-secondary hero-cta">
+          <app-icon name="user" [size]="20" />
           {{ 'home.hero.loginButton' | translate }}
         </a>
       </div>
     </div>
 
-    <div class="card hero-stat-card">
-      <div class="hero-stat-title">
-        <app-icon name="shield" [size]="18" />
-        {{ 'home.hero.statCardTitle' | translate }}
+    <article class="stat-card" data-testid="stat-card" aria-labelledby="stat-card-title">
+      <div class="stat-head">
+        <h2 id="stat-card-title" class="stat-title">{{ 'home.hero.statCardTitle' | translate }}</h2>
+        <app-icon name="chart" [size]="22" class="stat-head-icon" />
       </div>
-      <div class="hero-stat-row">
-        <span class="hero-stat-label">{{ 'home.hero.applicationReviewLabel' | translate }}</span>
-        <span class="hero-stat-value">{{ pendingCount }}</span>
-      </div>
-      <div class="hero-stat-row">
-        <span class="hero-stat-label">{{ 'home.hero.memberIdLabel' | translate }}</span>
-        <span class="hero-stat-value">{{ approvedCount }}</span>
-      </div>
-      <div class="hero-stat-row">
-        <span class="hero-stat-label">{{ 'home.hero.monthlySubscriptionLabel' | translate }}</span>
-        <span class="hero-stat-value">৳ {{ monthlySubscriptionTotal }}</span>
-      </div>
-    </div>
+      <dl class="stat-rows">
+        <div class="stat-row">
+          <dt>{{ 'home.hero.applicationReviewLabel' | translate }}</dt>
+          <dd class="stat-value is-gold">{{ stats().pendingCount | bnNumber }}</dd>
+        </div>
+        <div class="stat-row">
+          <dt>{{ 'home.hero.memberIdLabel' | translate }}</dt>
+          <dd class="stat-value is-primary">{{ stats().approvedCount | bnNumber }}</dd>
+        </div>
+        <div class="stat-row">
+          <dt>{{ 'home.hero.monthlySubscriptionLabel' | translate }}</dt>
+          <dd class="stat-value">{{ stats().monthlySubscriptionTotal | taka }}</dd>
+        </div>
+      </dl>
+    </article>
   </div>
 </section>
 
-<section class="feature-section">
-  <div class="feature-grid">
-    <div class="card feature-card">
-      <div class="feature-icon"><app-icon name="doc" [size]="20" /></div>
-      <p class="feature-title">{{ 'home.steps.applyTitle' | translate }}</p>
-      <p class="feature-desc">
-        {{ 'home.steps.applyDesc' | translate }}
-      </p>
+<div class="home-sections">
+  <section class="home-section" aria-labelledby="how-title">
+    <h2 id="how-title" class="section-title">{{ 'home.landing.howTitle' | translate }}</h2>
+    <ol class="steps" data-testid="how-steps">
+      @for (step of steps; track step.number) {
+        <li class="home-card step-card">
+          <span class="step-number" aria-hidden="true">{{ step.number | bnNumber }}</span>
+          <h3 class="card-title">{{ step.titleKey | translate }}</h3>
+          <p class="card-text">{{ step.descKey | translate }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="home-section" data-testid="latest-notices" aria-labelledby="notices-title">
+    <div class="section-head">
+      <h2 id="notices-title" class="section-title">
+        {{ 'home.landing.latestNotices' | translate }}
+      </h2>
+      <a routerLink="/notices" class="section-link">
+        {{ 'home.landing.allNotices' | translate }}
+        <app-icon name="chevron-right" [size]="18" />
+      </a>
     </div>
-    <div class="card feature-card">
-      <div class="feature-icon"><app-icon name="users" [size]="20" /></div>
-      <p class="feature-title">{{ 'home.steps.reviewTitle' | translate }}</p>
-      <p class="feature-desc">
-        {{ 'home.steps.reviewDesc' | translate }}
-      </p>
+    @if (noticesLoading()) {
+      <app-section-loader variant="cards" [count]="3" />
+    } @else if (noticesError() !== null) {
+      <app-load-error
+        [error]="noticesError()"
+        fallbackKey="notices.errors.loadFailed"
+        (retry)="loadNotices()"
+      />
+    } @else {
+      <div class="card-grid is-three">
+        @for (notice of latestNotices(); track notice.id) {
+          <article class="home-card notice-card">
+            <div class="notice-text">
+              <span class="card-date">{{ notice.publishAt ?? notice.createdAt | bnDate }}</span>
+              <h3 class="card-title">{{ notice.title }}</h3>
+              <p class="card-text clamp-2">{{ notice.body }}</p>
+            </div>
+            <a class="read-more" [routerLink]="['/notices', notice.id]">
+              {{ 'home.details' | translate }}
+              <app-icon name="chevron-right" [size]="18" />
+            </a>
+          </article>
+        } @empty {
+          <app-empty-state class="card span-all" icon="doc" titleKey="home.noNotice" />
+        }
+      </div>
+    }
+  </section>
+
+  <section class="home-section" data-testid="upcoming-events" aria-labelledby="events-title">
+    <div class="section-head">
+      <h2 id="events-title" class="section-title">
+        {{ 'home.landing.upcomingEvents' | translate }}
+      </h2>
+      <a routerLink="/events" class="section-link">
+        {{ 'home.landing.allEvents' | translate }}
+        <app-icon name="chevron-right" [size]="18" />
+      </a>
     </div>
-    <div class="card feature-card">
-      <div class="feature-icon"><app-icon name="coin" [size]="20" /></div>
-      <p class="feature-title">{{ 'home.steps.memberIdTitle' | translate }}</p>
-      <p class="feature-desc">
-        {{ 'home.steps.memberIdDesc' | translate }}
-      </p>
-    </div>
-  </div>
-</section>
+    @if (eventsLoading()) {
+      <app-section-loader variant="cards" [count]="2" />
+    } @else if (eventsError() !== null) {
+      <app-load-error
+        [error]="eventsError()"
+        fallbackKey="events.errors.loadFailed"
+        (retry)="loadEvents()"
+      />
+    } @else {
+      <div class="card-grid is-two">
+        @for (event of upcomingEvents(); track event.id) {
+          <a class="home-card event-card" [routerLink]="['/events', event.id]">
+            <app-date-block [date]="event.startAt" />
+            <div class="event-text">
+              <h3 class="card-title">{{ event.title }}</h3>
+              <span class="card-text">
+                {{ event.startAt | bnTime }}
+                @if (event.location) {
+                  · {{ event.location }}
+                }
+              </span>
+            </div>
+          </a>
+        } @empty {
+          <app-empty-state class="card span-all" icon="sparkle" titleKey="home.noEvent" />
+        }
+      </div>
+    }
+  </section>
+
+  @if (helpline().enabled) {
+    <section class="help-strip" data-testid="help-strip" aria-labelledby="help-title">
+      <div class="help-text">
+        <h2 id="help-title" class="section-title">{{ 'help.fab' | translate }}</h2>
+        <p class="help-hours">
+          {{ helpline().hoursText || ('home.landing.helpSubtitle' | translate) }}
+        </p>
+      </div>
+      <div class="help-actions">
+        @if (call()?.telHref; as telHref) {
+          <a class="btn btn-primary help-btn" [href]="telHref">
+            <app-icon name="phone" [size]="20" />
+            {{ 'help.call' | translate }}
+          </a>
+        }
+        @if (whatsapp()?.whatsAppHref; as waHref) {
+          <a
+            class="btn btn-secondary help-btn"
+            [href]="waHref"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <app-icon name="whatsapp" [size]="20" />
+            {{ 'help.whatsapp' | translate }}
+          </a>
+        }
+      </div>
+    </section>
+  }
+</div>

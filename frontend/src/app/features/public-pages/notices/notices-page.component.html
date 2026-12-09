@@ -1,42 +1,66 @@
-<div class="public-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'notices.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'notices.subtitle' | translate }}</p>
-    </div>
-  </div>
+<div class="content-page">
+  <app-content-tabs active="notices" />
 
-  @if (error) {
-    <div class="error-box">
-      <p class="auth-box-text">{{ error }}</p>
-    </div>
-  }
+  <div class="content-layout">
+    <div class="content-main">
+      <div class="search-field">
+        <label for="notice-search">{{ 'notices.searchLabel' | translate }}</label>
+        <div class="search-input">
+          <app-icon name="search" [size]="20" class="search-icon" />
+          <input
+            id="notice-search"
+            type="search"
+            autocomplete="off"
+            [value]="query()"
+            [attr.placeholder]="'notices.searchPlaceholder' | translate"
+            (input)="onSearch($any($event.target).value)"
+          />
+        </div>
+      </div>
 
-  @if (loading) {
-    <app-section-loader variant="cards" [count]="3" />
-  } @else {
-    <div class="pp-list">
-      @for (notice of notices; track notice.id) {
-        <a
-          class="card pp-card-link"
-          routerLink="/notices/{{ notice.id }}"
-        >
-          <div class="pp-meta">
-            @if (categoryLabel(notice.categoryId)) {
-              <span class="ds-badge ds-badge-blue">{{ categoryLabel(notice.categoryId) }}</span>
-            }
-            <span class="pp-date">
-              {{ notice.publishAt ?? notice.createdAt | date: 'MMM d, y' }}
-            </span>
+      @if (loading()) {
+        <app-section-loader variant="cards" [count]="3" />
+      } @else if (loadError() !== null) {
+        <app-load-error
+          [error]="loadError()"
+          fallbackKey="notices.errors.loadFailed"
+          (retry)="load()"
+        />
+      } @else if (notices().length === 0) {
+        <app-empty-state class="card" icon="doc" titleKey="notices.empty" />
+      } @else {
+        <div class="content-list">
+          @for (notice of visible(); track notice.id) {
+            <article class="content-card" data-testid="notice-card">
+              <div class="card-meta">
+                <span class="card-date">{{ notice.publishAt ?? notice.createdAt | bnDate }}</span>
+                @if (categoryLabel(notice.categoryId); as category) {
+                  <span class="card-chip">{{ category }}</span>
+                }
+              </div>
+              <h2 class="card-title">{{ notice.title }}</h2>
+              <p class="card-excerpt">{{ notice.body }}</p>
+              <a class="read-more" [routerLink]="['/notices', notice.id]">
+                {{ 'notices.readMore' | translate }}
+                <app-icon name="chevron-right" [size]="18" />
+              </a>
+            </article>
+          } @empty {
+            <app-empty-state class="card" icon="search" titleKey="notices.noMatch" />
+          }
+        </div>
+        @if (hasMore()) {
+          <div class="load-more">
+            <button type="button" class="btn btn-secondary" (click)="showMore()">
+              {{ 'notices.loadMore' | translate }}
+            </button>
           </div>
-          <p class="pp-title">{{ notice.title }}</p>
-          <p class="pp-excerpt">
-            {{ notice.body.length > 160 ? (notice.body | slice: 0 : 160) + '…' : notice.body }}
-          </p>
-        </a>
-      } @empty {
-        <div class="card empty-state">{{ 'notices.empty' | translate }}</div>
+        }
       }
     </div>
-  }
+
+    <aside class="content-aside">
+      <app-upcoming-events [events]="events()" />
+    </aside>
+  </div>
 </div>

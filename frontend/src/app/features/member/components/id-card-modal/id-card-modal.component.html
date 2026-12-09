@@ -1,9 +1,14 @@
 @if (open) {
   <div class="idcard-backdrop" (click)="onBackdropClick($event)">
-    <div class="idcard-modal" role="dialog" aria-modal="true">
+    <div class="idcard-modal" role="dialog" aria-modal="true" aria-labelledby="idcardTitle">
       <div class="idcard-modal-head">
-        <h3 class="idcard-title">{{ 'idCard.title' | translate }}</h3>
-        <button type="button" class="idcard-close" (click)="close()" [attr.aria-label]="'common.close' | translate">
+        <h3 class="idcard-title" id="idcardTitle">{{ 'idCard.title' | translate }}</h3>
+        <button
+          type="button"
+          class="idcard-close"
+          (click)="close()"
+          [attr.aria-label]="'common.close' | translate"
+        >
           <app-icon name="close" [size]="20" />
         </button>
       </div>
@@ -17,9 +22,43 @@
             {{ 'idCard.loadError' | translate }}
           </p>
         } @else if (profile(); as p) {
-          <div class="idcard-cards">
+          <div
+            class="idcard-sides"
+            role="group"
+            [attr.aria-label]="'idCard.sideToggle' | translate"
+          >
+            <button
+              type="button"
+              class="idcard-side-btn"
+              data-testid="idcard-side-front"
+              [attr.aria-pressed]="side() === 'front'"
+              [class.is-active]="side() === 'front'"
+              (click)="showSide('front')"
+            >
+              {{ 'idCard.front' | translate }}
+            </button>
+            <button
+              type="button"
+              class="idcard-side-btn"
+              data-testid="idcard-side-back"
+              [attr.aria-pressed]="side() === 'back'"
+              [class.is-active]="side() === 'back'"
+              (click)="showSide('back')"
+            >
+              {{ 'idCard.back' | translate }}
+            </button>
+          </div>
+          <p class="idcard-flip-hint">{{ 'idCard.flipHint' | translate }}</p>
+
+          <div class="idcard-cards" data-testid="idcard-cards" [class.is-back]="side() === 'back'">
             <!-- Front (landscape) -->
-            <div class="idcard" aria-label="{{ 'idCard.front' | translate }}">
+            <article
+              class="idcard"
+              data-testid="idcard-front"
+              [class.is-current]="side() === 'front'"
+              [attr.aria-label]="'idCard.front' | translate"
+              (click)="flip()"
+            >
               <div class="idcard-head">
                 <div class="idcard-logo">
                   <img src="/images/logo.jpeg" alt="" />
@@ -30,17 +69,23 @@
                 </div>
                 <span class="idcard-kind">{{ 'idCard.cardTitleEn' | translate }}</span>
               </div>
-              <div class="idcard-body">
+              <div class="idcard-body idcard-front-body">
                 <div class="idcard-photo-wrap">
                   @if (p.memberPhotoUrl && !photoFailed()) {
-                    <img class="idcard-photo" [src]="p.memberPhotoUrl" [alt]="p.fullName" (error)="photoFailed.set(true)" />
+                    <img
+                      class="idcard-photo"
+                      [src]="p.memberPhotoUrl"
+                      [alt]="p.fullName"
+                      (error)="photoFailed.set(true)"
+                    />
                   } @else {
                     <div class="idcard-photo idcard-photo-fallback">{{ p.fullName.charAt(0) }}</div>
                   }
                 </div>
                 <div class="idcard-main">
                   <p class="idcard-name">{{ p.fullName }}</p>
-                  <span class="idcard-chip">{{ p.memberId }}</span>
+                  <p class="idcard-id">{{ p.memberId }}</p>
+                  <span class="idcard-chip">{{ statusKey(p) | translate }}</span>
                   <dl class="idcard-grid">
                     <div class="idcard-field">
                       <dt>{{ 'idCard.dob' | translate }}</dt>
@@ -60,15 +105,26 @@
                     </div>
                   </dl>
                 </div>
+                @if (qrDataUrl(); as qr) {
+                  <div class="idcard-qr">
+                    <img [src]="qr" [alt]="'idCard.qrAlt' | translate" data-testid="idcard-qr" />
+                  </div>
+                }
               </div>
               <div class="idcard-foot">
                 <span class="idcard-brand">{{ 'idCard.footer' | translate }}</span>
                 <span class="idcard-verify">{{ 'idCard.verify' | translate }}</span>
               </div>
-            </div>
+            </article>
 
             <!-- Back (landscape) -->
-            <div class="idcard" aria-label="{{ 'idCard.back' | translate }}">
+            <article
+              class="idcard"
+              data-testid="idcard-back"
+              [class.is-current]="side() === 'back'"
+              [attr.aria-label]="'idCard.back' | translate"
+              (click)="flip()"
+            >
               <div class="idcard-head idcard-head-back">
                 <p class="idcard-society">{{ 'idCard.backTitle' | translate }}</p>
                 <span class="idcard-head-id">{{ p.memberId }}</span>
@@ -77,12 +133,21 @@
                 <div class="idcard-col">
                   <div class="idcard-section">
                     <h4>{{ 'idCard.sectionPersonal' | translate }}</h4>
-                    <div class="idcard-row"><span>{{ 'idCard.father' | translate }}</span><strong>{{ p.fatherOrHusband || '—' }}</strong></div>
-                    <div class="idcard-row"><span>{{ 'idCard.nid' | translate }}</span><strong>{{ p.nid || '—' }}</strong></div>
+                    <div class="idcard-row">
+                      <span>{{ 'idCard.father' | translate }}</span
+                      ><strong>{{ p.fatherOrHusband || '—' }}</strong>
+                    </div>
+                    <div class="idcard-row">
+                      <span>{{ 'idCard.nid' | translate }}</span
+                      ><strong>{{ p.nid || '—' }}</strong>
+                    </div>
                   </div>
                   <div class="idcard-section">
                     <h4>{{ 'idCard.sectionContact' | translate }}</h4>
-                    <div class="idcard-row"><span>{{ 'idCard.mobile' | translate }}</span><strong>{{ phoneText(p.mobile) }}</strong></div>
+                    <div class="idcard-row">
+                      <span>{{ 'idCard.mobile' | translate }}</span
+                      ><strong>{{ phoneText(p.mobile) }}</strong>
+                    </div>
                     <div class="idcard-row">
                       <span>{{ 'idCard.emergency' | translate }}</span>
                       <strong>{{ emergencyText(p) }}</strong>
@@ -93,8 +158,14 @@
                 <div class="idcard-col">
                   <div class="idcard-section">
                     <h4>{{ 'idCard.sectionMembership' | translate }}</h4>
-                    <div class="idcard-row"><span>{{ 'idCard.issuedOn' | translate }}</span><strong>{{ p.submissionDate || '—' }}</strong></div>
-                    <div class="idcard-row"><span>{{ 'idCard.receiptNo' | translate }}</span><strong>{{ p.receiptNo || '—' }}</strong></div>
+                    <div class="idcard-row">
+                      <span>{{ 'idCard.issuedOn' | translate }}</span
+                      ><strong>{{ p.submissionDate || '—' }}</strong>
+                    </div>
+                    <div class="idcard-row">
+                      <span>{{ 'idCard.receiptNo' | translate }}</span
+                      ><strong>{{ p.receiptNo || '—' }}</strong>
+                    </div>
                   </div>
                   <div class="idcard-section">
                     <h4>{{ 'idCard.address' | translate }}</h4>
@@ -111,16 +182,26 @@
               <div class="idcard-foot">
                 <span class="idcard-brand">{{ 'idCard.footer' | translate }}</span>
               </div>
-            </div>
+            </article>
           </div>
 
           <div class="idcard-actions">
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="downloading()"
+              [attr.aria-busy]="downloading()"
+              (click)="download()"
+            >
+              @if (downloading()) {
+                <span class="idcard-spinner" aria-hidden="true"></span>
+              } @else {
+                <app-icon name="download" [size]="18" />
+              }
+              {{ (downloading() ? 'idCard.preparing' : 'idCard.download') | translate }}
+            </button>
             <button type="button" class="btn btn-secondary" (click)="close()">
               {{ 'common.close' | translate }}
-            </button>
-            <button type="button" class="btn btn-primary" [disabled]="downloading()" [attr.aria-busy]="downloading()" (click)="download()">
-              <app-icon name="download" [size]="17" />
-              {{ (downloading() ? 'idCard.preparing' : 'idCard.download') | translate }}
             </button>
           </div>
           @if (downloadError()) {

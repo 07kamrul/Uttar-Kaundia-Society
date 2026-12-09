@@ -1,257 +1,508 @@
-<div class="role-mgmt">
-  <div class="page-header">
+<div class="rm">
+  <header class="page-header">
     <div>
       <h1 class="page-title">{{ 'admin.roleManagement.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.roleManagement.subtitle' | translate }}</p>
+      <p class="page-subtitle">{{ 'admin.roleManagement.pageSubtitle' | translate }}</p>
     </div>
-  </div>
+  </header>
 
-  @if (loading) {
+  @if (loading()) {
     <app-section-loader variant="cards" [count]="4" />
-  } @else if (error) {
-    <div class="error-box" role="alert"><p style="margin:0">{{ error }}</p><button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+  } @else if (errorKey(); as key) {
+    <div class="error-box" role="alert">
+      <p class="rm-flush">{{ key | translate }}</p>
+      <button type="button" class="btn btn-secondary btn-sm rm-retry" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   } @else {
-    @if (actionError) {
-      <div class="error-box" role="alert"><p style="margin:0">{{ actionError }}</p></div>
+    @if (actionErrorKey(); as key) {
+      <div class="error-box" role="alert">
+        <p class="rm-flush">{{ key | translate }}</p>
+      </div>
     }
-    <!-- Role tabs -->
-    <div class="role-mgmt-tabs" role="tablist">
-      @for (role of roles; track role.id) {
-        <button
-          type="button"
-          role="tab"
-          class="role-mgmt-tab"
-          [class.active]="role.name === selectedRoleName"
-          [attr.aria-selected]="role.name === selectedRoleName"
-          (click)="selectRole(role.name)"
-        >
-          <span class="role-mgmt-tab-name">{{ roleLabel(role.name) }}</span>
-          <span class="role-mgmt-tab-count">{{ enabledCount(role) }}</span>
-        </button>
-      }
+    @if (savedNotice()) {
+      <p class="rm-saved" role="status">
+        <app-icon name="check-circle" [size]="18" />
+        {{ 'admin.roleManagement.saved' | translate }}
+      </p>
+    }
+
+    <div
+      class="rm-tabs"
+      role="tablist"
+      [attr.aria-label]="'admin.roleManagement.tabs.label' | translate"
+    >
+      <button
+        type="button"
+        role="tab"
+        class="rm-tab"
+        data-testid="tab-roles"
+        [class.is-active]="activeTab() === 'roles'"
+        [attr.aria-selected]="activeTab() === 'roles'"
+        (click)="activeTab.set('roles')"
+      >
+        {{ 'admin.roleManagement.tabs.rolePermissions' | translate }}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="rm-tab"
+        data-testid="tab-overrides"
+        [class.is-active]="activeTab() === 'overrides'"
+        [attr.aria-selected]="activeTab() === 'overrides'"
+        (click)="activeTab.set('overrides')"
+      >
+        {{ 'admin.roleManagement.tabs.overrides' | translate }}
+      </button>
     </div>
 
-    @if (selectedRole; as role) {
-      <div class="card role-mgmt-panel">
-        <div class="role-mgmt-panel-header">
-          <div class="role-mgmt-panel-heading">
-            <h2 class="role-mgmt-panel-title">{{ roleLabel(role.name) }}</h2>
-            @if (role.name === 'super_admin') {
-              <span class="status-badge status-approved">{{ 'admin.roleManagement.allPermissionsAlways' | translate }}</span>
-            } @else if (savingRoleId === role.id) {
-              <span class="spinner"></span>
-            }
-          </div>
-          <div class="role-mgmt-panel-meta">
-            <span class="role-mgmt-count">
-              {{ 'admin.roleManagement.enabledCount' | translate: { enabled: enabledCount(role), total: permissions.length } }}
-            </span>
-            <input
-              type="search"
-              class="role-mgmt-search"
-              [attr.aria-label]="'admin.roleManagement.searchPlaceholder' | translate"
-              [placeholder]="'admin.roleManagement.searchPlaceholder' | translate"
-              [(ngModel)]="permissionSearch"
-              [disabled]="role.name === 'super_admin'"
-            />
-          </div>
-        </div>
-
-        @if (role.name === 'super_admin') {
-          <div class="role-mgmt-super-note">
-            {{ 'admin.roleManagement.superAdminNote' | translate }}
-          </div>
-          <div class="role-mgmt-groups readonly">
-            @for (group of groupsForRole(role); track group.categoryKey) {
-              <div class="role-mgmt-group">
-                <div class="role-mgmt-group-header">
-                  <span class="role-mgmt-group-title">{{ 'admin.roleManagement.categories.' + group.categoryKey | translate }}</span>
-                  <span class="role-mgmt-group-count">{{ group.permissions.length }}</span>
-                </div>
-                @for (permission of group.permissions; track permission.key) {
-                  <div class="role-mgmt-permission">
-                    <span class="role-mgmt-permission-label">{{ permission.description }}</span>
-                    <label class="toggle-switch" [class.touch]="true">
-                      <input type="checkbox" checked disabled />
-                      <span class="toggle-switch-track"></span>
-                    </label>
-                  </div>
+    @if (activeTab() === 'roles') {
+      <div class="rm-panes">
+        <!-- Role list (desktop/tablet) -->
+        <nav
+          class="rm-role-list"
+          [attr.aria-label]="'admin.roleManagement.roleList.label' | translate"
+        >
+          @for (role of roles(); track role.id) {
+            <button
+              type="button"
+              class="rm-role"
+              data-testid="role-item"
+              [attr.data-role]="role.name"
+              [class.is-active]="role.name === selectedRoleName()"
+              [attr.aria-current]="role.name === selectedRoleName() ? 'true' : null"
+              (click)="selectRole(role.name)"
+            >
+              <span class="rm-role-name">
+                @if (isLocked(role)) {
+                  <span class="rm-lock" data-testid="role-lock">
+                    <app-icon name="lock" [size]="16" />
+                    <span class="sr-only">{{
+                      'admin.roleManagement.roleList.locked' | translate
+                    }}</span>
+                  </span>
                 }
-              </div>
-            }
-          </div>
-        } @else {
-          @if (permissionSearch.trim() && groupsForRole(role).length === 0) {
-            <div class="role-mgmt-empty">{{ 'admin.roleManagement.noSearchResults' | translate }}</div>
+                {{ roleLabel(role.name) }}
+              </span>
+              @if (memberCounts(); as counts) {
+                <span class="rm-role-count">
+                  {{
+                    'admin.roleManagement.roleList.memberCount'
+                      | translate: { count: (counts.get(role.name) ?? 0 | bnNumber) }
+                  }}
+                </span>
+              }
+            </button>
           }
-          <div class="role-mgmt-groups">
-            @for (group of groupsForRole(role); track group.categoryKey) {
-              <div class="role-mgmt-group">
-                <div class="role-mgmt-group-header">
-                  <span class="role-mgmt-group-title">{{ 'admin.roleManagement.categories.' + group.categoryKey | translate }}</span>
-                  <button
-                    type="button"
-                    class="role-mgmt-group-toggle"
-                    [disabled]="savingRoleId === role.id"
-                    (click)="toggleGroup(role, group)"
-                  >
-                    {{ (anyPermissionEnabled(role, group) ? 'admin.roleManagement.disableAll' : 'admin.roleManagement.enableAll') | translate }}
-                  </button>
-                </div>
-                @for (permission of group.permissions; track permission.key) {
-                  <div class="role-mgmt-permission">
-                    <span class="role-mgmt-permission-label">{{ permission.description }}</span>
-                    <label class="toggle-switch" [class.touch]="true">
-                      <input
-                        type="checkbox"
-                        [checked]="hasPermission(role, permission.key)"
-                        [disabled]="savingRoleId === role.id"
-                        (change)="togglePermission(role, permission.key)"
-                      />
-                      <span class="toggle-switch-track"></span>
-                    </label>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
-      </div>
-    }
+        </nav>
 
-    <!-- Create administrator -->
-    <section class="role-mgmt-section">
-      <h2 class="role-mgmt-section-title">{{ 'admin.roleManagement.createAdmin.title' | translate }}</h2>
-      <p class="role-mgmt-section-subtitle">{{ 'admin.roleManagement.createAdmin.subtitle' | translate }}</p>
-
-      <div class="card role-mgmt-card">
-        @if (createUserError) {
-          <div class="error-box" role="alert"><p style="margin:0">{{ createUserError }}</p></div>
-        }
-        @if (createUserSuccess) {
-          <div class="status-badge status-approved role-mgmt-success">{{ createUserSuccess }}</div>
-        }
-        <div class="grid-2">
-          <div class="field">
-            <label for="rm-new-name">{{ 'admin.roleManagement.createAdmin.nameLabel' | translate }}</label>
-            <input id="rm-new-name" type="text" [(ngModel)]="newUserName" [placeholder]="'admin.roleManagement.createAdmin.namePlaceholder' | translate" />
-          </div>
-          <div class="field">
-            <label for="rm-new-email">{{ 'admin.roleManagement.createAdmin.emailLabel' | translate }}</label>
-            <input id="rm-new-email" type="email" autocomplete="off" [(ngModel)]="newUserEmail" placeholder="admin@example.com" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>{{ 'admin.roleManagement.createAdmin.passwordLabel' | translate }}</label>
-            <app-password-field [(ngModel)]="newUserPassword" autocomplete="new-password" [placeholder]="'admin.roleManagement.createAdmin.passwordPlaceholder' | translate" />
-          </div>
-          <div class="field">
-            <label for="rm-new-role">{{ 'admin.roleManagement.createAdmin.roleLabel' | translate }}</label>
-            <select id="rm-new-role" [(ngModel)]="newUserRole">
-              <option value="administrator">{{ roleLabel('administrator') }}</option>
-              <option value="executive_committee">{{ roleLabel('executive_committee') }}</option>
-              <option value="super_admin">{{ roleLabel('super_admin') }}</option>
-            </select>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary" [disabled]="creatingUser" (click)="createUser()">
-          {{ 'admin.roleManagement.createAdmin.submitButton' | translate }}
-        </button>
-      </div>
-    </section>
-
-    <!-- User-specific overrides -->
-    <section class="role-mgmt-section">
-      <h2 class="role-mgmt-section-title">{{ 'admin.roleManagement.userOverrides.title' | translate }}</h2>
-      <p class="role-mgmt-section-subtitle">{{ 'admin.roleManagement.userOverrides.subtitle' | translate }}</p>
-
-      <div class="card role-mgmt-card">
-        @if (loadingUsers) {
-          <app-section-loader variant="form" [count]="2" />
-        } @else {
-        <div class="field">
-          <label for="rm-override-user">{{ 'admin.roleManagement.userOverrides.userLabel' | translate }}</label>
-          <select id="rm-override-user" [ngModel]="selectedUserId" [disabled]="loadingOverrides" (ngModelChange)="onSelectUser($event)">
-            @for (user of users; track user.id) {
-              <option [value]="user.id">{{ user.name }} ({{ user.email }})</option>
+        <!-- Role select (phones) -->
+        <div class="field rm-role-select">
+          <label for="rm-role-select">{{
+            'admin.roleManagement.roleList.selectLabel' | translate
+          }}</label>
+          <select
+            id="rm-role-select"
+            [ngModel]="selectedRoleName()"
+            (ngModelChange)="selectRole($event)"
+          >
+            @for (role of roles(); track role.id) {
+              <option [value]="role.name">{{ roleLabel(role.name) }}</option>
             }
           </select>
         </div>
 
-        @if (selectedUserId) {
-          <div class="grid-2 role-mgmt-stack">
-            <div class="field">
-              <label for="rm-assign-role">{{ 'admin.roleManagement.userOverrides.assignRoleLabel' | translate }}</label>
-              <select id="rm-assign-role" [(ngModel)]="roleAssignDraft">
-                <option value="administrator">{{ roleLabel('administrator') }}</option>
-                <option value="executive_committee">{{ roleLabel('executive_committee') }}</option>
-                <option value="super_admin">{{ roleLabel('super_admin') }}</option>
-              </select>
-            </div>
-            <div class="field role-mgmt-field-end">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                [disabled]="savingRoleAssignment"
-                (click)="assignRole()"
-              >
-                {{ 'admin.roleManagement.userOverrides.saveRoleButton' | translate }}
-              </button>
-            </div>
-          </div>
-        }
-
-        @if (selectedUserId) {
-          <div class="grid-2 role-mgmt-stack">
-            <div class="field">
-              <label for="rm-override-permission">{{ 'admin.roleManagement.userOverrides.permissionLabel' | translate }}</label>
-              <select id="rm-override-permission" [(ngModel)]="overrideDraftKey">
-                @for (permission of permissions; track permission.key) {
-                  <option [value]="permission.key">{{ permission.description }}</option>
+        @if (selectedRole(); as role) {
+          <section class="rm-panel" aria-labelledby="rm-panel-title">
+            <div class="rm-panel-head">
+              <h2 class="rm-panel-title" id="rm-panel-title">
+                @if (isLocked(role)) {
+                  <app-icon name="lock" [size]="20" />
                 }
-              </select>
+                {{ roleLabel(role.name) }}
+              </h2>
+              <span class="rm-panel-count">
+                {{
+                  'admin.roleManagement.enabledCount'
+                    | translate
+                      : {
+                          enabled: (enabledCount(role) | bnNumber),
+                          total: (permissions().length | bnNumber),
+                        }
+                }}
+              </span>
             </div>
-            <div class="field">
-              <label for="rm-override-action">{{ 'admin.roleManagement.userOverrides.actionLabel' | translate }}</label>
-              <select id="rm-override-action" [(ngModel)]="overrideDraftAction">
-                <option value="grant">{{ 'admin.roleManagement.userOverrides.grantOption' | translate }}</option>
-                <option value="revoke">{{ 'admin.roleManagement.userOverrides.revokeOption' | translate }}</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary" [disabled]="savingOverride" (click)="applyOverride()">
-            {{ 'admin.roleManagement.userOverrides.applyButton' | translate }}
-          </button>
 
-          @if (loadingOverrides) {
-            <app-section-loader variant="rows" [count]="2" />
-          } @else if (overrides.length) {
-            <div class="role-mgmt-override-list">
-              @for (override of overrides; track override.permission_key) {
-                <span
-                  class="status-badge"
-                  [class.status-approved]="override.granted"
-                  [class.status-rejected]="!override.granted"
-                >
-                  {{ override.granted ? '+' : '−' }} {{ permissionLabel(override.permission_key) }}
-                  <button
-                    type="button"
-                    class="role-mgmt-override-remove"
-                    [attr.aria-label]="'admin.roleManagement.userOverrides.revokeOption' | translate"
-                    (click)="removeOverride(override.permission_key)"
-                  >
-                    ✕
-                  </button>
-                </span>
+            @if (isLocked(role)) {
+              <p class="rm-note">
+                <app-icon name="shield" [size]="18" />
+                {{ 'admin.roleManagement.superAdminNote' | translate }}
+              </p>
+            } @else {
+              <input
+                type="search"
+                class="rm-search"
+                [attr.aria-label]="'admin.roleManagement.searchPlaceholder' | translate"
+                [placeholder]="'admin.roleManagement.searchPlaceholder' | translate"
+                [ngModel]="permissionSearch()"
+                (ngModelChange)="permissionSearch.set($event)"
+              />
+              @if (permissionSearch().trim() && groups().length === 0) {
+                <p class="rm-empty">{{ 'admin.roleManagement.noSearchResults' | translate }}</p>
+              }
+            }
+
+            <div class="rm-groups">
+              @for (group of groups(); track group.categoryKey) {
+                <div class="rm-group">
+                  <div class="rm-group-head">
+                    <button
+                      type="button"
+                      class="rm-group-toggle"
+                      [attr.aria-expanded]="!isCollapsed(group.categoryKey)"
+                      [attr.aria-controls]="'rm-group-' + group.categoryKey"
+                      (click)="toggleCollapsed(group.categoryKey)"
+                    >
+                      <span
+                        class="rm-chevron"
+                        [class.is-collapsed]="isCollapsed(group.categoryKey)"
+                      >
+                        <app-icon name="chevron-down" [size]="18" />
+                      </span>
+                      <span class="rm-group-title">{{
+                        'admin.roleManagement.categories.' + group.categoryKey | translate
+                      }}</span>
+                      <span class="rm-group-count">{{ group.permissions.length | bnNumber }}</span>
+                    </button>
+                    @if (!isLocked(role)) {
+                      <label class="rm-all-on">
+                        <span>{{ 'admin.roleManagement.groupAllOn' | translate }}</span>
+                        <span class="toggle-switch touch">
+                          <input
+                            type="checkbox"
+                            data-testid="group-all"
+                            [attr.data-group]="group.categoryKey"
+                            [checked]="isGroupAllOn(role, group)"
+                            [disabled]="saving()"
+                            (change)="setGroup(role, group, !isGroupAllOn(role, group))"
+                          />
+                          <span class="toggle-switch-track"></span>
+                        </span>
+                      </label>
+                    }
+                  </div>
+                  @if (!isCollapsed(group.categoryKey)) {
+                    <ul class="rm-perms" [id]="'rm-group-' + group.categoryKey">
+                      @for (permission of group.permissions; track permission.key) {
+                        <li>
+                          <label class="rm-perm">
+                            <span class="rm-perm-text">
+                              <span class="rm-perm-desc">{{ permission.description }}</span>
+                              <code class="rm-key">{{ permission.key }}</code>
+                            </span>
+                            <span class="toggle-switch touch">
+                              <input
+                                type="checkbox"
+                                data-testid="perm-toggle"
+                                [attr.data-key]="permission.key"
+                                [checked]="hasPermission(role, permission.key)"
+                                [disabled]="isLocked(role) || saving()"
+                                (change)="togglePermission(role, permission.key)"
+                              />
+                              <span class="toggle-switch-track"></span>
+                            </span>
+                          </label>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
               }
             </div>
-          } @else {
-            <p class="field-hint role-mgmt-no-overrides">{{ 'admin.roleManagement.userOverrides.noOverrides' | translate }}</p>
-          }
-        }
+          </section>
         }
       </div>
-    </section>
+    } @else {
+      <!-- Individual exceptions -->
+      <section class="rm-panel rm-overrides" aria-labelledby="rm-overrides-title">
+        <h2 class="rm-panel-title" id="rm-overrides-title">
+          {{ 'admin.roleManagement.tabs.overrides' | translate }}
+        </h2>
+        <p class="rm-subtle">{{ 'admin.roleManagement.userOverrides.subtitle' | translate }}</p>
+
+        @if (loadingUsers()) {
+          <app-section-loader variant="form" [count]="2" />
+        } @else if (users().length === 0) {
+          <p class="rm-empty">{{ 'admin.roleManagement.override.noUsers' | translate }}</p>
+        } @else {
+          <div class="rm-user-row">
+            <div class="field">
+              <label for="rm-override-user">{{
+                'admin.roleManagement.override.pickAdmin' | translate
+              }}</label>
+              <select
+                id="rm-override-user"
+                [ngModel]="selectedUserId()"
+                [disabled]="loadingOverrides() || overridesDirty()"
+                (ngModelChange)="selectUser($event)"
+              >
+                @for (user of users(); track user.id) {
+                  <option [ngValue]="user.id">{{ user.name }} ({{ user.email }})</option>
+                }
+              </select>
+              @if (overridesDirty()) {
+                <p class="field-hint">
+                  {{ 'admin.roleManagement.override.switchBlocked' | translate }}
+                </p>
+              }
+            </div>
+            @if (selectedUser(); as user) {
+              <div class="field">
+                <label for="rm-assign-role">{{
+                  'admin.roleManagement.userOverrides.assignRoleLabel' | translate
+                }}</label>
+                <div class="rm-inline">
+                  <select id="rm-assign-role" [(ngModel)]="roleAssignDraft">
+                    <option value="administrator">{{ roleLabel('administrator') }}</option>
+                    <option value="executive_committee">
+                      {{ roleLabel('executive_committee') }}
+                    </option>
+                    <option value="super_admin">{{ roleLabel('super_admin') }}</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="savingRoleAssignment() || roleAssignDraft === user.role"
+                    (click)="assignRole()"
+                  >
+                    {{ 'admin.roleManagement.userOverrides.saveRoleButton' | translate }}
+                  </button>
+                </div>
+                <p class="field-hint">
+                  {{
+                    'admin.roleManagement.override.roleNow'
+                      | translate: { role: roleLabel(user.role) }
+                  }}
+                </p>
+              </div>
+            }
+          </div>
+
+          @if (loadingOverrides()) {
+            <app-section-loader variant="rows" [count]="4" />
+          } @else if (selectedUser()) {
+            <div class="rm-groups">
+              @for (group of allGroups(); track group.categoryKey) {
+                <div class="rm-group">
+                  <div class="rm-group-head">
+                    <button
+                      type="button"
+                      class="rm-group-toggle"
+                      [attr.aria-expanded]="!isCollapsed('o-' + group.categoryKey)"
+                      [attr.aria-controls]="'rm-ogroup-' + group.categoryKey"
+                      (click)="toggleCollapsed('o-' + group.categoryKey)"
+                    >
+                      <span
+                        class="rm-chevron"
+                        [class.is-collapsed]="isCollapsed('o-' + group.categoryKey)"
+                      >
+                        <app-icon name="chevron-down" [size]="18" />
+                      </span>
+                      <span class="rm-group-title">{{
+                        'admin.roleManagement.categories.' + group.categoryKey | translate
+                      }}</span>
+                    </button>
+                  </div>
+                  @if (!isCollapsed('o-' + group.categoryKey)) {
+                    <ul class="rm-perms" [id]="'rm-ogroup-' + group.categoryKey">
+                      @for (permission of group.permissions; track permission.key) {
+                        <li class="rm-perm rm-override">
+                          <span class="rm-perm-text">
+                            <span class="rm-perm-desc">{{ permission.description }}</span>
+                            <code class="rm-key">{{ permission.key }}</code>
+                          </span>
+                          <span
+                            class="rm-state"
+                            data-testid="override-state"
+                            [attr.data-key]="permission.key"
+                            [attr.data-state]="overrideStateOf(permission.key)"
+                          >
+                            {{
+                              'admin.roleManagement.override.states.' +
+                                overrideStateOf(permission.key) | translate
+                            }}
+                          </span>
+                          <select
+                            class="rm-choice"
+                            data-testid="override-choice"
+                            [attr.data-key]="permission.key"
+                            [attr.aria-label]="
+                              'admin.roleManagement.override.choiceLabel'
+                                | translate: { permission: permission.description }
+                            "
+                            [disabled]="saving()"
+                            [ngModel]="overrideChoiceOf(permission.key)"
+                            (ngModelChange)="setOverrideChoice(permission.key, $event)"
+                          >
+                            @for (option of overrideOptions; track option) {
+                              <option [value]="option">
+                                {{ 'admin.roleManagement.override.options.' + option | translate }}
+                              </option>
+                            }
+                          </select>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+
+    <!-- Create administrator (existing) -->
+    <details class="rm-panel rm-create">
+      <summary class="rm-create-summary">
+        <app-icon name="plus" [size]="18" />
+        {{ 'admin.roleManagement.createAdmin.title' | translate }}
+      </summary>
+      <p class="rm-subtle">{{ 'admin.roleManagement.createAdmin.subtitle' | translate }}</p>
+      @if (createUserError()) {
+        <div class="error-box" role="alert">
+          <p class="rm-flush">{{ createUserError() }}</p>
+        </div>
+      }
+      @if (createUserSuccess()) {
+        <p class="rm-saved" role="status">
+          <app-icon name="check-circle" [size]="18" />
+          {{ createUserSuccess() }}
+        </p>
+      }
+      <div class="grid-2">
+        <div class="field">
+          <label for="rm-new-name">{{
+            'admin.roleManagement.createAdmin.nameLabel' | translate
+          }}</label>
+          <input
+            id="rm-new-name"
+            type="text"
+            [(ngModel)]="newUserName"
+            [placeholder]="'admin.roleManagement.createAdmin.namePlaceholder' | translate"
+          />
+        </div>
+        <div class="field">
+          <label for="rm-new-email">{{
+            'admin.roleManagement.createAdmin.emailLabel' | translate
+          }}</label>
+          <input
+            id="rm-new-email"
+            type="email"
+            autocomplete="off"
+            [(ngModel)]="newUserEmail"
+            placeholder="admin@example.com"
+          />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>{{ 'admin.roleManagement.createAdmin.passwordLabel' | translate }}</label>
+          <app-password-field
+            [(ngModel)]="newUserPassword"
+            autocomplete="new-password"
+            [placeholder]="'admin.roleManagement.createAdmin.passwordPlaceholder' | translate"
+          />
+        </div>
+        <div class="field">
+          <label for="rm-new-role">{{
+            'admin.roleManagement.createAdmin.roleLabel' | translate
+          }}</label>
+          <select id="rm-new-role" [(ngModel)]="newUserRole">
+            <option value="administrator">{{ roleLabel('administrator') }}</option>
+            <option value="executive_committee">{{ roleLabel('executive_committee') }}</option>
+            <option value="super_admin">{{ roleLabel('super_admin') }}</option>
+          </select>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="btn btn-primary rm-create-btn"
+        [disabled]="creatingUser()"
+        (click)="createUser()"
+      >
+        {{ 'admin.roleManagement.createAdmin.submitButton' | translate }}
+      </button>
+    </details>
   }
 </div>
+
+@if (pendingChanges().length > 0) {
+  <div
+    class="rm-bar"
+    data-testid="unsaved-bar"
+    role="region"
+    [attr.aria-label]="
+      'admin.roleManagement.unsaved.count'
+        | translate: { count: (pendingChanges().length | bnNumber) }
+    "
+  >
+    <span class="rm-bar-text" aria-live="polite">
+      <app-icon name="alert" [size]="18" />
+      {{
+        'admin.roleManagement.unsaved.count'
+          | translate: { count: (pendingChanges().length | bnNumber) }
+      }}
+    </span>
+    <div class="rm-bar-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        data-testid="unsaved-cancel"
+        [disabled]="saving()"
+        (click)="discard()"
+      >
+        {{ 'admin.roleManagement.unsaved.cancel' | translate }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        data-testid="unsaved-save"
+        [disabled]="saving()"
+        (click)="requestSave()"
+      >
+        {{ 'admin.roleManagement.unsaved.save' | translate }}
+      </button>
+    </div>
+  </div>
+}
+
+<app-confirm-modal
+  [open]="confirmOpen()"
+  [title]="'admin.roleManagement.confirm.title' | translate"
+  [message]="'admin.roleManagement.confirm.message' | translate"
+  [confirmLabel]="'admin.roleManagement.unsaved.save' | translate"
+  [cancelLabel]="'admin.roleManagement.unsaved.cancel' | translate"
+  [loading]="saving()"
+  (confirm)="confirmSave()"
+  (cancel)="confirmOpen.set(false)"
+>
+  <ul class="rm-changes">
+    @for (change of pendingChanges(); track $index) {
+      <li class="rm-change" data-testid="change-item">
+        <span class="rm-change-who">{{ changeRoleLabel(change) }}</span>
+        <span class="rm-change-what">
+          {{ permissionLabel(change.key) }}
+          <code class="rm-key">{{ change.key }}</code>
+        </span>
+        <span
+          class="rm-change-to"
+          [attr.data-on]="change.kind === 'role' ? change.enabled : change.choice !== 'revoke'"
+        >
+          → {{ changeValueKey(change) | translate }}
+        </span>
+      </li>
+    }
+  </ul>
+</app-confirm-modal>

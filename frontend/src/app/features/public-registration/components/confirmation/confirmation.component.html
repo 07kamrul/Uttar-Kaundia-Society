@@ -1,27 +1,79 @@
 @if (simplified) {
   <main class="success-screen" role="status" aria-labelledby="success-title">
-    <div class="success-mark" aria-hidden="true">✓</div>
-    <h1 id="success-title" class="success-title">{{ 'registration.simplified.success.title' | translate }}</h1>
-    <ul class="success-lines">
-      <li>{{ 'registration.simplified.success.line2' | translate }}</li>
-      <li>{{ 'registration.simplified.success.line3' | translate }}</li>
-    </ul>
-    <div class="success-reference">
-      <span class="success-reference-label">{{ 'registration.simplified.success.referenceLabel' | translate }}</span>
-      <strong class="success-reference-value">{{ submissionId }}</strong>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="copy-reference" (click)="copyReference()">
-        <span aria-hidden="true">📋</span>
-        {{ (copied() ? 'registration.simplified.success.copied' : 'registration.simplified.success.copy') | translate }}
+    <div class="success-card">
+      <span class="success-mark" aria-hidden="true">
+        <app-icon name="check-circle" [size]="36" />
+      </span>
+      <h1 id="success-title" class="success-title">
+        {{ 'registration.simplified.success.title' | translate }}
+      </h1>
+      <div class="success-reference">
+        <span class="success-reference-label">
+          {{ 'registration.simplified.success.referenceLabel' | translate }}
+        </span>
+        <strong class="success-reference-value">{{ submissionId }}</strong>
+        <button
+          type="button"
+          class="btn btn-secondary tap-48"
+          data-testid="copy-reference"
+          (click)="copyReference()"
+        >
+          <app-icon [name]="copied() ? 'check' : 'copy'" [size]="18" />
+          {{
+            (copied()
+              ? 'registration.simplified.success.copied'
+              : 'registration.simplified.success.copy'
+            ) | translate
+          }}
+        </button>
+      </div>
+      <section class="success-next" aria-labelledby="success-next-title">
+        <h2 id="success-next-title" class="success-next-title">
+          {{ 'registration.simplified.success.nextTitle' | translate }}
+        </h2>
+        <ol class="success-lines">
+          <li>
+            <span class="success-step-no" aria-hidden="true">{{ 1 | bnNumber }}</span>
+            {{ 'registration.simplified.success.line2' | translate }}
+          </li>
+          <li>
+            <span class="success-step-no" aria-hidden="true">{{ 2 | bnNumber }}</span>
+            {{ 'registration.simplified.success.line3' | translate }}
+          </li>
+          <li>
+            <span class="success-step-no" aria-hidden="true">{{ 3 | bnNumber }}</span>
+            {{ 'registration.simplified.success.nextApproval' | translate }}
+          </li>
+        </ol>
+      </section>
+      <button
+        type="button"
+        class="btn btn-primary tap-48 success-done"
+        data-testid="done"
+        (click)="acknowledge.emit()"
+      >
+        {{ 'registration.simplified.success.home' | translate }}
       </button>
     </div>
-    <button type="button" class="btn btn-primary tap-48 success-done" data-testid="done" (click)="acknowledge.emit()">
-      {{ 'registration.simplified.success.done' | translate }}
-    </button>
   </main>
 } @else {
   <div class="modal-backdrop">
-    <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmation-title" style="text-align:center">
-      <div style="font-size:2.5rem;margin-bottom:0.75rem;color:var(--emerald-600,var(--emerald-600))">✓</div>
+    <div
+      class="modal-card"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmation-title"
+      style="text-align: center"
+    >
+      <div
+        style="
+          font-size: 2.5rem;
+          margin-bottom: 0.75rem;
+          color: var(--emerald-600, var(--emerald-600));
+        "
+      >
+        ✓
+      </div>
       <h3 id="confirmation-title" class="modal-title">
         {{ 'registration.confirmation.title' | translate }}
       </h3>
@@ -29,9 +81,10 @@
         {{ 'registration.confirmation.message' | translate }}
       </p>
       <p class="modal-message">
-        {{ 'registration.confirmation.referenceLabel' | translate }} <strong>{{ submissionId }}</strong>
+        {{ 'registration.confirmation.referenceLabel' | translate }}
+        <strong>{{ submissionId }}</strong>
       </p>
-      <div class="modal-actions" style="justify-content:center">
+      <div class="modal-actions" style="justify-content: center">
         <button type="button" class="btn btn-primary" (click)="acknowledge.emit()">
           {{ 'registration.confirmation.okButton' | translate }}
         </button>

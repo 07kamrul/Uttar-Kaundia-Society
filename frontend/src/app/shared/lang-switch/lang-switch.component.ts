@@ -25,10 +25,46 @@ import { LanguageService, type LanguageCode } from '../../core/services/language
     </div>
   `,
   styles: `
-    .lang-switch { display: inline-flex; border: 1px solid var(--gray-300, #d1d5db); border-radius: 999px; overflow: hidden; }
-    .lang-btn { min-height: 44px; white-space: nowrap; padding: 0 0.8rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: 0.9rem; cursor: pointer; }
-    .lang-btn:focus-visible { outline: 2px solid var(--gold, #d4a017); outline-offset: -3px; }
-    .lang-btn.is-active { background: var(--emerald-700, #047857); color: #fff; font-weight: 700; }
+    .lang-switch {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-full);
+      background: var(--color-background);
+    }
+    .lang-btn {
+      min-height: var(--touch-target-dense);
+      white-space: nowrap;
+      padding: 0 var(--space-md);
+      border: 0;
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--color-on-surface-variant);
+      font: var(--text-label-lg);
+      cursor: pointer;
+      transition:
+        background-color var(--motion-state),
+        color var(--motion-state);
+    }
+    .lang-btn:hover:not(.is-active) {
+      background: var(--color-primary-container);
+      color: var(--color-on-primary-container);
+    }
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 1px;
+    }
+    .lang-btn.is-active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 700;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lang-btn {
+        transition: none;
+      }
+    }
   `,
 })
 export class LangSwitchComponent {

@@ -25,7 +25,10 @@ describe('IdCardModalComponent phone display (text only)', () => {
       providers: [
         provideTranslateService({ fallbackLang: 'bn' }),
         { provide: MemberService, useValue: { getProfile: () => of(profile) } },
-        { provide: AttachmentService, useValue: { load: () => Promise.reject(new Error('unused')) } },
+        {
+          provide: AttachmentService,
+          useValue: { load: () => Promise.reject(new Error('unused')) },
+        },
       ],
     });
     TestBed.inject(TranslateService).use(lang);
@@ -55,7 +58,9 @@ describe('IdCardModalComponent phone display (text only)', () => {
 
   it('has no call, WhatsApp or copy controls on the card', () => {
     const fixture = setup('en');
-    expect(fixture.nativeElement.querySelector('a[href^="tel:"], a[href^="https://wa.me"]')).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('a[href^="tel:"], a[href^="https://wa.me"]'),
+    ).toBeNull();
     expect(fixture.nativeElement.querySelector('app-phone-link')).toBeNull();
   });
 
@@ -64,5 +69,65 @@ describe('IdCardModalComponent phone display (text only)', () => {
     expect(fixture.componentInstance.phoneText('01712345678')).toBe('+880 1712 345678');
     expect(fixture.componentInstance.phoneText('')).toBe('—');
     expect(fixture.componentInstance.phoneText(undefined)).toBe('—');
+  });
+});
+
+describe('IdCardModalComponent front/back toggle', () => {
+  function setup() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTranslateService({ fallbackLang: 'bn' }),
+        { provide: MemberService, useValue: { getProfile: () => of(profile) } },
+        {
+          provide: AttachmentService,
+          useValue: { load: () => Promise.reject(new Error('unused')) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(IdCardModalComponent);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    return fixture;
+  }
+  const q = (f: { nativeElement: HTMLElement }, id: string) =>
+    f.nativeElement.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+
+  it('starts on the front with the front button pressed', () => {
+    const f = setup();
+    expect(f.componentInstance.side()).toBe('front');
+    expect(q(f, 'idcard-side-front').getAttribute('aria-pressed')).toBe('true');
+    expect(q(f, 'idcard-side-back').getAttribute('aria-pressed')).toBe('false');
+    expect(q(f, 'idcard-front').classList).toContain('is-current');
+    expect(q(f, 'idcard-back').classList).not.toContain('is-current');
+  });
+
+  it('shows the back when the back button is pressed and returns with the front button', () => {
+    const f = setup();
+    q(f, 'idcard-side-back').click();
+    f.detectChanges();
+    expect(q(f, 'idcard-side-back').getAttribute('aria-pressed')).toBe('true');
+    expect(q(f, 'idcard-back').classList).toContain('is-current');
+    expect(q(f, 'idcard-cards').classList).toContain('is-back');
+    q(f, 'idcard-side-front').click();
+    f.detectChanges();
+    expect(q(f, 'idcard-front').classList).toContain('is-current');
+    expect(q(f, 'idcard-cards').classList).not.toContain('is-back');
+  });
+
+  it('flips to the other side when the card itself is tapped', () => {
+    const f = setup();
+    q(f, 'idcard-front').click();
+    f.detectChanges();
+    expect(f.componentInstance.side()).toBe('back');
+    q(f, 'idcard-back').click();
+    f.detectChanges();
+    expect(f.componentInstance.side()).toBe('front');
+  });
+
+  it('keeps both sides in the page so desktop can show them side by side', () => {
+    const f = setup();
+    expect(q(f, 'idcard-front')).not.toBeNull();
+    expect(q(f, 'idcard-back')).not.toBeNull();
   });
 });

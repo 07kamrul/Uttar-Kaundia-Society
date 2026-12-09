@@ -1,24 +1,67 @@
-<div class="public-page">
-  <a routerLink="/notices" class="btn btn-ghost btn-sm pp-back">
-    ← {{ 'notices.backToList' | translate }}
+<div class="content-page detail-page">
+  <a routerLink="/notices" class="back-link">
+    <app-icon name="arrowleft" [size]="18" />
+    {{ 'notices.backToList' | translate }}
   </a>
 
-  @if (loading) {
+  @if (loading()) {
     <app-section-loader variant="form" [count]="3" />
-  } @else if (notFound || !notice) {
-    <div class="card empty-state">{{ 'notices.notFound' | translate }}</div>
+  } @else if (loadError() !== null) {
+    <app-load-error
+      [error]="loadError()"
+      fallbackKey="notices.errors.loadFailed"
+      (retry)="load()"
+    />
   } @else {
-    <article class="card">
-      <div class="pp-meta">
-        @if (categoryLabel) {
-          <span class="ds-badge ds-badge-blue">{{ categoryLabel }}</span>
-        }
-        <span class="pp-date">
-          {{ notice.publishAt ?? notice.createdAt | date: 'MMMM d, y' }}
-        </span>
-      </div>
-      <h1 class="page-title pp-heading">{{ notice.title }}</h1>
-      <p class="pp-body">{{ notice.body }}</p>
-    </article>
+    @if (notice(); as item) {
+      <article class="content-card detail-card">
+        <div class="card-meta">
+          <span class="card-date">{{ item.publishAt ?? item.createdAt | bnDate }}</span>
+          @if (categoryLabel()) {
+            <span class="card-chip">{{ categoryLabel() }}</span>
+          }
+        </div>
+        <h1 class="detail-title">{{ item.title }}</h1>
+        <p class="detail-body">{{ item.body }}</p>
+        <div class="detail-actions">
+          <button
+            type="button"
+            class="btn btn-secondary copy-btn"
+            data-testid="copy-link"
+            (click)="copyLink()"
+          >
+            <app-icon name="copy" [size]="18" />
+            {{ 'notices.copyLink' | translate }}
+          </button>
+          <span class="copy-status" role="status" [class.is-error]="copyState() === 'failed'">
+            @if (copyState() === 'copied') {
+              <app-icon name="check-circle" [size]="18" />
+              {{ 'notices.linkCopied' | translate }}
+            } @else if (copyState() === 'failed') {
+              <app-icon name="alert" [size]="18" />
+              {{ 'notices.copyFailed' | translate }}
+            }
+          </span>
+        </div>
+      </article>
+    } @else {
+      <app-empty-state class="card" icon="doc" titleKey="notices.notFound" />
+    }
+
+    @if (more().length) {
+      <section class="more" data-testid="more-notices" aria-labelledby="more-notices-title">
+        <h2 id="more-notices-title" class="more-title">
+          {{ 'notices.moreNotices' | translate }}
+        </h2>
+        <div class="more-grid">
+          @for (row of more(); track row.id) {
+            <a class="more-card" [routerLink]="['/notices', row.id]">
+              <span class="card-date">{{ row.publishAt ?? row.createdAt | bnDate }}</span>
+              <span class="more-name">{{ row.title }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
   }
 </div>

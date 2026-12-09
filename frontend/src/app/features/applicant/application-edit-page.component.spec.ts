@@ -36,7 +36,7 @@ function create(
   const saveSpy = vi.spyOn(TestBed.inject(RegistrationDraftService), 'saveNow');
   const fixture = TestBed.createComponent(ApplicationEditPageComponent);
   fixture.detectChanges();
-  return { page: fixture.componentInstance, configSpy, saveSpy };
+  return { fixture, page: fixture.componentInstance, configSpy, saveSpy };
 }
 
 describe('ApplicationEditPageComponent', () => {
@@ -61,5 +61,14 @@ describe('ApplicationEditPageComponent', () => {
     const { configSpy } = create(() => NEVER);
 
     expect(configSpy).toHaveBeenCalledTimes(1);
+  });
+  it('never shows the autosave chip, even if a public draft was saved this session', () => {
+    const { fixture } = create(() => NEVER);
+    TestBed.inject(RegistrationDraftService).lastSaved.set('2026-12-01T00:00:00Z');
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="autosave-chip"]'),
+    ).toBeNull();
   });
 });

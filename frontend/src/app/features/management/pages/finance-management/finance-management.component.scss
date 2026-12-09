@@ -24,7 +24,7 @@
 }
 
 .notice-actions select {
-  height: 2.5rem;
+  min-height: var(--touch-target-dense);
 }
 
 .notice-done {
@@ -33,86 +33,8 @@
   font-size: 0.85rem;
 }
 
-/* Overview widget */
-.overview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.overview-stat {
-  text-align: left;
-  cursor: pointer;
-  font: inherit;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.overview-stat:hover {
-  border-color: var(--emerald-800);
-  box-shadow: var(--shadow-md);
-}
-
-.overview-grid .stat-card-value {
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-card.negative,
-.stat-card-value.negative {
-  color: var(--red-600);
-}
-
-.recent-card {
-  grid-column: 1 / -1;
-  padding: 1rem 1.25rem;
-  min-width: 0;
-}
-
-.recent-title {
-  margin: 0 0 0.5rem;
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: var(--gray-700);
-}
-
-.recent-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.recent-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.85rem;
-  min-width: 0;
-  padding: 0.45rem 0;
-  border-bottom: 1px dashed var(--gray-200);
-}
-
-.recent-list li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.recent-desc {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recent-amount {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.overview-error {
+  margin-bottom: var(--space-lg);
 }
 
 /* Filters */
@@ -128,14 +50,13 @@
 }
 
 .filter-chip {
-  height: 40px;
-  padding: 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--gray-200);
-  background: var(--surface);
-  color: var(--gray-700);
-  font-weight: 600;
-  font-size: 0.875rem;
+  min-height: var(--touch-target-dense);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
   cursor: pointer;
 }
 
@@ -144,9 +65,9 @@
 }
 
 .filter-chip-active {
-  background: var(--emerald-50);
-  border-color: var(--emerald-800);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary-container);
 }
 
 /* One tidy grid under the chips: every control the same height and width,
@@ -163,7 +84,7 @@
 
 .filter-fields select,
 .filter-fields input {
-  height: 2.5rem;
+  min-height: var(--touch-target-dense);
   max-width: none;
   width: 100%;
 }

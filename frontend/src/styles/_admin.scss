@@ -43,7 +43,7 @@
 
 /* Touch-friendly minimum for all buttons and toggles. */
 .btn {
-  min-height: 2.5rem;
+  min-height: var(--touch-target-dense);
 }
 
 .btn:disabled {
@@ -433,29 +433,6 @@
   color: var(--gray-600);
 }
 
-.drawer-identity {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-}
-
-.drawer-avatar {
-  width: 5rem;
-  height: 5rem;
-  flex: none;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface-2);
-}
-
-.drawer-avatar-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.6rem;
-  font-weight: 700;
-}
-
 .drawer-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -567,10 +544,6 @@
     max-width: none;
   }
 
-  .drawer-identity {
-    flex-direction: column;
-  }
-
   .drawer-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -592,4 +565,3 @@
 .app-body:has(app-plot-map) .app-content {
   padding: 0;
 }
-

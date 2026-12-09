@@ -19,222 +19,276 @@
     (confirm)="dismissDuplicateSubmission()"
     (cancel)="dismissDuplicateSubmission()"
   />
-  <div class="page-with-banner">
-  <form
-    [formGroup]="form"
-    (ngSubmit)="onSubmit()"
-    class="card reg-card"
-    [class.reg-simplified]="simplified"
-  >
-    <div class="reg-card-body">
-      @if (serverError) {
-        <div class="error-box">
-          <p>{{ serverError }}</p>
-        </div>
-      }
-
-      <div class="reg-header">
-        <img src="/images/logo.jpeg" [attr.alt]="'registration.header.logoAlt' | translate" class="reg-logo" />
-
-        <div class="reg-header-text">
-          <p class="bismillah-line" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-          <h1 class="reg-org-name">{{ 'registration.header.orgName' | translate }}</h1>
-          <p class="reg-org-subtitle">
-            {{ 'registration.header.orgSubtitle' | translate }}
-          </p>
-          <p class="reg-org-subtitle">{{ 'registration.header.orgLocation' | translate }}</p>
-
-          <div class="reg-form-badge">
-            {{ 'registration.header.formBadge' | translate }}
-          </div>
-        </div>
-      </div>
-
-      <div class="field submission-date-field">
-        <label for="submissionDate">{{ 'registration.header.submissionDateLabel' | translate }}</label>
-        <app-date-picker
-          inputId="submissionDate"
-          [value]="form.get('submissionDate')?.value ?? ''"
-          (valueChange)="form.get('submissionDate')?.setValue($event)"
-        ></app-date-picker>
-      </div>
-
-      @if (showDraftRestoredToast) {
-        <div class="draft-toast" role="status">
-          <span>{{ 'registration.draft.draftRestoredToast' | translate }}</span>
-          <div class="draft-toast-actions">
-            <button type="button" class="link-button" (click)="discardDraft()">
-              {{ 'registration.draft.discardDraft' | translate }}
-            </button>
-            <button
-              type="button"
-              class="link-button"
-              [attr.aria-label]="'registration.draft.draftRestoredToast' | translate"
-              (click)="dismissDraftToast()"
-            >
-              &times;
-            </button>
-          </div>
-        </div>
-      }
-
-      @if (correction) {
-        <app-correction-banner [context]="correction" />
-      }
-
-      <nav class="stepper" [attr.aria-label]="'registration.header.stepperAriaLabel' | translate">
-        @for (step of steps; track step.id; let last = $last) {
-          <div
-            class="stepper-item"
-            [class.active]="currentStep === step.id"
-            [class.done]="currentStep > step.id"
-            [class.needs-fix]="stepNeedsFix(step.id)"
-          >
-            <button
-              type="button"
-              class="stepper-circle"
-              [attr.aria-current]="currentStep === step.id ? 'step' : null"
-              (click)="goToStep(step.id)"
-            >
-              {{ step.id }}
-            </button>
-            <span class="stepper-label">{{ step.shortLabel | translate }}</span>
-          </div>
-          @if (!last) {
-            <div class="stepper-line" [class.done]="currentStep > step.id"></div>
-          }
-        }
-      </nav>
-
-      @if (simplified) {
-        <h2 class="reg-step-header" data-testid="step-header">
-          {{
-            'registration.simplified.stepHeader'
-              | translate
-                : {
-                    current: currentStep | bnNumber,
-                    total: steps.length | bnNumber,
-                    title: currentStepNameKey | translate,
-                  }
-          }}
-        </h2>
-        @if (!correction && draftLastSaved()) {
-          <p class="draft-saved-indicator draft-saved-line" role="status">
-            {{ 'registration.draft.savedLine' | translate }}
-          </p>
-        }
-      } @else if (!correction && draftLastSaved()) {
-        <p class="draft-saved-indicator">{{ 'registration.draft.draftSaved' | translate }}</p>
-      }
-
-      @if (currentStep === 1) {
-        <div class="step-content-grid">
-          <app-member-info
-            [form]="form"
-            [memberPhotoPreview]="memberPhotoPreview()"
-            [photoBusy]="photoBusy()"
-            [ui]="ui"
-            [submitAttempted]="submitAttempted"
-            (photoChange)="onPhotoChange($event)"
-            (photoClear)="clearPhoto()"
-          />
-          <app-address-info [form]="form" [ui]="ui" [submitAttempted]="submitAttempted" />
-        </div>
-      }
-
-      @if (currentStep === 2) {
-        <app-property-list
-          [form]="form"
-          [properties]="properties"
-          [ui]="ui"
-          [submitAttempted]="submitAttempted"
-        />
-      }
-
-      @if (currentStep === 3) {
-        <div class="grid-2">
-          <app-urgent-contact [form]="form" [submitAttempted]="submitAttempted" />
-          <app-nominee-list [form]="form" [nominees]="nominees" [submitAttempted]="submitAttempted" />
-        </div>
-      }
-
-      @if (currentStep === 4) {
-        <app-payment-info
-          [form]="form"
-          [submitAttempted]="submitAttempted"
-          [feeLoading]="feeLoading()"
-          [feeError]="feeError()"
-          [ui]="ui"
-          [config]="config()"
-          [configLoading]="configLoading()"
-          [configError]="configError()"
-          (retryFeeLoad)="loadAdmissionFee()"
-          (retryConfigLoad)="retryConfig()"
-          (subscriptionBusyChange)="subscriptionBusy.set($event)"
-        />
-      }
-
-      @if (currentStep === 5) {
-        <div class="declaration-box">
-          <p>
-            <strong>{{ 'registration.declaration.title' | translate }}:</strong> {{ 'registration.declaration.text' | translate }}
-          </p>
-          <label class="checkbox-item" [class.tap-48]="simplified">
-            <input type="checkbox" [checked]="form.get('declarationAccepted')?.value" (change)="toggleDeclaration()" />
-            {{
-              (simplified ? 'registration.simplified.consent.label' : 'registration.declaration.consentLabel')
-                | translate
-            }}
-            <span class="required">*</span>
-          </label>
-          @if (submitAttempted && !form.get('declarationAccepted')?.value) {
-            <p class="field-error">{{ 'registration.declaration.consentRequired' | translate }}</p>
-          }
-        </div>
-        @if (simplified) {
-          <app-signature-pad [form]="form" />
-        }
-
-      }
-
-      @if (currentStep === 6) {
-        <app-review-summary [form]="form" [simplified]="simplified" (editStep)="goToStep($event)" />
-      }
-
-      @if (errors.length > 0) {
-        <div class="error-box">
-          <ul>
-            @for (err of errors; track err) {
-              <li>{{ err }}</li>
+  <div class="page-with-banner rw-page">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="rw" [class.reg-simplified]="simplified">
+      <aside class="rw-rail">
+        <nav
+          class="rw-stepper"
+          [attr.aria-label]="'registration.header.stepperAriaLabel' | translate"
+        >
+          <ol class="rw-steps">
+            @for (step of steps; track step.id) {
+              <li
+                class="rw-step"
+                data-testid="step-item"
+                [attr.data-state]="stepState(step.id)"
+                [class.needs-fix]="stepNeedsFix(step.id)"
+              >
+                <button
+                  type="button"
+                  class="rw-step-btn"
+                  [attr.aria-current]="currentStep === step.id ? 'step' : null"
+                  (click)="goToStep(step.id)"
+                >
+                  <span class="rw-step-dot" aria-hidden="true">
+                    @if (stepState(step.id) === 'done') {
+                      <app-icon name="check" [size]="16" />
+                    } @else {
+                      {{ step.id | bnNumber }}
+                    }
+                  </span>
+                  <span class="rw-step-text">
+                    <span class="rw-step-label">{{ step.shortLabel | translate }}</span>
+                    <span class="rw-step-desc">{{ stepDescriptionKey(step.id) | translate }}</span>
+                  </span>
+                </button>
+              </li>
             }
-          </ul>
-        </div>
-      }
+          </ol>
+        </nav>
+      </aside>
 
-      <div class="step-nav-row">
-        @if (currentStep > 1) {
-          <button type="button" class="btn btn-secondary" (click)="prevStep()">{{ 'registration.nav.previous' | translate }}</button>
-        } @else {
-          <span></span>
-        }
+      <div class="rw-main">
+        <header class="rw-brand">
+          <img
+            src="/images/logo.jpeg"
+            [attr.alt]="'registration.header.logoAlt' | translate"
+            class="rw-logo"
+          />
+          <div class="rw-brand-text">
+            <p class="rw-bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+            <h1 class="rw-org">{{ 'registration.header.orgName' | translate }}</h1>
+            <p class="rw-org-sub">{{ 'registration.header.orgSubtitle' | translate }}</p>
+            <p class="rw-org-sub">{{ 'registration.header.orgLocation' | translate }}</p>
+            <p class="rw-badge">{{ 'registration.header.formBadge' | translate }}</p>
+          </div>
+        </header>
 
-        @if (currentStep < steps.length) {
-          <button
-            type="button"
-            class="btn btn-primary"
-            [disabled]="feeLoading() || feeError() || (currentStep === 4 && subscriptionBusy())"
-            (click)="nextStep()"
+        <div class="rw-progress">
+          <div class="rw-progress-head">
+            @if (simplified) {
+              <h2 class="rw-progress-title" data-testid="step-header">
+                {{
+                  'registration.simplified.stepHeader'
+                    | translate
+                      : {
+                          current: currentStep | bnNumber,
+                          total: steps.length | bnNumber,
+                          title: currentStepNameKey | translate,
+                        }
+                }}
+              </h2>
+            } @else {
+              <p class="rw-progress-title" data-testid="current-step-label">
+                {{ currentShortLabelKey | translate }}
+              </p>
+            }
+            @if (showAutosaveChip) {
+              <span class="rw-chip" role="status" data-testid="autosave-chip">
+                <app-icon name="check-circle" [size]="16" />
+                {{ 'registration.draft.draftSaved' | translate }}
+              </span>
+            }
+          </div>
+          <div
+            class="rw-bar"
+            role="progressbar"
+            [attr.aria-label]="'registration.stepper.progressLabel' | translate"
+            aria-valuemin="1"
+            [attr.aria-valuemax]="steps.length"
+            [attr.aria-valuenow]="currentStep"
           >
-            {{ 'registration.nav.next' | translate }}
-          </button>
-        } @else {
-          <button type="submit" class="btn btn-primary submit-btn" [disabled]="submitting">
-            {{ submitLabelKey | translate }}
-          </button>
+            <span class="rw-bar-fill" [style.width.%]="progressPercent"></span>
+          </div>
+          @if (simplified && showAutosaveChip) {
+            <p class="rw-draft-line">{{ 'registration.draft.savedLine' | translate }}</p>
+          }
+        </div>
+
+        @if (serverError) {
+          <div class="error-box" role="alert">
+            <p>{{ serverError }}</p>
+          </div>
         }
+
+        @if (showDraftRestoredToast) {
+          <div class="draft-toast rw-toast" role="status">
+            <span>{{ 'registration.draft.draftRestoredToast' | translate }}</span>
+            <div class="draft-toast-actions">
+              <button type="button" class="link-button rw-link" (click)="discardDraft()">
+                {{ 'registration.draft.discardDraft' | translate }}
+              </button>
+              <button
+                type="button"
+                class="link-button rw-link"
+                [attr.aria-label]="'registration.draft.draftRestoredToast' | translate"
+                (click)="dismissDraftToast()"
+              >
+                <app-icon name="close" [size]="18" />
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (correction) {
+          <app-correction-banner [context]="correction" />
+        }
+
+        <div class="card rw-card rw-date-card">
+          <div class="field submission-date-field">
+            <label for="submissionDate">{{
+              'registration.header.submissionDateLabel' | translate
+            }}</label>
+            <app-date-picker
+              inputId="submissionDate"
+              [value]="form.get('submissionDate')?.value ?? ''"
+              (valueChange)="form.get('submissionDate')?.setValue($event)"
+            ></app-date-picker>
+          </div>
+        </div>
+
+        <div class="rw-content">
+          @if (currentStep === 1) {
+            <app-member-info
+              [form]="form"
+              [memberPhotoPreview]="memberPhotoPreview()"
+              [photoBusy]="photoBusy()"
+              [ui]="ui"
+              [submitAttempted]="submitAttempted"
+              (photoChange)="onPhotoChange($event)"
+              (photoClear)="clearPhoto()"
+            />
+            <app-address-info [form]="form" [ui]="ui" [submitAttempted]="submitAttempted" />
+          }
+
+          @if (currentStep === 2) {
+            <app-property-list
+              [form]="form"
+              [properties]="properties"
+              [ui]="ui"
+              [submitAttempted]="submitAttempted"
+            />
+          }
+
+          @if (currentStep === 3) {
+            <app-urgent-contact [form]="form" [submitAttempted]="submitAttempted" />
+            <app-nominee-list
+              [form]="form"
+              [nominees]="nominees"
+              [submitAttempted]="submitAttempted"
+            />
+          }
+
+          @if (currentStep === 4) {
+            <app-payment-info
+              [form]="form"
+              [submitAttempted]="submitAttempted"
+              [feeLoading]="feeLoading()"
+              [feeError]="feeError()"
+              [ui]="ui"
+              [config]="config()"
+              [configLoading]="configLoading()"
+              [configError]="configError()"
+              (retryFeeLoad)="loadAdmissionFee()"
+              (retryConfigLoad)="retryConfig()"
+              (subscriptionBusyChange)="subscriptionBusy.set($event)"
+            />
+          }
+
+          @if (currentStep === 5) {
+            <section class="card rw-card declaration-box" aria-labelledby="declaration-title">
+              <h2 id="declaration-title" class="rw-card-title">
+                {{ 'registration.stepTitles.declarationAndSignature' | translate }}
+              </h2>
+              <p>
+                <strong>{{ 'registration.declaration.title' | translate }}:</strong>
+                {{ 'registration.declaration.text' | translate }}
+              </p>
+              <label class="checkbox-item tap-48">
+                <input
+                  type="checkbox"
+                  [checked]="form.get('declarationAccepted')?.value"
+                  (change)="toggleDeclaration()"
+                />
+                {{
+                  (simplified
+                    ? 'registration.simplified.consent.label'
+                    : 'registration.declaration.consentLabel'
+                  ) | translate
+                }}
+                <span class="required">*</span>
+              </label>
+              @if (submitAttempted && !form.get('declarationAccepted')?.value) {
+                <p class="field-error">
+                  {{ 'registration.declaration.consentRequired' | translate }}
+                </p>
+              }
+            </section>
+            @if (simplified) {
+              <app-signature-pad [form]="form" />
+            }
+          }
+
+          @if (currentStep === 6) {
+            <app-review-summary
+              [form]="form"
+              [simplified]="simplified"
+              (editStep)="goToStep($event)"
+            />
+          }
+        </div>
+
+        @if (errors.length > 0) {
+          <div class="error-box" role="alert">
+            <ul>
+              @for (err of errors; track err) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="rw-actions" data-testid="action-bar">
+          @if (currentStep > 1) {
+            <button type="button" class="btn btn-secondary rw-back" (click)="prevStep()">
+              <app-icon name="chevron-left" [size]="18" />
+              {{ 'registration.nav.previous' | translate }}
+            </button>
+          } @else {
+            <span></span>
+          }
+
+          @if (currentStep < steps.length) {
+            <button
+              type="button"
+              class="btn btn-primary rw-next"
+              [disabled]="feeLoading() || feeError() || (currentStep === 4 && subscriptionBusy())"
+              (click)="nextStep()"
+            >
+              {{ 'registration.nav.next' | translate }}
+              <app-icon name="chevron-right" [size]="18" />
+            </button>
+          } @else {
+            <button type="submit" class="btn btn-primary rw-next rw-submit" [disabled]="submitting">
+              {{ submitLabelKey | translate }}
+            </button>
+          }
+        </div>
       </div>
-    </div>
-  </form>
+
+      <aside class="rw-help">
+        <app-help-card titleKey="registration.help.title" bodyKey="registration.help.body" />
+      </aside>
+    </form>
   </div>
 }
-

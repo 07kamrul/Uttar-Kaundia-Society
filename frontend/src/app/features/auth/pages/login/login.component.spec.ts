@@ -1,21 +1,30 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { vi } from 'vitest';
 
 class MemoryStorage {
   private readonly entries = new Map<string, string>();
-  get length(): number { return this.entries.size; }
-  clear(): void { this.entries.clear(); }
-  getItem(key: string): string | null { return this.entries.get(key) ?? null; }
-  key(index: number): string | null { return [...this.entries.keys()][index] ?? null; }
-  removeItem(key: string): void { this.entries.delete(key); }
-  setItem(key: string, value: string): void { this.entries.set(key, String(value)); }
+  get length(): number {
+    return this.entries.size;
+  }
+  clear(): void {
+    this.entries.clear();
+  }
+  getItem(key: string): string | null {
+    return this.entries.get(key) ?? null;
+  }
+  key(index: number): string | null {
+    return [...this.entries.keys()][index] ?? null;
+  }
+  removeItem(key: string): void {
+    this.entries.delete(key);
+  }
+  setItem(key: string, value: string): void {
+    this.entries.set(key, String(value));
+  }
 }
 import { LoginComponent } from './login.component';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -26,7 +35,9 @@ describe('LoginComponent', () => {
 
   function create(queryParams: Record<string, string> = {}): ComponentFixture<LoginComponent> {
     Object.defineProperty(globalThis, 'localStorage', {
-      value: new MemoryStorage(), configurable: true, writable: true,
+      value: new MemoryStorage(),
+      configurable: true,
+      writable: true,
     });
     navigate = vi.fn();
     TestBed.configureTestingModule({
@@ -65,7 +76,10 @@ describe('LoginComponent', () => {
 
   it('submits trimmed lowercase credentials and routes to the returnUrl', () => {
     const fixture = create({ returnUrl: '/fee-settings' });
-    fixture.componentInstance.form.patchValue({ identifier: '  Admin@Example.COM ', password: 'pw' });
+    fixture.componentInstance.form.patchValue({
+      identifier: '  Admin@Example.COM ',
+      password: 'pw',
+    });
     fixture.componentInstance.onSubmit();
     expect(fixture.componentInstance.submitting).toBe(true);
 
@@ -78,7 +92,9 @@ describe('LoginComponent', () => {
       role: 'administrator',
       permissions: [],
     });
-    http.expectOne((r) => r.url.endsWith('/media-token')).flush({ media_token: 'm', expires_in: 1800 });
+    http
+      .expectOne((r) => r.url.endsWith('/media-token'))
+      .flush({ media_token: 'm', expires_in: 1800 });
     expect(navigate).toHaveBeenCalledWith('/fee-settings');
   });
 
@@ -86,14 +102,18 @@ describe('LoginComponent', () => {
     const fixture = create();
     fixture.componentInstance.form.patchValue({ identifier: 'admin@example.com', password: 'pw' });
     fixture.componentInstance.onSubmit();
-    http.expectOne((r) => r.url.endsWith('/login')).flush({
-      access_token: 'a',
-      refresh_token: 'r',
-      must_change_password: true,
-      role: 'administrator',
-      permissions: [],
-    });
-    http.expectOne((r) => r.url.endsWith('/media-token')).flush({ media_token: 'm', expires_in: 1800 });
+    http
+      .expectOne((r) => r.url.endsWith('/login'))
+      .flush({
+        access_token: 'a',
+        refresh_token: 'r',
+        must_change_password: true,
+        role: 'administrator',
+        permissions: [],
+      });
+    http
+      .expectOne((r) => r.url.endsWith('/media-token'))
+      .flush({ media_token: 'm', expires_in: 1800 });
     expect(navigate).toHaveBeenCalledWith(['/change-password']);
   });
 

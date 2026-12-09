@@ -1,20 +1,22 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { map, type Observable } from 'rxjs';
 import { errorCodeOf } from '../../../../core/errors/user-error';
 import {
   InstallmentPaymentService,
-  type AdminInstallmentPayment,
   type PaymentStatus,
 } from '../../../../core/services/installment-payment.service';
-import {
-  OtherFeeVerificationService,
-  type AdminOtherFeePayment,
-  type OtherFeeKind,
-} from '../../../../core/services/other-fee-verification.service';
-import type { AdminCostSharePayment } from '../../../../core/services/cost-share-payment.service';
+import { OtherFeeVerificationService } from '../../../../core/services/other-fee-verification.service';
 import {
   CostSharePaymentService,
   type BulkApproveResult,
@@ -24,53 +26,52 @@ import {
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
-import { ReasonPickerComponent } from '../../../../shared/reason-picker/reason-picker.component';
-import { REASON_CATEGORY } from '../../../../shared/reason-picker/reject-reasons';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 import { formatBnNumber, formatTakaAmount } from '../../../../shared/pipes/bn-format';
-import { monthNameKey } from '../../../../shared/constants/months';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
-import { BnNumberPipe } from '../../../../shared/pipes/bn-pipes';
+import { BnDatePipe, BnNumberPipe, TakaPipe } from '../../../../shared/pipes/bn-pipes';
 import { IconComponent } from '../../../../shared/icon/icon.component';
+import { MIN_REASON_LENGTH, PaymentReviewDrawerComponent } from './payment-review-drawer.component';
+import {
+  METHOD_FILTERS,
+  fromInstallment,
+  fromOtherFee,
+  fromShare,
+  isImageProof,
+  matchesSearch,
+  methodLabelKey,
+  type MethodFilter,
+  type VerificationKind,
+  type VerificationRow,
+} from './verification-row';
+
+export type { VerificationKind, VerificationRow } from './verification-row';
 
 const FILTERS: readonly PaymentStatus[] = ['pending', 'approved', 'rejected'];
 const BASE_KINDS: readonly VerificationKind[] = ['installment', 'cost_share'];
 const OTHER_FEE_KINDS: readonly VerificationKind[] = [...BASE_KINDS, 'other_fee'];
-const MIN_REASON_LENGTH = 3;
 
-export type VerificationKind = 'installment' | 'cost_share' | 'other_fee';
-
-/** One queue entry, whichever kind it came from. */
-export interface VerificationRow {
-  kind: VerificationKind;
-  id: number;
-  /** other_fee only: which table the id belongs to (fee and picnic ids overlap). */
-  feeKind?: OtherFeeKind;
-  memberName: string | null;
-  memberDisplayId: string | null;
-  headline: string;
-  amount: number;
-  /** Cost shares only: what is still unpaid on the share (before pending payments). */
-  remaining: number | null;
-  method: string;
-  transactionRef: string;
-  /** Masked society account the member says they paid into (bank/MFS only). */
-  accountSnapshot: string | null;
-  paidOn: string;
-  senderAccount: string | null;
-  note: string | null;
-  rejectionReason: string | null;
-  proofUrl: string | null;
-  status: PaymentStatus;
+interface CopyStatus {
+  key: string;
+  ok: boolean;
 }
 
-/** Committee queue: verify member-reported installment and cost-share payments. */
-import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
-
+/** Committee queue: verify member-reported installment, cost-share and other-fee payments. */
 @Component({
   selector: 'app-payment-verifications',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, BnNumberPipe, IconComponent, SectionLoaderComponent, ConfirmModalComponent, ReasonPickerComponent],
+  imports: [
+    TranslatePipe,
+    BnNumberPipe,
+    BnDatePipe,
+    TakaPipe,
+    IconComponent,
+    SectionLoaderComponent,
+    EmptyStateComponent,
+    ConfirmModalComponent,
+    PaymentReviewDrawerComponent,
+  ],
   templateUrl: './payment-verifications.component.html',
   styleUrl: './payment-verifications.component.scss',
 })
@@ -81,20 +82,23 @@ export class PaymentVerificationsComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly flags = inject(FeatureFlagService);
   private readonly language = inject(LanguageService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly paymentReasonCategory = REASON_CATEGORY.payment;
   /** admin_console: canned reject reasons. */
   readonly consoleOn = computed(() => this.flags.isEnabled('admin_console'));
   /** admin_bulk_verify: tick several pending payments and approve them together. */
   readonly bulkOn = computed(() => this.flags.isEnabled('admin_bulk_verify'));
   readonly selection = signal<ReadonlyMap<string, BulkItem & { amount: number }>>(new Map());
   readonly selectedCount = computed(() => this.selection().size);
-  readonly selectedTotal = computed(() => [...this.selection().values()].reduce((sum, i) => sum + i.amount, 0));
+  readonly selectedTotal = computed(() =>
+    [...this.selection().values()].reduce((sum, i) => sum + i.amount, 0),
+  );
   readonly confirmingBulk = signal(false);
   readonly bulkBusy = signal(false);
   readonly bulkMessage = signal<{ kind: 'result' | 'stale' | 'error'; text: string } | null>(null);
 
   readonly filters = FILTERS;
+  readonly methodFilters = METHOD_FILTERS;
   /** pay_verify_other_fees: a third tab for other-fee and picnic payments. */
   readonly otherFeesOn = computed(() => this.flags.isEnabled('pay_verify_other_fees'));
   readonly kinds = computed(() => (this.otherFeesOn() ? OTHER_FEE_KINDS : BASE_KINDS));
@@ -105,8 +109,23 @@ export class PaymentVerificationsComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly busyKey = signal<string | null>(null);
-  readonly rejecting = signal<VerificationRow | null>(null);
-  rejectReason = '';
+
+  /** Client-side filters over the loaded queue (the list endpoints have no search). */
+  readonly search = signal('');
+  readonly method = signal<MethodFilter | null>(null);
+  readonly visibleRows = computed(() => {
+    const term = this.search();
+    const method = this.method();
+    return this.payments().filter(
+      (r) => matchesSearch(r, term) && (!method || r.method.trim().toLowerCase() === method),
+    );
+  });
+  readonly hasFilters = computed(() => this.search().trim() !== '' || this.method() !== null);
+  readonly showCheckboxes = computed(() => this.bulkOn() && this.filter() === 'pending');
+
+  /** The payment open in the review drawer. */
+  readonly reviewing = signal<VerificationRow | null>(null);
+  readonly copyStatus = signal<CopyStatus | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -120,11 +139,34 @@ export class PaymentVerificationsComponent implements OnInit {
     return kind === 'installment' ? counts.installment : counts.costShare;
   }
 
+  methodKey(method: string): string | null {
+    return methodLabelKey(method);
+  }
+
+  hasImageProof(p: VerificationRow): boolean {
+    return isImageProof(p.proofUrl);
+  }
+
+  onSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  setMethod(method: MethodFilter | null): void {
+    this.method.set(method);
+  }
+
+  clearFilters(): void {
+    this.search.set('');
+    this.method.set(null);
+  }
+
   // ---- bulk approve (admin_bulk_verify) ----
 
   /** Unique per row; other fees carry their table (`other_fee:picnic:4`) since fee and picnic ids overlap. */
   private keyOf(p: Pick<VerificationRow, 'kind' | 'id' | 'feeKind'>): string {
-    return p.kind === 'other_fee' && p.feeKind ? `other_fee:${p.feeKind}:${p.id}` : `${p.kind}:${p.id}`;
+    return p.kind === 'other_fee' && p.feeKind
+      ? `other_fee:${p.feeKind}:${p.id}`
+      : `${p.kind}:${p.id}`;
   }
 
   private keyOfItem(i: BulkItem): string {
@@ -157,24 +199,35 @@ export class PaymentVerificationsComponent implements OnInit {
     this.selection.set(next);
   }
 
+  private selectableRows(): VerificationRow[] {
+    return this.visibleRows().filter((r) => r.status === 'pending');
+  }
+
   allSelected(): boolean {
-    const rows = this.payments();
+    const rows = this.selectableRows();
     return rows.length > 0 && rows.every((r) => this.isSelected(r));
   }
 
   toggleAll(): void {
     const next = new Map(this.selection());
     const all = this.allSelected();
-    for (const r of this.payments()) {
+    for (const r of this.selectableRows()) {
       if (all) next.delete(this.keyOf(r));
       else next.set(this.keyOf(r), this.bulkItemOf(r));
     }
     this.selection.set(next);
   }
 
+  clearSelection(): void {
+    this.selection.set(new Map());
+  }
+
   private bulkFigures(): { count: string; total: string } {
     const lang = this.language.lang();
-    return { count: formatBnNumber(this.selectedCount(), lang), total: formatTakaAmount(this.selectedTotal(), lang) };
+    return {
+      count: formatBnNumber(this.selectedCount(), lang),
+      total: formatTakaAmount(this.selectedTotal(), lang),
+    };
   }
 
   bulkBarText(): string {
@@ -190,14 +243,19 @@ export class PaymentVerificationsComponent implements OnInit {
   }
 
   runBulk(): void {
-    const items: BulkItem[] = [...this.selection().values()].map(({ amount: _amount, ...item }) => item);
+    const items: BulkItem[] = [...this.selection().values()].map(
+      ({ amount: _amount, ...item }) => item,
+    );
     if (items.length === 0 || this.bulkBusy()) return;
     this.bulkBusy.set(true);
     this.bulkMessage.set(null);
-    this.shareService.bulkApprove(items, items.length, this.selectedTotal().toFixed(2)).subscribe({
-      next: (result) => this.onBulkDone(result),
-      error: (err: unknown) => this.onBulkError(err),
-    });
+    this.shareService
+      .bulkApprove(items, items.length, this.selectedTotal().toFixed(2))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => this.onBulkDone(result),
+        error: (err: unknown) => this.onBulkError(err),
+      });
   }
 
   private onBulkDone(result: BulkApproveResult): void {
@@ -210,10 +268,16 @@ export class PaymentVerificationsComponent implements OnInit {
     this.payments.update((rows) => rows.filter((r) => !approved.has(this.keyOf(r))));
     this.loadCounts();
     const lang = this.language.lang();
-    const reasons = [...new Set(result.failed.map((f) => this.translate.instant(`adminConsole.bulk.fail.${f.code}`)))].join(', ');
+    const reasons = [
+      ...new Set(
+        result.failed.map((f) => this.translate.instant(`adminConsole.bulk.fail.${f.code}`)),
+      ),
+    ].join(', ');
     const text =
       result.failed.length === 0
-        ? this.translate.instant('adminConsole.bulk.resultAll', { ok: formatBnNumber(result.approvedCount, lang) })
+        ? this.translate.instant('adminConsole.bulk.resultAll', {
+            ok: formatBnNumber(result.approvedCount, lang),
+          })
         : this.translate.instant('adminConsole.bulk.result', {
             ok: formatBnNumber(result.approvedCount, lang),
             failed: formatBnNumber(result.failed.length, lang),
@@ -225,15 +289,23 @@ export class PaymentVerificationsComponent implements OnInit {
   private onBulkError(err: unknown): void {
     this.bulkBusy.set(false);
     this.confirmingBulk.set(false);
-    const stale = errorCodeOf(err) === 'BULK_SELECTION_STALE' || (err instanceof HttpErrorResponse && err.status === 409);
+    const stale =
+      errorCodeOf(err) === 'BULK_SELECTION_STALE' ||
+      (err instanceof HttpErrorResponse && err.status === 409);
     if (stale) {
       this.selection.set(new Map());
-      this.bulkMessage.set({ kind: 'stale', text: this.translate.instant('adminConsole.bulk.stale') });
+      this.bulkMessage.set({
+        kind: 'stale',
+        text: this.translate.instant('adminConsole.bulk.stale'),
+      });
       this.load();
       this.loadCounts();
       return;
     }
-    this.bulkMessage.set({ kind: 'error', text: this.translate.instant('adminConsole.bulk.error') });
+    this.bulkMessage.set({
+      kind: 'error',
+      text: this.translate.instant('adminConsole.bulk.error'),
+    });
   }
 
   setKind(kind: VerificationKind): void {
@@ -255,137 +327,101 @@ export class PaymentVerificationsComponent implements OnInit {
     this.error.set('');
     const requested = this.filter();
     const requestedKind = this.kind();
-    const source = this.sourceFor(requestedKind, requested);
-    source.subscribe({
-      next: (rows) => {
-        if (this.filter() !== requested || this.kind() !== requestedKind) return;
-        this.payments.set(rows);
-        this.loading.set(false);
-      },
-      error: () => {
-        if (this.filter() !== requested || this.kind() !== requestedKind) return;
-        this.error.set(this.translate.instant('admin.paymentVerifications.loadError'));
-        this.loading.set(false);
-      },
-    });
+    this.sourceFor(requestedKind, requested)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (rows) => {
+          if (this.filter() !== requested || this.kind() !== requestedKind) return;
+          this.payments.set(rows);
+          this.loading.set(false);
+        },
+        error: () => {
+          if (this.filter() !== requested || this.kind() !== requestedKind) return;
+          this.error.set(this.translate.instant('admin.paymentVerifications.loadError'));
+          this.loading.set(false);
+        },
+      });
   }
 
   private sourceFor(kind: VerificationKind, status: PaymentStatus): Observable<VerificationRow[]> {
+    const t = (key: string): string => this.translate.instant(key);
     if (kind === 'installment') {
-      return this.service.listForAdmin(status).pipe(map((rows) => rows.map((r) => this.fromInstallment(r))));
+      return this.service
+        .listForAdmin(status)
+        .pipe(map((rows) => rows.map((r) => fromInstallment(r, t))));
     }
     if (kind === 'other_fee') {
-      return this.otherFeeService.listForAdmin(status).pipe(map((rows) => rows.map((r) => this.fromOtherFee(r))));
+      return this.otherFeeService
+        .listForAdmin(status)
+        .pipe(map((rows) => rows.map((r) => fromOtherFee(r))));
     }
-    return this.shareService.listForAdmin(status).pipe(map((rows) => rows.map((r) => this.fromShare(r))));
+    return this.shareService
+      .listForAdmin(status)
+      .pipe(map((rows) => rows.map((r) => fromShare(r, t))));
   }
 
   private loadCounts(): void {
-    this.shareService.pendingCounts().subscribe({
-      next: (counts) => this.counts.set(counts),
-      error: () => this.counts.set(null),
-    });
+    this.shareService
+      .pendingCounts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (counts) => this.counts.set(counts),
+        error: () => this.counts.set(null),
+      });
   }
 
-  private fromInstallment(p: AdminInstallmentPayment): VerificationRow {
-    return {
-      kind: 'installment',
-      id: p.id,
-      memberName: p.memberName,
-      memberDisplayId: p.memberDisplayId,
-      headline: p.installments
-        .map((i) => `${this.translate.instant(monthNameKey(i.month))} ${i.year}`)
-        .join(', '),
-      amount: p.amount,
-      remaining: null,
-      method: p.method,
-      transactionRef: p.transactionRef,
-      accountSnapshot: p.paymentAccountSnapshot,
-      paidOn: p.paidOn,
-      senderAccount: p.senderAccount,
-      note: p.note,
-      rejectionReason: p.rejectionReason,
-      proofUrl: p.proofUrl,
-      status: p.status,
-    };
+  // ---- copy TrxID ----
+
+  copyRef(p: VerificationRow): void {
+    const key = this.keyOf(p);
+    const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+    if (!clipboard?.writeText || !p.transactionRef) {
+      this.copyStatus.set({ key, ok: false });
+      return;
+    }
+    clipboard.writeText(p.transactionRef).then(
+      () => this.copyStatus.set({ key, ok: true }),
+      () => this.copyStatus.set({ key, ok: false }),
+    );
   }
 
-  private fromShare(p: AdminCostSharePayment): VerificationRow {
-    return {
-      kind: 'cost_share',
-      id: p.id,
-      memberName: p.memberName,
-      memberDisplayId: p.memberDisplayId,
-      headline: p.costTitle ?? this.translate.instant('admin.paymentVerifications.costTitle'),
-      amount: p.amount,
-      remaining: p.remaining,
-      method: p.method,
-      transactionRef: p.transactionRef,
-      accountSnapshot: null,
-      paidOn: p.paidOn,
-      senderAccount: p.senderAccount,
-      note: p.note,
-      rejectionReason: p.rejectionReason,
-      proofUrl: p.proofUrl,
-      status: p.status,
-    };
+  // ---- review drawer ----
+
+  review(p: VerificationRow): void {
+    this.reviewing.set(p);
   }
 
-  private fromOtherFee(p: AdminOtherFeePayment): VerificationRow {
-    return {
-      kind: 'other_fee',
-      feeKind: p.kind,
-      id: p.id,
-      memberName: p.memberName,
-      memberDisplayId: p.memberDisplayId,
-      headline: p.feeLabel,
-      amount: p.amount,
-      remaining: null,
-      method: p.method ?? '',
-      transactionRef: p.receiptNo ?? '',
-      accountSnapshot: p.paymentAccountSnapshot,
-      paidOn: p.paymentDate,
-      senderAccount: null,
-      note: null,
-      rejectionReason: p.rejectionReason,
-      proofUrl: p.proofUrl,
-      status: p.status,
-    };
+  closeReview(): void {
+    this.reviewing.set(null);
+  }
+
+  isBusy(p: VerificationRow): boolean {
+    return this.busyKey() === this.keyOf(p);
   }
 
   approve(payment: VerificationRow): void {
     this.error.set('');
     this.busyKey.set(this.keyOf(payment));
-    this.approveCall(payment).subscribe({
-      next: () => this.afterReview(payment),
-      error: (err: HttpErrorResponse) => this.onActionError(err),
-    });
+    this.approveCall(payment)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.afterReview(payment),
+        error: (err: HttpErrorResponse) => this.onActionError(err),
+      });
   }
 
-  openReject(payment: VerificationRow): void {
-    this.rejectReason = '';
-    this.rejecting.set(payment);
-  }
-
-  get canReject(): boolean {
-    return this.rejectReason.trim().length >= MIN_REASON_LENGTH && this.busyKey() === null;
-  }
-
-  confirmReject(): void {
-    const payment = this.rejecting();
-    if (!payment || !this.canReject) return;
+  /** Every rejection needs its own reason (audit rule); the drawer enforces it too. */
+  reject(payment: VerificationRow, reason: string): void {
+    const text = reason.trim();
+    if (text.length < MIN_REASON_LENGTH || this.busyKey() !== null) return;
     this.error.set('');
     this.busyKey.set(this.keyOf(payment));
-    this.rejectCall(payment, this.rejectReason.trim()).subscribe({
-      next: () => {
-        this.rejecting.set(null);
-        this.afterReview(payment);
-      },
-      error: (err: HttpErrorResponse) => {
-        this.rejecting.set(null);
-        this.onActionError(err);
-      },
-    });
+    this.rejectCall(payment, text)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.afterReview(payment),
+        error: (err: HttpErrorResponse) => this.onActionError(err),
+      });
   }
 
   private approveCall(p: VerificationRow): Observable<unknown> {
@@ -394,22 +430,28 @@ export class PaymentVerificationsComponent implements OnInit {
   }
 
   private rejectCall(p: VerificationRow, reason: string): Observable<unknown> {
-    if (p.kind === 'other_fee' && p.feeKind) return this.otherFeeService.reject(p.feeKind, p.id, reason);
-    return p.kind === 'installment' ? this.service.reject(p.id, reason) : this.shareService.reject(p.id, reason);
-  }
-
-  formatAmount(amount: number): string {
-    return amount.toLocaleString('en-IN');
+    if (p.kind === 'other_fee' && p.feeKind) {
+      return this.otherFeeService.reject(p.feeKind, p.id, reason);
+    }
+    return p.kind === 'installment'
+      ? this.service.reject(p.id, reason)
+      : this.shareService.reject(p.id, reason);
   }
 
   private afterReview(done: VerificationRow): void {
     this.busyKey.set(null);
     this.loadCounts();
-    this.payments.set(this.payments().filter((p) => this.keyOf(p) !== this.keyOf(done)));
+    const doneKey = this.keyOf(done);
+    this.payments.update((rows) => rows.filter((p) => this.keyOf(p) !== doneKey));
+    const nextSelection = new Map(this.selection());
+    if (nextSelection.delete(doneKey)) this.selection.set(nextSelection);
+    const open = this.reviewing();
+    if (open && this.keyOf(open) === doneKey) this.closeReview();
   }
 
   private onActionError(err: HttpErrorResponse): void {
     this.busyKey.set(null);
+    this.closeReview();
     const detail = typeof err.error?.detail === 'string' ? err.error.detail : '';
     this.error.set(detail || this.translate.instant('admin.paymentVerifications.actionError'));
     this.load();

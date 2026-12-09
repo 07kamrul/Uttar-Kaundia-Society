@@ -3,9 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
-import {
-  FundControlsService,
-} from '../../../../core/services/fund-controls.service';
+import { FundControlsService } from '../../../../core/services/fund-controls.service';
 import {
   FinanceService,
   formatFinanceAmount,
@@ -62,12 +60,34 @@ describe('finance formatting helpers', () => {
 });
 
 describe('FundTransparencyComponent', () => {
-  function setup() {
+  const auditReport = {
+    id: 7,
+    fiscalYear: '2025-26',
+    reportDate: '2026-07-15',
+    summaryText: 'সারসংক্ষেপ',
+    hasFile: true,
+    originalName: 'audit.pdf',
+    publishedNoticeId: null,
+    publishedAt: '2026-07-20T10:00:00Z',
+    createdAt: '2026-07-15T10:00:00Z',
+  };
+
+  function setup(opts: { reports?: unknown[]; emptySummary?: boolean } = {}) {
     const summaryYear: FinanceSummary = {
       ...summary,
       period: { type: 'year', dateFrom: '2026-01-01', dateTo: '2026-10-08' },
     };
-    const getSummary = vi.fn((period: string) => of(period === 'year' ? summaryYear : summary));
+    const emptySummary: FinanceSummary = {
+      ...summary,
+      period: { type: 'all', dateFrom: null, dateTo: null },
+      transactionCount: 0,
+    };
+    const getSummary = vi.fn((period: string) =>
+      of(opts.emptySummary ? emptySummary : period === 'year' ? summaryYear : summary),
+    );
+    const downloadMemberAuditFile = vi.fn(() =>
+      of(new Blob(['%PDF'], { type: 'application/pdf' })),
+    );
     const getTransactions = vi.fn((_filters: unknown) =>
       of({
         items: [],
@@ -85,8 +105,8 @@ describe('FundTransparencyComponent', () => {
         {
           provide: FundControlsService,
           useValue: {
-            memberAuditReports: vi.fn(() => of([])),
-            downloadMemberAuditFile: vi.fn(() => of(new Blob())),
+            memberAuditReports: vi.fn(() => of(opts.reports ?? [])),
+            downloadMemberAuditFile,
           },
         },
       ],
@@ -94,8 +114,48 @@ describe('FundTransparencyComponent', () => {
 
     const fixture = TestBed.createComponent(FundTransparencyComponent);
     fixture.detectChanges();
-    return { fixture, getSummary, getTransactions };
+    return { fixture, getSummary, getTransactions, downloadMemberAuditFile };
   }
+
+  it('shows income, expense and net as three summary cards', () => {
+    const { fixture } = setup();
+    const cards = fixture.nativeElement.querySelectorAll('[data-testid="fund-summary-card"]');
+    expect(cards.length).toBe(3);
+    expect(cards[0].textContent).toContain('৳ ৫০,০০০.০০');
+    expect(cards[1].textContent).toContain('৳ ৩২,০০০.০০');
+    expect(cards[2].textContent).toContain('৳ ১৮,০০০.০০');
+  });
+
+  it('lists each published report with view and download actions', () => {
+    const { fixture } = setup({ reports: [auditReport] });
+    const row = fixture.nativeElement.querySelector('[data-testid="audit-report"]') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.querySelector('[data-testid="audit-view"]')).not.toBeNull();
+    expect(row.querySelector('[data-testid="audit-download"]')).not.toBeNull();
+  });
+
+  it('opens a published report in the preview panel when "দেখুন" is pressed', () => {
+    const createObjectURL = vi.fn(() => 'blob:report');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const { fixture, downloadMemberAuditFile } = setup({ reports: [auditReport] });
+    const view = fixture.nativeElement.querySelector(
+      '[data-testid="audit-view"]',
+    ) as HTMLButtonElement;
+    view.click();
+    fixture.detectChanges();
+    expect(downloadMemberAuditFile).toHaveBeenCalledWith(7);
+    expect(fixture.componentInstance.previewOpen).toBe(true);
+    expect(fixture.nativeElement.querySelector('iframe.preview-frame')).not.toBeNull();
+  });
+
+  it('shows the shared empty state when nothing has been published at all', () => {
+    const { fixture } = setup({ emptySummary: true });
+    fixture.componentInstance.setPeriod('all');
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="fund-empty"] app-empty-state'),
+    ).not.toBeNull();
+  });
 
   it('loads the month summary and ledger on init', () => {
     const { fixture, getSummary, getTransactions } = setup();
@@ -135,7 +195,10 @@ describe('FundTransparencyComponent', () => {
     const { fixture } = setup();
     fixture.componentInstance.typeFilter = 'expense';
     fixture.componentInstance.searchText = 'বিদ্যুৎ';
-    expect(fixture.componentInstance.activeChips.map((chip) => chip.key)).toEqual(['type', 'search']);
+    expect(fixture.componentInstance.activeChips.map((chip) => chip.key)).toEqual([
+      'type',
+      'search',
+    ]);
 
     fixture.componentInstance.removeChip('type');
     expect(fixture.componentInstance.typeFilter).toBe('');

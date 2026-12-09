@@ -39,6 +39,9 @@ import { ApplicantService, type ApplicantApplication } from './applicant.service
 export class ApplicationEditPageComponent extends RegistrationPageComponent implements OnInit {
   private readonly applicant = inject(ApplicantService);
 
+  /** No local draft is written here, so the "draft saved" chip never shows. */
+  protected override readonly autosaveEnabled: boolean = false;
+
   /** Never touches the public registration draft: the record lives on the server. */
   override ngOnInit(): void {
     // Both UI variants render the payment picker and send consentVersion,

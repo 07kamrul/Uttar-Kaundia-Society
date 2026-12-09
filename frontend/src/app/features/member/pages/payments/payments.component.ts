@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -11,6 +18,8 @@ import {
   type PaymentSummary,
 } from '../../../../core/services/member-payments.service';
 import { BnDatePipe, TakaPipe } from '../../../../shared/pipes/bn-pipes';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { IconComponent, type IconName } from '../../../../shared/icon/icon.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { PayTitlePipe } from './pay-title.pipe';
 import { PayFlowDialogComponent, type PayFlowPreselect } from './pay-flow-dialog.component';
@@ -20,6 +29,21 @@ type LoadState = 'loading' | 'error' | 'ready';
 const KINDS: readonly PaymentKind[] = ['installment', 'other_fee', 'cost_share'];
 const STATUSES: readonly HistoryStatus[] = ['pending', 'approved', 'rejected', 'recorded'];
 const PAGE_SIZE = 20;
+const KNOWN_METHODS: readonly string[] = [
+  'cash',
+  'mfs',
+  'bkash',
+  'nagad',
+  'rocket',
+  'bank',
+  'other',
+];
+const STATUS_ICONS: Record<HistoryStatus, IconName> = {
+  pending: 'search',
+  approved: 'check-circle',
+  rejected: 'x',
+  recorded: 'check',
+};
 
 function parseOne<T extends string>(raw: string | null, allowed: readonly T[]): T | null {
   return allowed.find((v) => v === raw) ?? null;
@@ -30,7 +54,16 @@ function parseOne<T extends string>(raw: string | null, allowed: readonly T[]): 
   selector: 'app-member-payments',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, TakaPipe, BnDatePipe, PayTitlePipe, SectionLoaderComponent, PayFlowDialogComponent],
+  imports: [
+    TranslatePipe,
+    TakaPipe,
+    BnDatePipe,
+    PayTitlePipe,
+    SectionLoaderComponent,
+    EmptyStateComponent,
+    IconComponent,
+    PayFlowDialogComponent,
+  ],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.scss',
 })
@@ -43,6 +76,7 @@ export class PaymentsComponent implements OnInit {
 
   readonly kinds = KINDS;
   readonly statuses = STATUSES;
+  readonly statusIcons = STATUS_ICONS;
 
   readonly summary = signal<PaymentSummary | null>(null);
   readonly summaryState = signal<LoadState>('loading');
@@ -68,7 +102,11 @@ export class PaymentsComponent implements OnInit {
       if (params.get('pay') === '1' || fee) {
         this.preselect.set({ kind: this.kind() ?? undefined, fee: fee ?? undefined });
         this.dialogOpen.set(true);
-        void this.router.navigate([], { queryParams: { pay: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        void this.router.navigate([], {
+          queryParams: { pay: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
       }
     });
   }
@@ -78,8 +116,19 @@ export class PaymentsComponent implements OnInit {
    * "জমা হয়েছে" rather than the approved wording.
    */
   statusOf(item: PaymentHistoryItem): HistoryStatus {
-    const legacy = item.kind === 'other_fee' && item.status === 'approved' && !this.flags.isEnabled('pay_verify_other_fees');
+    const legacy =
+      item.kind === 'other_fee' &&
+      item.status === 'approved' &&
+      !this.flags.isEnabled('pay_verify_other_fees');
     return legacy ? 'recorded' : item.status;
+  }
+
+  /** The method's translated name; an unknown server value is shown as sent. */
+  methodLabel(method: string | null): string | null {
+    if (!method) return null;
+    return KNOWN_METHODS.includes(method)
+      ? `registration.simplified.payment.methods.${method}`
+      : method;
   }
 
   get hasMore(): boolean {
@@ -117,13 +166,16 @@ export class PaymentsComponent implements OnInit {
 
   loadSummary(): void {
     this.summaryState.set('loading');
-    this.service.summary().subscribe({
-      next: (summary) => {
-        this.summary.set(summary);
-        this.summaryState.set('ready');
-      },
-      error: () => this.summaryState.set('error'),
-    });
+    this.service
+      .summary()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (summary) => {
+          this.summary.set(summary);
+          this.summaryState.set('ready');
+        },
+        error: () => this.summaryState.set('error'),
+      });
   }
 
   loadHistory(reset: boolean): void {
@@ -137,6 +189,7 @@ export class PaymentsComponent implements OnInit {
         page: this.page,
         pageSize: PAGE_SIZE,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
           this.items.set(reset ? result.items : [...this.items(), ...result.items]);

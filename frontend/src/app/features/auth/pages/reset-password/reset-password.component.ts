@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  type Signal,
+  computed,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -7,6 +16,37 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { errorCodeOf } from '../../../../core/errors/user-error';
 import { passwordPolicyFor } from '../../../member/pages/change-password/change-password.component';
+import { IconComponent } from '../../../../shared/icon/icon.component';
+import { AuthLayoutComponent } from '../../components/auth-layout/auth-layout.component';
+
+/** Same minimum the server enforces (v1 and v2). */
+const MIN_PASSWORD_LENGTH = 8;
+
+export type ChecklistRule = 'minLength' | 'hasDigit' | 'matches';
+
+export interface ChecklistItem {
+  readonly rule: ChecklistRule;
+  readonly met: boolean;
+}
+
+interface PasswordValues {
+  newPassword?: string | null;
+  confirmPassword?: string | null;
+}
+
+/**
+ * Live password checklist. v1 mirrors the server rule (8+ characters and a
+ * digit); v2 is length-only. The common-password blocklist is server-only, so
+ * it is not listed here. Informational: it never changes form validity.
+ */
+export function passwordChecklist(values: PasswordValues, policyV2: boolean): ChecklistItem[] {
+  const next = values.newPassword ?? '';
+  const confirm = values.confirmPassword ?? '';
+  const items: ChecklistItem[] = [{ rule: 'minLength', met: next.length >= MIN_PASSWORD_LENGTH }];
+  if (!policyV2) items.push({ rule: 'hasDigit', met: /\d/.test(next) });
+  items.push({ rule: 'matches', met: confirm.length > 0 && confirm === next });
+  return items;
+}
 
 /** The server codes the password pages map to their own plain message. */
 const PASSWORD_SERVER_CODES: ReadonlySet<string> = new Set([
@@ -20,8 +60,16 @@ const PASSWORD_SERVER_CODES: ReadonlySet<string> = new Set([
   selector: 'app-reset-password',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ReactiveFormsModule, TranslatePipe, PasswordFieldComponent],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    TranslatePipe,
+    PasswordFieldComponent,
+    IconComponent,
+    AuthLayoutComponent,
+  ],
   templateUrl: './reset-password.component.html',
+  styleUrls: ['../../auth-form.scss', './reset-password.component.scss'],
 })
 export class ResetPasswordComponent {
   token = '';
@@ -34,7 +82,11 @@ export class ResetPasswordComponent {
   /** password_policy_v2: length-only client check, different hint. */
   readonly policyV2: boolean;
 
+  /** Rules ticked off live as the user types. */
+  readonly checklist: Signal<ChecklistItem[]>;
+
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor(
     private fb: FormBuilder,
@@ -50,15 +102,19 @@ export class ResetPasswordComponent {
       {
         // v1 = today: no client-side policy check on reset (server-only).
         // v2 = length-only check, so the obvious failures never reach the API.
-        newPassword: ['', this.policyV2 ? [Validators.required, passwordPolicyFor(true)] : [Validators.required]],
+        newPassword: [
+          '',
+          this.policyV2 ? [Validators.required, passwordPolicyFor(true)] : [Validators.required],
+        ],
         confirmPassword: ['', Validators.required],
       },
-      { validators: (group) =>
-        group.value.newPassword !== group.value.confirmPassword
-          ? { mismatch: true }
-          : null,
+      {
+        validators: (group) =>
+          group.value.newPassword !== group.value.confirmPassword ? { mismatch: true } : null,
       },
     );
+    const values = toSignal(this.form.valueChanges, { initialValue: this.form.value });
+    this.checklist = computed(() => passwordChecklist(values(), this.policyV2));
   }
 
   showError(controlName: string): boolean {
@@ -88,26 +144,29 @@ export class ResetPasswordComponent {
     if (this.form.invalid) return;
     this.error = '';
     this.submitting = true;
-    this.auth.resetPassword(this.token, this.form.value.newPassword).subscribe({
-      next: () => {
-        this.submitting = false;
-        this.resetDone = true;
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        this.submitting = false;
-        const code = errorCodeOf(err);
-        if (err?.status === 422 && code !== null && PASSWORD_SERVER_CODES.has(code)) {
-          this.error = this.translate.instant(`errors.code.${code}`);
-        } else if (err?.status === 422) {
-          this.error = this.translate.instant('auth.resetPassword.weakPasswordError');
-        } else if (err?.status === 400) {
-          this.error = this.translate.instant('auth.resetPassword.invalidTokenError');
-        } else {
-          this.error = this.translate.instant('auth.resetPassword.errors.resetFailed');
-        }
-        this.cdr.markForCheck();
-      },
-    });
+    this.auth
+      .resetPassword(this.token, this.form.value.newPassword)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitting = false;
+          this.resetDone = true;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.submitting = false;
+          const code = errorCodeOf(err);
+          if (err?.status === 422 && code !== null && PASSWORD_SERVER_CODES.has(code)) {
+            this.error = this.translate.instant(`errors.code.${code}`);
+          } else if (err?.status === 422) {
+            this.error = this.translate.instant('auth.resetPassword.weakPasswordError');
+          } else if (err?.status === 400) {
+            this.error = this.translate.instant('auth.resetPassword.invalidTokenError');
+          } else {
+            this.error = this.translate.instant('auth.resetPassword.errors.resetFailed');
+          }
+          this.cdr.markForCheck();
+        },
+      });
   }
 }

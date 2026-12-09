@@ -7,31 +7,97 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--gray-50);
+  background: var(--color-background);
 }
 
 .topbar-menu-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--gray-200);
-  background: var(--surface);
-  color: var(--emerald-900);
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--color-primary);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .topbar-menu-btn:hover {
-  background: var(--gray-50);
+  background: var(--color-primary-container);
 }
 
-.topbar-welcome {
-  font-size: 0.85rem;
-  color: var(--gray-600);
+/* Desktop folds the sidebar from its own footer button ("মেনু ছোট করুন"). */
+@media (min-width: 960px) {
+  .topbar-menu-btn {
+    display: none;
+  }
+}
+
+/* Avatar menu: initial/photo + name + chevron, as in the Stitch header. */
+.topbar-avatar-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-target);
+  max-width: 16rem;
+  padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-xs);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--text-label-lg);
+  cursor: pointer;
+  transition: background-color var(--motion-state);
+}
+
+.topbar-avatar-btn:hover,
+.topbar-avatar-btn[aria-expanded='true'] {
+  background: var(--color-primary-container);
+}
+
+.topbar-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: 700;
+}
+
+.topbar-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.topbar-avatar-name {
+  min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topbar-avatar-chevron {
+  display: flex;
+  color: var(--color-on-surface-variant);
+}
+
+@media (max-width: 639.98px) {
+  .topbar-avatar-name,
+  .topbar-avatar-chevron {
+    display: none;
+  }
+
+  .topbar-avatar-btn {
+    padding: var(--space-xs);
+  }
 }
 
 /* 3-dot overflow menu — holds theme / language / logout actions so the app
@@ -39,11 +105,6 @@
 .topbar-user-menu {
   position: relative;
   flex-shrink: 0;
-}
-
-.topbar-more-btn[aria-expanded='true'] {
-  background: var(--gray-50);
-  color: var(--emerald-700);
 }
 
 .topbar-menu-backdrop {
@@ -59,10 +120,10 @@
   z-index: 45;
   min-width: 13.5rem;
   max-width: calc(100vw - 1.5rem);
-  background: var(--surface);
-  border: 1px solid var(--gray-200);
-  border-radius: 0.75rem;
-  box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.28);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   padding: 0.4rem;
   display: flex;
   flex-direction: column;
@@ -87,23 +148,24 @@
   align-items: center;
   gap: 0.7rem;
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.6rem 0.75rem;
+  min-height: var(--touch-target);
+  padding: var(--space-sm) var(--space-md);
   border: none;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--gray-700);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-align: left;
+  color: var(--color-on-surface);
+  font: var(--text-label-lg);
+  text-align: start;
+  text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state);
 }
 
 .topbar-menu-item:hover {
-  background: var(--surface-2);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .topbar-menu-lang {
@@ -123,12 +185,12 @@
 }
 
 .topbar-menu-item-danger {
-  color: #b3423a;
+  color: var(--color-error);
 }
 
 .topbar-menu-item-danger:hover {
-  background: rgba(179, 66, 58, 0.08);
-  color: #9a322b;
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
 }
 
 .app-body {
@@ -146,13 +208,51 @@
 }
 
 .sidebar {
-  width: 16rem;
+  width: 17rem; /* 272px, per the Stitch admin shell */
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
-  padding: 1.25rem 0.85rem 1.5rem;
-  border-right: 1px solid var(--gray-200);
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-md);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-outline);
+}
+
+.sidebar-nav {
+  flex: 1;
+}
+
+/* Account card + collapse button pinned under the links. */
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-outline);
+}
+
+.sidebar-collapse-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--touch-target-dense);
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-state),
+    color var(--motion-state);
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 /* Shown only in the collapsed rail; stands in for the search box. */
@@ -180,9 +280,9 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.65rem 0.7rem;
-  border-radius: 0.75rem;
-  background: var(--surface-2);
-  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  border: 1px solid var(--color-outline);
 }
 
 .sidebar-avatar {
@@ -192,7 +292,9 @@
   border-radius: 999px;
   background: var(--emerald-50);
   color: var(--emerald-800);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -235,7 +337,9 @@
   background: var(--emerald-50);
   color: var(--emerald-800);
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .sidebar-idcard-btn:hover {
@@ -259,15 +363,16 @@
 
 .sidebar-search-input {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: var(--touch-target-dense);
   padding: 0.5rem 2.2rem 0.5rem 2.1rem;
-  border: 1px solid var(--gray-200);
-  border-radius: 0.6rem;
-  background: var(--surface);
-  color: var(--gray-700);
-  font: inherit;
-  font-size: 0.85rem;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font: var(--text-body-md);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .sidebar-search-input::-webkit-search-cancel-button {
@@ -276,8 +381,8 @@
 
 .sidebar-search-input:focus {
   outline: none;
-  border-color: var(--emerald-700);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald-700) 18%, transparent);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 
 .sidebar-search-clear {
@@ -335,7 +440,9 @@
   color: var(--gray-500);
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .sidebar-section-label {
@@ -386,15 +493,16 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  min-height: 2.6rem;
-  padding: 0.5rem 0.7rem;
-  border-radius: 0.55rem;
-  color: var(--gray-700);
+  min-height: var(--touch-target-dense);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface-variant);
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 600;
+  font: var(--text-label-lg);
   line-height: 1.25;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 
 .sidebar-link app-icon {
@@ -423,13 +531,13 @@
 }
 
 .sidebar-link.active {
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
   font-weight: 700;
 }
 
 .sidebar-link.active app-icon {
-  color: var(--emerald-700);
+  color: var(--color-primary);
 }
 
 /* Gold accent bar marks the current page. */
@@ -486,14 +594,17 @@
     left: 0;
     top: 0;
     width: min(18rem, 86vw);
-    padding: calc(1rem + env(safe-area-inset-top, 0px)) 0.85rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 0.85rem
+      calc(1.25rem + env(safe-area-inset-bottom, 0px));
     height: 100dvh;
     background: var(--surface);
     border-right: 1px solid var(--gray-200);
     box-shadow: 0 0 32px rgba(0, 0, 0, 0.25);
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform 0.22s ease, visibility 0.22s;
+    transition:
+      transform 0.22s ease,
+      visibility 0.22s;
     z-index: 40;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -517,10 +628,6 @@
     align-items: center;
     gap: 0.4rem;
   }
-
-  :host .topbar-welcome {
-    display: none;
-  }
 }
 
 @media (min-width: 960px) {
@@ -529,7 +636,9 @@
   }
 
   .sidebar {
-    transition: width 0.22s ease, padding 0.22s ease;
+    transition:
+      width 0.22s ease,
+      padding 0.22s ease;
   }
 
   /* Collapsed rail: icons only, labels move to the link tooltips. */
@@ -582,6 +691,16 @@
     padding-top: 0.5rem;
   }
 
+  .sidebar-rail .sidebar-footer {
+    width: 100%;
+    align-items: center;
+  }
+
+  .sidebar-rail .sidebar-collapse-btn {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
   .sidebar-rail .sidebar-link {
     position: relative;
     justify-content: center;
@@ -630,33 +749,49 @@
   bottom: 0;
   z-index: 30;
   display: flex;
-  background: var(--surface, #fff);
-  border-top: 1px solid var(--gray-300, #d1d5db);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-outline);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .bottom-bar-link {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 56px;
+  height: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
-  padding: 0.25rem 0.1rem;
-  color: var(--gray-700, #374151);
+  gap: 2px;
+  padding: var(--space-xs) 2px;
+  color: var(--color-on-surface-variant);
   text-decoration: none;
 
+  app-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 1.75rem;
+    border-radius: var(--radius-full);
+    transition: background-color var(--motion-state);
+  }
+
+  /* Active tab: tinted pill behind the icon (Material 3 style, per Stitch). */
   &.active {
-    color: var(--emerald-700, #047857);
+    color: var(--color-primary);
     font-weight: 700;
-    box-shadow: inset 0 3px 0 var(--emerald-700, #047857);
+
+    app-icon {
+      background: var(--color-primary-container);
+      color: var(--color-on-primary-container);
+    }
   }
 }
 
 .bottom-bar-label {
-  font-size: 0.75rem;
+  font: var(--text-label-sm);
   line-height: 1.1;
   text-align: center;
   overflow-wrap: anywhere;
@@ -678,9 +813,10 @@
   min-width: 1.4rem;
   padding: 0 0.4rem;
   border-radius: 999px;
-  background: var(--emerald-600, #059669);
-  color: #fff;
-  font-size: 0.8rem;
+  background: var(--color-error);
+  color: var(--color-on-error);
+  font: var(--text-label-sm);
+  font-weight: 700;
   text-align: center;
 }
 
@@ -690,13 +826,12 @@
 .sidebar-section-title:focus-visible,
 .sidebar-search-clear:focus-visible,
 .sidebar-idcard-btn:focus-visible,
+.sidebar-collapse-btn:focus-visible,
+.sidebar-search-input:focus-visible,
+.topbar-avatar-btn:focus-visible,
 .bottom-bar-link:focus-visible {
-  outline: 2px solid var(--emerald-700);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.bottom-bar-label {
-  font-size: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -704,19 +839,12 @@
   .topbar-menu-panel,
   .sidebar-link,
   .sidebar-link app-icon,
+  .sidebar-collapse-btn,
+  .topbar-avatar-btn,
+  .bottom-bar-link app-icon,
   .sidebar-section-chevron,
   .topbar-menu-item {
     animation: none;
     transition: none;
-  }
-}
-
-:root[data-theme='dark'] .topbar-menu-item-danger {
-  color: #f0928a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .topbar-menu-item-danger {
-    color: #f0928a;
   }
 }

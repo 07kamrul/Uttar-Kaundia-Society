@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { ConfigListService } from '../../../core/services/config-list.service';
 import { ContentService } from '../../../core/services/content.service';
@@ -28,7 +28,7 @@ describe('EventsPageComponent', () => {
   function setup(rows: EventItem[] | 'error') {
     const listEvents =
       rows === 'error'
-        ? vi.fn(() => ({ subscribe: ({ error }: { error: () => void }) => error() }))
+        ? vi.fn(() => throwError(() => new Error('load failed')))
         : vi.fn(() => of(rows));
 
     TestBed.configureTestingModule({

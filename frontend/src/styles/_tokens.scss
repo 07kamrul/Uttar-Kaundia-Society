@@ -47,6 +47,66 @@
   --shadow-sm: 0 1px 2px rgba(26, 42, 32, 0.07);
   --shadow-md: 0 4px 12px rgba(26, 42, 32, 0.1);
   --shadow-lg: 0 12px 32px rgba(26, 42, 32, 0.18);
+
+  /* Civic Emerald role tokens (stitch/design_system.md). They alias the
+     palette above, so the dark theme only has to override the palette. */
+  --color-background: var(--gray-50);
+  --color-on-background: var(--gray-800);
+  --color-surface: var(--surface);
+  --color-on-surface: var(--gray-800);
+  --color-on-surface-variant: var(--gray-700);
+  --color-outline: var(--gray-200);
+  --color-placeholder: var(--gray-500);
+  --color-primary: var(--emerald-700);
+  --color-on-primary: #ffffff;
+  --color-primary-hover: var(--emerald-600);
+  --color-primary-container: var(--emerald-50);
+  --color-on-primary-container: var(--emerald-700);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-on-gold-strong: #ffffff;
+  --color-gold-container: var(--amber-50);
+  --color-on-gold-container: #5c400d;
+  --color-error: var(--red-600);
+  --color-on-error: #ffffff;
+  --color-error-container: var(--red-50);
+  --color-on-error-container: var(--red-600);
+
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --text-headline-lg: 700 2rem/2.5rem var(--font-heading);
+  --text-headline-md: 700 1.5rem/2rem var(--font-heading);
+  --text-headline-sm: 600 1.25rem/1.75rem var(--font-heading);
+  --text-kpi-lg: 700 2rem/2.375rem var(--font-heading);
+  --text-body-lg: 400 1.125rem/1.75rem var(--font-body);
+  --text-body-md: 400 1rem/1.5rem var(--font-body);
+  --text-label-lg: 600 0.9375rem/1.25rem var(--font-body);
+  --text-label-sm: 600 0.8125rem/1.125rem var(--font-body);
+  --text-mono-sm: 500 0.8125rem/1.125rem var(--font-mono);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-section: 48px;
+
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+  --shadow-card: 0 2px 8px rgba(26, 42, 32, 0.05);
+  --touch-target: 48px;
+  --touch-target-dense: 44px;
+
+  --motion-state: 100ms ease-out;
+  --motion-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0ms linear;
+    --motion-enter: 0ms linear;
+    --motion-exit: 0ms linear;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -77,6 +137,16 @@
     --surface: #181d14;
     --surface-2: #20261a;
     --modal-surface: #181d14;
+    --color-on-primary: #10140d;
+    --color-primary-container: #1f3d2a;
+    --color-on-primary-container: #c8ebd0;
+    --color-on-gold-strong: #10140d;
+    --color-gold-container: #432c00;
+    --color-on-gold-container: #ffdead;
+    --color-on-error: #10140d;
+    --color-error-container: #4a262b;
+    --color-on-error-container: #ffdad6;
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -107,4 +177,14 @@
   --surface: #181d14;
   --surface-2: #20261a;
   --modal-surface: #181d14;
+  --color-on-primary: #10140d;
+  --color-primary-container: #1f3d2a;
+  --color-on-primary-container: #c8ebd0;
+  --color-on-gold-strong: #10140d;
+  --color-gold-container: #432c00;
+  --color-on-gold-container: #ffdead;
+  --color-on-error: #10140d;
+  --color-error-container: #4a262b;
+  --color-on-error-container: #ffdad6;
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
 }

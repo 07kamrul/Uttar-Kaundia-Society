@@ -8,6 +8,7 @@ import bn from '../../../../../../public/i18n/bn.json';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ElectionsService } from '../../../../core/services/elections.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
+import { MemberService } from '../../../../core/services/member.service';
 import { HubComponent } from './hub.component';
 
 const ALL_PERMISSIONS = [
@@ -35,13 +36,28 @@ async function setup(opts: {
     providers: [
       provideTranslateService(),
       provideRouter([{ path: 'hub', component: HubComponent, data: { hub: opts.hub } }]),
-      { provide: AuthService, useValue: { role: 'member', hasAnyPermission: (keys: string[]) => keys.some((k) => permissions.includes(k)) } },
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => !!opts.mergedEntries && k === 'nav_merged_entries' } },
+      {
+        provide: AuthService,
+        useValue: {
+          role: 'member',
+          hasAnyPermission: (keys: string[]) => keys.some((k) => permissions.includes(k)),
+        },
+      },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (k: string) => !!opts.mergedEntries && k === 'nav_merged_entries' },
+      },
+      {
+        provide: MemberService,
+        useValue: { getProfile: () => of({ properties: [] }), getPropertyRequests: () => of([]) },
+      },
       {
         provide: ElectionsService,
         useValue: {
           listElections: () =>
-            opts.elections === 'error' ? throwError(() => new Error('x')) : of(opts.elections ?? { items: [], today: '2026-10-13' }),
+            opts.elections === 'error'
+              ? throwError(() => new Error('x'))
+              : of(opts.elections ?? { items: [], today: '2026-10-13' }),
         },
       },
     ],
@@ -56,19 +72,45 @@ async function setup(opts: {
 }
 
 const tiles = (h: RouterTestingHarness) =>
-  [...(h.routeNativeElement?.querySelectorAll('[data-testid="hub-tile"]') ?? [])] as HTMLAnchorElement[];
+  [
+    ...(h.routeNativeElement?.querySelectorAll(
+      '[data-testid="hub-tile"], [data-testid="hub-row"]',
+    ) ?? []),
+  ] as HTMLAnchorElement[];
 const hrefs = (h: RouterTestingHarness) => tiles(h).map((a) => a.getAttribute('href'));
 
 describe('HubComponent', () => {
-  it('"আমার জমি" lists property requests, neighbours and the plot map', async () => {
+  it('"আমার জমি" has the new-property button and large tiles for neighbours and the plot map', async () => {
     const h = await setup({ hub: 'my-land' });
-    expect(h.routeNativeElement?.querySelector('h1')?.textContent).toContain('আমার জমি');
-    expect(hrefs(h)).toEqual(['/property-requests/new', '/neighbours', '/plot-map']);
+    const el = h.routeNativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent).toContain('আমার জমি');
+    const button = el.querySelector('[data-testid="new-property"]') as HTMLAnchorElement;
+    expect(button.getAttribute('href')).toBe('/property-requests/new');
+    expect(button.textContent).toContain('নতুন সম্পত্তির আবেদন');
+    expect(hrefs(h)).toEqual(['/neighbours', '/plot-map']);
+    expect(el.querySelector('app-my-land-properties')).not.toBeNull();
   });
 
   it('applies the same permission rules as the old menu', async () => {
     const h = await setup({ hub: 'my-land', permissions: ['profile.view_own'] });
-    expect(hrefs(h)).toEqual(['/property-requests/new']);
+    expect(h.routeNativeElement?.querySelector('[data-testid="new-property"]')).not.toBeNull();
+    expect(hrefs(h)).toEqual([]);
+  });
+
+  it('hides the property section and button without profile access', async () => {
+    const h = await setup({ hub: 'my-land', permissions: ['boundary.view'] });
+    const el = h.routeNativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="new-property"]')).toBeNull();
+    expect(el.querySelector('app-my-land-properties')).toBeNull();
+    expect(hrefs(h)).toEqual(['/plot-map']);
+  });
+
+  it('gives every organisation tile a one-line description', async () => {
+    const h = await setup({ hub: 'organisation' });
+    const notices = tiles(h).find((a) => a.getAttribute('href') === '/notices') as HTMLElement;
+    expect(notices.querySelector('[data-testid="hub-tile-desc"]')?.textContent).toContain(
+      'সর্বশেষ ঘোষণা',
+    );
   });
 
   it('"সংগঠন" has notices, events, meeting decisions, accounts, plan, elections, welfare and the help tiles', async () => {
@@ -96,7 +138,7 @@ describe('HubComponent', () => {
     const h = await setup({ hub: 'organisation' });
     const more = h.routeNativeElement?.querySelector('[data-testid="group-more"]') as HTMLElement;
     expect(more.textContent).toContain('আরও');
-    expect(more.querySelectorAll('[data-testid="hub-tile"]').length).toBe(2);
+    expect(more.querySelectorAll('[data-testid="hub-row"]').length).toBe(2);
   });
 
   it('groups complaints, land protection, service standard and help desk under "অভিযোগ / সাহায্য" only with nav_merged_entries', async () => {
@@ -112,28 +154,65 @@ describe('HubComponent', () => {
     expect(hrefs(off)).toContain('/service-standard');
   });
 
-  it('pins elections to the top with a badge while an election is active', async () => {
+  it('pins elections to the top and shows the election banner while voting is open', async () => {
     const h = await setup({
       hub: 'organisation',
       elections: {
         today: '2026-10-13',
-        items: [{ id: 1, title: 'নির্বাচন', status: 'voting' }],
+        items: [
+          {
+            id: 1,
+            title: 'কার্যনির্বাহী নির্বাচন ২০২৬',
+            status: 'voting',
+            votingEnd: '2026-10-20',
+          },
+        ],
       },
     });
     expect(hrefs(h)[0]).toBe('/elections');
-    expect(tiles(h)[0].textContent).toContain('নির্বাচন চলছে');
+    const banner = h.routeNativeElement?.querySelector(
+      '[data-testid="election-banner"]',
+    ) as HTMLElement;
+    expect(banner.textContent).toContain('নির্বাচন চলছে');
+    expect(banner.textContent).toContain('কার্যনির্বাহী নির্বাচন ২০২৬');
+    expect(banner.textContent).toContain('ভোট গ্রহণের শেষ তারিখ');
+    expect(banner.querySelector('a')?.getAttribute('href')).toBe('/elections');
   });
 
-  it('does not pin elections when none is active or the lookup fails', async () => {
+  it('uses the nomination deadline in the banner while nominations are open', async () => {
+    const h = await setup({
+      hub: 'organisation',
+      elections: {
+        today: '2026-10-13',
+        items: [{ id: 1, title: 'x', status: 'nominations_open', nominationEnd: '2026-10-15' }],
+      },
+    });
+    const banner = h.routeNativeElement?.querySelector(
+      '[data-testid="election-banner"]',
+    ) as HTMLElement;
+    expect(banner.textContent).toContain('মনোনয়ন জমার শেষ তারিখ');
+  });
+
+  it('does not pin elections or show the banner when none is active', async () => {
     const quiet = await setup({
       hub: 'organisation',
       elections: { today: '2026-10-13', items: [{ id: 1, title: 'x', status: 'confirmed' }] },
     });
     expect(hrefs(quiet)[0]).not.toBe('/elections');
+    expect(quiet.routeNativeElement?.querySelector('[data-testid="election-banner"]')).toBeNull();
+  });
+
+  it('never shows the election banner on "আমার জমি"', async () => {
+    const h = await setup({
+      hub: 'my-land',
+      elections: { today: '2026-10-13', items: [{ id: 1, title: 'x', status: 'voting' }] },
+    });
+    expect(h.routeNativeElement?.querySelector('[data-testid="election-banner"]')).toBeNull();
   });
 
   it('survives an elections lookup error', async () => {
     const h = await setup({ hub: 'organisation', elections: 'error' });
     expect(tiles(h).length).toBeGreaterThan(5);
+    expect(h.routeNativeElement?.querySelector('[data-testid="election-banner"]')).toBeNull();
   });
 });

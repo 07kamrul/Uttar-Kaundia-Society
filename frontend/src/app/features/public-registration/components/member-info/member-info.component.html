@@ -1,38 +1,69 @@
-<section [formGroup]="form">
+<section [formGroup]="form" class="member-info">
   <h2 class="section-title">{{ 'registration.stepTitles.memberInfo' | translate }}</h2>
 
-  <div class="member-info-columns">
-    <div class="member-info-column">
-      <div class="member-photo-box">
-        <label for="memberPhoto" class="member-photo-frame">
-          @if (memberPhotoPreview) {
-            <img [src]="memberPhotoPreview" [attr.alt]="'registration.memberInfo.photoAlt' | translate" />
-          } @else {
-            <span>{{ 'registration.memberInfo.photoPlaceholder' | translate }}<br />2"×2"</span>
-          }
-        </label>
-        @if (ui.simplified) {
-          <label for="memberPhoto" class="btn btn-secondary tap-48 member-photo-pick">
-            <span aria-hidden="true">📷</span> {{ 'registration.simplified.member.photoButton' | translate }}
-          </label>
-          @if (photoBusy) {
-            <p class="field-hint" role="status">{{ 'registration.simplified.member.photoCompressing' | translate }}</p>
-          }
-        }
-        <input id="memberPhoto" type="file" accept="image/*" (change)="photoChange.emit($event)" style="display:none" />
+  <div
+    class="card rw-card member-card member-card--photo"
+    role="group"
+    aria-labelledby="member-card-photo"
+  >
+    <h3 id="member-card-photo" class="rw-card-title">
+      {{ 'registration.memberInfo.cards.photo' | translate }}
+    </h3>
+    <div class="member-photo-box">
+      <label for="memberPhoto" class="member-photo-frame">
         @if (memberPhotoPreview) {
-          <button type="button" (click)="photoClear.emit()" class="member-photo-clear" [class.tap-48]="ui.simplified">
-            {{ 'registration.memberInfo.clearPhotoButton' | translate }}
-          </button>
+          <img
+            [src]="memberPhotoPreview"
+            [attr.alt]="'registration.memberInfo.photoAlt' | translate"
+          />
+        } @else {
+          <span>{{ 'registration.memberInfo.photoPlaceholder' | translate }}<br />2"×2"</span>
         }
-        @if (showError('memberPhoto')) {
-          <span class="field-error-inline">{{ errorMessage('memberPhoto') }}</span>
+      </label>
+      @if (ui.simplified) {
+        <label for="memberPhoto" class="btn btn-secondary tap-48 member-photo-pick">
+          {{ 'registration.simplified.member.photoButton' | translate }}
+        </label>
+        @if (photoBusy) {
+          <p class="field-hint" role="status">
+            {{ 'registration.simplified.member.photoCompressing' | translate }}
+          </p>
         }
-      </div>
+      }
+      <input
+        id="memberPhoto"
+        type="file"
+        accept="image/*"
+        (change)="photoChange.emit($event)"
+        style="display: none"
+      />
+      @if (memberPhotoPreview) {
+        <button
+          type="button"
+          (click)="photoClear.emit()"
+          class="member-photo-clear"
+          [class.tap-48]="ui.simplified"
+        >
+          {{ 'registration.memberInfo.clearPhotoButton' | translate }}
+        </button>
+      }
+      @if (showError('memberPhoto')) {
+        <span class="field-error-inline">{{ errorMessage('memberPhoto') }}</span>
+      }
+    </div>
+  </div>
 
+  <div class="card rw-card member-card" role="group" aria-labelledby="member-card-identity">
+    <h3 id="member-card-identity" class="rw-card-title">
+      {{ 'registration.memberInfo.cards.identity' | translate }}
+    </h3>
+    <div class="member-card-grid">
       <div class="field">
         <div class="field-label-row">
-          <label for="fullName">{{ 'registration.memberInfo.fullNameLabel' | translate }} <span class="required">*</span></label>
+          <label for="fullName"
+            >{{ 'registration.memberInfo.fullNameLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('fullName')) {
             <span class="field-error-inline">{{ errorMessage('fullName') }}</span>
           }
@@ -41,7 +72,10 @@
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="fatherOrHusband">{{ 'registration.memberInfo.fatherOrHusbandLabel' | translate }} <span class="required">*</span></label>
+          <label for="fatherOrHusband"
+            >{{ 'registration.memberInfo.fatherOrHusbandLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('fatherOrHusband')) {
             <span class="field-error-inline">{{ errorMessage('fatherOrHusband') }}</span>
           }
@@ -50,7 +84,10 @@
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="mother">{{ 'registration.memberInfo.motherLabel' | translate }} <span class="required">*</span></label>
+          <label for="mother"
+            >{{ 'registration.memberInfo.motherLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('mother')) {
             <span class="field-error-inline">{{ errorMessage('mother') }}</span>
           }
@@ -59,7 +96,10 @@
       </div>
       <div class="field">
         <div class="field-label-row">
-          <label for="dob">{{ 'registration.memberInfo.dobLabel' | translate }} <span class="required">*</span></label>
+          <label for="dob"
+            >{{ 'registration.memberInfo.dobLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('dob')) {
             <span class="field-error-inline">{{ errorMessage('dob') }}</span>
           }
@@ -83,12 +123,33 @@
           ></app-date-picker>
         }
       </div>
-    </div>
-
-    <div class="member-info-column">
       <div class="field">
         <div class="field-label-row">
-          <label for="nid">{{ 'registration.memberInfo.nidLabel' | translate }} <span class="required">*</span></label>
+          <label
+            >{{ 'registration.memberInfo.genderLabel' | translate }}
+            <span class="required">*</span></label
+          >
+          @if (showError('gender')) {
+            <span class="field-error-inline">{{ errorMessage('gender') }}</span>
+          }
+        </div>
+        <div
+          class="gender-toggle"
+          role="radiogroup"
+          [attr.aria-label]="'registration.memberInfo.genderLabel' | translate"
+        >
+          <input type="radio" id="genderMale" formControlName="gender" value="পুরুষ" />
+          <label for="genderMale">{{ 'registration.memberInfo.genderMale' | translate }}</label>
+          <input type="radio" id="genderFemale" formControlName="gender" value="মহিলা" />
+          <label for="genderFemale">{{ 'registration.memberInfo.genderFemale' | translate }}</label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label-row">
+          <label for="nid"
+            >{{ 'registration.memberInfo.nidLabel' | translate }}
+            <span class="required">*</span></label
+          >
           @if (showError('nid')) {
             <span class="field-error-inline">{{ errorMessage('nid') }}</span>
           }
@@ -103,35 +164,6 @@
           [class.tap-48]="ui.simplified"
           [placeholder]="'registration.memberInfo.nidPlaceholder' | translate"
         />
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="mobile">{{ 'registration.memberInfo.mobileLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('mobile')) {
-            <span class="field-error-inline">{{ errorMessage('mobile') }}</span>
-          }
-        </div>
-        <app-phone-input inputId="mobile" formControlName="mobile" [invalid]="showError('mobile')" />
-        @if (ui.simplified) {
-          <label class="checkbox-item tap-48 whatsapp-toggle">
-            <input
-              type="checkbox"
-              data-testid="whatsapp-toggle"
-              [checked]="form.get('hasWhatsapp')?.value === true"
-              (change)="toggleWhatsapp($any($event.target).checked)"
-            />
-            {{ 'registration.simplified.member.whatsappLabel' | translate }}
-          </label>
-        }
-      </div>
-      <div class="field">
-        <div class="field-label-row">
-          <label for="email">{{ 'registration.memberInfo.emailLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('email')) {
-            <span class="field-error-inline">{{ errorMessage('email') }}</span>
-          }
-        </div>
-        <input id="email" type="email" formControlName="email" />
       </div>
       <div class="field">
         <label for="occupation">{{ 'registration.memberInfo.occupationLabel' | translate }}</label>
@@ -150,23 +182,58 @@
       }
       @if (showNationality) {
         <div class="field">
-          <label for="nationality">{{ 'registration.memberInfo.nationalityLabel' | translate }}</label>
+          <label for="nationality">{{
+            'registration.memberInfo.nationalityLabel' | translate
+          }}</label>
           <input id="nationality" type="text" formControlName="nationality" />
         </div>
       }
+    </div>
+  </div>
+
+  <div class="card rw-card member-card" role="group" aria-labelledby="member-card-contact">
+    <h3 id="member-card-contact" class="rw-card-title">
+      {{ 'registration.memberInfo.cards.contact' | translate }}
+    </h3>
+    <div class="member-card-grid">
       <div class="field">
         <div class="field-label-row">
-          <label>{{ 'registration.memberInfo.genderLabel' | translate }} <span class="required">*</span></label>
-          @if (showError('gender')) {
-            <span class="field-error-inline">{{ errorMessage('gender') }}</span>
+          <label for="mobile"
+            >{{ 'registration.memberInfo.mobileLabel' | translate }}
+            <span class="required">*</span></label
+          >
+          @if (showError('mobile')) {
+            <span class="field-error-inline">{{ errorMessage('mobile') }}</span>
           }
         </div>
-        <div class="gender-toggle" role="radiogroup" [attr.aria-label]="'registration.memberInfo.genderLabel' | translate">
-          <input type="radio" id="genderMale" formControlName="gender" value="পুরুষ" />
-          <label for="genderMale">{{ 'registration.memberInfo.genderMale' | translate }}</label>
-          <input type="radio" id="genderFemale" formControlName="gender" value="মহিলা" />
-          <label for="genderFemale">{{ 'registration.memberInfo.genderFemale' | translate }}</label>
+        <app-phone-input
+          inputId="mobile"
+          formControlName="mobile"
+          [invalid]="showError('mobile')"
+        />
+        @if (ui.simplified) {
+          <label class="checkbox-item tap-48 whatsapp-toggle">
+            <input
+              type="checkbox"
+              data-testid="whatsapp-toggle"
+              [checked]="form.get('hasWhatsapp')?.value === true"
+              (change)="toggleWhatsapp($any($event.target).checked)"
+            />
+            {{ 'registration.simplified.member.whatsappLabel' | translate }}
+          </label>
+        }
+      </div>
+      <div class="field">
+        <div class="field-label-row">
+          <label for="email"
+            >{{ 'registration.memberInfo.emailLabel' | translate }}
+            <span class="required">*</span></label
+          >
+          @if (showError('email')) {
+            <span class="field-error-inline">{{ errorMessage('email') }}</span>
+          }
         </div>
+        <input id="email" type="email" formControlName="email" />
       </div>
     </div>
   </div>

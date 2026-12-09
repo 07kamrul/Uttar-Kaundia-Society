@@ -8,7 +8,8 @@
 }
 
 .drawer-panel {
-  max-width: min(40rem, 100vw);
+  max-width: min(34rem, 100vw);
+  border-left: 1px solid var(--color-outline);
   height: 100dvh;
   animation: drawer-slide-in 0.2s ease-out;
 }
@@ -18,7 +19,8 @@
   top: 0;
   z-index: 1;
   gap: 0.75rem;
-  padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.75rem 1.25rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.75rem
+    1.25rem;
   background: var(--modal-surface);
 }
 
@@ -61,26 +63,169 @@
   color: var(--gray-600);
 }
 
+// Identity hero + dues summary (stitch ._24 quick view).
+.md-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.md-avatar {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 2px solid var(--color-outline);
+}
+
+.md-avatar-fallback {
+  display: inline-grid;
+  place-items: center;
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font: var(--text-headline-md);
+}
+
+.md-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.md-name {
+  margin: 0;
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.md-id,
+.md-mono {
+  margin: 0;
+  font: var(--text-mono-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.md-msg {
+  margin: 0 0 var(--space-md);
+}
+
+.md-dues {
+  margin-bottom: var(--space-lg);
+  padding: var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.md-dues-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+
+  dt {
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+  }
+
+  dd {
+    margin: var(--space-xs) 0 0;
+    font: var(--text-label-lg);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-surface);
+  }
+
+  dd.md-due {
+    color: var(--color-error);
+  }
+}
+
+.md-months {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-outline);
+}
+
+.md-months-title {
+  margin: 0 0 var(--space-sm);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.md-month-list {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-month {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.md-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.md-dot-due {
+  background: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border: 1px solid var(--color-error);
+}
+
+.md-month-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.md-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-md) 1.25rem max(var(--space-md), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-outline);
+  background: var(--modal-surface);
+}
+
+.md-footer-btn {
+  flex: 1;
+  min-height: var(--touch-target);
+  gap: var(--space-sm);
+}
+
 @include r.down(md) {
+  .md-dues-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .drawer-header {
     padding-inline: 1rem;
   }
 
   .drawer-body {
     padding-inline: 1rem;
-  }
-
-  .drawer-identity {
-    align-items: center;
-  }
-
-  .drawer-identity .drawer-grid {
-    width: 100%;
-  }
-
-  .drawer-section > .btn {
-    width: 100%;
-    min-height: 2.75rem;
   }
 
   .drawer-docs {

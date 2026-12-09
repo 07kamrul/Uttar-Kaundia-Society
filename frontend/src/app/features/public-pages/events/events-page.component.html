@@ -1,89 +1,69 @@
-<div class="public-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'events.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'events.subtitle' | translate }}</p>
-    </div>
-  </div>
-
-  @if (error) {
-    <div class="error-box">
-      <p style="margin: 0">{{ error }}</p>
-    </div>
-  }
+<div class="content-page">
+  <app-content-tabs active="events" />
 
   @if (loading) {
     <app-section-loader variant="cards" [count]="3" />
+  } @else if (error) {
+    <div class="error-box load-error" role="alert">
+      <p class="load-error-text">{{ error }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   } @else {
-    <h2 class="section-title" style="margin-bottom: 0.75rem">
-      {{ 'events.upcoming' | translate }}
-    </h2>
-    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem">
-      @for (event of upcoming; track event.id) {
-        <a
-          class="card"
-          routerLink="/events/{{ event.id }}"
-          style="display: block; text-decoration: none; color: inherit"
-        >
-          <div
-            style="
-              display: flex;
-              gap: 0.75rem;
-              flex-wrap: wrap;
-              align-items: center;
-              margin-bottom: 0.5rem;
-            "
-          >
-            @if (categoryLabel(event.categoryId)) {
-              <span class="ds-badge ds-badge-blue">{{ categoryLabel(event.categoryId) }}</span>
-            }
-            <span style="color: var(--gray-600); font-size: 0.85rem">
-              {{ event.startAt | date: 'EEEE, MMM d, y, h:mm a' }}
+    <section class="event-section" aria-labelledby="events-upcoming-title">
+      <h2 id="events-upcoming-title" class="section-heading">
+        {{ 'events.upcoming' | translate }}
+      </h2>
+      <div class="content-list">
+        @for (event of upcoming; track event.id) {
+          <a class="content-card event-card" [routerLink]="['/events', event.id]">
+            <app-date-block [date]="event.startAt" />
+            <span class="event-text">
+              <span class="card-meta">
+                <span class="card-chip">{{ 'events.upcoming' | translate }}</span>
+                @if (categoryLabel(event.categoryId); as category) {
+                  <span class="card-chip is-muted">{{ category }}</span>
+                }
+              </span>
+              <span class="card-title">{{ event.title }}</span>
+              <span class="event-meta">
+                {{ event.startAt | bnTime }}
+                @if (event.location) {
+                  · {{ event.location }}
+                }
+              </span>
             </span>
-          </div>
-          <p style="margin: 0; font-weight: 700; overflow-wrap: anywhere">{{ event.title }}</p>
-          @if (event.location) {
-            <p style="margin: 0.35rem 0 0; color: var(--gray-600); font-size: 0.9rem">
-              {{ event.location }}
-            </p>
-          }
-        </a>
-      } @empty {
-        <div class="card empty-state">{{ 'events.noUpcoming' | translate }}</div>
-      }
-    </div>
+            <app-icon name="chevron-right" [size]="20" class="event-arrow" />
+          </a>
+        } @empty {
+          <app-empty-state class="card" icon="sparkle" titleKey="events.noUpcoming" />
+        }
+      </div>
+    </section>
 
-    <h2 class="section-title" style="margin-bottom: 0.75rem">{{ 'events.past' | translate }}</h2>
-    <div style="display: flex; flex-direction: column; gap: 1rem">
-      @for (event of past; track event.id) {
-        <a
-          class="card"
-          routerLink="/events/{{ event.id }}"
-          style="display: block; text-decoration: none; color: inherit; opacity: 0.75"
-        >
-          <div
-            style="
-              display: flex;
-              gap: 0.75rem;
-              flex-wrap: wrap;
-              align-items: center;
-              margin-bottom: 0.5rem;
-            "
-          >
-            <span style="color: var(--gray-600); font-size: 0.85rem">
-              {{ event.startAt | date: 'MMM d, y' }}
+    <section class="event-section" aria-labelledby="events-past-title">
+      <h2 id="events-past-title" class="section-heading">{{ 'events.past' | translate }}</h2>
+      <div class="content-list">
+        @for (event of past; track event.id) {
+          <a class="content-card event-card is-past" [routerLink]="['/events', event.id]">
+            <app-date-block [date]="event.startAt" [muted]="true" />
+            <span class="event-text">
+              <span class="card-meta">
+                <span class="card-chip is-muted">{{ 'events.done' | translate }}</span>
+                <span class="card-date">{{ event.startAt | bnDate }}</span>
+              </span>
+              <span class="card-title">{{ event.title }}</span>
+              @if (event.location) {
+                <span class="event-meta">{{ event.location }}</span>
+              }
             </span>
-          </div>
-          <p style="margin: 0; font-weight: 700; overflow-wrap: anywhere">{{ event.title }}</p>
-          @if (event.location) {
-            <p style="margin: 0.35rem 0 0; color: var(--gray-600); font-size: 0.9rem">
-              {{ event.location }}
-            </p>
-          }
-        </a>
-      } @empty {
-        <div class="card empty-state">{{ 'events.noPast' | translate }}</div>
-      }
-    </div>
+            <app-icon name="chevron-right" [size]="20" class="event-arrow" />
+          </a>
+        } @empty {
+          <app-empty-state class="card" icon="sparkle" titleKey="events.noPast" />
+        }
+      </div>
+    </section>
   }
 </div>

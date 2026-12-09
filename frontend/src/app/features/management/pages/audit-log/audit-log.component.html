@@ -1,206 +1,262 @@
-<div>
-  <div class="page-header">
+<div class="al">
+  <header class="page-header">
     <div>
       <h1 class="page-title">{{ 'admin.auditLog.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.auditLog.subtitle' | translate }}</p>
+      <p class="page-subtitle">{{ 'admin.auditLog.pageSubtitle' | translate }}</p>
     </div>
-  </div>
+  </header>
 
-  @if (error) {
-    <div class="error-box" role="alert"><p class="audit-flush">{{ error }}</p></div>
-  }
-
-  @if (loading) {
-    <div class="card"><app-section-loader variant="rows" [count]="6" /></div>
-  } @else if (error && entries.length === 0) {
-    <div class="card card-pad">
-      <button type="button" class="btn btn-secondary" (click)="load()">{{ 'common.retry' | translate }}</button>
+  @if (loading()) {
+    <div class="al-card"><app-section-loader variant="rows" [count]="6" /></div>
+  } @else if (errorKey(); as key) {
+    <div class="error-box" role="alert">
+      <p class="al-flush">{{ key | translate }}</p>
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm al-retry"
+        data-testid="audit-retry"
+        (click)="load()"
+      >
+        {{ 'common.retry' | translate }}
+      </button>
     </div>
   } @else {
-    <!-- Filters -->
-    <div class="card card-pad audit-filters">
-      <div class="form-grid">
-        <div class="field">
-          <label for="filterDateFrom">{{ 'admin.auditLog.filters.dateFrom' | translate }}</label>
-          <app-date-picker
-            inputId="filterDateFrom"
-            [value]="filterDateFrom"
-            (valueChange)="filterDateFrom = $event; onFiltersChanged()"
-            [max]="filterDateTo"
-            [clearable]="true"
-          ></app-date-picker>
-        </div>
-        <div class="field">
-          <label for="filterDateTo">{{ 'admin.auditLog.filters.dateTo' | translate }}</label>
-          <app-date-picker
-            inputId="filterDateTo"
-            [value]="filterDateTo"
-            (valueChange)="filterDateTo = $event; onFiltersChanged()"
-            [min]="filterDateFrom"
-            [clearable]="true"
-          ></app-date-picker>
-        </div>
-        <div class="field">
-          <label for="filterAction">{{ 'admin.auditLog.filters.action' | translate }}</label>
-          <select
-            id="filterAction"
-            name="filterAction"
-            [(ngModel)]="filterAction"
-            (ngModelChange)="onFiltersChanged()"
-          >
-            <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
-            @for (a of distinctActions; track a) {
-              <option [value]="a">{{ a }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label for="filterActor">{{ 'admin.auditLog.filters.actor' | translate }}</label>
-          <select
-            id="filterActor"
-            name="filterActor"
-            [(ngModel)]="filterActor"
-            (ngModelChange)="onFiltersChanged()"
-          >
-            <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
-            @for (a of distinctActors; track a) {
-              <option [value]="a">{{ actorLabel(a) }}</option>
-            }
-          </select>
-        </div>
-        <div class="field">
-          <label for="filterEntityType">{{ 'admin.auditLog.filters.entityType' | translate }}</label>
-          <select
-            id="filterEntityType"
-            name="filterEntityType"
-            [(ngModel)]="filterEntityType"
-            (ngModelChange)="onFiltersChanged()"
-          >
-            <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
-            @for (t of distinctEntityTypes; track t) {
-              <option [value]="t">{{ t }}</option>
-            }
-          </select>
+    <!-- Filters (client-side over the loaded entries) -->
+    <section
+      class="al-card al-filters"
+      [attr.aria-label]="'admin.auditLog.filters.search' | translate"
+    >
+      <div class="field al-search">
+        <label for="auditSearch">{{ 'admin.auditLog.filters.search' | translate }}</label>
+        <div class="al-search-box">
+          <app-icon name="search" [size]="18" />
+          <input
+            id="auditSearch"
+            type="search"
+            inputmode="search"
+            [placeholder]="'admin.auditLog.filters.searchPlaceholder' | translate"
+            [value]="filters().search"
+            (input)="setFilter('search', $any($event.target).value)"
+          />
         </div>
       </div>
-    </div>
-
-    <!-- Table -->
-    <div class="data-table-wrap table-scroll">
-      <table class="data-table data-table-cards">
-        <thead>
-          <tr>
-            <th>{{ 'admin.auditLog.table.time' | translate }}</th>
-            <th>{{ 'admin.auditLog.table.actor' | translate }}</th>
-            <th>{{ 'admin.auditLog.table.action' | translate }}</th>
-            <th>{{ 'admin.auditLog.table.entity' | translate }}</th>
-            <th>{{ 'admin.auditLog.table.detail' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (e of pageEntries; track e.id) {
-            <tr>
-              <td class="ds-mono" [attr.data-label]="'admin.auditLog.table.time' | translate">{{ e.createdAt | date: dateTimeFormat }}</td>
-              <td [attr.data-label]="'admin.auditLog.table.actor' | translate" [attr.title]="e.actorAdminId !== null ? '#' + e.actorAdminId : null">
-                {{ actorLabel(e.actorAdminId) }}
-              </td>
-              <td [attr.data-label]="'admin.auditLog.table.action' | translate">
-                <span
-                  class="action-badge"
-                  [class.action-approve]="actionClass(e.action) === 'approve'"
-                  [class.action-reject]="actionClass(e.action) === 'reject'"
-                  [class.action-create]="actionClass(e.action) === 'create'"
-                  [class.action-update]="actionClass(e.action) === 'update'"
-                  [class.action-delete]="actionClass(e.action) === 'delete'"
-                >
-                  {{ e.action }}
-                </span>
-              </td>
-              <td [attr.data-label]="'admin.auditLog.table.entity' | translate">{{ e.entityType }} #{{ e.entityId }}</td>
-              <td [attr.data-label]="'admin.auditLog.table.detail' | translate">
-                @if (e.detail) {
-                  <button type="button" class="table-link link-button" (click)="openDetail(e)">
-                    {{ truncate(e.detail) }}
-                  </button>
-                } @else {
-                  —
-                }
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="5" class="empty-state">
-                <span class="empty-state-icon"><app-icon name="doc" [size]="22" /></span><br />
-                {{ (hasActiveFilters ? 'admin.auditLog.noEntriesMatch' : 'admin.auditLog.noEntries') | translate }}
-              </td>
-            </tr>
+      <div class="field">
+        <label for="filterDateFrom">{{ 'admin.auditLog.filters.dateFrom' | translate }}</label>
+        <app-date-picker
+          inputId="filterDateFrom"
+          [value]="filters().dateFrom"
+          (valueChange)="setFilter('dateFrom', $event)"
+          [max]="filters().dateTo"
+          [clearable]="true"
+        ></app-date-picker>
+      </div>
+      <div class="field">
+        <label for="filterDateTo">{{ 'admin.auditLog.filters.dateTo' | translate }}</label>
+        <app-date-picker
+          inputId="filterDateTo"
+          [value]="filters().dateTo"
+          (valueChange)="setFilter('dateTo', $event)"
+          [min]="filters().dateFrom"
+          [clearable]="true"
+        ></app-date-picker>
+      </div>
+      <div class="field">
+        <label for="filterActor">{{ 'admin.auditLog.filters.person' | translate }}</label>
+        <select
+          id="filterActor"
+          [ngModel]="filters().actor"
+          (ngModelChange)="setFilter('actor', $event)"
+        >
+          <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
+          @for (a of distinctActors(); track a) {
+            <option [value]="a">{{ actorLabel(a) }}</option>
           }
-        </tbody>
-      </table>
-      @if (total > 0) {
-        <div class="table-pagination">
-          <span>{{
-            'admin.auditLog.pagination.range'
-              | translate: { from: rangeFrom, to: rangeTo, total: total }
-          }}</span>
-          <div class="table-pagination-controls">
+        </select>
+      </div>
+      <div class="field">
+        <label for="filterAction">{{ 'admin.auditLog.filters.actionType' | translate }}</label>
+        <select
+          id="filterAction"
+          [ngModel]="filters().action"
+          (ngModelChange)="setFilter('action', $event)"
+        >
+          <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
+          @for (a of distinctActions(); track a) {
+            <option [value]="a">{{ a }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="filterEntityType">{{ 'admin.auditLog.filters.entityType' | translate }}</label>
+        <select
+          id="filterEntityType"
+          [ngModel]="filters().entityType"
+          (ngModelChange)="setFilter('entityType', $event)"
+        >
+          <option value="">{{ 'admin.auditLog.filters.all' | translate }}</option>
+          @for (t of distinctEntityTypes(); track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </div>
+      <div class="al-filter-foot">
+        <span class="al-note">
+          {{ 'admin.auditLog.loadedNote' | translate: { count: (entries().length | bnNumber) } }}
+        </span>
+        @if (hasActiveFilters()) {
+          <button
+            type="button"
+            class="btn btn-ghost al-clear"
+            data-testid="audit-clear"
+            (click)="clearFilters()"
+          >
+            <app-icon name="x" [size]="16" />
+            {{ 'admin.auditLog.filters.clear' | translate }}
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (total() === 0) {
+      <div class="al-card">
+        <app-empty-state
+          icon="doc"
+          [titleKey]="
+            hasActiveFilters() ? 'admin.auditLog.noEntriesMatch' : 'admin.auditLog.noEntries'
+          "
+        />
+      </div>
+    } @else {
+      <div class="al-card al-table-card">
+        <table class="al-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'admin.auditLog.table.time' | translate }}</th>
+              <th scope="col">{{ 'admin.auditLog.table.person' | translate }}</th>
+              <th scope="col">{{ 'admin.auditLog.table.work' | translate }}</th>
+              <th scope="col">{{ 'admin.auditLog.table.target' | translate }}</th>
+              <th scope="col">
+                <span class="sr-only">{{ 'admin.auditLog.table.detail' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of pageEntries(); track e.id) {
+              <tr class="al-row" data-testid="audit-row" [class.is-open]="isExpanded(e)">
+                <td class="al-time">
+                  <app-icon name="clock" [size]="16" />
+                  {{ e.createdAt | bnDate }} · {{ e.createdAt | bnTime }}
+                </td>
+                <td
+                  class="al-person"
+                  [attr.title]="e.actorAdminId !== null ? '#' + e.actorAdminId : null"
+                >
+                  {{ actorLabel(e.actorAdminId) }}
+                </td>
+                <td class="al-action">
+                  <span
+                    class="action-badge"
+                    [class.action-approve]="actionClass(e.action) === 'approve'"
+                    [class.action-reject]="actionClass(e.action) === 'reject'"
+                    [class.action-create]="actionClass(e.action) === 'create'"
+                    [class.action-update]="actionClass(e.action) === 'update'"
+                    [class.action-delete]="actionClass(e.action) === 'delete'"
+                  >
+                    {{ e.action }}
+                  </span>
+                </td>
+                <td class="al-target">
+                  <code>{{ e.entityType }} #{{ e.entityId }}</code>
+                </td>
+                <td class="al-expand-cell">
+                  @if (e.detail) {
+                    <button
+                      type="button"
+                      class="al-expand"
+                      data-testid="audit-expand"
+                      [attr.data-id]="e.id"
+                      [attr.aria-expanded]="isExpanded(e)"
+                      [attr.aria-controls]="'audit-detail-' + e.id"
+                      (click)="toggleExpanded(e)"
+                    >
+                      <span class="al-chevron" [class.is-open]="isExpanded(e)">
+                        <app-icon name="chevron-down" [size]="18" />
+                      </span>
+                      {{
+                        (isExpanded(e)
+                          ? 'admin.auditLog.expand.hide'
+                          : 'admin.auditLog.expand.show'
+                        ) | translate
+                      }}
+                    </button>
+                  } @else {
+                    <span class="al-muted">{{ 'admin.auditLog.noDetail' | translate }}</span>
+                  }
+                </td>
+              </tr>
+              @if (isExpanded(e)) {
+                <tr class="al-detail-row">
+                  <td colspan="5">
+                    <div class="al-detail" data-testid="audit-detail" [id]="'audit-detail-' + e.id">
+                      <dl class="al-kv">
+                        @for (pair of detailPairs(e); track $index) {
+                          <div class="al-kv-item">
+                            @if (pair.key) {
+                              <dt>{{ pair.key }}</dt>
+                            }
+                            <dd>{{ pair.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+
+        <div class="al-pagination">
+          <span class="al-range">
+            {{
+              'admin.auditLog.pagination.range'
+                | translate
+                  : {
+                      from: (rangeFrom() | bnNumber),
+                      to: (rangeTo() | bnNumber),
+                      total: (total() | bnNumber),
+                    }
+            }}
+          </span>
+          <div class="al-pagination-controls">
             <label for="pageSize">{{ 'admin.auditLog.pagination.pageSize' | translate }}</label>
-            <select id="pageSize" name="pageSize" [(ngModel)]="pageSize" (ngModelChange)="page = 1">
+            <select id="pageSize" [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
               @for (s of pageSizes; track s) {
-                <option [value]="s">{{ s }}</option>
+                <option [ngValue]="s">{{ s | bnNumber }}</option>
               }
             </select>
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
+              class="btn btn-ghost"
               (click)="prevPage()"
-              [disabled]="page <= 1"
+              [disabled]="page() <= 1"
             >
+              <app-icon name="chevron-left" [size]="16" />
               {{ 'admin.auditLog.pagination.prev' | translate }}
             </button>
-            <span>{{ page }} / {{ totalPages }}</span>
+            <span>{{ page() | bnNumber }} / {{ totalPages() | bnNumber }}</span>
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
+              class="btn btn-ghost"
               (click)="nextPage()"
-              [disabled]="page >= totalPages"
+              [disabled]="page() >= totalPages()"
             >
               {{ 'admin.auditLog.pagination.next' | translate }}
+              <app-icon name="chevron-right" [size]="16" />
             </button>
           </div>
         </div>
-      }
-    </div>
+      </div>
+    }
   }
 </div>
-
-<!-- Detail drawer -->
-@if (detailEntry) {
-  <div class="modal-backdrop audit-backdrop" (click)="closeDetail()">
-    <div class="modal-card modal-card-wide audit-sheet" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown.escape)="closeDetail(); $event.stopPropagation()">
-      <h3 class="modal-title" id="audit-detail-title">{{ 'admin.auditLog.details.title' | translate }}</h3>
-      <p class="modal-message audit-sheet-meta">
-        {{ detailEntry.createdAt | date: dateTimeFormat }} ·
-        {{ actorLabel(detailEntry.actorAdminId) }} ·
-        {{ detailEntry.entityType }} #{{ detailEntry.entityId }}
-      </p>
-      @if (detailPairs.length > 0) {
-        <dl class="detail-kv">
-          @for (pair of detailPairs; track pair.key) {
-            <div>
-              <dt>{{ pair.key }}</dt>
-              <dd>{{ pair.value }}</dd>
-            </div>
-          }
-        </dl>
-      } @else {
-        <p class="modal-message">—</p>
-      }
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" (click)="closeDetail()">
-          {{ 'admin.auditLog.details.close' | translate }}
-        </button>
-      </div>
-    </div>
-  </div>
-}

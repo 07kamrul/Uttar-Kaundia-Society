@@ -1,0 +1,136 @@
+/* Shared layout for the public notices / events pages (list + detail).
+   Lazy-loaded with each page, so none of this is in the initial bundle. */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.content-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-md) var(--space-section);
+}
+
+/* Inside the authenticated shell .app-content already owns the gutters. */
+:host-context(.app-content) .content-page {
+  padding: var(--space-sm) 0 var(--space-xl);
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* Desktop: a readable list column (max 760px) plus the events sidebar. */
+@media (min-width: 1024px) {
+  .content-page {
+    padding-left: var(--space-xl);
+    padding-right: var(--space-xl);
+  }
+
+  .content-layout {
+    grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+  }
+}
+
+.content-main,
+.content-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.content-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  color: var(--color-on-surface);
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.card-date {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 2px var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font: var(--text-label-sm);
+}
+
+.card-chip.is-muted {
+  background: var(--color-background);
+  color: var(--color-on-surface-variant);
+  border: 1px solid var(--color-outline);
+}
+
+.card-title {
+  margin: 0;
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.card-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.read-more,
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  align-self: flex-start;
+  min-height: var(--touch-target);
+  font: var(--text-label-lg);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.read-more {
+  align-self: flex-end;
+}
+
+.read-more:hover,
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.read-more:focus-visible,
+.back-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

@@ -98,4 +98,37 @@ describe('MemberDetailDrawerComponent (read-only view from সদস্য ত�
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('admin.memberDetail.openInstallments');
   });
+
+  it('shows the last 6 installment months as labelled paid/due dots, oldest first', () => {
+    const installments = [
+      { id: 'a', year: 2026, month: 1, amount: 60, status: 'paid' as const },
+      { id: 'b', year: 2025, month: 12, amount: 60, status: 'paid' as const },
+      { id: 'c', year: 2026, month: 2, amount: 60, status: 'paid' as const },
+      { id: 'd', year: 2026, month: 3, amount: 60, status: 'paid' as const },
+      { id: 'e', year: 2026, month: 4, amount: 60, status: 'due' as const },
+      { id: 'f', year: 2026, month: 5, amount: 60, status: 'paid' as const },
+      { id: 'g', year: 2026, month: 6, amount: 60, status: 'due' as const },
+    ];
+    TestBed.overrideProvider(AdminService, {
+      useValue: { getMemberProfile: () => of({ ...profile, installments }) },
+    });
+    const fixture = create('1');
+    const dots = fixture.nativeElement.querySelectorAll('[data-testid="month-dot"]');
+    expect(dots.length).toBe(6);
+    expect(Array.from(dots as NodeListOf<HTMLElement>).map((d) => d.dataset['status'])).toEqual([
+      'paid',
+      'paid',
+      'paid',
+      'due',
+      'paid',
+      'due',
+    ]);
+    // Status is spelled out, never colour alone.
+    expect((dots[3] as HTMLElement).textContent).toContain('admin.memberDetail.due');
+  });
+
+  it('hides the 6-month strip when the member has no installments', () => {
+    const fixture = create('1');
+    expect(fixture.nativeElement.querySelector('[data-testid="month-dots"]')).toBeNull();
+  });
 });

@@ -1,0 +1,112 @@
+.detail-page {
+  max-width: 808px; /* 760px reading column + gutters */
+}
+
+.detail-card {
+  gap: var(--space-md);
+  padding: var(--space-xl);
+}
+
+.detail-title {
+  margin: 0;
+  font: var(--text-headline-lg);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+/* Long-form reading size: 18px with roughly 70 characters per line. */
+.detail-body {
+  max-width: 70ch;
+  margin: 0;
+  font: var(--text-body-lg);
+  color: var(--color-on-surface);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-outline);
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+}
+
+.copy-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--text-label-lg);
+  color: var(--color-primary);
+}
+
+.copy-status.is-error {
+  color: var(--color-error);
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.more-title {
+  margin: 0;
+  font: var(--text-headline-sm);
+  color: var(--color-on-background);
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .more-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.more-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-height: var(--touch-target);
+  padding: var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--motion-state);
+}
+
+.more-card:hover {
+  border-color: var(--color-primary);
+}
+
+.more-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.more-name {
+  font: var(--text-label-lg);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+  .detail-card {
+    padding: var(--space-lg);
+  }
+}

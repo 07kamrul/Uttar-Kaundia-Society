@@ -1,0 +1,106 @@
+<div class="today-page">
+  <header class="today-header">
+    <div>
+      <h1 class="today-title">{{ 'adminConsole.today.title' | translate }}</h1>
+      @if (asOf(); as at) {
+        <p class="today-updated">
+          {{ 'adminConsole.today.updatedAt' | translate }}: {{ at | bnDate }}, {{ at | bnTime }}
+        </p>
+      }
+    </div>
+    <button
+      type="button"
+      class="btn btn-secondary today-refresh"
+      data-testid="today-refresh"
+      [disabled]="state() === 'loading'"
+      (click)="load()"
+    >
+      <app-icon name="refresh" [size]="18" />
+      {{ 'adminConsole.today.refresh' | translate }}
+    </button>
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <app-section-loader variant="cards" [count]="6" />
+    }
+    @case ('error') {
+      <div class="today-inset today-error" role="alert" data-testid="today-error">
+        <app-icon name="alert" [size]="28" />
+        <p>{{ 'adminConsole.today.loadError' | translate }}</p>
+        <button type="button" class="btn btn-primary" data-testid="today-retry" (click)="load()">
+          {{ 'common.retry' | translate }}
+        </button>
+      </div>
+    }
+    @default {
+      @if (isEmpty()) {
+        <div class="today-inset" data-testid="today-empty">
+          <app-empty-state titleKey="adminConsole.today.empty" icon="check-circle" />
+        </div>
+      } @else {
+        <div class="today-grid">
+          @for (card of cards(); track card.key) {
+            @if (card.count > 0 || card.overdue) {
+              <a
+                class="today-card"
+                [class.is-late]="!!card.overdue"
+                data-testid="today-card"
+                [attr.data-key]="card.key"
+                [routerLink]="card.link"
+                [queryParams]="card.query ?? null"
+              >
+                <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: card }" />
+                <span class="today-view">{{ 'adminConsole.today.view' | translate }}</span>
+              </a>
+            } @else {
+              <div class="today-card is-done" data-testid="today-card" [attr.data-key]="card.key">
+                <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: card }" />
+              </div>
+            }
+          }
+        </div>
+      }
+    }
+  }
+</div>
+
+<ng-template #cardBody let-card>
+  <span class="today-card-head">
+    <span class="today-label">{{ card.labelKey | translate }}</span>
+    <span class="today-icon" aria-hidden="true"><app-icon [name]="card.icon" [size]="24" /></span>
+  </span>
+  <strong class="today-count">{{ card.count | bnNumber }}</strong>
+  @if (card.count === 0 && !card.overdue) {
+    <span class="today-done">{{ 'adminConsole.today.allDone' | translate }}</span>
+  } @else {
+    @if (card.overdue || card.dueSoon) {
+      <span class="today-chips">
+        @if (card.overdue) {
+          <span class="today-chip today-late">
+            <app-icon name="alert" [size]="14" />
+            {{ 'adminConsole.today.overdue' | translate }}: {{ card.overdue | bnNumber }}
+          </span>
+        }
+        @if (card.dueSoon) {
+          <span class="today-chip today-soon">
+            <app-icon name="clock" [size]="14" />
+            {{ 'adminConsole.today.dueSoon' | translate }}: {{ card.dueSoon | bnNumber }}
+          </span>
+        }
+      </span>
+    }
+    @if (card.breakdown?.length) {
+      <span class="today-breakdown">
+        @for (part of card.breakdown; track part.key; let last = $last) {
+          {{ part.key | translate: { count: (part.count | bnNumber) } }}
+          @if (!last) {
+            <span aria-hidden="true"> · </span>
+          }
+        }
+      </span>
+    } @else if (card.hintKey) {
+      <span class="today-breakdown">{{ card.hintKey | translate }}</span>
+    }
+  }
+</ng-template>

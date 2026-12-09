@@ -59,7 +59,11 @@ export interface LayersAnchor {
       </header>
 
       <h3 class="group-title">{{ 'member.plotMap.wizard.layers.typeTitle' | translate }}</h3>
-      <div class="segmented" role="radiogroup" [attr.aria-label]="'member.plotMap.wizard.layers.typeTitle' | translate">
+      <div
+        class="segmented"
+        role="radiogroup"
+        [attr.aria-label]="'member.plotMap.wizard.layers.typeTitle' | translate"
+      >
         <button
           type="button"
           role="radio"
@@ -83,7 +87,11 @@ export interface LayersAnchor {
       </div>
 
       <h3 class="group-title">{{ 'member.plotMap.wizard.layers.extraTitle' | translate }}</h3>
-      <div class="rows" role="group" [attr.aria-label]="'member.plotMap.wizard.layers.extraTitle' | translate">
+      <div
+        class="rows"
+        role="group"
+        [attr.aria-label]="'member.plotMap.wizard.layers.extraTitle' | translate"
+      >
         <button
           type="button"
           role="switch"
@@ -107,7 +115,9 @@ export interface LayersAnchor {
           <span class="row-text">
             {{ 'member.plotMap.wizard.layers.snap' | translate }}
             @if (!rs()) {
-              <span class="row-hint">{{ 'member.plotMap.wizard.layers.snapHint' | translate }}</span>
+              <span class="row-hint">{{
+                'member.plotMap.wizard.layers.snapHint' | translate
+              }}</span>
             }
           </span>
           <span class="switch" aria-hidden="true"><span class="knob"></span></span>
@@ -148,21 +158,21 @@ export interface LayersAnchor {
        on the right, so the map stays visible. */
     .layers-sheet {
       position: absolute;
-      left: 0.5rem;
-      right: 0.5rem;
-      bottom: 0.5rem;
+      left: 0;
+      right: 0;
+      bottom: 0;
       max-height: min(70%, 26rem);
       overflow-y: auto;
       overscroll-behavior: contain;
-      background: var(--surface);
-      color: var(--gray-800);
-      border: 1px solid var(--gray-200);
-      border-radius: var(--radius-lg);
-      padding: 0.75rem;
-      padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+      background: var(--color-surface);
+      color: var(--color-on-surface);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      padding: var(--space-lg);
+      padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
       box-shadow: var(--shadow-lg);
       pointer-events: auto;
-      animation: sheet-up 0.2s ease;
+      animation: sheet-up var(--motion-enter);
     }
 
     @keyframes sheet-up {
@@ -190,8 +200,10 @@ export interface LayersAnchor {
         top: 4.6rem;
         width: 22rem;
         max-height: calc(100% - 5.5rem);
+        padding: var(--space-md);
+        border-radius: var(--radius-lg);
         transform-origin: top right;
-        animation: sheet-down 0.18s ease;
+        animation: sheet-down var(--motion-enter);
       }
 
       .layers-sheet.anchored {
@@ -229,65 +241,64 @@ export interface LayersAnchor {
 
     .sheet-title {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
+      font: var(--text-headline-sm);
     }
 
     .sheet-close {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-      border: none;
-      background: var(--surface-2);
-      color: var(--gray-700);
-      border-radius: 50%;
+      min-width: var(--touch-target);
+      min-height: var(--touch-target);
+      border: 1px solid var(--color-outline);
+      background: var(--color-surface);
+      color: var(--color-on-surface-variant);
+      border-radius: var(--radius-full);
       cursor: pointer;
     }
 
     .sheet-close:hover {
-      background: var(--gray-200);
+      background: var(--color-outline);
     }
 
     .group-title {
-      margin: 0.5rem 0 0.4rem;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--gray-500);
+      margin: var(--space-md) 0 var(--space-sm);
+      font: var(--text-label-sm);
+      color: var(--color-on-surface-variant);
     }
 
     .segmented {
       display: flex;
       padding: 0.2rem;
       gap: 0.2rem;
-      background: var(--surface-2);
+      background: var(--color-background);
       border-radius: var(--radius-md);
     }
 
     .segment {
       flex: 1;
-      min-height: 44px;
+      min-height: var(--touch-target);
       padding: 0.4rem 0.6rem;
-      font: inherit;
-      font-size: 0.88rem;
-      font-weight: 500;
+      font: var(--text-label-lg);
       text-align: center;
-      color: var(--gray-700);
+      color: var(--color-on-surface-variant);
       background: transparent;
       border: none;
       border-radius: calc(var(--radius-md) - 0.15rem);
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background var(--motion-state);
     }
 
     .segment[aria-checked='true'] {
-      background: var(--surface);
-      color: var(--emerald-700);
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    .segment:focus-visible,
+    .row:focus-visible,
+    .sheet-close:focus-visible {
+      outline: 3px solid var(--color-gold);
+      outline-offset: 2px;
     }
 
     .rows {
@@ -304,19 +315,18 @@ export interface LayersAnchor {
       width: 100%;
       min-height: 48px;
       padding: 0.5rem 0.75rem;
-      font: inherit;
-      font-size: 0.9rem;
-      text-align: left;
+      font: var(--text-body-md);
+      text-align: start;
       color: inherit;
-      background: var(--surface-2);
-      border: 1px solid var(--gray-200);
+      background: var(--color-background);
+      border: 1px solid var(--color-outline);
       border-radius: var(--radius-md);
       cursor: pointer;
     }
 
     .row[aria-checked='true'] {
-      border-color: var(--emerald-600);
-      background: color-mix(in srgb, var(--emerald-700) 6%, var(--surface));
+      border-color: var(--color-primary);
+      background: var(--color-primary-container);
     }
 
     .row:disabled {
@@ -332,8 +342,8 @@ export interface LayersAnchor {
     }
 
     .row-hint {
-      font-size: 0.72rem;
-      color: var(--gray-500);
+      font: var(--text-label-sm);
+      color: var(--color-on-surface-variant);
     }
 
     /* CSS switch (state also lives on aria-checked, so it stays testable). */
@@ -342,13 +352,13 @@ export interface LayersAnchor {
       width: 2.4rem;
       height: 1.35rem;
       border-radius: 999px;
-      background: var(--gray-300);
+      background: var(--color-outline);
       position: relative;
-      transition: background 0.15s ease;
+      transition: background var(--motion-state);
     }
 
     .row[aria-checked='true'] .switch {
-      background: var(--emerald-700);
+      background: var(--color-primary);
     }
 
     .knob {
@@ -358,9 +368,9 @@ export interface LayersAnchor {
       width: 1.05rem;
       height: 1.05rem;
       border-radius: 50%;
-      background: #fff;
+      background: var(--color-surface);
       box-shadow: var(--shadow-sm);
-      transition: inset-inline-start 0.15s ease;
+      transition: inset-inline-start var(--motion-state);
     }
 
     .row[aria-checked='true'] .knob {

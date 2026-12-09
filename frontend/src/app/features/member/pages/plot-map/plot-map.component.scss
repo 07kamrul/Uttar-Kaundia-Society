@@ -13,8 +13,7 @@
   min-height: min(480px, calc(100dvh - 64px - var(--shell-bottom-bar-h, 0px)));
 }
 
-/* Full-bleed map: every control floats over the tiles on glass surfaces so
-   the viewport stays dedicated to the map itself. */
+/* Full-bleed map: every control floats over it on solid cards. */
 .map-wrap {
   position: absolute;
   inset: 0;
@@ -24,36 +23,34 @@
 .map-canvas {
   position: absolute;
   inset: 0;
-  background: var(--surface-2);
+  background: var(--color-background);
 }
 
-// Frosted panel shared by every floating control.
-.map-topbar,
-.legend,
+// Solid card shared by every floating panel (no glass, soft shadow).
 .external-status,
 .disclaimer-banner,
+.short-notice,
 .details-sheet {
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid color-mix(in srgb, var(--gray-200) 80%, transparent);
-  box-shadow: var(--shadow-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline);
+  box-shadow: var(--shadow-card);
 }
 
-/* Floating stack, bottom → top: map (0) < leaflet controls (850) < legend /
-   notices / disclaimer (880) < tile gate (870, centred) < topbar (900) <
-   details/draw sheets (1000) < layers sheet + tour (1100). */
+/* Floating stack, bottom → top: map (0) < leaflet controls (850) < notices
+   (880) < tile gate (870, centred) < topbar + legend (900) < details/draw
+   sheets (1000) < layers sheet + tour (1100). */
 .map-topbar {
   position: absolute;
   z-index: 900;
-  top: 0.65rem;
-  inset-inline-start: 0.65rem;
+  top: var(--space-md);
+  inset-inline-start: var(--space-md);
   width: fit-content;
-  max-width: calc(100% - 1.3rem);
+  max-width: calc(100% - 2 * var(--space-md));
   display: flex;
   flex-flow: column nowrap;
   align-items: stretch;
-  gap: 0.45rem;
+  gap: var(--space-sm);
   pointer-events: none;
 
   > * {
@@ -61,29 +58,23 @@
   }
 }
 
-/* One solid, single-row toolbar: every control shares the same height and
-   the search box absorbs the free width, so nothing ever wraps. */
+/* Back · search · layers (+ locate / draw / help), each its own 48px card. */
 .toolbar-row {
-  --toolbar-control-h: 2.75rem;
+  --toolbar-control-h: var(--touch-target);
 
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-sm);
   min-width: 0;
-  padding: 0.375rem;
-  padding-top: calc(0.375rem + env(safe-area-inset-top, 0px));
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
-  border: 1px solid var(--gray-200);
-  border-radius: 999px;
-  box-shadow: var(--shadow-md);
-  backdrop-filter: blur(6px);
+  padding-top: env(safe-area-inset-top, 0px);
 
   > .toolbar-btn,
   > .help-wrap > .toolbar-btn,
   > .dag-search {
     min-height: var(--toolbar-control-h);
     flex-shrink: 0;
+    box-shadow: var(--shadow-card);
   }
 
   > .dag-search {
@@ -94,97 +85,104 @@
 }
 
 .toolbar-divider {
-  flex: none;
-  width: 1px;
-  height: 1.5rem;
-  margin-inline: 0.15rem;
-  background: var(--gray-200);
+  display: none;
 }
 
-// Compact pill button used for every floating action.
+// 48px button used for every floating action.
 .toolbar-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.5rem;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--gray-200);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--gray-800);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 500;
+  gap: var(--space-sm);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--text-label-lg);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.1s ease,
-    box-shadow 0.15s ease;
+    background var(--motion-state),
+    border-color var(--motion-state);
 
   &:hover {
-    background: var(--surface-2);
-    border-color: var(--gray-300);
-    box-shadow: var(--shadow-sm);
+    background: var(--color-primary-container);
+    border-color: var(--color-primary);
   }
 
-  &:active {
-    transform: scale(0.97);
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
   }
 
   &:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-    transform: none;
   }
 
   &.primary {
-    background: var(--emerald-700);
-    border-color: var(--emerald-700);
-    color: #fff;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
 
     &:hover {
-      background: var(--emerald-600);
-      border-color: var(--emerald-600);
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
     }
   }
 
-  &.danger {
+  &.danger,
+  &.report-btn {
     background: transparent;
-    border-color: var(--red-600);
-    color: var(--red-600);
+    border-color: var(--color-error);
+    color: var(--color-error);
 
     &:hover {
-      background: var(--red-50);
+      background: var(--color-error-container);
     }
   }
 
   &.ghost {
     background: transparent;
-    box-shadow: none;
   }
+}
+
+.back-btn {
+  padding: 0;
+}
+
+// The back arrow speaks for itself in the bar; its text is for assistive tech.
+.back-btn .btn-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .dag-search {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-sm);
   flex: 1 1 220px;
   max-width: 320px;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.75rem;
-  background: var(--surface);
-  border: 1px solid var(--gray-200);
-  border-radius: 999px;
-  color: var(--gray-500);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface-variant);
+  transition: border-color var(--motion-state);
 
   &:focus-within {
-    border-color: var(--emerald-600);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--emerald-600) 18%, transparent);
+    border-color: var(--color-primary);
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
   }
 }
 
@@ -193,23 +191,26 @@
   border: none;
   outline: none;
   background: transparent;
-  color: var(--gray-800);
-  font: inherit;
-  font-size: 0.88rem;
+  color: var(--color-on-surface);
+  font: var(--text-body-md);
   min-width: 0;
 }
 
 .dag-search-clear {
-  border: none;
-  background: transparent;
-  color: var(--gray-600);
-  cursor: pointer;
-  padding: 0.25rem;
   display: inline-flex;
-  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline-end: calc(-1 * var(--space-sm));
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
 
   &:hover {
-    background: var(--surface-2);
+    background: var(--color-background);
   }
 }
 
@@ -229,15 +230,16 @@
   }
 }
 
-// Segmented map view switcher (boundaries / BDS / RAJUK).
+// Segmented map view switcher (boundaries / BDS / RAJUK), flag off only.
 .map-modes {
   display: inline-flex;
   align-self: flex-start;
-  padding: 0.2rem;
-  gap: 0.15rem;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gray-200) 80%, transparent);
-  border-radius: 999px;
+  padding: var(--space-xs);
+  gap: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -250,61 +252,57 @@
 .map-mode-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 2.15rem;
-  padding: 0.3rem 0.75rem;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--gray-700);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 500;
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background var(--motion-state);
 
   &:hover {
-    background: var(--surface-2);
+    background: var(--color-primary-container);
   }
 
   &.active {
-    background: var(--emerald-700);
-    color: #fff;
-    box-shadow: var(--shadow-sm);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
   }
 }
 
 .locate-error {
   margin: 0;
-  padding: 0.35rem 0.7rem;
+  padding: var(--space-sm) var(--space-md);
   align-self: flex-start;
-  font-size: 0.8rem;
-  color: var(--red-600);
-  background: color-mix(in srgb, var(--red-50) 85%, transparent);
-  border: 1px solid color-mix(in srgb, var(--red-200) 80%, transparent);
+  font: var(--text-label-sm);
+  color: var(--color-on-error-container);
+  background: var(--color-error-container);
+  border: 1px solid var(--color-error);
   border-radius: var(--radius-md);
 }
 
 .disclaimer-banner {
   position: absolute;
   z-index: 880;
-  bottom: 3.4rem;
+  bottom: var(--space-md);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  width: min(92%, 560px);
-  padding: 0.5rem 0.75rem;
+  gap: var(--space-sm);
+  width: min(calc(100% - 2 * var(--space-md) - 64px), 560px);
+  padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
-  font-size: 0.78rem;
-  line-height: 1.35;
-  color: var(--gray-700);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
 
   app-icon {
     flex-shrink: 0;
-    color: var(--gold);
+    color: var(--color-gold-strong);
   }
 }
 
@@ -313,41 +311,39 @@
 }
 
 .disclaimer-dismiss {
-  border: none;
-  background: transparent;
-  color: var(--gray-600);
-  cursor: pointer;
-  padding: 0.25rem;
   display: inline-flex;
-  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-surface-variant);
   flex-shrink: 0;
+  cursor: pointer;
 
   &:hover {
-    background: var(--surface-2);
+    background: var(--color-background);
   }
 }
 
-// Collapsible legend card, bottom-left.
+// Legend chips: sit in the top stack, right under the search bar.
 .legend {
-  position: absolute;
-  z-index: 880;
-  bottom: 0.75rem;
-  inset-inline-start: 0.75rem;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  max-width: min(75%, 15rem);
+  align-self: flex-start;
+  max-width: 100%;
 }
 
 .map-notices {
   position: absolute;
   z-index: 880;
-  bottom: 0.85rem;
+  bottom: calc(var(--space-md) + 4.5rem);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-sm);
   pointer-events: none;
   max-width: min(92%, 26rem);
 }
@@ -355,19 +351,20 @@
 .external-status {
   pointer-events: auto;
   max-width: 100%;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  color: var(--gray-700);
-  font-size: 0.8rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  font: var(--text-label-sm);
 
   &.error {
-    color: var(--red-600);
-    border-color: currentcolor;
+    color: var(--color-on-error-container);
+    background: var(--color-error-container);
+    border-color: var(--color-error);
   }
 
   &.warn {
-    color: var(--gold-strong);
-    border-color: currentcolor;
+    color: var(--color-on-gold-container);
+    background: var(--color-gold-container);
+    border-color: var(--color-gold);
   }
 }
 
@@ -380,16 +377,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   font-weight: 600;
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
   pointer-events: all;
 }
 
 .layer-spinner {
   width: 2.5rem;
   height: 2.5rem;
-  border: 4px solid var(--gray-200);
+  border: 4px solid var(--color-outline);
   border-top-color: var(--primary, #2e5138);
   border-radius: 50%;
   animation: layer-spin 0.8s linear infinite;
@@ -410,7 +407,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 2rem;
-  background: var(--surface-2);
+  background: var(--color-background);
 }
 
 // Dag-number labels over BDS polygons.
@@ -428,17 +425,20 @@
   white-space: nowrap;
 }
 
+// Plot details: bottom sheet on phones, floating card on tablets, docked
+// 360px left panel on desktop (see the media queries below).
 .details-sheet {
   position: absolute;
   z-index: 1000;
-  inset-inline: 0.5rem;
-  bottom: 0.5rem;
-  border-radius: var(--radius-lg);
-  padding: 0.4rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  inset-inline: 0;
+  bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-bottom: none;
+  padding: var(--space-sm) var(--space-lg) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
   max-height: 62%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: sheet-in 0.22s ease;
+  animation: sheet-in var(--motion-enter);
 }
 
 @keyframes sheet-in {
@@ -454,54 +454,69 @@
 
 // Mobile bottom-sheet grip.
 .sheet-grip {
-  width: 2.4rem;
-  height: 0.3rem;
-  margin: 0.3rem auto 0.45rem;
-  border-radius: 999px;
-  background: var(--gray-300);
+  width: 2.5rem;
+  height: 0.25rem;
+  margin: 0 auto var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-outline);
 }
 
 .sheet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
 }
 
 .sheet-title {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--gray-800);
+  font: var(--text-headline-sm);
+  color: var(--color-on-surface);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-sm);
   flex-wrap: wrap;
 }
 
 .sheet-close {
-  border: none;
-  background: var(--surface-2);
-  color: var(--gray-700);
-  cursor: pointer;
   display: inline-flex;
-  padding: 0.4rem;
-  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
   flex-shrink: 0;
 
   &:hover {
-    background: var(--gray-200);
+    background: var(--color-background);
   }
 }
 
+// Status chips: tint + border + text (never colour alone).
+.mine-chip,
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem var(--space-sm);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-full);
+  font: var(--text-label-sm);
+  white-space: nowrap;
+}
+
 .mine-chip {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(30, 102, 208, 0.12);
-  color: #1e66d0;
+  background: var(--color-gold-container);
+  color: var(--color-on-gold-container);
+  border-color: var(--color-gold);
+}
+
+.report-btn {
+  width: 100%;
 }
 
 .owner-skeleton {
@@ -517,7 +532,7 @@
   align-items: center;
   gap: 0.65rem;
   padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
   margin-bottom: 0.6rem;
 }
 
@@ -529,8 +544,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--emerald-700) 14%, var(--surface));
-  color: var(--emerald-700);
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  color: var(--color-primary);
   font-size: 1.05rem;
   font-weight: 700;
 }
@@ -541,9 +556,9 @@
 
 .owner-name {
   margin: 0 0 0.25rem;
+  font: var(--text-body-lg);
   font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -555,9 +570,9 @@
   gap: 0.3rem;
   font-size: 0.72rem;
   padding: 0.15rem 0.55rem;
-  background: var(--surface-2);
+  background: var(--color-background);
   border-radius: 999px;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .fact-grid {
@@ -568,23 +583,23 @@
 }
 
 .fact {
-  padding: 0.45rem 0.6rem;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-background);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
 
   dt {
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--gray-500);
-    margin: 0 0 0.1rem;
+    font: var(--text-label-sm);
+    color: var(--color-on-surface-variant);
+    margin: 0 0 0.125rem;
   }
 
   dd {
     margin: 0;
-    font-size: 0.88rem;
+    font: var(--text-body-md);
     font-weight: 600;
-    color: var(--gray-800);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-on-surface);
   }
 }
 
@@ -596,21 +611,21 @@
 }
 
 .contact-link {
-  border-color: var(--gray-200);
+  border-color: var(--color-outline);
 }
 
 .contact-hidden {
   font-size: 0.8rem;
-  color: var(--gray-500);
+  color: var(--color-on-surface-variant);
   padding: 0.35rem 0.7rem;
-  background: var(--surface-2);
+  background: var(--color-background);
   border-radius: var(--radius-sm);
 }
 
 .report-row {
   margin-top: 0.6rem;
   padding-top: 0.6rem;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--color-outline);
 }
 
 .report-done {
@@ -619,7 +634,7 @@
   gap: 0.35rem;
   margin: 0;
   font-size: 0.85rem;
-  color: var(--emerald-600);
+  color: var(--color-primary);
 }
 
 .draw-panel {
@@ -631,7 +646,7 @@
   margin: 0 0 0.6rem;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .property-list,
@@ -651,19 +666,21 @@
   min-height: 2.5rem;
   padding: 0.35rem 0.7rem;
   font-size: 0.88rem;
-  color: var(--gray-800);
-  border: 1px solid var(--gray-200);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
-    background: var(--surface-2);
+    background: var(--color-background);
   }
 
   &.checked {
-    border-color: var(--emerald-600);
-    background: color-mix(in srgb, var(--emerald-700) 8%, var(--surface));
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
   }
 
   .property-meta {
@@ -672,12 +689,12 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.78rem;
-    color: var(--gray-500);
+    color: var(--color-on-surface-variant);
     white-space: nowrap;
   }
 
   input {
-    accent-color: var(--emerald-700);
+    accent-color: var(--color-primary);
     width: 1rem;
     height: 1rem;
   }
@@ -692,7 +709,7 @@
   margin: 0.75rem 0 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--gray-500);
+  color: var(--color-on-surface-variant);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -702,9 +719,9 @@
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.6rem 0.7rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .mine-info {
@@ -717,7 +734,7 @@
 
 .mine-dag {
   font-size: 0.82rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -727,31 +744,25 @@
   gap: 0.4rem;
   flex-wrap: wrap;
 }
-
 .status-chip {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  white-space: nowrap;
-
   &.status-approved {
-    background: rgba(46, 125, 50, 0.15);
-    color: #2e7d32;
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
   }
   &.status-pending,
   &.status-pending_review,
   &.status-draft {
-    background: rgba(201, 134, 30, 0.16);
-    color: var(--gold-strong);
+    background: var(--color-gold-container);
+    color: var(--color-on-gold-container);
+    border-style: dashed;
   }
   &.status-disputed {
-    background: rgba(192, 57, 43, 0.15);
-    color: var(--red-600);
+    background: var(--color-error-container);
+    color: var(--color-on-error-container);
   }
   &.status-rejected {
-    background: rgba(138, 138, 138, 0.18);
-    color: var(--gray-600);
+    background: var(--color-background);
+    color: var(--color-on-surface-variant);
   }
 }
 
@@ -763,7 +774,7 @@
   margin: 0;
   padding: 0;
   font-size: 0.7rem;
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
   flex-wrap: wrap;
 
   li {
@@ -803,13 +814,13 @@
 .pending-hint {
   margin: 0;
   font-size: 0.72rem;
-  color: var(--gold-strong);
+  color: var(--color-gold-strong);
 }
 
 .review-note {
   margin: 0;
   font-size: 0.72rem;
-  color: var(--red-600);
+  color: var(--color-error);
 }
 
 .validation-panel {
@@ -831,19 +842,19 @@
 }
 
 .validation-error {
-  color: var(--red-600);
+  color: var(--color-error);
 }
 
 .validation-warning {
-  color: var(--gold-strong);
+  color: var(--color-gold-strong);
 }
 
 .validation-ok {
-  color: var(--emerald-600);
+  color: var(--color-primary);
 }
 
 .validation-meta {
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .draw-actions {
@@ -853,29 +864,54 @@
   margin-top: 0.5rem;
 }
 
-
-
-
-
-
-// Leaflet controls on the society palette + dark-mode legibility.
-.map-canvas {
+// Leaflet controls (zoom, Street/Satellite) as 48px society cards. Leaflet
+// builds these nodes itself, so they need ::ng-deep to be reached.
+:host ::ng-deep .map-canvas {
   .leaflet-bar,
   .leaflet-control-layers {
-    border: 1px solid var(--gray-200);
-    background: var(--surface);
-    color: var(--gray-800);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-outline);
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
   }
 
+  .leaflet-bar a {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    line-height: var(--touch-target);
+    font-size: 1.375rem;
+    border-radius: 0;
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    border-bottom-color: var(--color-outline);
+
+    &:hover {
+      background: var(--color-primary-container);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-gold);
+      outline-offset: -3px;
+    }
+  }
+
+  .leaflet-control-layers-toggle {
+    width: var(--touch-target);
+    height: var(--touch-target);
+  }
+
   .leaflet-control-layers-list label {
-    color: var(--gray-800);
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--color-on-surface);
   }
 
   .leaflet-control-attribution {
-    background: color-mix(in srgb, var(--surface) 85%, transparent);
-    color: var(--gray-600);
+    background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+    color: var(--color-on-surface-variant);
     font-size: 0.65rem;
   }
 
@@ -884,26 +920,9 @@
     z-index: 850;
     margin-bottom: env(safe-area-inset-bottom, 0px);
   }
-
-  .leaflet-bar a {
-    border-radius: 0;
-  }
 }
 
-// Geoman toolbar: touch-friendly spacing.
-.map-canvas {
-  .pm-toolbar-container {
-    z-index: 800;
-  }
-
-  .leaflet-geoman-draw-toolbar a {
-    min-width: 36px;
-    min-height: 36px;
-    line-height: 36px;
-  }
-}
-
-/* Tablet and up: details sheet becomes a floating card anchored to the clicked
+/* Tablet: the details sheet becomes a floating card anchored to the clicked
    plot; the draw panel docks top-left. The clamp keeps the card inside the map
    and its max-height tracks the clamped top so it never runs past the edge. */
 @media (min-width: 768px) {
@@ -915,7 +934,9 @@
     bottom: auto;
     width: 380px;
     max-height: calc(100% - clamp(0.5rem, var(--sheet-y, 0.75rem), calc(100% - 8rem)) - 0.75rem);
-    padding-top: 0.9rem;
+    padding-top: var(--space-lg);
+    border-bottom: 1px solid var(--color-outline);
+    border-radius: var(--radius-lg);
 
     .sheet-grip {
       display: none;
@@ -925,7 +946,7 @@
   .details-sheet.draw-panel {
     left: 0.75rem;
     right: auto;
-    top: 5rem;
+    top: 8rem;
     bottom: auto;
     max-height: calc(100% - 9rem);
   }
@@ -935,144 +956,109 @@
   }
 }
 
-/* Wide desktop: roomier cards. */
+/* Desktop: plot details and the draw wizard dock as a 360px left panel and
+   the floating top bar moves right of it. */
+@media (min-width: 1024px) {
+  .details-sheet,
+  .details-sheet.draw-panel {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 360px;
+    max-height: none;
+    border: none;
+    border-inline-end: 1px solid var(--color-outline);
+    border-radius: 0;
+  }
+
+  .plot-map-page:has(.details-sheet) .map-topbar {
+    inset-inline-start: calc(360px + var(--space-md));
+    max-width: calc(100% - 360px - 2 * var(--space-md));
+  }
+}
+
 @media (min-width: 1280px) {
   .plot-map-page {
     height: calc(100vh - 72px - var(--shell-bottom-bar-h, 0px));
     height: calc(100dvh - 72px - var(--shell-bottom-bar-h, 0px));
   }
-
-  .details-sheet {
-    width: 420px;
-  }
 }
 
-/* Tablets: icon-only secondary actions so the toolbar stays on one row. */
-/* Very narrow phones: drop the divider and tighten spacing to keep one row. */
-@media (max-width: 359px) {
-  .toolbar-divider {
-    display: none;
-  }
-
+/* Below desktop the bar wraps: back · search · layers on the first row,
+   locate / draw / help (with their labels) on the second. */
+@media (max-width: 1023px) {
   .toolbar-row {
-    --toolbar-control-h: 2.5rem;
+    flex-wrap: wrap;
+    row-gap: var(--space-xs);
 
-    gap: 0.2rem;
+    &::after {
+      content: '';
+      order: 1;
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    > .locate-btn,
+    > .draw-btn,
+    > .help-wrap {
+      order: 2;
+    }
+
+    > .dag-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
   }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
-  .locate-btn .btn-label,
-  .layers-open-btn .btn-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+  .map-topbar {
+    max-width: min(36rem, calc(100% - 2 * var(--space-md)));
   }
 }
 
-/* Phones: hide button labels, keep icons (with aria-labels) so the toolbar
-   fits on one row; larger hit areas. */
 @media (max-width: 639px) {
   .map-topbar {
-    top: 0.5rem;
-    inset-inline: 0.5rem;
+    top: var(--space-sm);
+    inset-inline: var(--space-sm);
     width: auto;
     max-width: none;
   }
 
   .toolbar-row {
-    gap: 0.3rem;
-    padding: 0.3rem;
+    gap: var(--space-xs);
 
-    > .toolbar-btn:has(app-icon) {
-      width: var(--toolbar-control-h);
-      padding: 0;
-    }
-
-    > .dag-search {
+    > .locate-btn,
+    > .draw-btn {
       flex: 1 1 auto;
-      min-width: 0;
-      max-width: none;
+      padding: 0 var(--space-sm);
+      font: var(--text-label-sm);
     }
   }
 
-  // Icon buttons collapse to the icon; text-only buttons (dialog/panel
-  // actions like Cancel / Send) must keep their label or they render empty.
-  .toolbar-btn:has(app-icon) .btn-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .toolbar-btn {
-    min-width: 2.6rem;
-  }
-
-  .dag-search {
-    max-width: none;
-  }
-
-  .map-mode-tab .btn-label {
-    // Keep the mode labels — they are the primary navigation.
-    display: inline;
-  }
-
-  .legend {
-    bottom: auto;
-    top: 8.5rem;
-    max-width: 11rem;
-  }
-
-  .disclaimer-banner {
-    bottom: 4.1rem;
-    width: min(94%, 30rem);
+  // Bottom notices stay clear of the zoom buttons on the right.
+  .disclaimer-banner,
+  .short-notice {
+    left: var(--space-sm);
+    right: calc(var(--touch-target) + 2 * var(--space-sm) + 4px);
+    width: auto;
+    transform: none;
+    bottom: var(--space-sm);
   }
 
   .map-notices {
-    bottom: 0.6rem;
+    bottom: 5.5rem;
     width: calc(100% - 1.5rem);
   }
 
   .details-sheet {
-    inset-inline: 0.4rem;
-    bottom: 0.4rem;
     max-height: 68%;
   }
 
   // Contact actions fill the narrow sheet so both hit areas stay 48px tall.
   .contact-row .contact-link {
     flex: 1 1 100%;
-    justify-content: center;
-  }
-
-  // Keep the notice clear of the bottom-left legend card.
-  .short-notice {
-    left: 0.5rem;
-    right: 0.5rem;
-    width: auto;
-    transform: none;
-    bottom: 4.4rem;
-  }
-}
-
-/* Coarse pointers: everything grows to a comfortable touch target. */
-@media (pointer: coarse) {
-  .toolbar-btn,
-  .map-mode-tab,
-  .dag-search-clear,
-  .sheet-close,
-  .disclaimer-dismiss {
-    min-height: 2.75rem;
-  }
-
-  .dag-search {
-    min-height: 2.75rem;
   }
 }
 
@@ -1224,9 +1210,10 @@
 // ---- map_wizard (data-saver start, short notice, step wizard) ----
 
 .map-canvas.map-plain {
-  background: var(--surface-2);
+  background: var(--color-background);
 }
 
+// Data-saver start: "মানচিত্র দেখুন" card centred on the plain map.
 .tile-gate {
   position: absolute;
   z-index: 870;
@@ -1236,40 +1223,41 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  min-width: min(14rem, calc(100% - 2rem));
-  min-height: 48px;
-  padding: 1.25rem 1.5rem;
+  gap: var(--space-xs);
+  min-width: min(15rem, calc(100% - 2rem));
+  min-height: var(--touch-target);
+  padding: var(--space-lg);
   text-align: center;
   font: inherit;
-  color: var(--gray-800);
-  background: var(--surface);
-  border: 2px solid var(--emerald-700);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-card);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.1s ease;
+  transition: background var(--motion-state);
 
   &:hover {
-    border-color: var(--emerald-600);
+    background: var(--color-primary-container);
   }
 
-  &:active {
-    transform: translate(-50%, -50%) scale(0.98);
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
   }
 }
 
 .tile-gate-icon {
-  color: var(--emerald-700);
+  color: var(--color-primary);
 }
 
 .tile-gate-title {
-  font-size: 1.125rem;
+  font: var(--text-headline-sm);
 }
 
 .tile-gate-sub {
-  font-size: 0.875rem;
-  color: var(--gray-600);
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
 }
 
 .help-wrap {
@@ -1291,8 +1279,8 @@
   z-index: 1;
   min-width: 12rem;
   padding: 0.35rem;
-  background: var(--surface);
-  border: 1px solid var(--gray-200);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
 }
@@ -1305,7 +1293,7 @@
   border: none;
   border-radius: var(--radius-sm, 6px);
   background: transparent;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   font: inherit;
   font-size: 0.875rem;
   text-align: start;
@@ -1314,7 +1302,7 @@
 
   &:hover,
   &:focus-visible {
-    background: var(--surface-2);
+    background: var(--color-background);
   }
 }
 
@@ -1327,22 +1315,23 @@
 .short-notice {
   position: absolute;
   z-index: 880;
-  bottom: 3.4rem;
+  bottom: var(--space-md);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  width: min(92%, 560px);
-  padding: 0.5rem 0.75rem;
+  gap: var(--space-sm);
+  width: min(calc(100% - 2 * var(--space-md) - 64px), 560px);
+  padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-md);
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--gray-700);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  border: 1px solid var(--gray-200);
-  box-shadow: var(--shadow-md);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+
+  app-icon {
+    flex-shrink: 0;
+    color: var(--color-gold-strong);
+  }
 }
 
 .short-notice-text {
@@ -1357,7 +1346,7 @@
 .notice-more {
   padding: 0.25rem 0.75rem;
   font: inherit;
-  color: var(--emerald-700);
+  color: var(--color-primary);
   background: transparent;
   border: none;
   text-decoration: underline;

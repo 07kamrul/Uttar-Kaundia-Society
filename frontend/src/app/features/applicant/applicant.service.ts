@@ -46,6 +46,10 @@ export interface ApplicantApplication {
   reviews: ApplicationReview[];
   resubmissionCount: number;
   photoUrl: string | null;
+  /** When the application was first submitted (server `created_at`). */
+  submittedAt?: string | null;
+  /** Latest resubmission; earlier ones are not stored. */
+  resubmittedAt?: string | null;
   /** Plain form value for the registration wizard, files as `stored:` markers. */
   formValue: Record<string, unknown>;
 }
@@ -157,6 +161,8 @@ function toApplicantApplication(res: ApplicantApplicationApi): ApplicantApplicat
     reviews: res.reviews.map(toApplicationReview),
     resubmissionCount: app.resubmission_count ?? 0,
     photoUrl: toFileUrl(app.member_photo_path) ?? null,
+    submittedAt: app.created_at ?? null,
+    resubmittedAt: app.resubmitted_at ?? null,
     formValue: toApplicationFormValue(app),
   };
 }

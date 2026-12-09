@@ -1,53 +1,144 @@
-<div>
-  <div class="page-header">
+<div class="members-page">
+  <header class="ml-header">
     <div>
-      <h1 class="page-title">
-        {{ 'admin.membersList.title' | translate }}
-        @if (!loading && !loadFailed && members.length > 0) {
-          <span class="status-badge status-approved" style="margin-left: 0.5rem">{{ members.length }}</span>
-        }
-      </h1>
+      <h1 class="page-title">{{ 'admin.membersList.title' | translate }}</h1>
       <p class="page-subtitle">{{ 'admin.membersList.subtitle' | translate }}</p>
+    </div>
+    @if (!loading() && !loadFailed()) {
+      <p class="ml-total" data-testid="members-total">
+        <app-icon name="users" [size]="18" />
+        {{ 'admin.membersList.total' | translate: { count: (members().length | bnNumber) } }}
+      </p>
+    }
+  </header>
+
+  <div class="ml-toolbar">
+    @if (searchOn) {
+      <app-queue-search class="ml-search" (search)="onSearch($event)" />
+    }
+    <div
+      class="ml-chips"
+      role="group"
+      [attr.aria-label]="'admin.membersList.filters.label' | translate"
+    >
+      @for (f of statusFilters; track f) {
+        <button
+          type="button"
+          class="ml-chip"
+          [attr.data-filter]="f"
+          [class.is-active]="statusFilter() === f"
+          [attr.aria-pressed]="statusFilter() === f"
+          (click)="setStatus(f)"
+        >
+          @if (statusFilter() === f) {
+            <app-icon name="check" [size]="14" />
+          }
+          {{ filterLabelKey(f) | translate }}
+        </button>
+      }
+      <button
+        type="button"
+        class="ml-chip ml-chip-due"
+        data-filter="due"
+        [class.is-active]="dueOnly()"
+        [attr.aria-pressed]="dueOnly()"
+        (click)="toggleDueOnly()"
+      >
+        @if (dueOnly()) {
+          <app-icon name="check" [size]="14" />
+        }
+        {{ 'admin.membersList.filters.hasDues' | translate }}
+      </button>
     </div>
   </div>
 
-  @if (searchOn) {
-    <app-queue-search (search)="onSearch($event)" />
-  }
-
-  @if (loading) {
+  @if (loading()) {
     <app-section-loader variant="rows" [count]="6" />
-  } @else if (loadFailed) {
-    <div class="error-box"><p style="margin:0 0 0.5rem">{{ error }}</p><button type="button" class="btn btn-secondary btn-sm" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+  } @else if (loadFailed()) {
+    <div class="error-box" data-testid="members-error" role="alert">
+      <p class="ml-msg">{{ error() }}</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   } @else {
-    @if (error) {
-      <div class="error-box"><p style="margin:0">{{ error }}</p></div>
+    @if (error()) {
+      <div class="error-box" role="alert">
+        <p class="ml-msg">{{ error() }}</p>
+      </div>
     }
-    @if (success) {
-      <div class="success-box"><p style="margin:0">{{ success }}</p></div>
+    @if (success()) {
+      <div class="success-box" role="status">
+        <p class="ml-msg">{{ success() }}</p>
+      </div>
     }
-    <div class="data-table-wrap">
-      <table class="data-table data-table-cards data-table-cards-lg list-table">
+    <div class="data-table-wrap ml-table-wrap">
+      <table class="data-table data-table-cards data-table-cards-lg list-table ml-table">
         <thead>
           <tr>
-            <th>{{ 'admin.membersList.tableHeaders.memberId' | translate }}</th>
-            <th>{{ 'admin.membersList.tableHeaders.name' | translate }}</th>
-            <th>{{ 'admin.membersList.tableHeaders.mobile' | translate }}</th>
-            <th>{{ 'admin.membersList.tableHeaders.status' | translate }}</th>
-            <th>{{ 'admin.membersList.tableHeaders.contributionStatus' | translate }}</th>
-            <th class="cell-actions"><span class="sr-only">{{ 'admin.membersList.actions' | translate }}</span></th>
+            <th scope="col">{{ 'admin.membersList.tableHeaders.memberId' | translate }}</th>
+            <th scope="col">{{ 'admin.membersList.tableHeaders.name' | translate }}</th>
+            <th scope="col">{{ 'admin.membersList.tableHeaders.mobile' | translate }}</th>
+            <th scope="col">
+              {{ 'admin.membersList.tableHeaders.contributionStatus' | translate }}
+            </th>
+            <th scope="col">{{ 'admin.membersList.tableHeaders.status' | translate }}</th>
+            <th scope="col" class="cell-actions">
+              <span class="sr-only">{{
+                'admin.membersList.tableHeaders.actions' | translate
+              }}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          @for (m of members; track m.id) {
-            <tr>
-              <td class="cell-mono cell-nowrap" [attr.data-label]="'admin.membersList.tableHeaders.memberId' | translate">{{ m.memberId ?? '—' }}</td>
-              <td class="cell-person" [attr.data-label]="'admin.membersList.tableHeaders.name' | translate">
-                <span class="person"><span class="person-avatar" aria-hidden="true">{{ m.fullName.charAt(0) }}</span>
-                <span class="person-name">{{ m.fullName }}</span></span>
+          @for (m of pageRows(); track m.id) {
+            <tr data-member-row class="ml-row" (click)="viewDetails(m)">
+              <td
+                class="ml-id"
+                [attr.data-label]="'admin.membersList.tableHeaders.memberId' | translate"
+              >
+                {{ m.memberId ?? '—' }}
               </td>
-              <td [attr.data-label]="'admin.membersList.tableHeaders.mobile' | translate"><app-phone-link [value]="m.mobile" [compact]="true" /></td>
-              <td class="cell-nowrap" [attr.data-label]="'admin.membersList.tableHeaders.status' | translate">
+              <td
+                class="cell-person"
+                [attr.data-label]="'admin.membersList.tableHeaders.name' | translate"
+              >
+                <span class="person">
+                  <span class="person-avatar" aria-hidden="true">{{ m.fullName.charAt(0) }}</span>
+                  <span class="person-name">{{ m.fullName }}</span>
+                </span>
+              </td>
+              <td
+                [attr.data-label]="'admin.membersList.tableHeaders.mobile' | translate"
+                (click)="$event.stopPropagation()"
+              >
+                <app-phone-link [value]="m.mobile" [compact]="true" />
+              </td>
+              <td
+                class="cell-nowrap"
+                [attr.data-label]="'admin.membersList.tableHeaders.contributionStatus' | translate"
+              >
+                @if (m.status !== 'approved') {
+                  <span class="ml-muted">—</span>
+                } @else if (m.dueInstallments > 0) {
+                  <span class="ml-due">
+                    <app-icon name="alert" [size]="16" />
+                    {{
+                      'admin.membersList.dueMonths'
+                        | translate: { count: (m.dueInstallments | bnNumber) }
+                    }}
+                  </span>
+                } @else {
+                  <span class="ml-paid">
+                    <app-icon name="check" [size]="16" />
+                    {{ 'admin.membersList.fullyPaid' | translate }}
+                  </span>
+                }
+              </td>
+              <td
+                class="cell-nowrap"
+                [attr.data-label]="'admin.membersList.tableHeaders.status' | translate"
+              >
                 <span
                   class="status-badge"
                   [class.status-pending]="m.status === 'pending'"
@@ -57,30 +148,25 @@
                   {{ statusLabel(m.status) }}
                 </span>
               </td>
-              <td class="cell-nowrap" [attr.data-label]="'admin.membersList.tableHeaders.contributionStatus' | translate">
-                @if (m.status === 'approved') {
-                  <span class="status-badge" [class.status-paid]="m.dueInstallments === 0" [class.status-due]="m.dueInstallments > 0">
-                    {{ contributionLabel(m) }}
-                  </span>
-                } @else {
-                  {{ contributionLabel(m) }}
-                }
-              </td>
-              <td class="cell-actions" [attr.data-label]="'admin.membersList.actions' | translate">
+              <td
+                class="cell-actions"
+                [attr.data-label]="'admin.membersList.tableHeaders.actions' | translate"
+                (click)="$event.stopPropagation()"
+              >
                 <div class="flex-row-wrap row-actions">
                   <button
                     type="button"
-                    class="btn btn-secondary btn-sm btn-icon"
+                    class="btn btn-secondary btn-sm ml-action"
                     [title]="'admin.membersList.viewDetailsTitle' | translate"
-                    [attr.aria-label]="'admin.membersList.viewDetailsTitle' | translate"
                     (click)="viewDetails(m)"
                   >
                     <app-icon name="eye" [size]="16" />
+                    <span>{{ 'admin.membersList.view' | translate }}</span>
                   </button>
                   @if (auth.hasPermission('member.manage') && m.status === 'approved') {
                     <button
                       type="button"
-                      class="btn btn-secondary btn-sm btn-icon"
+                      class="btn btn-secondary btn-sm btn-icon ml-action"
                       [title]="'admin.membersList.resetPasswordTitle' | translate"
                       [attr.aria-label]="'admin.membersList.resetPasswordTitle' | translate"
                       (click)="askResetPassword(m)"
@@ -89,7 +175,7 @@
                     </button>
                     <button
                       type="button"
-                      class="btn btn-danger btn-sm btn-icon"
+                      class="btn btn-danger btn-sm btn-icon ml-action"
                       [title]="'admin.membersList.deleteMemberTitle' | translate"
                       [attr.aria-label]="'admin.membersList.deleteMemberTitle' | translate"
                       (click)="askDelete(m)"
@@ -101,38 +187,88 @@
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="empty-state"><app-empty-state icon="users" titleKey="admin.membersList.noMembers" /></td></tr>
+            <tr>
+              <td colspan="6" class="empty-state">
+                <app-empty-state icon="users" titleKey="admin.membersList.noMembers" />
+              </td>
+            </tr>
           }
         </tbody>
       </table>
     </div>
+
+    @if (filtered().length > 0) {
+      <nav class="ml-pager" [attr.aria-label]="'admin.membersList.pagination.label' | translate">
+        <span class="ml-range" aria-live="polite">
+          {{
+            'admin.membersList.pagination.range'
+              | translate
+                : {
+                    start: (rangeStart() | bnNumber),
+                    end: (rangeEnd() | bnNumber),
+                    total: (filtered().length | bnNumber),
+                  }
+          }}
+        </span>
+        <div class="ml-pager-controls">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm ml-action"
+            [disabled]="page() <= 1"
+            (click)="goToPage(-1)"
+          >
+            <app-icon name="chevron-left" [size]="16" />
+            {{ 'common.previousPage' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm ml-action"
+            [disabled]="page() >= pageCount()"
+            (click)="goToPage(1)"
+          >
+            {{ 'common.nextPage' | translate }}
+            <app-icon name="chevron-right" [size]="16" />
+          </button>
+        </div>
+      </nav>
+    }
   }
 
   <app-member-detail-drawer
-    [memberId]="viewMemberId"
+    [memberId]="viewMemberId()"
     [canManageInstallments]="auth.hasPermission('manage_finance')"
     (closed)="closeDetails()"
     (manageInstallments)="viewContributions($event)"
   ></app-member-detail-drawer>
 
   <app-confirm-modal
-    [open]="!!deleteTarget"
+    [open]="!!deleteTarget()"
     [title]="'admin.membersList.deleteModal.title' | translate"
-    [message]="deleteTarget ? deleteTarget.fullName + ' ' + ('admin.membersList.deleteModal.messageSuffix' | translate) : ''"
+    [message]="
+      deleteTarget()
+        ? deleteTarget()!.fullName +
+          ' ' +
+          ('admin.membersList.deleteModal.messageSuffix' | translate)
+        : ''
+    "
     [confirmLabel]="'admin.membersList.deleteModal.confirmLabel' | translate"
     [danger]="true"
-    [confirmDisabled]="deleting"
+    [confirmDisabled]="deleting()"
     (confirm)="confirmDelete()"
-    (cancel)="deleteTarget = null"
+    (cancel)="deleteTarget.set(null)"
   ></app-confirm-modal>
 
   <app-confirm-modal
-    [open]="!!resetTarget"
+    [open]="!!resetTarget()"
     [title]="'admin.membersList.resetModal.title' | translate"
-    [message]="resetTarget ? resetTarget.fullName + ' ' + ('admin.membersList.resetModal.messageSuffix' | translate) : ''"
+    [message]="
+      resetTarget()
+        ? resetTarget()!.fullName + ' ' + ('admin.membersList.resetModal.messageSuffix' | translate)
+        : ''
+    "
     [confirmLabel]="'admin.membersList.resetModal.confirmLabel' | translate"
-    [confirmDisabled]="resetting"
+    [confirmDisabled]="resetting()"
     (confirm)="confirmResetPassword()"
-    (cancel)="resetTarget = null"
+    (cancel)="resetTarget.set(null)"
   ></app-confirm-modal>
 </div>

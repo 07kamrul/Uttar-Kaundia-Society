@@ -5,7 +5,7 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import bn from '../../../../../../public/i18n/bn.json';
 import { AdminTodayService, type AdminToday } from '../../../../core/services/admin-today.service';
-import { AdminTodayComponent, todayCards } from './admin-today.component';
+import { AdminTodayComponent, sortTodayCards, todayCards } from './admin-today.component';
 
 const FULL: AdminToday = {
   asOf: '2026-10-13T08:00:00Z',
@@ -35,7 +35,11 @@ function setup(today$: ReturnType<AdminTodayService['today']>) {
   const today = vi.fn(() => today$);
   TestBed.configureTestingModule({
     imports: [AdminTodayComponent],
-    providers: [provideRouter([]), provideTranslateService(), { provide: AdminTodayService, useValue: { today } }],
+    providers: [
+      provideRouter([]),
+      provideTranslateService(),
+      { provide: AdminTodayService, useValue: { today } },
+    ],
   });
   const t = TestBed.inject(TranslateService);
   t.setTranslation('bn', bn);
@@ -43,7 +47,12 @@ function setup(today$: ReturnType<AdminTodayService['today']>) {
   const fixture = TestBed.createComponent(AdminTodayComponent);
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
-  return { fixture, el, today, cards: () => [...el.querySelectorAll<HTMLElement>('[data-testid="today-card"]')] };
+  return {
+    fixture,
+    el,
+    today,
+    cards: () => [...el.querySelectorAll<HTMLElement>('[data-testid="today-card"]')],
+  };
 }
 
 describe('todayCards', () => {
@@ -59,32 +68,131 @@ describe('todayCards', () => {
       'committee-terms',
       'phone-fixes',
     ]);
-    expect(byKey['applications']).toMatchObject({ count: 6, link: '/applications', query: { tab: 'registrations' } });
-    expect(byKey['needs-dag']).toMatchObject({ count: 1, link: '/submissions', query: { needs_dag: '1' } });
-    expect(byKey['payments']).toMatchObject({ count: 4, link: '/payment-verifications', query: { status: 'pending' } });
-    expect(byKey['complaints']).toMatchObject({ count: 7, overdue: 1, dueSoon: 2, link: '/complaints-admin', query: { sla: 'overdue' } });
+    expect(byKey['applications']).toMatchObject({
+      count: 6,
+      link: '/applications',
+      query: { tab: 'registrations' },
+    });
+    expect(byKey['needs-dag']).toMatchObject({
+      count: 1,
+      link: '/submissions',
+      query: { needs_dag: '1' },
+    });
+    expect(byKey['payments']).toMatchObject({
+      count: 4,
+      link: '/payment-verifications',
+      query: { status: 'pending' },
+    });
+    expect(byKey['complaints']).toMatchObject({
+      count: 7,
+      overdue: 1,
+      dueSoon: 2,
+      link: '/complaints-admin',
+      query: { sla: 'overdue' },
+    });
     expect(byKey['phone-fixes']).toMatchObject({ count: 5, link: '/phone-fixes' });
     expect(byKey['committee-terms']).toMatchObject({ count: 1, link: '/committee-registry' });
   });
 
   it('hides sections the admin may not see (null)', () => {
     expect(todayCards(NOTHING)).toEqual([]);
-    const finance = todayCards({ ...NOTHING, paymentVerifications: { installment: 1, costShare: 0, otherFee: 0, total: 1 } });
+    const finance = todayCards({
+      ...NOTHING,
+      paymentVerifications: { installment: 1, costShare: 0, otherFee: 0, total: 1 },
+    });
     expect(finance.map((c) => c.key)).toEqual(['payments']);
   });
 
   it('opens the membership tab when only that application permission is held', () => {
-    const cards = todayCards({ ...NOTHING, applications: { registrationsPending: null, membershipApplicationsOpen: 2, total: 2 } });
+    const cards = todayCards({
+      ...NOTHING,
+      applications: { registrationsPending: null, membershipApplicationsOpen: 2, total: 2 },
+    });
     expect(cards[0].query).toEqual({ tab: 'membership' });
   });
 
   it('counts expired committee terms as late', () => {
-    const [card] = todayCards({ ...NOTHING, committeeTerms: { expiringSoon: 1, expired: 2, windowDays: 60 } });
+    const [card] = todayCards({
+      ...NOTHING,
+      committeeTerms: { expiringSoon: 1, expired: 2, windowDays: 60 },
+    });
     expect(card).toMatchObject({ count: 3, overdue: 2 });
   });
 });
 
+describe('sortTodayCards', () => {
+  it('puts cards with late work first, then waiting work, then finished queues', () => {
+    const sorted = sortTodayCards(
+      todayCards({
+        ...FULL,
+        needsDag: 0,
+        committeeTerms: { expiringSoon: 1, expired: 3, windowDays: 60 },
+      }),
+    ).map((c) => c.key);
+    expect(sorted).toEqual([
+      'committee-terms',
+      'complaints',
+      'applications',
+      'payments',
+      'property-requests',
+      'boundaries',
+      'phone-fixes',
+      'needs-dag',
+    ]);
+  });
+
+  it('does not mutate the input array', () => {
+    const cards = todayCards(FULL);
+    const before = cards.map((c) => c.key);
+    sortTodayCards(cards);
+    expect(cards.map((c) => c.key)).toEqual(before);
+  });
+});
+
+describe('todayCards breakdown', () => {
+  it('splits applications and payments into their parts', () => {
+    const byKey = Object.fromEntries(todayCards(FULL).map((c) => [c.key, c]));
+    expect(byKey['applications'].breakdown).toEqual([
+      { key: 'adminConsole.today.breakdown.registrations', count: 4 },
+      { key: 'adminConsole.today.breakdown.membership', count: 2 },
+    ]);
+    expect(byKey['payments'].breakdown).toEqual([
+      { key: 'adminConsole.today.breakdown.installment', count: 3 },
+      { key: 'adminConsole.today.breakdown.costShare', count: 1 },
+    ]);
+  });
+});
+
 describe('AdminTodayComponent', () => {
+  it('shows the overdue card first in the grid', () => {
+    const { cards } = setup(of(FULL));
+    expect(cards()[0].dataset['key']).toBe('complaints');
+  });
+
+  it('mutes a finished queue with "সব শেষ ✓" and no view link', () => {
+    const { cards } = setup(of({ ...FULL, boundaries: { pending: 0 } }));
+    const done = cards().find((c) => c.dataset['key'] === 'boundaries')!;
+    expect(done.classList).toContain('is-done');
+    expect(done.textContent).toContain('সব শেষ ✓');
+    expect(done.getAttribute('href')).toBeNull();
+    expect(cards().at(-1)!.dataset['key']).toBe('boundaries');
+  });
+
+  it('shows the breakdown and a "দেখুন →" link on a waiting card', () => {
+    const { cards } = setup(of(FULL));
+    const apps = cards().find((c) => c.dataset['key'] === 'applications')!;
+    expect(apps.textContent).toContain('নতুন নিবন্ধন ৪');
+    expect(apps.textContent).toContain('সদস্যপদের আবেদন ২');
+    expect(apps.textContent).toContain('দেখুন →');
+  });
+
+  it('reloads when the refresh button is pressed', () => {
+    const { fixture, el, today } = setup(of(FULL));
+    (el.querySelector('[data-testid="today-refresh"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(today).toHaveBeenCalledTimes(2);
+  });
+
   it('shows a card with a Bangla number and a link for each section', () => {
     const { cards } = setup(of(FULL));
     expect(cards().length).toBe(8);
@@ -92,7 +200,11 @@ describe('AdminTodayComponent', () => {
     expect(payments.textContent).toContain('পেমেন্ট যাচাই');
     expect(payments.textContent).toContain('৪');
     expect(payments.getAttribute('href')).toBe('/payment-verifications?status=pending');
-    expect(cards().find((c) => c.dataset['key'] === 'applications')!.getAttribute('href')).toBe('/applications?tab=registrations');
+    expect(
+      cards()
+        .find((c) => c.dataset['key'] === 'applications')!
+        .getAttribute('href'),
+    ).toBe('/applications?tab=registrations');
   });
 
   it('marks late work in red with the words "দেরি হয়েছে"', () => {
@@ -105,7 +217,12 @@ describe('AdminTodayComponent', () => {
   });
 
   it('shows only the cards of the sections that are not null', () => {
-    const { cards } = setup(of({ ...NOTHING, paymentVerifications: { installment: 1, costShare: 0, otherFee: 0, total: 1 } }));
+    const { cards } = setup(
+      of({
+        ...NOTHING,
+        paymentVerifications: { installment: 1, costShare: 0, otherFee: 0, total: 1 },
+      }),
+    );
     expect(cards().map((c) => c.dataset['key'])).toEqual(['payments']);
   });
 

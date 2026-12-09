@@ -10,6 +10,10 @@ html.text-lg {
   font-size: 112.5%; // 18 px base; every rem-based size scales up
 }
 
+html.text-sm {
+  font-size: 93.75%; // 15 px base ("ছোট" in the profile's text size setting)
+}
+
 html.ui-v2 {
   // Comfortable touch targets on the controls people actually tap.
   button,
@@ -37,4 +41,3 @@ html.ui-v2 {
     font-size: 0.875rem;
   }
 }
-

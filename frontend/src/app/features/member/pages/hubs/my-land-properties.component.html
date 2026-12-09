@@ -1,0 +1,120 @@
+<section class="properties" aria-labelledby="myLandProperties">
+  <h2 id="myLandProperties" class="section-title">
+    {{ 'hub.myLand.propertiesTitle' | translate }}
+  </h2>
+
+  @if (loading()) {
+    <app-section-loader variant="cards" [count]="2" />
+  } @else if (error()) {
+    <div class="card state-card">
+      <app-load-error [error]="error()" (retry)="load()" />
+    </div>
+  } @else if (cards().length === 0) {
+    <div class="card state-card">
+      <app-empty-state titleKey="hub.myLand.empty" hintKey="hub.myLand.emptyHint" icon="map" />
+    </div>
+  } @else {
+    <div class="property-grid">
+      @for (card of cards(); track card.property.id) {
+        <article class="card property-card" data-testid="property-card">
+          <header class="property-head">
+            @if (card.typeLabel) {
+              <span class="type-chip">{{ card.typeLabel }}</span>
+            } @else {
+              <span class="type-chip">{{
+                'hub.myLand.propertyLabel' | translate: { n: (card.index | bnNumber) }
+              }}</span>
+            }
+            <span
+              class="status-chip"
+              data-testid="property-status"
+              [attr.data-status]="card.status.kind"
+            >
+              <app-icon [name]="card.status.icon" [size]="16" />
+              {{ card.status.labelKey | translate }}
+            </span>
+          </header>
+
+          <dl class="facts">
+            <div class="fact">
+              <dt>{{ 'hub.myLand.khatian' | translate }}</dt>
+              <dd class="num">{{ card.property.khatianNo || '—' }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'member.profile.dagNoCsLabel' | translate }}</dt>
+              <dd class="num">{{ card.property.dagNoCs || '—' }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'member.profile.dagNoRsLabel' | translate }}</dt>
+              <dd class="num">{{ card.property.dagNoRs || '—' }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'member.profile.landQuantityLabel' | translate }}</dt>
+              <dd>{{ card.property.landQuantity || '—' }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'member.profile.myShareQuantityLabel' | translate }}</dt>
+              <dd>{{ card.property.myShareQuantity || '—' }}</dd>
+            </div>
+            <div class="fact">
+              <dt>{{ 'hub.myLand.coOwners' | translate }}</dt>
+              <dd>
+                {{
+                  'hub.myLand.coOwnersCount' | translate: { count: (card.coOwnerCount | bnNumber) }
+                }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="property-actions">
+            <a
+              class="btn btn-secondary"
+              data-testid="property-edit"
+              [routerLink]="['/property-requests', card.property.id, 'edit']"
+            >
+              <app-icon name="edit" [size]="18" />
+              {{ 'hub.myLand.requestEdit' | translate }}
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (docRows().length > 0) {
+      <section class="card docs-card" data-testid="docs-card" aria-labelledby="myLandDocs">
+        <h2 id="myLandDocs" class="section-title">{{ 'hub.myLand.docsTitle' | translate }}</h2>
+        <ul class="doc-list">
+          @for (doc of docRows(); track doc.key) {
+            <li class="doc-row" data-testid="doc-row" [attr.data-uploaded]="doc.isUploaded">
+              <span class="doc-icon" aria-hidden="true">
+                <app-icon [name]="doc.isUploaded ? 'check-circle' : 'alert'" [size]="20" />
+              </span>
+              <span class="doc-name">
+                {{ doc.docType }}
+                @if (hasManyProperties()) {
+                  <small class="doc-property">{{
+                    'hub.myLand.docProperty' | translate: { n: (doc.propertyIndex | bnNumber) }
+                  }}</small>
+                }
+              </span>
+              <span class="doc-state">
+                {{
+                  (doc.isUploaded ? 'hub.myLand.docUploaded' : 'hub.myLand.docMissing') | translate
+                }}
+              </span>
+              @if (!doc.isUploaded) {
+                <a
+                  class="btn btn-ghost doc-upload"
+                  [routerLink]="['/property-requests', doc.propertyId, 'edit']"
+                >
+                  <app-icon name="plus" [size]="18" />
+                  {{ 'hub.myLand.upload' | translate }}
+                </a>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

@@ -1,0 +1,49 @@
+<div class="auth-layout">
+  <aside class="brand-panel">
+    <!-- Decorative plot-map line art. -->
+    <svg class="brand-art" viewBox="0 0 480 640" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M0 160H480M0 320H480M0 480H480M120 0V640M280 0V640M400 0V640"
+        stroke="currentColor"
+        stroke-width="1.5"
+      />
+      <rect
+        x="140"
+        y="180"
+        width="120"
+        height="120"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-dasharray="6 4"
+      />
+      <rect x="300" y="340" width="80" height="120" stroke="currentColor" stroke-width="2" />
+    </svg>
+    <div class="brand-name">
+      <img class="brand-logo" src="/images/logo.jpeg" alt="" />
+      <span>{{ 'brand.name' | translate }}</span>
+    </div>
+    <div class="brand-body">
+      <p class="brand-title">{{ 'auth.brand.title' | translate }}</p>
+      <ul class="trust-list">
+        @for (point of trustPoints; track point.key) {
+          <li>
+            <app-icon [name]="point.icon" [size]="22" />
+            {{ point.key | translate }}
+          </li>
+        }
+      </ul>
+    </div>
+    <span class="brand-org">{{ 'brand.org' | translate }}</span>
+  </aside>
+
+  <div class="form-area">
+    <div class="form-card">
+      <img
+        class="card-logo"
+        src="/images/logo.jpeg"
+        [attr.alt]="'auth.login.logoAlt' | translate"
+      />
+      <ng-content />
+    </div>
+  </div>
+</div>

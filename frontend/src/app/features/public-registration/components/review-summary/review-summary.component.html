@@ -1,181 +1,417 @@
+<ng-template #cardHead let-n let-title="title" let-editKey="editKey">
+  <div class="review-card-head">
+    <h3 class="review-card-title">
+      <button
+        type="button"
+        class="review-toggle"
+        [attr.data-testid]="'toggle-' + n"
+        [attr.aria-expanded]="isOpen(n)"
+        [attr.aria-controls]="'review-body-' + n"
+        (click)="toggle(n)"
+      >
+        <span>{{ title | translate }}</span>
+        <app-icon
+          class="review-chevron"
+          [class.is-open]="isOpen(n)"
+          name="chevron-down"
+          [size]="20"
+        />
+      </button>
+    </h3>
+    <button
+      type="button"
+      class="btn btn-secondary tap-48 review-edit"
+      [attr.data-testid]="'edit-' + n"
+      (click)="goTo(n)"
+    >
+      {{ editKey | translate }}
+    </button>
+  </div>
+</ng-template>
+
 @if (simplified) {
-<section [formGroup]="form" class="review-plain">
-  <h2 class="section-title">{{ 'registration.simplified.stepNames.6' | translate }}</h2>
-  <p class="review-intro">{{ 'registration.simplified.review.intro' | translate }}</p>
+  <section [formGroup]="form" class="review-plain">
+    <h2 class="section-title">{{ 'registration.simplified.stepNames.6' | translate }}</h2>
+    <p class="review-intro">{{ 'registration.simplified.review.intro' | translate }}</p>
 
-  <div class="card review-card">
-    <div class="review-card-head">
-      <h3>{{ 'registration.simplified.review.aboutYou' | translate }}</h3>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="edit-1" (click)="goTo(1)">
-        {{ 'registration.simplified.review.edit' | translate }}
-      </button>
-    </div>
-    <dl class="review-list">
-      <div><dt>{{ 'registration.simplified.review.name' | translate }}</dt><dd>{{ form.get('fullName')?.value || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.father' | translate }}</dt><dd>{{ form.get('fatherOrHusband')?.value || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.mother' | translate }}</dt><dd>{{ form.get('mother')?.value || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.dob' | translate }}</dt><dd>{{ (form.get('dob')?.value | bnDate) || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.nid' | translate }}</dt><dd>{{ digits(form.get('nid')?.value) || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.mobile' | translate }}</dt><dd>{{ (form.get('mobile')?.value | phoneText) || '—' }}</dd></div>
-      <div>
-        <dt>{{ 'registration.simplified.review.whatsapp' | translate }}</dt>
-        <dd>{{ (form.get('hasWhatsapp')?.value ? 'registration.simplified.review.yes' : 'registration.simplified.review.no') | translate }}</dd>
-      </div>
-      <div><dt>{{ 'registration.simplified.review.email' | translate }}</dt><dd>{{ form.get('email')?.value || '—' }}</dd></div>
-      <div>
-        <dt>{{ 'registration.simplified.review.currentAddress' | translate }}</dt>
-        <dd>{{ (isAbroad ? abroadAddressText : addressText(form.getRawValue().currentAddress)) || '—' }}</dd>
-      </div>
-      <div>
-        <dt>{{ 'registration.simplified.review.permanentAddress' | translate }}</dt>
-        <dd>{{ addressText(form.getRawValue().permanentAddress) || '—' }}</dd>
-      </div>
-    </dl>
-  </div>
-
-  <div class="card review-card">
-    <div class="review-card-head">
-      <h3>{{ 'registration.simplified.review.properties' | translate }}</h3>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="edit-2" (click)="goTo(2)">
-        {{ 'registration.simplified.review.edit' | translate }}
-      </button>
-    </div>
-    @for (property of properties.getRawValue(); track $index; let i = $index) {
-      <div class="review-property">
-        <h4>{{ 'registration.simplified.review.propertyTitle' | translate: { n: (i + 1 | bnNumber) } }}</h4>
-        <dl class="review-list">
-          <div><dt>{{ 'registration.property.typeLabel' | translate }}</dt><dd>{{ propertyTypes(property) || '—' }}</dd></div>
-          <div><dt>{{ 'registration.simplified.review.khatian' | translate }}</dt><dd>{{ digits(property.khatianNo) || '—' }}</dd></div>
-          @if (property.dagUnknown) {
-            <div><dt>{{ 'registration.simplified.review.dagCs' | translate }}</dt><dd>{{ 'registration.simplified.review.dagUnknown' | translate }}</dd></div>
-          } @else {
-            <div><dt>{{ 'registration.simplified.review.dagCs' | translate }}</dt><dd>{{ digits(property.dagNo?.cs) || '—' }}</dd></div>
-            <div><dt>{{ 'registration.simplified.review.dagRs' | translate }}</dt><dd>{{ digits(property.dagNo?.rs) || '—' }}</dd></div>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 1,
+            title: 'registration.simplified.review.aboutYou',
+            editKey: 'registration.simplified.review.edit',
           }
-          <div><dt>{{ 'registration.simplified.review.land' | translate }}</dt><dd>{{ digits(property.landQuantity) || '—' }}</dd></div>
-          <div><dt>{{ 'registration.simplified.review.share' | translate }}</dt><dd>{{ digits(property.myShareQuantity) || '—' }}</dd></div>
-          <div><dt>{{ 'registration.simplified.review.ownership' | translate }}</dt><dd>{{ property.ownership || '—' }}</dd></div>
-          <div><dt>{{ 'registration.simplified.review.documents' | translate }}</dt><dd>{{ attachedDocs(property) || '—' }}</dd></div>
+        "
+      />
+      @if (isOpen(1)) {
+        <dl id="review-body-1" class="review-list">
+          <div>
+            <dt>{{ 'registration.simplified.review.name' | translate }}</dt>
+            <dd>{{ form.get('fullName')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.father' | translate }}</dt>
+            <dd>{{ form.get('fatherOrHusband')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.mother' | translate }}</dt>
+            <dd>{{ form.get('mother')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.dob' | translate }}</dt>
+            <dd>{{ (form.get('dob')?.value | bnDate) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.nid' | translate }}</dt>
+            <dd>{{ digits(form.get('nid')?.value) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.mobile' | translate }}</dt>
+            <dd>{{ (form.get('mobile')?.value | phoneText) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.whatsapp' | translate }}</dt>
+            <dd>
+              {{
+                (form.get('hasWhatsapp')?.value
+                  ? 'registration.simplified.review.yes'
+                  : 'registration.simplified.review.no'
+                ) | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.email' | translate }}</dt>
+            <dd>{{ form.get('email')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.currentAddress' | translate }}</dt>
+            <dd>
+              {{
+                (isAbroad ? abroadAddressText : addressText(form.getRawValue().currentAddress)) ||
+                  '—'
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.permanentAddress' | translate }}</dt>
+            <dd>{{ addressText(form.getRawValue().permanentAddress) || '—' }}</dd>
+          </div>
         </dl>
-      </div>
-    }
-  </div>
+      }
+    </article>
 
-  <div class="card review-card">
-    <div class="review-card-head">
-      <h3>{{ 'registration.simplified.review.contacts' | translate }}</h3>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="edit-3" (click)="goTo(3)">
-        {{ 'registration.simplified.review.edit' | translate }}
-      </button>
-    </div>
-    <dl class="review-list">
-      <div>
-        <dt>{{ 'registration.simplified.review.urgent' | translate }}</dt>
-        <dd>{{ form.get('urgentContactName')?.value || '—' }} {{ form.get('urgentContactMobile')?.value | phoneText }}</dd>
-      </div>
-      @for (nominee of nominees.getRawValue(); track $index; let i = $index) {
-        <div>
-          <dt>{{ 'registration.simplified.review.nominee' | translate: { n: (i + 1 | bnNumber) } }}</dt>
-          <dd>{{ nominee.name || '—' }} {{ nominee.mobile | phoneText }}</dd>
+    <article class="card review-card" [class.review-card--warn]="anyDagMissing">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 2,
+            title: 'registration.simplified.review.properties',
+            editKey: 'registration.simplified.review.edit',
+          }
+        "
+      />
+      @if (isOpen(2)) {
+        <div id="review-body-2">
+          @for (property of properties.getRawValue(); track $index; let i = $index) {
+            <div class="review-property">
+              <h4>
+                {{
+                  'registration.simplified.review.propertyTitle'
+                    | translate: { n: (i + 1 | bnNumber) }
+                }}
+              </h4>
+              @if (isDagMissing(property)) {
+                <p class="review-warn" data-testid="dag-missing">
+                  <app-icon name="alert" [size]="18" />
+                  {{ 'registration.review.dagMissingWarning' | translate }}
+                </p>
+              }
+              <dl class="review-list">
+                <div>
+                  <dt>{{ 'registration.property.typeLabel' | translate }}</dt>
+                  <dd>{{ propertyTypes(property) || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'registration.simplified.review.khatian' | translate }}</dt>
+                  <dd>{{ digits(property.khatianNo) || '—' }}</dd>
+                </div>
+                @if (property.dagUnknown) {
+                  <div>
+                    <dt>{{ 'registration.simplified.review.dagCs' | translate }}</dt>
+                    <dd>{{ 'registration.simplified.review.dagUnknown' | translate }}</dd>
+                  </div>
+                } @else {
+                  <div>
+                    <dt>{{ 'registration.simplified.review.dagCs' | translate }}</dt>
+                    <dd>{{ digits(property.dagNo?.cs) || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'registration.simplified.review.dagRs' | translate }}</dt>
+                    <dd>{{ digits(property.dagNo?.rs) || '—' }}</dd>
+                  </div>
+                }
+                <div>
+                  <dt>{{ 'registration.simplified.review.land' | translate }}</dt>
+                  <dd>{{ digits(property.landQuantity) || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'registration.simplified.review.share' | translate }}</dt>
+                  <dd>{{ digits(property.myShareQuantity) || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'registration.simplified.review.ownership' | translate }}</dt>
+                  <dd>{{ property.ownership || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'registration.simplified.review.documents' | translate }}</dt>
+                  <dd>{{ attachedDocs(property) || '—' }}</dd>
+                </div>
+              </dl>
+            </div>
+          }
         </div>
       }
-    </dl>
-  </div>
+    </article>
 
-  <div class="card review-card">
-    <div class="review-card-head">
-      <h3>{{ 'registration.simplified.review.payment' | translate }}</h3>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="edit-4" (click)="goTo(4)">
-        {{ 'registration.simplified.review.edit' | translate }}
-      </button>
-    </div>
-    <dl class="review-list">
-      <div><dt>{{ 'registration.simplified.review.fee' | translate }}</dt><dd>{{ (form.get('admissionFee')?.value | taka) || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.subscription' | translate }}</dt><dd>{{ (form.get('subscription')?.value | taka) || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.method' | translate }}</dt><dd>{{ methodLabel() || '—' }}</dd></div>
-      <div><dt>{{ 'registration.simplified.review.reference' | translate }}</dt><dd>{{ form.get('receiptNo')?.value || '—' }}</dd></div>
-    </dl>
-  </div>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 3,
+            title: 'registration.simplified.review.contacts',
+            editKey: 'registration.simplified.review.edit',
+          }
+        "
+      />
+      @if (isOpen(3)) {
+        <dl id="review-body-3" class="review-list">
+          <div>
+            <dt>{{ 'registration.simplified.review.urgent' | translate }}</dt>
+            <dd>
+              {{ form.get('urgentContactName')?.value || '—' }}
+              {{ form.get('urgentContactMobile')?.value | phoneText }}
+            </dd>
+          </div>
+          @for (nominee of nominees.getRawValue(); track $index; let i = $index) {
+            <div>
+              <dt>
+                {{
+                  'registration.simplified.review.nominee' | translate: { n: (i + 1 | bnNumber) }
+                }}
+              </dt>
+              <dd>{{ nominee.name || '—' }} {{ nominee.mobile | phoneText }}</dd>
+            </div>
+          }
+        </dl>
+      }
+    </article>
 
-  <div class="card review-card">
-    <div class="review-card-head">
-      <h3>{{ 'registration.simplified.review.consent' | translate }}</h3>
-      <button type="button" class="btn btn-secondary tap-48" data-testid="edit-5" (click)="goTo(5)">
-        {{ 'registration.simplified.review.edit' | translate }}
-      </button>
-    </div>
-    <p class="review-consent">
-      {{ (form.get('declarationAccepted')?.value ? 'registration.simplified.review.consentGiven' : 'registration.simplified.review.consentMissing') | translate }}
-    </p>
-  </div>
-</section>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 4,
+            title: 'registration.simplified.review.payment',
+            editKey: 'registration.simplified.review.edit',
+          }
+        "
+      />
+      @if (isOpen(4)) {
+        <dl id="review-body-4" class="review-list">
+          <div>
+            <dt>{{ 'registration.simplified.review.fee' | translate }}</dt>
+            <dd>{{ (form.get('admissionFee')?.value | taka) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.subscription' | translate }}</dt>
+            <dd>{{ (form.get('subscription')?.value | taka) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.method' | translate }}</dt>
+            <dd>{{ methodLabel() || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.simplified.review.reference' | translate }}</dt>
+            <dd>{{ form.get('receiptNo')?.value || '—' }}</dd>
+          </div>
+        </dl>
+      }
+    </article>
+
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 5,
+            title: 'registration.simplified.review.consent',
+            editKey: 'registration.simplified.review.edit',
+          }
+        "
+      />
+      @if (isOpen(5)) {
+        <p id="review-body-5" class="review-consent">
+          {{
+            (form.get('declarationAccepted')?.value
+              ? 'registration.simplified.review.consentGiven'
+              : 'registration.simplified.review.consentMissing'
+            ) | translate
+          }}
+        </p>
+      }
+    </article>
+  </section>
 } @else {
-<section [formGroup]="form">
-  <h2 class="section-title">{{ 'registration.stepTitles.review' | translate }}</h2>
-  <p style="font-size:0.85rem;color:var(--gray-600);margin-top:0">{{ 'registration.review.intro' | translate }}</p>
+  <section [formGroup]="form" class="review-plain">
+    <h2 class="section-title">{{ 'registration.stepTitles.review' | translate }}</h2>
+    <p class="review-intro">{{ 'registration.review.intro' | translate }}</p>
 
-  <div class="card" style="padding:1rem;margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <h3 style="margin:0;color:var(--gray-700);font-size:0.95rem">{{ 'registration.review.memberInfoTitle' | translate }}</h3>
-      <button type="button" (click)="goTo(1)" class="btn btn-secondary btn-sm">
-        {{ 'registration.review.edit' | translate }}
-      </button>
-    </div>
-    <div class="grid-2" style="font-size:0.875rem">
-      <div><strong>{{ 'registration.review.nameLabel' | translate }}:</strong> {{ form.get('fullName')?.value || '—' }}</div>
-      <div><strong>{{ 'registration.review.fatherOrHusbandLabel' | translate }}:</strong> {{ form.get('fatherOrHusband')?.value || '—' }}</div>
-      <div><strong>{{ 'registration.review.mobileLabel' | translate }}:</strong> {{ (form.get('mobile')?.value | phoneText) || '—' }}</div>
-      <div><strong>{{ 'registration.review.emailLabel' | translate }}:</strong> {{ form.get('email')?.value || '—' }}</div>
-    </div>
-  </div>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 1,
+            title: 'registration.review.memberInfoTitle',
+            editKey: 'registration.review.edit',
+          }
+        "
+      />
+      @if (isOpen(1)) {
+        <dl id="review-body-1" class="review-list">
+          <div>
+            <dt>{{ 'registration.review.nameLabel' | translate }}</dt>
+            <dd>{{ form.get('fullName')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.fatherOrHusbandLabel' | translate }}</dt>
+            <dd>{{ form.get('fatherOrHusband')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.mobileLabel' | translate }}</dt>
+            <dd>{{ (form.get('mobile')?.value | phoneText) || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.emailLabel' | translate }}</dt>
+            <dd>{{ form.get('email')?.value || '—' }}</dd>
+          </div>
+        </dl>
+      }
+    </article>
 
-  <div class="card" style="padding:1rem;margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <h3 style="margin:0;color:var(--gray-700);font-size:0.95rem">{{ 'registration.review.propertyInfoTitle' | translate }}</h3>
-      <button type="button" (click)="goTo(2)" class="btn btn-secondary btn-sm">
-        {{ 'registration.review.edit' | translate }}
-      </button>
-    </div>
-    <p style="font-size:0.875rem;margin:0">{{ 'registration.review.totalPropertiesSummary' | translate: { count: properties.length } }}</p>
-  </div>
+    <article class="card review-card" [class.review-card--warn]="anyDagMissing">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 2,
+            title: 'registration.review.propertyInfoTitle',
+            editKey: 'registration.review.edit',
+          }
+        "
+      />
+      @if (isOpen(2)) {
+        <div id="review-body-2">
+          <p class="review-consent">
+            {{
+              'registration.review.totalPropertiesSummary' | translate: { count: properties.length }
+            }}
+          </p>
+          @if (anyDagMissing) {
+            <p class="review-warn" data-testid="dag-missing">
+              <app-icon name="alert" [size]="18" />
+              {{ 'registration.review.dagMissingWarning' | translate }}
+            </p>
+          }
+        </div>
+      }
+    </article>
 
-  <div class="card" style="padding:1rem;margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <h3 style="margin:0;color:var(--gray-700);font-size:0.95rem">{{ 'registration.review.urgentContactAndNomineeTitle' | translate }}</h3>
-      <button type="button" (click)="goTo(3)" class="btn btn-secondary btn-sm">
-        {{ 'registration.review.edit' | translate }}
-      </button>
-    </div>
-    <div style="font-size:0.875rem">
-      <div><strong>{{ 'registration.review.urgentContactLabel' | translate }}:</strong> {{ form.get('urgentContactName')?.value || '—' }}</div>
-      <div><strong>{{ 'registration.review.nomineeCountLabel' | translate }}:</strong> {{ 'registration.review.nomineeCountSummary' | translate: { count: nominees.length } }}</div>
-    </div>
-  </div>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 3,
+            title: 'registration.review.urgentContactAndNomineeTitle',
+            editKey: 'registration.review.edit',
+          }
+        "
+      />
+      @if (isOpen(3)) {
+        <dl id="review-body-3" class="review-list">
+          <div>
+            <dt>{{ 'registration.review.urgentContactLabel' | translate }}</dt>
+            <dd>{{ form.get('urgentContactName')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.nomineeCountLabel' | translate }}</dt>
+            <dd>
+              {{
+                'registration.review.nomineeCountSummary' | translate: { count: nominees.length }
+              }}
+            </dd>
+          </div>
+        </dl>
+      }
+    </article>
 
-  <div class="card" style="padding:1rem;margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <h3 style="margin:0;color:var(--gray-700);font-size:0.95rem">{{ 'registration.review.paymentInfoTitle' | translate }}</h3>
-      <button type="button" (click)="goTo(4)" class="btn btn-secondary btn-sm">
-        {{ 'registration.review.edit' | translate }}
-      </button>
-    </div>
-    <div class="grid-2" style="font-size:0.875rem">
-      <div><strong>{{ 'registration.review.admissionFeeLabel' | translate }}:</strong> {{ form.get('admissionFee')?.value || '—' }}</div>
-      <div><strong>{{ 'registration.review.subscriptionLabel' | translate }}:</strong> {{ form.get('subscription')?.value || '—' }}</div>
-      <div><strong>{{ 'registration.review.methodLabel' | translate }}:</strong> {{ form.get('paymentMethod')?.value || '—' }}</div>
-    </div>
-  </div>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 4,
+            title: 'registration.review.paymentInfoTitle',
+            editKey: 'registration.review.edit',
+          }
+        "
+      />
+      @if (isOpen(4)) {
+        <dl id="review-body-4" class="review-list">
+          <div>
+            <dt>{{ 'registration.payment.admissionFeeLabel' | translate }}</dt>
+            <dd>{{ form.get('admissionFee')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.subscriptionLabel' | translate }}</dt>
+            <dd>{{ form.get('subscription')?.value || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'registration.review.methodLabel' | translate }}</dt>
+            <dd>{{ form.get('paymentMethod')?.value || '—' }}</dd>
+          </div>
+        </dl>
+      }
+    </article>
 
-  <div class="card" style="padding:1rem;margin-bottom:1rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-      <h3 style="margin:0;color:var(--gray-700);font-size:0.95rem">{{ 'registration.review.declarationTitle' | translate }}</h3>
-      <button type="button" (click)="goTo(5)" class="btn btn-secondary btn-sm">
-        {{ 'registration.review.edit' | translate }}
-      </button>
-    </div>
-    <p style="font-size:0.875rem;margin:0">
-      {{ (form.get('declarationAccepted')?.value ? 'registration.review.declarationAccepted' : 'registration.review.declarationNotAccepted') | translate }}
-    </p>
-  </div>
-</section>
+    <article class="card review-card">
+      <ng-container
+        *ngTemplateOutlet="
+          cardHead;
+          context: {
+            $implicit: 5,
+            title: 'registration.review.declarationTitle',
+            editKey: 'registration.review.edit',
+          }
+        "
+      />
+      @if (isOpen(5)) {
+        <p id="review-body-5" class="review-consent">
+          {{
+            (form.get('declarationAccepted')?.value
+              ? 'registration.review.declarationAccepted'
+              : 'registration.review.declarationNotAccepted'
+            ) | translate
+          }}
+        </p>
+      }
+    </article>
+  </section>
 }

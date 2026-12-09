@@ -5,23 +5,42 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import bn from '../../../../../../public/i18n/bn.json';
 import { InstallmentPaymentService } from '../../../../core/services/installment-payment.service';
-import { MemberPaymentsService, type PaymentSummary } from '../../../../core/services/member-payments.service';
+import {
+  MemberPaymentsService,
+  type PaymentSummary,
+} from '../../../../core/services/member-payments.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { OtherFeesService } from '../../../../core/services/other-fees.service';
 import { PayFlowDialogComponent } from './pay-flow-dialog.component';
 import { makeHistoryItem, makeSummary } from './payments.fixtures';
 
-function setup(opts: { summary?: PaymentSummary; preselect?: { kind?: string; fee?: string }; verifyOn?: boolean } = {}) {
+function setup(
+  opts: {
+    summary?: PaymentSummary;
+    preselect?: { kind?: string; fee?: string };
+    verifyOn?: boolean;
+  } = {},
+) {
   const installments = { submit: vi.fn((_p: unknown) => of({ id: 1 })) };
-  const payments = { submitCostShare: vi.fn((_p: unknown) => of(makeHistoryItem({ kind: 'cost_share' }))) };
-  const fees = { createPayment: vi.fn((_p: unknown) => of({ id: 5 })), uploadProof: vi.fn((_id: number, _f: File) => of({})) };
+  const payments = {
+    submitCostShare: vi.fn((_p: unknown) => of(makeHistoryItem({ kind: 'cost_share' }))),
+  };
+  const fees = {
+    createPayment: vi.fn((_p: unknown) => of({ id: 5 })),
+    uploadProof: vi.fn((_id: number, _f: File) => of({})),
+  };
   TestBed.configureTestingModule({
     providers: [
       provideTranslateService(),
       { provide: InstallmentPaymentService, useValue: installments },
       { provide: MemberPaymentsService, useValue: payments },
       { provide: OtherFeesService, useValue: fees },
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => k === 'pay_verify_other_fees' && opts.verifyOn === true } },
+      {
+        provide: FeatureFlagService,
+        useValue: {
+          isEnabled: (k: string) => k === 'pay_verify_other_fees' && opts.verifyOn === true,
+        },
+      },
     ],
   });
   const translate = TestBed.inject(TranslateService);
@@ -34,7 +53,8 @@ function setup(opts: { summary?: PaymentSummary; preselect?: { kind?: string; fe
   return { fixture, installments, payments, fees };
 }
 
-const q = (f: ComponentFixture<unknown>, sel: string) => f.nativeElement.querySelector(sel) as HTMLElement | null;
+const q = (f: ComponentFixture<unknown>, sel: string) =>
+  f.nativeElement.querySelector(sel) as HTMLElement | null;
 const text = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).textContent ?? '';
 
 function click(f: ComponentFixture<unknown>, sel: string): void {
@@ -66,7 +86,9 @@ describe('PayFlowDialogComponent step 1: what are you paying for', () => {
   it('asks the plain question and pre-ticks every due, showing the live total', () => {
     const { fixture } = setup();
     expect(text(fixture)).toContain('কিসের জন্য দিচ্ছেন?');
-    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(true);
+    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(
+      true,
+    );
     expect((q(fixture, '[data-testid="due-cost_share-9"]') as HTMLInputElement).checked).toBe(true);
     expect(q(fixture, '[data-testid="total"]')?.textContent).toContain('৭০০');
   });
@@ -87,7 +109,9 @@ describe('PayFlowDialogComponent step 1: what are you paying for', () => {
     const { fixture } = setup({ summary });
     expect(q(fixture, '[data-testid="due-installment-41"]')).toBeNull();
     expect(q(fixture, '[data-testid="due-cost_share-9"]')).toBeNull();
-    const pending = fixture.nativeElement.querySelectorAll('[data-testid="pending-due"]') as NodeListOf<HTMLElement>;
+    const pending = fixture.nativeElement.querySelectorAll(
+      '[data-testid="pending-due"]',
+    ) as NodeListOf<HTMLElement>;
     expect(pending.length).toBe(2);
     expect(pending[0].textContent).toContain('যাচাই চলছে');
     expect(q(fixture, '[data-testid="total"]')?.textContent).toContain('২০০');
@@ -117,7 +141,9 @@ describe('PayFlowDialogComponent step 1: what are you paying for', () => {
 
   it('preselects only the requested fee for ?kind=other_fee&fee=picnic', () => {
     const { fixture } = setup({ preselect: { kind: 'other_fee', fee: 'picnic' } });
-    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(false);
+    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(
+      false,
+    );
     expect((q(fixture, '[data-testid="fee-picnic"]') as HTMLInputElement).checked).toBe(true);
     expect(q(fixture, '[data-testid="total"]')?.textContent).toContain('৩০০');
   });
@@ -134,7 +160,9 @@ describe('PayFlowDialogComponent step 2: how did you pay', () => {
     click(fixture, '[data-testid="next"]');
     expect(text(fixture)).toContain('কীভাবে দিলেন?');
     click(fixture, '[data-testid="method-mfs"]');
-    expect(q(fixture, '[data-testid="reference-label"]')?.textContent).toContain('ট্রানজেকশন আইডি (TrxID)');
+    expect(q(fixture, '[data-testid="reference-label"]')?.textContent).toContain(
+      'ট্রানজেকশন আইডি (TrxID)',
+    );
     click(fixture, '[data-testid="method-cash"]');
     expect(q(fixture, '[data-testid="reference-label"]')?.textContent).toContain('রসিদ নম্বর');
   });
@@ -165,7 +193,9 @@ describe('PayFlowDialogComponent step 2: how did you pay', () => {
     const { fixture } = setup();
     click(fixture, '[data-testid="next"]');
     const today = new Date();
-    const local = new Date(today.getTime() - today.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+    const local = new Date(today.getTime() - today.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 10);
     expect((q(fixture, '[data-testid="paid-on"]') as HTMLInputElement).value).toBe(local);
   });
 
@@ -174,7 +204,9 @@ describe('PayFlowDialogComponent step 2: how did you pay', () => {
     click(fixture, '[data-testid="due-installment-41"]');
     click(fixture, '[data-testid="next"]');
     click(fixture, '[data-testid="back"]');
-    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(false);
+    expect((q(fixture, '[data-testid="due-installment-41"]') as HTMLInputElement).checked).toBe(
+      false,
+    );
   });
 });
 
@@ -195,7 +227,12 @@ describe('PayFlowDialogComponent step 3: submit', () => {
       transactionRef: 'TX12345',
     });
     expect(payments.submitCostShare).toHaveBeenCalledTimes(1);
-    expect(payments.submitCostShare.mock.calls[0][0]).toMatchObject({ shareId: 9, amount: 300, method: 'bkash', transactionRef: 'TX12345' });
+    expect(payments.submitCostShare.mock.calls[0][0]).toMatchObject({
+      shareId: 9,
+      amount: 300,
+      method: 'bkash',
+      transactionRef: 'TX12345',
+    });
     expect(fees.createPayment).toHaveBeenCalledTimes(1);
     expect(fees.createPayment.mock.calls[0][0]).toMatchObject({
       feeType: 'picnic',
@@ -219,7 +256,13 @@ describe('PayFlowDialogComponent step 3: submit', () => {
   it('on partial failure reports "২টির মধ্যে ১টি জমা হয়েছে" and keeps only the failed item selected', async () => {
     const { fixture, installments, payments } = setup();
     payments.submitCostShare.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 409, error: { detail: { code: 'DUPLICATE_TRANSACTION_REF' } } })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { detail: { code: 'DUPLICATE_TRANSACTION_REF' } },
+          }),
+      ),
     );
     const done = vi.fn();
     fixture.componentInstance.finished.subscribe(done);
@@ -230,8 +273,12 @@ describe('PayFlowDialogComponent step 3: submit', () => {
 
     expect(installments.submit).toHaveBeenCalledTimes(1);
     expect(done).not.toHaveBeenCalled();
-    expect(q(fixture, '[data-testid="results"]')?.textContent).toContain('২টির মধ্যে ১টি জমা হয়েছে');
-    expect(q(fixture, '[data-testid="results"]')?.textContent).toContain('এই ট্রানজেকশন আইডি আগেই ব্যবহার করা হয়েছে');
+    expect(q(fixture, '[data-testid="results"]')?.textContent).toContain(
+      '২টির মধ্যে ১টি জমা হয়েছে',
+    );
+    expect(q(fixture, '[data-testid="results"]')?.textContent).toContain(
+      'এই ট্রানজেকশন আইডি আগেই ব্যবহার করা হয়েছে',
+    );
 
     // Back on step 1 only the failed cost share is still ticked.
     click(fixture, '[data-testid="back"]');
@@ -242,7 +289,9 @@ describe('PayFlowDialogComponent step 3: submit', () => {
 
   it('only retries the failed item on the second submit', async () => {
     const { fixture, installments, payments } = setup();
-    payments.submitCostShare.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+    payments.submitCostShare.mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
     click(fixture, '[data-testid="next"]');
     fillMethodAndRef(fixture, 'bkash', 'TX12345');
     click(fixture, '[data-testid="submit"]');
@@ -296,7 +345,13 @@ describe('PayFlowDialogComponent other-fee verification (pay_verify_other_fees)'
   it('shows the plain message for a missing reference', async () => {
     const ctx = setup({ verifyOn: true });
     ctx.fees.createPayment.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 422, error: { detail: { code: 'REFERENCE_REQUIRED', message: 'raw' } } })),
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 422,
+            error: { detail: { code: 'REFERENCE_REQUIRED', message: 'raw' } },
+          }),
+      ),
     );
     click(ctx.fixture, '[data-testid="fee-picnic"]');
     click(ctx.fixture, '[data-testid="next"]');
@@ -305,5 +360,36 @@ describe('PayFlowDialogComponent other-fee verification (pay_verify_other_fees)'
     await flush(ctx.fixture);
     expect(q(ctx.fixture, '[data-testid="results"]')?.textContent).not.toContain('raw');
     expect(q(ctx.fixture, '[data-testid="results"]')?.textContent).toContain('ট্রানজেকশন আইডি');
+  });
+});
+
+describe('PayFlowDialogComponent progress and confirm summary', () => {
+  it('shows "ধাপ X / ৩" with a progress bar that reaches step 3 once the payment details are valid', () => {
+    const { fixture } = setup();
+    const progress = () => q(fixture, '[data-testid="progress"]') as HTMLElement;
+    expect(progress().textContent).toContain('ধাপ ১ / ৩');
+    expect(progress().querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+      '1',
+    );
+    click(fixture, '[data-testid="next"]');
+    expect(progress().textContent).toContain('ধাপ ২ / ৩');
+    expect(q(fixture, '[data-testid="confirm"]')).toBeNull();
+    fillMethodAndRef(fixture, 'bkash', 'TX12345');
+    expect(progress().textContent).toContain('ধাপ ৩ / ৩');
+    expect(progress().querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+      '3',
+    );
+  });
+
+  it('summarises the items, method and TrxID right above জমা দিন', () => {
+    const { fixture } = setup();
+    click(fixture, '[data-testid="next"]');
+    fillMethodAndRef(fixture, 'bkash', 'TX12345');
+    const confirm = q(fixture, '[data-testid="confirm"]') as HTMLElement;
+    expect(confirm.textContent).toContain('নিশ্চিত করুন');
+    expect(confirm.textContent).toContain('মসজিদ মেরামত');
+    expect(confirm.textContent).toContain('৩০০');
+    expect(confirm.textContent).toContain('TX12345');
+    expect(confirm.textContent).toContain('স্ক্রিনশট দেওয়া হয়নি');
   });
 });

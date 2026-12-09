@@ -9,6 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { IconComponent } from '../../../../shared/icon/icon.component';
+import { BnNumberPipe } from '../../../../shared/pipes/bn-pipes';
 
 const COPIED_RESET_MS = 2000;
 
@@ -16,7 +18,7 @@ const COPIED_RESET_MS = 2000;
   selector: 'app-confirmation',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, IconComponent, BnNumberPipe],
   templateUrl: './confirmation.component.html',
 })
 export class ConfirmationComponent {

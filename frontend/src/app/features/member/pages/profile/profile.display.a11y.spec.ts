@@ -42,8 +42,12 @@ function create(extraFlags: string[]) {
   // The switches live inside the nav_five_areas "প্রদর্শন" card.
   const flags = ['nav_five_areas', ...extraFlags];
   const storage = new MemoryStorage();
-  Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
-  document.documentElement.classList.remove('text-lg');
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: storage,
+    configurable: true,
+    writable: true,
+  });
+  document.documentElement.classList.remove('text-lg', 'text-sm');
   TestBed.configureTestingModule({
     imports: [ProfileComponent],
     providers: [
@@ -51,10 +55,16 @@ function create(extraFlags: string[]) {
       provideHttpClient(),
       provideHttpClientTesting(),
       provideTranslateService(),
-      { provide: MemberService, useValue: { getProfile: () => of(PROFILE), getPropertyRequests: () => of([]) } },
+      {
+        provide: MemberService,
+        useValue: { getProfile: () => of(PROFILE), getPropertyRequests: () => of([]) },
+      },
       { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => flags.includes(k) } },
       { provide: ThemeService, useValue: { theme: signal('light'), toggle: vi.fn() } },
-      { provide: AuthService, useValue: { role: 'member', hasAnyPermission: () => true, hasPermission: () => true } },
+      {
+        provide: AuthService,
+        useValue: { role: 'member', hasAnyPermission: () => true, hasPermission: () => true },
+      },
       DataSaverService,
       TextSizeService,
     ],
@@ -74,23 +84,34 @@ describe('ProfileComponent display switches (ui_a11y_v2 / data_saver)', () => {
     expect(el.querySelector('[data-testid="data-saver-toggle"]')).toBeNull();
   });
 
-  it('shows "লেখা বড় করুন" when ui_a11y_v2 is on and it applies html.text-lg', () => {
+  it('shows the ছোট | মাঝারি | বড় text size when ui_a11y_v2 is on and applies the chosen size', () => {
     const { el, f } = create(['ui_a11y_v2']);
-    const card = el.querySelector('[data-testid="display-card"]') as HTMLElement;
-    expect(card.textContent).toContain('লেখা বড় করুন');
-    const toggle = card.querySelector('[data-testid="text-size-toggle"] input') as HTMLInputElement;
-    expect(toggle.checked).toBe(false);
-    toggle.click();
+    const group = el.querySelector('[data-testid="text-size-toggle"]') as HTMLElement;
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    expect(group.textContent).toContain('ছোট');
+    expect(group.textContent).toContain('মাঝারি');
+    expect(group.textContent).toContain('বড়');
+    const md = group.querySelector('[data-testid="text-size-md"]') as HTMLButtonElement;
+    const lg = group.querySelector('[data-testid="text-size-lg"]') as HTMLButtonElement;
+    expect(md.getAttribute('aria-checked')).toBe('true');
+    lg.click();
     f.detectChanges();
-    expect(toggle.checked).toBe(true);
+    expect(lg.getAttribute('aria-checked')).toBe('true');
+    expect(md.getAttribute('aria-checked')).toBe('false');
     expect(document.documentElement.classList.contains('text-lg')).toBe(true);
+    (group.querySelector('[data-testid="text-size-sm"]') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(document.documentElement.classList.contains('text-sm')).toBe(true);
+    expect(document.documentElement.classList.contains('text-lg')).toBe(false);
   });
 
   it('shows "ডেটা সাশ্রয়" when data_saver is on and it persists the choice', () => {
     const { el, f } = create(['data_saver']);
     const card = el.querySelector('[data-testid="display-card"]') as HTMLElement;
     expect(card.textContent).toContain('ডেটা সাশ্রয়');
-    const toggle = card.querySelector('[data-testid="data-saver-toggle"] input') as HTMLInputElement;
+    const toggle = card.querySelector(
+      '[data-testid="data-saver-toggle"] input',
+    ) as HTMLInputElement;
     toggle.click();
     f.detectChanges();
     expect(toggle.checked).toBe(true);

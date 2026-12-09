@@ -15,10 +15,19 @@ function create(fiveAreas: boolean, loggedIn = false) {
     providers: [
       provideTranslateService(),
       provideRouter([]),
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => fiveAreas && k === 'nav_five_areas' } },
-      { provide: LanguageService, useValue: { lang: signal('bn'), toggle: () => undefined, setLang: () => undefined } },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (k: string) => fiveAreas && k === 'nav_five_areas' },
+      },
+      {
+        provide: LanguageService,
+        useValue: { lang: signal('bn'), toggle: () => undefined, setLang: () => undefined },
+      },
       { provide: ThemeService, useValue: { theme: signal('light'), toggle: () => undefined } },
-      { provide: AuthService, useValue: { isAuthenticated: () => loggedIn, logout: () => undefined } },
+      {
+        provide: AuthService,
+        useValue: { isAuthenticated: () => loggedIn, logout: () => undefined },
+      },
     ],
   });
   const t = TestBed.inject(TranslateService);
@@ -57,5 +66,16 @@ describe('PublicShellComponent auth-aware header actions', () => {
     expect(el.textContent).toContain('ড্যাশবোর্ড');
     expect(el.textContent).toContain('বের হোন');
     expect(el.textContent).not.toContain('লগইন');
+  });
+
+  it('shows the society name, links and copyright in the footer', () => {
+    const el = create(false);
+    const footer = el.querySelector('.public-footer') as HTMLElement;
+    expect(footer.textContent).toContain('উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি');
+    expect(footer.querySelector('[data-testid="public-copyright"]')?.textContent).toContain(
+      'সর্বস্বত্ব সংরক্ষিত',
+    );
+    const hrefs = [...footer.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/notices', '/events', '/login', '/register']);
   });
 });

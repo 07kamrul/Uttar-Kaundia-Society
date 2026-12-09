@@ -1,5 +1,4 @@
 import { isSafePreviewUrl } from '../../../../shared/utils/safe-preview-url';
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -32,19 +31,49 @@ import { REASON_CATEGORY } from '../../../../shared/reason-picker/reject-reasons
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
-import { IconComponent } from '../../../../shared/icon/icon.component';
+import { IconComponent, type IconName } from '../../../../shared/icon/icon.component';
+import { BnDatePipe, BnNumberPipe, TakaPipe } from '../../../../shared/pipes/bn-pipes';
 import { PhoneLinkComponent } from '../../../../shared/phone/phone-link.component';
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
 import { CorrectionFieldsPickerComponent } from '../../../../shared/application-review/correction-fields-picker.component';
 import type { CorrectionField } from '../../../../core/models/application-review.model';
 import { ApplicationHistoryPanelComponent } from './application-history-panel.component';
 
+/** One label/value row of a section card; the label is an i18n key. */
+interface KvField {
+  readonly labelKey: string;
+  readonly value: string;
+}
+
+const STATUS_ICONS: Record<SubmissionDetail['status'], IconName> = {
+  pending: 'clock',
+  approved: 'check-circle',
+  rejected: 'alert',
+};
+
+const FIELD = 'admin.submissionDetail.fields.';
+
 @Component({
   selector: 'app-submission-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, ConfirmModalComponent, TranslatePipe, IconComponent, DatePipe, SectionLoaderComponent, PhoneLinkComponent, ReasonPickerComponent, CorrectionFieldsPickerComponent, ApplicationHistoryPanelComponent],
+  imports: [
+    DialogDirective,
+    FormsModule,
+    ConfirmModalComponent,
+    TranslatePipe,
+    IconComponent,
+    BnDatePipe,
+    BnNumberPipe,
+    TakaPipe,
+    SectionLoaderComponent,
+    PhoneLinkComponent,
+    ReasonPickerComponent,
+    CorrectionFieldsPickerComponent,
+    ApplicationHistoryPanelComponent,
+  ],
   templateUrl: './submission-detail.component.html',
+  styleUrl: './submission-detail.component.scss',
 })
 export class SubmissionDetailComponent implements OnInit, OnDestroy {
   /** admin_console: canned reject reasons. */
@@ -111,6 +140,10 @@ export class SubmissionDetailComponent implements OnInit, OnDestroy {
   private derivedShareTotal = 0;
   private derivedShareDeclared = false;
   private derivedShareWarning = false;
+  private derivedPersonal: readonly KvField[] = [];
+  private derivedCurrentAddress: readonly KvField[] = [];
+  private derivedPermanentAddress: readonly KvField[] = [];
+  private derivedFeeTotal: number | null = null;
   private readonly duplicateMobilesByProperty = new Map<string, Set<string>>();
   private readonly emptyValueByLang = new Map<string, string>();
   private sanitizedFrameUrl: SafeResourceUrl | null = null;
@@ -261,10 +294,18 @@ export class SubmissionDetailComponent implements OnInit, OnDestroy {
       this.derivedShareTotal = 0;
       this.derivedShareDeclared = false;
       this.derivedShareWarning = false;
+      this.derivedPersonal = [];
+      this.derivedCurrentAddress = [];
+      this.derivedPermanentAddress = [];
+      this.derivedFeeTotal = null;
       return;
     }
 
     this.derivedInitials = this.initials(submission.fullName);
+    this.derivedPersonal = this.personalRows(submission);
+    this.derivedCurrentAddress = this.addressRows(submission, 'current');
+    this.derivedPermanentAddress = this.addressRows(submission, 'permanent');
+    this.derivedFeeTotal = this.sumFees(submission.admissionFee, submission.subscription);
 
     const { urgentContactName, urgentContactRelation, urgentContactMobile, urgentContactAddress } =
       submission;
@@ -296,6 +337,74 @@ export class SubmissionDetailComponent implements OnInit, OnDestroy {
     this.derivedShareTotal = shareTotal;
     this.derivedShareDeclared = shareDeclared;
     this.derivedShareWarning = shareDeclared && Math.round(shareTotal) !== 100;
+  }
+
+  /** Personal-information rows other than name, NID and mobile (rendered specially). */
+  get personalFields(): readonly KvField[] {
+    this.ensureDerived();
+    return this.derivedPersonal;
+  }
+
+  get currentAddressFields(): readonly KvField[] {
+    this.ensureDerived();
+    return this.derivedCurrentAddress;
+  }
+
+  get permanentAddressFields(): readonly KvField[] {
+    this.ensureDerived();
+    return this.derivedPermanentAddress;
+  }
+
+  /** Admission fee + subscription, or null when either is not a plain number. */
+  get feeTotal(): number | null {
+    this.ensureDerived();
+    return this.derivedFeeTotal;
+  }
+
+  /** Icon paired with the worded status chip (status is never shown by colour alone). */
+  get statusIcon(): IconName {
+    return STATUS_ICONS[this.submission?.status ?? 'pending'] ?? 'clock';
+  }
+
+  private personalRows(s: SubmissionDetail): KvField[] {
+    return [
+      { labelKey: `${FIELD}fatherOrHusband`, value: this.displayValue(s.fatherOrHusband) },
+      { labelKey: `${FIELD}mother`, value: this.displayValue(s.mother) },
+      { labelKey: `${FIELD}dob`, value: this.displayValue(s.dob) },
+      { labelKey: `${FIELD}gender`, value: this.displayValue(s.gender) },
+      { labelKey: `${FIELD}nationality`, value: this.displayValue(s.nationality) },
+      { labelKey: `${FIELD}occupation`, value: this.displayValue(s.occupation) },
+      { labelKey: `${FIELD}email`, value: this.displayValue(s.email) },
+    ];
+  }
+
+  private addressRows(s: SubmissionDetail, kind: 'current' | 'permanent'): KvField[] {
+    const pick = (part: string): string =>
+      this.displayValue((s as unknown as Record<string, string | undefined>)[`${kind}${part}`]);
+    return [
+      { labelKey: `${FIELD}house`, value: pick('House') },
+      { labelKey: `${FIELD}road`, value: pick('Road') },
+      { labelKey: `${FIELD}postOffice`, value: pick('PostOffice') },
+      { labelKey: `${FIELD}upazila`, value: pick('Upazila') },
+      { labelKey: `${FIELD}district`, value: pick('District') },
+      { labelKey: `${FIELD}division`, value: pick('Division') },
+    ];
+  }
+
+  private sumFees(...fees: (string | null | undefined)[]): number | null {
+    const numbers = fees.map((fee) => Number(toAsciiDigits(String(fee ?? '').trim())));
+    if (numbers.some((n, i) => !String(fees[i] ?? '').trim() || !Number.isFinite(n))) return null;
+    return numbers.reduce((total, n) => total + n, 0);
+  }
+
+  goBack(): void {
+    this.router.navigate(['/submissions']);
+  }
+
+  /** Opens the return-for-correction dialog; a reason is always required. */
+  openReturnDialog(): void {
+    this.actionError = '';
+    this.showRejectModal = true;
   }
 
   ngOnInit(): void {
@@ -756,30 +865,32 @@ export class SubmissionDetailComponent implements OnInit, OnDestroy {
     if (this.rejecting) return;
     this.actionError = '';
     this.rejecting = true;
-    this.adminService.rejectSubmission(this.submission.id, reason, this.correctionFields).subscribe({
-      next: ({ emailSent }) => {
-        this.rejecting = false;
-        if (emailSent) {
-          this.router.navigate(['/submissions']);
-          return;
-        }
-        // Rejected, but the applicant was not told: stay here so the admin
-        // sees the warning instead of a silent success.
-        this.submission = this.submission
-          ? { ...this.submission, status: 'rejected', rejectionReason: reason }
-          : this.submission;
-        this.actionError = this.translate.instant(
-          'admin.submissionDetail.errors.rejectEmailFailed',
-        );
-        this.showRejectModal = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.rejecting = false;
-        this.actionError = this.translate.instant('admin.submissionDetail.errors.rejectFailed');
-        this.showRejectModal = false;
-        this.cdr.markForCheck();
-      },
-    });
+    this.adminService
+      .rejectSubmission(this.submission.id, reason, this.correctionFields)
+      .subscribe({
+        next: ({ emailSent }) => {
+          this.rejecting = false;
+          if (emailSent) {
+            this.router.navigate(['/submissions']);
+            return;
+          }
+          // Rejected, but the applicant was not told: stay here so the admin
+          // sees the warning instead of a silent success.
+          this.submission = this.submission
+            ? { ...this.submission, status: 'rejected', rejectionReason: reason }
+            : this.submission;
+          this.actionError = this.translate.instant(
+            'admin.submissionDetail.errors.rejectEmailFailed',
+          );
+          this.showRejectModal = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.rejecting = false;
+          this.actionError = this.translate.instant('admin.submissionDetail.errors.rejectFailed');
+          this.showRejectModal = false;
+          this.cdr.markForCheck();
+        },
+      });
   }
 }

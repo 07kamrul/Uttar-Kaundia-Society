@@ -31,8 +31,11 @@ import {
 } from '../../../../core/services/finance.service';
 import {
   GovernanceService,
+  type ArrearItem,
   type GovernanceConstants,
 } from '../../../../core/services/governance.service';
+import { FinanceOverviewComponent } from './finance-overview/finance-overview.component';
+import { LoadErrorComponent } from '../../../../shared/load-error/load-error.component';
 import { monthNameKey } from '../../../../shared/constants/months';
 
 const STATUS_FILTERS: (FinanceStatus | 'all')[] = [
@@ -60,7 +63,18 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
   selector: 'app-finance-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, EmptyStateComponent, FormsModule, TranslatePipe, DatePipe, IconComponent, DatePickerComponent, SectionLoaderComponent],
+  imports: [
+    FinanceOverviewComponent,
+    LoadErrorComponent,
+    DialogDirective,
+    EmptyStateComponent,
+    FormsModule,
+    TranslatePipe,
+    DatePipe,
+    IconComponent,
+    DatePickerComponent,
+    SectionLoaderComponent,
+  ],
   templateUrl: './finance-management.component.html',
   styleUrl: './finance-management.component.scss',
 })
@@ -69,6 +83,9 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
 
   // ----- Overview widget -----
   overview: FinanceOverview | null = null;
+  overviewFailed = false;
+  /** Highest-dues list source; null when the admin lacks `member.view_all`. */
+  arrears: ArrearItem[] | null = null;
 
   // ----- Filters -----
   statusFilter: FinanceStatus | 'all' = 'all';
@@ -167,6 +184,7 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
     this.loadCategories();
     this.load();
     this.loadOverview();
+    this.loadArrears();
   }
 
   ngOnDestroy(): void {
@@ -226,6 +244,7 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
   }
 
   loadOverview(): void {
+    this.overviewFailed = false;
     this.finance.overview().subscribe({
       next: (overview) => {
         this.overview = overview;
@@ -234,7 +253,24 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.overview = null;
+        this.overviewFailed = true;
         this.overviewLoading = false;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** The members-arrears endpoint needs `member.view_all`; skip it otherwise. */
+  loadArrears(): void {
+    if (!this.auth.hasPermission('member.view_all')) return;
+    this.governance.membersArrears().subscribe({
+      next: (data) => {
+        this.arrears = data.items;
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        // Optional card: on failure it simply stays hidden; the KPIs still render.
+        this.arrears = null;
         this.cdr.markForCheck();
       },
     });
@@ -404,7 +440,8 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
   addCategory(value: string): void {
     const label = value.trim();
     if (!label) return;
-    const listKey = this.formType === 'income' ? 'finance_income_category' : 'finance_expense_category';
+    const listKey =
+      this.formType === 'income' ? 'finance_income_category' : 'finance_expense_category';
     this.adminService.createConfigListItem({ category: listKey, value: label, label }).subscribe({
       next: (item) => {
         const category: FinanceCategory = {
@@ -465,7 +502,10 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
   loadPaymentOptions(): void {
     this.paymentLoading = true;
     this.finance
-      .unlinkedPayments(this.paymentSourceFilter || undefined, this.paymentSearch.trim() || undefined)
+      .unlinkedPayments(
+        this.paymentSourceFilter || undefined,
+        this.paymentSearch.trim() || undefined,
+      )
       .subscribe({
         next: (options) => {
           this.paymentOptions = options;
@@ -499,16 +539,24 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
     this.formError = '';
     this.formFieldErrors = {};
     if (!this.formDate) {
-      this.formFieldErrors['txnDate'] = this.translate.instant('admin.financeManagement.errors.dateRequired');
+      this.formFieldErrors['txnDate'] = this.translate.instant(
+        'admin.financeManagement.errors.dateRequired',
+      );
     }
     if (this.formAmount == null || this.formAmount <= 0) {
-      this.formFieldErrors['amount'] = this.translate.instant('admin.financeManagement.errors.amountRequired');
+      this.formFieldErrors['amount'] = this.translate.instant(
+        'admin.financeManagement.errors.amountRequired',
+      );
     }
     if (!this.formDescription.trim()) {
-      this.formFieldErrors['description'] = this.translate.instant('admin.financeManagement.errors.descriptionRequired');
+      this.formFieldErrors['description'] = this.translate.instant(
+        'admin.financeManagement.errors.descriptionRequired',
+      );
     }
     if (this.formCategoryId == null) {
-      this.formFieldErrors['categoryId'] = this.translate.instant('admin.financeManagement.errors.categoryRequired');
+      this.formFieldErrors['categoryId'] = this.translate.instant(
+        'admin.financeManagement.errors.categoryRequired',
+      );
     }
     if (this.formType === 'income') {
       if (this.formIncomeSource === 'other_income' && !this.formIncomeJustification.trim()) {
@@ -539,8 +587,10 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
         : {};
 
     this.saving = true;
-    const linkType = this.selectedPayment && this.formType === 'income' ? this.selectedPayment.sourceType : null;
-    const linkId = this.selectedPayment && this.formType === 'income' ? this.selectedPayment.sourceId : null;
+    const linkType =
+      this.selectedPayment && this.formType === 'income' ? this.selectedPayment.sourceType : null;
+    const linkId =
+      this.selectedPayment && this.formType === 'income' ? this.selectedPayment.sourceId : null;
 
     if (this.editing) {
       // Editing: only send what changed; a link that existed before is kept.

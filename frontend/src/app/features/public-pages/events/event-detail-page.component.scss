@@ -1,0 +1,82 @@
+.detail-page {
+  max-width: 808px;
+}
+
+.detail-card {
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+}
+
+.detail-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.detail-title {
+  margin: 0;
+  font: var(--text-headline-lg);
+  color: var(--color-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.detail-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+
+  dt {
+    min-width: 5rem;
+    font: var(--text-label-lg);
+    color: var(--color-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font: var(--text-body-md);
+    color: var(--color-on-surface);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Long-form reading size: 18px with roughly 70 characters per line. */
+.detail-body {
+  max-width: 70ch;
+  margin: 0;
+  font: var(--text-body-lg);
+  color: var(--color-on-surface);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639.98px) {
+  .detail-card {
+    padding: var(--space-lg);
+  }
+
+  .detail-head {
+    gap: var(--space-md);
+  }
+
+  .detail-title {
+    font: var(--text-headline-md);
+  }
+}

@@ -1,57 +1,113 @@
-<div class="page-with-banner">
-  <div class="card auth-card">
-    <img class="auth-logo" src="/images/logo.jpeg" [attr.alt]="'auth.login.logoAlt' | translate" />
+<app-auth-layout>
+  <div class="auth-head">
     <h1 class="auth-title">{{ 'auth.login.title' | translate }}</h1>
     <p class="auth-subtitle">{{ 'auth.login.subtitle' | translate }}</p>
+  </div>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
-      @if (error) {
-        <div class="error-box" role="alert"><p class="auth-box-text">{{ error }}</p></div>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+    @if (error) {
+      <div class="banner" role="alert" [attr.data-kind]="errorKind">
+        @switch (errorKind) {
+          @case ('rateLimited') {
+            <!-- Clock (not in the shared icon set; kept local to this lazy page). -->
+            <svg
+              class="banner-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          }
+          @case ('offline') {
+            <!-- Wi-Fi off. -->
+            <svg
+              class="banner-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 3l18 18" />
+              <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+              <path d="M5 12.9a10 10 0 0 1 4.2-2.4M19 12.9a10 10 0 0 0-2.6-1.7" />
+              <path d="M2 9.3a15 15 0 0 1 3.7-2.4M22 9.3A15 15 0 0 0 10.6 5.6" />
+              <path d="M12 20h.01" />
+            </svg>
+          }
+          @default {
+            <app-icon name="alert" [size]="18" />
+          }
+        }
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    <div class="field">
+      <label for="login-identifier">{{ identifierLabel | translate }}</label>
+      <input
+        id="login-identifier"
+        type="text"
+        formControlName="identifier"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        autocomplete="username"
+        inputmode="text"
+        aria-describedby="login-identifier-help"
+        [attr.aria-invalid]="showError('identifier') ? 'true' : null"
+      />
+      @if (byPhone) {
+        <p class="field-hint" id="login-identifier-help" data-testid="login-helper">
+          {{ 'auth.login.identifierHelper' | translate }}
+        </p>
       }
-      <div class="field">
-        <label for="login-identifier">{{ identifierLabel | translate }}</label>
-        <input
-          id="login-identifier"
-          type="text"
-          formControlName="identifier"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-          autocomplete="username"
-          inputmode="text"
-        />
-        @if (byPhone) {
-          <p class="field-hint" data-testid="login-helper">{{ 'auth.login.identifierHelper' | translate }}</p>
-        }
-        @if (showError('identifier')) {
-          <p class="field-error">{{ errorMessage('identifier') }}</p>
-        }
-      </div>
-      <div class="field">
-        <label>{{ 'auth.login.passwordLabel' | translate }}</label>
-        <app-password-field formControlName="password" autocomplete="current-password" [invalid]="showError('password')" />
-        @if (showError('password')) {
-          <p class="field-error">{{ errorMessage('password') }}</p>
-        }
-      </div>
-      <div class="field auth-forgot-row">
-        <a routerLink="/forgot-password" class="auth-link">
+      @if (showError('identifier')) {
+        <p class="field-error">{{ errorMessage('identifier') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label for="login-password">{{ 'auth.login.passwordLabel' | translate }}</label>
+        <a routerLink="/forgot-password" class="auth-link auth-link-small">
           {{ 'auth.login.forgotPasswordLink' | translate }}
         </a>
       </div>
-      <button type="submit" class="btn btn-primary auth-btn-block" [disabled]="submitting || form.invalid">
-        {{ (submitting ? 'auth.login.loggingInButton' : 'auth.login.submitButton') | translate }}
-      </button>
-    </form>
+      <app-password-field
+        formControlName="password"
+        inputId="login-password"
+        autocomplete="current-password"
+        [invalid]="showError('password')"
+      />
+      @if (showError('password')) {
+        <p class="field-error">{{ errorMessage('password') }}</p>
+      }
+    </div>
 
-    <hr class="auth-divider" />
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="submitting || form.invalid">
+      {{ (submitting ? 'auth.login.loggingInButton' : 'auth.login.submitButton') | translate }}
+    </button>
+  </form>
 
+  <div class="auth-footer">
     <p class="auth-alt-text">{{ 'auth.login.notAMemberYet' | translate }}</p>
-    <a routerLink="/register" class="btn btn-secondary auth-btn-block">
+    <a routerLink="/register" class="btn btn-secondary btn-block">
       {{ 'auth.login.registerButton' | translate }}
     </a>
-    <p class="auth-back">
-      <a routerLink="/" class="auth-link auth-link-muted">← {{ 'auth.login.backToHome' | translate }}</a>
-    </p>
+    <a routerLink="/" class="auth-link auth-link-muted">
+      <app-icon name="arrowleft" [size]="18" />
+      {{ 'auth.login.backToHome' | translate }}
+    </a>
   </div>
-</div>
+</app-auth-layout>

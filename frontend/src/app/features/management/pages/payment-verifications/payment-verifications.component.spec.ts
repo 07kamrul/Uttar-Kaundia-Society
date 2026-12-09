@@ -73,7 +73,10 @@ function setup() {
       provideTranslateService(),
       { provide: InstallmentPaymentService, useValue: installments },
       { provide: CostSharePaymentService, useValue: shares },
-      { provide: OtherFeeVerificationService, useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) } },
+      {
+        provide: OtherFeeVerificationService,
+        useValue: { listForAdmin: () => of([]), approve: () => of({}), reject: () => of({}) },
+      },
       { provide: FeatureFlagService, useValue: { isEnabled: () => false } },
     ],
   });
@@ -85,7 +88,8 @@ function setup() {
   return { f, installments, shares };
 }
 
-const q = (f: { nativeElement: HTMLElement }, sel: string) => f.nativeElement.querySelector(sel) as HTMLElement | null;
+const q = (f: { nativeElement: HTMLElement }, sel: string) =>
+  f.nativeElement.querySelector(sel) as HTMLElement | null;
 const text = (f: { nativeElement: HTMLElement }) => f.nativeElement.textContent ?? '';
 
 describe('PaymentVerificationsComponent kind tab', () => {
@@ -122,6 +126,8 @@ describe('PaymentVerificationsComponent kind tab', () => {
     const { f, shares, installments } = setup();
     (q(f, '[data-testid="kind-cost_share"]') as HTMLElement).click();
     f.detectChanges();
+    (q(f, '[data-testid="review-cost_share-5"]') as HTMLElement).click();
+    f.detectChanges();
     (q(f, '[data-testid="approve"]') as HTMLElement).click();
     f.detectChanges();
     expect(shares.approve).toHaveBeenCalledWith(5);
@@ -132,6 +138,8 @@ describe('PaymentVerificationsComponent kind tab', () => {
   it('rejects a cost-share payment with a reason', () => {
     const { f, shares } = setup();
     (q(f, '[data-testid="kind-cost_share"]') as HTMLElement).click();
+    f.detectChanges();
+    (q(f, '[data-testid="review-cost_share-5"]') as HTMLElement).click();
     f.detectChanges();
     (q(f, '[data-testid="reject"]') as HTMLElement).click();
     f.detectChanges();
@@ -146,6 +154,8 @@ describe('PaymentVerificationsComponent kind tab', () => {
 
   it('keeps approving installments through the installment endpoint', () => {
     const { f, installments } = setup();
+    (q(f, '[data-testid="review-installment-1"]') as HTMLElement).click();
+    f.detectChanges();
     (q(f, '[data-testid="approve"]') as HTMLElement).click();
     f.detectChanges();
     expect(installments.approve).toHaveBeenCalledWith(1);
