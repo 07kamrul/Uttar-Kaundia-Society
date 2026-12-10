@@ -293,7 +293,7 @@ class TestMigrationFile:
         from alembic.script import ScriptDirectory
 
         script = ScriptDirectory(str(MIGRATION_PATH.parent.parent))
-        assert script.get_heads() == ["c1d2e3f4a5b6"]
+        assert script.get_heads() == ["a7c3e9f1b2d4"]
 
     def test_upgrade_then_downgrade_round_trip(self) -> None:
         """Run the real migration file on a legacy-shaped throw-away SQLite DB."""

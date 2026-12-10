@@ -83,7 +83,8 @@ async def _statuses(db) -> dict[str, str]:
 
 
 async def _audit(db) -> list[AuditLog]:
-    return list((await db.execute(select(AuditLog).order_by(AuditLog.id))).scalars())
+    # Sign-in audit rows (auth.login) come from the test's own logins, not the operation.
+    return list((await db.execute(select(AuditLog).where(AuditLog.action != "auth.login").order_by(AuditLog.id))).scalars())
 
 
 async def _post(client, headers, body):

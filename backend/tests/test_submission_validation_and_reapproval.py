@@ -16,6 +16,8 @@ from httpx import AsyncClient
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
+from app.core.crypto import blind_index
+
 from app.api.routes import admin as admin_routes
 from app.api.routes.submissions import _BLOCKING_STATUSES
 from app.core.security import hash_password
@@ -29,7 +31,9 @@ pytestmark = pytest.mark.asyncio
 # SQLite equivalent of the Postgres partial unique indexes; the enum is
 # stored as its Python name ('REJECTED') in both dialects.
 _PARTIAL_INDEX_DDL = [
-    "CREATE UNIQUE INDEX ix_members_nid_active ON members (nid) WHERE status <> 'REJECTED'",
+    # NID is encrypted (random IV), so uniqueness is enforced on its blind index
+    # - mirrors migration a7c3e9f1b2d4.
+    "CREATE UNIQUE INDEX ix_members_nid_hash_active ON members (nid_hash) WHERE status <> 'REJECTED'",
     "CREATE UNIQUE INDEX ix_members_mobile_active ON members (mobile) WHERE status <> 'REJECTED'",
     "CREATE UNIQUE INDEX ix_members_email_active ON members (email) WHERE status <> 'REJECTED'",
 ]
@@ -137,7 +141,8 @@ async def test_rejected_member_does_not_block_nid_at_db_level(
     statuses = set(
         (
             await db_with_partial_indexes.execute(
-                select(Member.status).where(Member.nid == "1112223334")
+                # NID is encrypted; exact lookups go through its blind index.
+                select(Member.status).where(Member.nid_hash == blind_index("1112223334"))
             )
         ).scalars()
     )

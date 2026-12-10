@@ -45,7 +45,9 @@ async def _setup(db, *, flag: bool = True):
 
 
 async def _audit_actions(db) -> list[str]:
-    return [r.action for r in (await db.execute(select(AuditLog).order_by(AuditLog.id))).scalars()]
+    # Sign-in audit rows (auth.login) come from the test's own logins, not the operation.
+    stmt = select(AuditLog).where(AuditLog.action != "auth.login").order_by(AuditLog.id)
+    return [r.action for r in (await db.execute(stmt)).scalars()]
 
 
 # --- flag off: unchanged ---------------------------------------------------

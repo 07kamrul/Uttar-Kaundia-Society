@@ -25,6 +25,8 @@ IGNORED_METHODS = {"HEAD", "OPTIONS"}
 PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset(
     {
         ("POST", "/api/login"),
+        # Only expires the HttpOnly refresh cookie; nothing to protect.
+        ("POST", "/api/logout"),
         ("POST", "/api/admin/login"),
         ("POST", "/api/member/login"),
         ("POST", "/api/forgot-password"),
