@@ -91,12 +91,30 @@ describe('LoginComponent (mobile / email / member-ID login)', () => {
   });
 
   it('maps a network failure (status 0) to the offline banner, not invalid credentials', () => {
-    const { fixture, auth, el } = create([]);
-    submit(fixture);
-    auth.fail(0, null);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.error).toBe(bn['errors']['network']);
-    expect(el.querySelector('[role="alert"]')?.getAttribute('data-kind')).toBe('offline');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      const { fixture, auth, el } = create([]);
+      submit(fixture);
+      auth.fail(0, null);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.error).toBe(bn['errors']['network']);
+      expect(el.querySelector('[role="alert"]')?.getAttribute('data-kind')).toBe('offline');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('blames the server, not the connection, for status 0 while the device is online', () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    try {
+      const { fixture, auth } = create([]);
+      submit(fixture);
+      auth.fail(0, null);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.error).toBe(bn['errors']['serverUnreachable']);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('marks a 401 as the invalid-credentials banner', () => {

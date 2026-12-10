@@ -430,6 +430,7 @@
   },
   "errors": {
     "network": "No internet connection. Check your connection and try again.",
+    "serverUnreachable": "Can't reach the server right now. Please try again in a little while.",
     "unauthorized": "Your session has expired. Please log in again.",
     "forbidden": "You don't have permission to do this. Contact the committee if you need access.",
     "notFound": "We couldn't find what you were looking for. Reload the page and try again.",

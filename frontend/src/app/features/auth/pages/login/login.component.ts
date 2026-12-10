@@ -17,7 +17,7 @@ import {
   APPLICANT_HOME,
 } from '../../../../core/services/auth.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
-import { errorCodeOf } from '../../../../core/errors/user-error';
+import { errorCodeOf, toUserMessageKey } from '../../../../core/errors/user-error';
 import { safeReturnUrl } from '../../../../core/utils/safe-return-url';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { AuthLayoutComponent } from '../../components/auth-layout/auth-layout.component';
@@ -139,7 +139,11 @@ export class LoginComponent {
         error: (err: unknown) => {
           this.submitting = false;
           this.errorKind = this.loginErrorKind(err);
-          this.error = this.translate.instant(LOGIN_ERROR_KEYS[this.errorKind]);
+          // Status 0 is either "device offline" or "server down"; the shared
+          // helper tells them apart so a server outage isn't blamed on the user.
+          const key =
+            this.errorKind === 'offline' ? toUserMessageKey(err) : LOGIN_ERROR_KEYS[this.errorKind];
+          this.error = this.translate.instant(key);
           this.cdr.markForCheck();
         },
       });

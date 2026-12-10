@@ -15,7 +15,6 @@ function lookup(tree: unknown, key: string): unknown {
 
 describe('toUserMessageKey', () => {
   it.each([
-    [0, 'errors.network'],
     [401, 'errors.unauthorized'],
     [403, 'errors.forbidden'],
     [404, 'errors.notFound'],
@@ -31,6 +30,20 @@ describe('toUserMessageKey', () => {
     [418, 'errors.unknown'],
   ])('maps HTTP %i to %s', (status, key) => {
     expect(toUserMessageKey(httpError(status))).toBe(key);
+  });
+
+  describe('status 0 (request never got a readable response)', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('reports the server as unreachable when the device is online', () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+      expect(toUserMessageKey(httpError(0))).toBe('errors.serverUnreachable');
+    });
+
+    it('reports no internet when the device is offline', () => {
+      vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+      expect(toUserMessageKey(httpError(0))).toBe('errors.network');
+    });
   });
 
   it.each([[null], [undefined], ['boom'], [42], [new Error('x')], [{ status: 500 }]])(
@@ -72,6 +85,7 @@ describe('fieldErrorKey', () => {
 describe('i18n catalogue', () => {
   const keys = [
     'errors.network',
+    'errors.serverUnreachable',
     'errors.unauthorized',
     'errors.forbidden',
     'errors.notFound',
@@ -142,27 +156,46 @@ describe('known server detail codes', () => {
   });
 
   it('also reads a code that sits at the top of the body', () => {
-    expect(toUserMessageKey(httpError(409, { code: 'LOGIN_AMBIGUOUS_IDENTIFIER' }))).toBe('errors.code.LOGIN_AMBIGUOUS_IDENTIFIER');
+    expect(toUserMessageKey(httpError(409, { code: 'LOGIN_AMBIGUOUS_IDENTIFIER' }))).toBe(
+      'errors.code.LOGIN_AMBIGUOUS_IDENTIFIER',
+    );
   });
 
   it('ignores unknown codes and string details', () => {
-    expect(toUserMessageKey(httpError(409, { detail: { code: 'WHATEVER' } }))).toBe('errors.conflict');
-    expect(toUserMessageKey(httpError(422, { detail: 'PHOTO_REQUIRED' }))).toBe('errors.validation');
+    expect(toUserMessageKey(httpError(409, { detail: { code: 'WHATEVER' } }))).toBe(
+      'errors.conflict',
+    );
+    expect(toUserMessageKey(httpError(422, { detail: 'PHOTO_REQUIRED' }))).toBe(
+      'errors.validation',
+    );
   });
 
   it.each([
-    'PHOTO_REQUIRED', 'PROPERTY_PROOF_REQUIRED', 'DAG_REQUIRED', 'ABROAD_ADDRESS_REQUIRED', 'DAG_REQUIRED_FIELD',
-    'SHARE_NOT_FOUND', 'SHARE_ALREADY_PAID', 'DUPLICATE_TRANSACTION_REF', 'REFERENCE_REQUIRED', 'AMOUNT_EXCEEDS_REMAINING', 'FEATURE_DISABLED',
-    'INVALID_BD_MOBILE', 'PHONE_DUPLICATE', 'PHONE_FIX_ALREADY_RESOLVED', 'PHONE_FIX_NOT_FOUND', 'PHONE_FIX_TARGET_NOT_FOUND',
-    'LOGIN_AMBIGUOUS_IDENTIFIER', 'PASSWORD_TOO_SHORT', 'PASSWORD_TOO_COMMON', 'PASSWORD_SAME_AS_CURRENT',
+    'PHOTO_REQUIRED',
+    'PROPERTY_PROOF_REQUIRED',
+    'DAG_REQUIRED',
+    'ABROAD_ADDRESS_REQUIRED',
+    'DAG_REQUIRED_FIELD',
+    'SHARE_NOT_FOUND',
+    'SHARE_ALREADY_PAID',
+    'DUPLICATE_TRANSACTION_REF',
+    'REFERENCE_REQUIRED',
+    'AMOUNT_EXCEEDS_REMAINING',
+    'FEATURE_DISABLED',
+    'INVALID_BD_MOBILE',
+    'PHONE_DUPLICATE',
+    'PHONE_FIX_ALREADY_RESOLVED',
+    'PHONE_FIX_NOT_FOUND',
+    'PHONE_FIX_TARGET_NOT_FOUND',
+    'LOGIN_AMBIGUOUS_IDENTIFIER',
+    'PASSWORD_TOO_SHORT',
+    'PASSWORD_TOO_COMMON',
+    'PASSWORD_SAME_AS_CURRENT',
     'PASSWORD_TOO_WEAK',
-  ])(
-    'has plain Bangla and English text for %s',
-    (code) => {
-      const bnText = lookup(bn, `errors.code.${code}`) as string;
-      expect(typeof lookup(en, `errors.code.${code}`)).toBe('string');
-      expect(bnText.length).toBeGreaterThan(0);
-      expect(bnText).not.toMatch(/[A-Za-z]/);
-    },
-  );
+  ])('has plain Bangla and English text for %s', (code) => {
+    const bnText = lookup(bn, `errors.code.${code}`) as string;
+    expect(typeof lookup(en, `errors.code.${code}`)).toBe('string');
+    expect(bnText.length).toBeGreaterThan(0);
+    expect(bnText).not.toMatch(/[A-Za-z]/);
+  });
 });

@@ -33,7 +33,8 @@ export function errorCodeOf(err: unknown): string | null {
   const body: unknown = err.error;
   if (!body || typeof body !== 'object') return null;
   const detail = (body as { detail?: unknown }).detail;
-  const nested = detail && typeof detail === 'object' ? (detail as { code?: unknown }).code : undefined;
+  const nested =
+    detail && typeof detail === 'object' ? (detail as { code?: unknown }).code : undefined;
   const code = typeof nested === 'string' ? nested : (body as { code?: unknown }).code;
   return typeof code === 'string' ? code : null;
 }
@@ -41,6 +42,16 @@ export function errorCodeOf(err: unknown): string | null {
 function knownCodeKey(err: HttpErrorResponse): string | null {
   const code = errorCodeOf(err);
   return code !== null && KNOWN_DETAIL_CODES.has(code) ? `errors.code.${code}` : null;
+}
+
+/**
+ * Status 0 means no readable response: either the device is offline, or the
+ * server/proxy failed (e.g. a 502 without CORS headers, which the browser hides).
+ * When the browser says it is online, blame the server, not the user's connection.
+ */
+function networkErrorKey(): string {
+  const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+  return isOnline ? 'errors.serverUnreachable' : 'errors.network';
 }
 
 /**
@@ -54,7 +65,7 @@ export function toUserMessageKey(err: unknown): string {
   if (codeKey) return codeKey;
   switch (err.status) {
     case 0:
-      return 'errors.network';
+      return networkErrorKey();
     case 400:
     case 422:
       return 'errors.validation';

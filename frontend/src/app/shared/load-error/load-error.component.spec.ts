@@ -8,7 +8,11 @@ import { LoadErrorComponent } from './load-error.component';
 
 @Component({
   imports: [LoadErrorComponent],
-  template: `<app-load-error [error]="error()" fallbackKey="member.profile.loadError" (retry)="retry()" />`,
+  template: `<app-load-error
+    [error]="error()"
+    fallbackKey="member.profile.loadError"
+    (retry)="retry()"
+  />`,
 })
 class Host {
   readonly error = signal<unknown>(null);
@@ -37,9 +41,16 @@ describe('LoadErrorComponent', () => {
   });
 
   it('uses the plain network message for a status-0 error and never the server text', () => {
-    const { el } = setup(new HttpErrorResponse({ status: 0, error: { detail: 'Traceback secret' } }));
-    expect(el.textContent).toContain(bn.errors.network);
-    expect(el.textContent).not.toContain('Traceback');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      const { el } = setup(
+        new HttpErrorResponse({ status: 0, error: { detail: 'Traceback secret' } }),
+      );
+      expect(el.textContent).toContain(bn.errors.network);
+      expect(el.textContent).not.toContain('Traceback');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('falls back to the page message for an unknown error', () => {
