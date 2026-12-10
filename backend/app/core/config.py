@@ -204,7 +204,10 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        # Browsers send Origin without a trailing slash, so "https://ui/" in the
+        # env would never match and every request would fail as a CORS error.
+        stripped = (origin.strip().rstrip("/") for origin in self.cors_origins.split(","))
+        return [origin for origin in stripped if origin]
 
 
 @lru_cache

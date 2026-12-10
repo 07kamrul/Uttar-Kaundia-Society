@@ -76,6 +76,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     # startup makes "file saved here, server looking there" mismatches obvious.
     logger.info("[uploads] serving directory: %s", settings.upload_root)
     check_upload_root()
+    # A UI origin missing from this list shows up in the browser only as an
+    # opaque CORS failure; logging it makes the misconfiguration obvious.
+    logger.info("[cors] allowed origins: %s", settings.cors_origins_list)
     # Fail fast when the local land dataset is missing/corrupt — the map
     # feature cannot work without it and a silent empty map hides the fault.
     try:
