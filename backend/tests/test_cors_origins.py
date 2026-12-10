@@ -14,4 +14,7 @@ def test_cors_origins_list_splits_and_trims_whitespace() -> None:
 def test_cors_origins_list_strips_trailing_slash_so_browser_origin_matches() -> None:
     settings = _settings("https://kaundiaui.example/,http://localhost:2001/")
 
-    assert settings.cors_origins_list == ["https://kaundiaui.example", "http://localhost:2001"]
+    assert settings.cors_origins_list == [
+        "https://kaundiaui.example",
+        "http://localhost:2001",
+    ]
