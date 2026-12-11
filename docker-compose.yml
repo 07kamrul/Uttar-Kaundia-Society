@@ -40,6 +40,13 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-kaundia}:${POSTGRES_PASSWORD:-kaundia}@postgres:5432/${POSTGRES_DB:-kaundia}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-to-a-long-random-secret}
+      # Values in .env only fill ${...} here; anything not listed never reaches
+      # the container. APP_ENV defaults to development so existing deploys keep
+      # their current (derived) field-encryption key until FIELD_ENCRYPTION_KEY
+      # is pinned - see docs/production-deploy.md before switching to production.
+      APP_ENV: ${APP_ENV:-development}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
+      FIELD_ENCRYPTION_OLD_KEYS: ${FIELD_ENCRYPTION_OLD_KEYS:-}
       # Must point inside the backend_uploads volume or files are lost on redeploy
       STORAGE_BASE_DIR: /app/uploads
       SMTP_HOST: ${SMTP_HOST:-localhost}

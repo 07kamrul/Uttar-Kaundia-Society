@@ -23,6 +23,8 @@ COMPOSE_DIR="${1:-.}"
 API_HOST="${API_HOST:-kaundiaapi.anshintech.dpdns.org}"
 BACKEND_SERVICE=backend
 UPLOAD_DIR_IN_CONTAINER=/app/uploads
+# Must match the backend's published port in docker-compose.yml.
+BACKEND_PORT="${BACKEND_PORT:-2000}"
 
 log() { printf '\n=== %s ===\n' "$1"; }
 
@@ -69,7 +71,7 @@ dc up -d --force-recreate --no-build
 
 log "3/3 Waiting for backend health"
 i=0
-until curl -fsS "http://127.0.0.1:9090/health" >/dev/null 2>&1; do
+until curl -fsS "http://127.0.0.1:${BACKEND_PORT}/health" >/dev/null 2>&1; do
     i=$((i + 1))
     [ "$i" -ge 30 ] && { echo "ERROR: backend did not become healthy; check: docker compose logs backend" >&2; dc logs --tail 40 backend >&2 || true; exit 1; }
     sleep 2

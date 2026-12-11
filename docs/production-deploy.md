@@ -30,6 +30,30 @@ On the production host, in the deploy directory (the one containing
    instead. Check the backend container log; on a healthy boot it prints
    `[cors] allowed origins: [...]`.
 
+   Only variables listed under `backend.environment` in `docker-compose.yml`
+   reach the container; `.env` alone only fills the `${...}` placeholders.
+
+   ### Existing deploy that ran without `APP_ENV` / `FIELD_ENCRYPTION_KEY`
+
+   Such a deploy ran in development mode, so member data is encrypted with a
+   key **derived from `JWT_SECRET_KEY`**. Never set `APP_ENV=production` or
+   change `JWT_SECRET_KEY` before pinning that key, or the data (and its
+   lookup indexes) becomes unreadable. In this order:
+
+   1. Print the key the running deploy uses (still in development mode):
+
+      ```sh
+      docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps \
+        --entrypoint python backend -c \
+        "from app.core.crypto import _primary_key_text; print(_primary_key_text())"
+      ```
+
+   2. Put it in `.env` as `FIELD_ENCRYPTION_KEY=<value>` and back it up off
+      the server.
+   3. Only now set `APP_ENV=production`, a new long random `JWT_SECRET_KEY`
+      (logs everyone out once) and `CORS_ORIGINS`, then run
+      `./scripts/server-deploy.sh`.
+
 2. Get the scripts (they live in the repo, so a checkout of `main` works):
    `scripts/server-deploy.sh` and `scripts/auto-deploy-check.sh`.
 
