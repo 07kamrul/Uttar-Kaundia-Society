@@ -29,6 +29,9 @@ RUN sed -i 's/\r$//' scripts/*.sh && chmod +x scripts/entrypoint.sh && mkdir -p 
 
 # Uploads must outlive the container; mount persistent storage here.
 VOLUME ["/app/uploads"]
+# Auto-generated SECRET_KEY / FIELD_ENCRYPTION_KEY (scripts/ensure_secrets.sh).
+# Mount a NAMED persistent volume here - losing it loses the encryption key.
+ENV SECRETS_DIR=/app/secrets
 
 EXPOSE 2000
 

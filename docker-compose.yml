@@ -56,6 +56,9 @@ services:
       - "2000:2000"
     volumes:
       - backend_uploads:/app/uploads
+      # Holds the auto-generated FIELD_ENCRYPTION_KEY / SECRET_KEY
+      # (scripts/ensure_secrets.sh). Never delete it - back it up.
+      - backend_secrets:/app/secrets
     # Migrations + seed run in scripts/entrypoint.sh before this command.
     command: >
       sh -c "(python -m scripts.repair_document_paths --apply || true) &&
@@ -79,3 +82,4 @@ services:
 volumes:
   postgres_data:
   backend_uploads:
+  backend_secrets:
