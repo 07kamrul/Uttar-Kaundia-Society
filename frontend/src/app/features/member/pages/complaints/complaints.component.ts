@@ -18,6 +18,7 @@ import {
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { legacyToneToPill } from '../../../../shared/status-pill/status-tones';
 
 function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -401,11 +402,8 @@ export class ComplaintsComponent implements OnInit {
 
   /** Maps the ds-tag tone onto the stitch v3 status pill tones. */
   statusPillTone(status: string): PillTone {
-    const tone = this.statusTone(status);
-    if (tone === 'good') return 'success';
-    if (tone === 'bad') return 'error';
-    if (tone === 'warn') return 'warning';
-    return status === 'submitted' ? 'info' : 'neutral';
+    const pill = legacyToneToPill(this.statusTone(status));
+    return pill === 'neutral' && status === 'submitted' ? 'info' : pill;
   }
 
   slaTone(sla: SlaInfo): string {

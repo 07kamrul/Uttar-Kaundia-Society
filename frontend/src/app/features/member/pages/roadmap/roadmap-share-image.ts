@@ -187,7 +187,11 @@ function drawColumn(
   if (remaining > 0) {
     ctx.fillStyle = COLORS.goldText;
     ctx.font = `600 19px ${SANS}`;
-    ctx.fillText(`+ ${localizeDigits(remaining, lang)} ${LABELS[lang].more}`, textX, listBottom + 18);
+    ctx.fillText(
+      `+ ${localizeDigits(remaining, lang)} ${LABELS[lang].more}`,
+      textX,
+      listBottom + 18,
+    );
   }
 }
 
@@ -212,7 +216,11 @@ function drawHeader(ctx: CanvasRenderingContext2D, roadmap: Roadmap, lang: 'bn' 
   if (roadmap.lastUpdated) {
     ctx.fillStyle = '#d8cfb2';
     ctx.font = `500 20px ${SANS}`;
-    ctx.fillText(`${labels.updated}: ${formatRoadmapDate(roadmap.lastUpdated, lang)}`, WIDTH - PAD, 136);
+    ctx.fillText(
+      `${labels.updated}: ${formatRoadmapDate(roadmap.lastUpdated, lang)}`,
+      WIDTH - PAD,
+      136,
+    );
   }
   ctx.textAlign = 'left';
 }
@@ -234,7 +242,9 @@ export async function renderRoadmapShareImage(roadmap: Roadmap, langCode: string
 
   const columns = Math.max(roadmap.timeframes.length, 1);
   const colW = (WIDTH - PAD * 2 - COL_GAP * (columns - 1)) / columns;
-  roadmap.timeframes.forEach((tf, i) => drawColumn(ctx, tf, PAD + i * (colW + COL_GAP), colW, lang));
+  roadmap.timeframes.forEach((tf, i) =>
+    drawColumn(ctx, tf, PAD + i * (colW + COL_GAP), colW, lang),
+  );
 
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(

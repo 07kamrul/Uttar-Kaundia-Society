@@ -66,6 +66,7 @@ import {
   StatusPillComponent,
   type PillTone,
 } from '../../../../shared/status-pill/status-pill.component';
+import { ROADMAP_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-roadmap-management',
@@ -95,9 +96,7 @@ export class RoadmapManagementComponent implements OnInit {
 
   /** Presentation only: pill tone for a roadmap item status. */
   statusTone(status: string): PillTone {
-    if (status === 'done') return 'success';
-    if (status === 'in_progress') return 'warning';
-    return 'neutral';
+    return toneOf(ROADMAP_STATUS_TONES, status);
   }
   readonly textMax = TEXT_MAX;
   readonly ownerMax = OWNER_MAX;

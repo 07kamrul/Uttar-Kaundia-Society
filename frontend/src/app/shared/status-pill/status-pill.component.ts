@@ -20,7 +20,9 @@ const TONE_ICONS: Readonly<Record<PillTone, IconName>> = {
   imports: [TranslatePipe, IconComponent],
   template: `
     <span [class]="pillClass()">
-      <span class="status-pill-icon" aria-hidden="true"><app-icon [name]="iconName()" [size]="14" /></span>
+      <span class="status-pill-icon" aria-hidden="true"
+        ><app-icon [name]="iconName()" [size]="14"
+      /></span>
       {{ labelKey() | translate }}
     </span>
   `,

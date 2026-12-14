@@ -1,0 +1,60 @@
+@if (disputes().length === 0) {
+  <div class="pb-empty-state">
+    <span class="pb-empty-icon" aria-hidden="true">
+      <app-icon name="shield" [size]="26" />
+    </span>
+    <p class="pb-empty-title">{{ 'admin.plotBoundaries.disputes.empty' | translate }}</p>
+  </div>
+}
+<ul class="pb-list">
+  @for (dispute of disputes(); track dispute.id) {
+    <li class="card pb-item dispute-card">
+      <div class="dispute-row">
+        <div class="dispute-info">
+          <span class="pb-item-title">
+            <span class="pb-id-chip">#{{ fmt(dispute.boundaryId) }}</span>
+            @if (dispute.otherBoundaryId) {
+              <span class="pb-id-chip">↔ #{{ fmt(dispute.otherBoundaryId) }}</span>
+            }
+            <app-status-pill
+              [labelKey]="'admin.plotBoundaries.disputes.' + dispute.status"
+              [tone]="disputeTone(dispute.status)"
+            />
+          </span>
+          <span class="pb-item-sub">
+            {{ 'admin.plotBoundaries.disputes.overlap' | translate }}:
+            {{ fmt(dispute.overlapAreaSqm) }} m²
+            @if (dispute.note) {
+              · {{ dispute.note }}
+            }
+          </span>
+        </div>
+        @if (dispute.status === 'open') {
+          <div class="dispute-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              (click)="resolve.emit({ dispute, dismiss: false })"
+            >
+              {{ 'admin.plotBoundaries.disputes.resolve' | translate }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              (click)="resolve.emit({ dispute, dismiss: true })"
+            >
+              {{ 'admin.plotBoundaries.disputes.dismiss' | translate }}
+            </button>
+          </div>
+        } @else {
+          <span class="pb-item-sub">
+            {{ 'admin.plotBoundaries.disputes.' + dispute.status | translate }}
+            @if (dispute.resolutionNote) {
+              · {{ dispute.resolutionNote }}
+            }
+          </span>
+        }
+      </div>
+    </li>
+  }
+</ul>

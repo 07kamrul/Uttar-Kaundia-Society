@@ -43,7 +43,10 @@ interface SetupOptions {
 }
 
 function setup(options: SetupOptions = {}) {
-  const feeTypes = options.feeTypes ?? [fee('admission_fee'), fee('monthly_subscription', { calculationType: 'tiered' })];
+  const feeTypes = options.feeTypes ?? [
+    fee('admission_fee'),
+    fee('monthly_subscription', { calculationType: 'tiered' }),
+  ];
   const getFeeSettingHistory = options.historyCall ?? vi.fn(() => of(options.history ?? HISTORY));
   const createFeeSettingVersion = options.create ?? vi.fn(() => of(row('2026-10-15', 800, 1)));
   TestBed.configureTestingModule({
@@ -80,7 +83,17 @@ function setup(options: SetupOptions = {}) {
     q<HTMLButtonElement>(id)!.click();
     fixture.detectChanges();
   };
-  return { fixture, el, q, pickFee, typeAmount, click, saved, getFeeSettingHistory, createFeeSettingVersion };
+  return {
+    fixture,
+    el,
+    q,
+    pickFee,
+    typeAmount,
+    click,
+    saved,
+    getFeeSettingHistory,
+    createFeeSettingVersion,
+  };
 }
 
 describe('FeeRateWizardComponent', () => {
@@ -197,7 +210,9 @@ describe('FeeRateWizardComponent', () => {
 
   it('shows a plain message and stays on the confirm step when saving fails, never the server text', () => {
     const create = vi.fn(() =>
-      throwError(() => new HttpErrorResponse({ status: 409, error: { detail: 'SECRET internal text' } })),
+      throwError(
+        () => new HttpErrorResponse({ status: 409, error: { detail: 'SECRET internal text' } }),
+      ),
     );
     const { fixture, el, pickFee, typeAmount, click, q, saved } = setup({ create });
     pickFee('admission_fee');

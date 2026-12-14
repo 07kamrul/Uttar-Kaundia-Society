@@ -63,13 +63,7 @@ import {
   StatusPillComponent,
   type PillTone,
 } from '../../../../shared/status-pill/status-pill.component';
-
-const FINANCE_STATUS_TONE: Record<FinanceStatus, PillTone> = {
-  approved: 'success',
-  pending: 'warning',
-  rejected: 'error',
-  draft: 'neutral',
-};
+import { FINANCE_STATUS_TONES } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-finance-management',
@@ -340,7 +334,7 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
   }
 
   statusTone(status: FinanceStatus): PillTone {
-    return FINANCE_STATUS_TONE[status];
+    return FINANCE_STATUS_TONES[status];
   }
 
   statusClass(status: FinanceStatus): string {

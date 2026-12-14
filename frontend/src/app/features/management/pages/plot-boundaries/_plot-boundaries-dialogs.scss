@@ -1,33 +1,4 @@
 // Disputes list, dialogs and trailing helpers for the plot-boundaries page (split to keep files < 800 lines).
-.dispute-card {
-  padding: 0.75rem 0.9rem;
-}
-
-.dispute-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.dispute-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-
-  .pb-item-sub {
-    white-space: normal;
-  }
-}
-
-.dispute-actions {
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
 /* ---- Modals ------------------------------------------------------------------ */
 
 .modal-backdrop {
@@ -253,10 +224,6 @@
 
   .pb-detail-panel {
     padding: 0.85rem 0.9rem;
-  }
-
-  .preview-facts {
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
   }
 
   .pb-avatar {

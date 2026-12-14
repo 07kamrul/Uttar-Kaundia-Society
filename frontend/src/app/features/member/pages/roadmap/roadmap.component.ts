@@ -33,6 +33,7 @@ import {
 import { RoadmapSlidesComponent } from './roadmap-slides.component';
 import { renderRoadmapShareImage } from './roadmap-share-image';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { ROADMAP_STATUS_TONES } from '../../../../shared/status-pill/status-tones';
 
 type StatusFilter = 'all' | RoadmapStatus;
 const STATUS_FILTERS: StatusFilter[] = ['all', 'in_progress', 'done', 'planned'];
@@ -129,9 +130,7 @@ export class RoadmapComponent implements OnInit {
   // ----- view helpers -----
 
   statusTone(status: RoadmapStatus): PillTone {
-    if (status === 'done') return 'success';
-    if (status === 'in_progress') return 'warning';
-    return 'neutral';
+    return ROADMAP_STATUS_TONES[status];
   }
 
   digits(value: number | string): string {

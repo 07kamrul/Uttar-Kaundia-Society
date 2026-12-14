@@ -33,6 +33,7 @@ import {
   StatusPillComponent,
   type PillTone,
 } from '../../../../shared/status-pill/status-pill.component';
+import { MEMBERSHIP_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-members-list',
   standalone: true,
@@ -147,14 +148,7 @@ export class MembersListComponent {
 
   /** Presentation only: membership status → stitch v3 pill tone. */
   pillTone(status: string): PillTone {
-    if (status === 'approved') return 'success';
-    if (status === 'rejected') return 'error';
-    if (status === 'pending') return 'warning';
-    return 'neutral';
-  }
-
-  statusLabel(status: string): string {
-    return this.translate.instant(`admin.statusLabels.${status}`);
+    return toneOf(MEMBERSHIP_STATUS_TONES, status);
   }
 
   filterLabelKey(filter: MemberStatusFilter): string {

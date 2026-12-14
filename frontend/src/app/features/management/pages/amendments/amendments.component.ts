@@ -22,6 +22,7 @@ import {
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { AMENDMENT_STATUS_TONES } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-amendments-admin',
@@ -81,12 +82,7 @@ export class AmendmentsComponent implements OnInit {
 
   /** Presentation only: proposal status -> pill tone. */
   statusPillTone(status: AmendmentStatus): PillTone {
-    const tones: Record<string, PillTone> = {
-      submitted: 'info',
-      scheduled: 'warning',
-      adopted: 'success',
-    };
-    return tones[status] ?? 'neutral';
+    return AMENDMENT_STATUS_TONES[status];
   }
   readonly lang = this.language.lang;
 

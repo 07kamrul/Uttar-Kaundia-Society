@@ -24,6 +24,7 @@ import {
 import { formatTaka } from '../../../../core/services/finance.service';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { ASSET_CONDITION_TONES } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-asset-register',
@@ -669,13 +670,7 @@ export class AssetRegisterComponent implements OnInit {
 
   /** Presentation only: condition -> pill tone (label always shown, never colour-only). */
   conditionTone(condition: AssetCondition): PillTone {
-    const tones: Record<string, PillTone> = {
-      good: 'success',
-      fair: 'info',
-      poor: 'warning',
-      lost: 'error',
-    };
-    return tones[condition] ?? 'neutral';
+    return ASSET_CONDITION_TONES[condition];
   }
 
   taka(value: number): string {

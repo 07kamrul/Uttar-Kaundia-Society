@@ -27,6 +27,7 @@ import {
   StatusPillComponent,
   type PillTone,
 } from '../../../../shared/status-pill/status-pill.component';
+import { PROPERTY_REQUEST_TONES } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-property-requests',
   standalone: true,
@@ -106,9 +107,7 @@ export class PropertyRequestsComponent implements OnInit {
 
   /** Presentation only: status → stitch v3 pill tone. */
   pillTone(status: PropertyRequestStatus): PillTone {
-    if (status === 'approved') return 'success';
-    if (status === 'cancelled') return 'error';
-    return 'warning';
+    return PROPERTY_REQUEST_TONES[status];
   }
 
   statusLabel(status: PropertyRequestStatus | ''): string {

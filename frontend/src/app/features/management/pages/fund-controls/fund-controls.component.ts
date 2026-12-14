@@ -37,6 +37,7 @@ import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.
 type Section = 'income-policy' | 'threshold' | 'signatories' | 'audit' | 'welfare';
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { WELFARE_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-fund-controls',
@@ -349,10 +350,7 @@ export class FundControlsComponent implements OnInit {
 
   /** Presentation only: maps a welfare application status to a pill tone. */
   welfareTone(status: string): PillTone {
-    if (status === 'approved' || status === 'disbursed') return 'success';
-    if (status === 'rejected') return 'warning';
-    if (status === 'submitted' || status === 'under_review') return 'info';
-    return 'neutral';
+    return toneOf(WELFARE_STATUS_TONES, status);
   }
 
   visibleTabs(): Section[] {

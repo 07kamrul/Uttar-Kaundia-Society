@@ -33,10 +33,20 @@ function setup(wizardFlag: boolean) {
     imports: [FeeSettingsComponent],
     providers: [
       provideTranslateService(),
-      { provide: AdminService, useValue: { getFeeTypes, getFeeSettingHistory: () => of([]), createFeeSettingVersion: () => of({}) } },
+      {
+        provide: AdminService,
+        useValue: {
+          getFeeTypes,
+          getFeeSettingHistory: () => of([]),
+          createFeeSettingVersion: () => of({}),
+        },
+      },
       { provide: AuthService, useValue: { hasPermission: () => true } },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
-      { provide: FeatureFlagService, useValue: { isEnabled: (key: string) => wizardFlag && key === 'fee_wizard' } },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (key: string) => wizardFlag && key === 'fee_wizard' },
+      },
     ],
   });
   const t = TestBed.inject(TranslateService);
@@ -66,7 +76,9 @@ describe('FeeSettingsComponent with the fee wizard', () => {
     expect(advanced!.querySelector('#draftKey')).not.toBeNull();
     expect(advanced!.textContent).toContain('আরও অপশন');
     const wizard = el.querySelector('app-fee-rate-wizard')!;
-    expect(wizard.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      wizard.compareDocumentPosition(advanced!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('flag on: a saved rate reloads the fee list', () => {

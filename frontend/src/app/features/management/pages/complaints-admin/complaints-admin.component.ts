@@ -24,6 +24,7 @@ import {
 } from '../../../../core/services/governance.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { legacyToneToPill } from '../../../../shared/status-pill/status-tones';
 
 function saveBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -681,8 +682,7 @@ export class ComplaintsAdminComponent implements OnInit {
 
   /** Presentation only: maps statusTone() onto the shared pill tones. */
   statusPillTone(status: string): PillTone {
-    const tones: Record<string, PillTone> = { good: 'success', bad: 'error', warn: 'warning' };
-    return tones[this.statusTone(status)] ?? 'info';
+    return legacyToneToPill(this.statusTone(status), 'info');
   }
 
   slaTone(sla: SlaInfo): string {

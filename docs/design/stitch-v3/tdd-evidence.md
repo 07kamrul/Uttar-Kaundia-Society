@@ -48,3 +48,15 @@ errors; that is not 189 failures). All results below come from a byte-identical 
   fee-settings monthly/last-updated tiles, finance period dropdown, header icons.
 - Tone choices to confirm: amendments rejected/withdrawn are now neutral (were gold).
 - Flutter `mobile/` is not ported (out of scope).
+
+## Review-fix round (branch code review findings)
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| HIGH: files > 800 lines | plot-boundaries split into `plot-boundaries.utils.ts`, `plot-boundaries.errors.ts`, `boundary-facts/`, `dispute-list/`, `_pb-shared.scss` (ts 793, html 782); fund-transparency html 800 | `wc -l` |
+| MEDIUM: duplicated tone mappers | `shared/status-pill/status-tones.ts` typed tables + `toneOf`/`legacyToneToPill`; 12 pages delegate | `status-tones.spec.ts` RED (module missing) → GREEN |
+| MEDIUM: untested new logic | `fees-management.component.spec.ts`, `fee-settings.component.stats.spec.ts`, `plot-boundaries.utils.spec.ts` | utils spec RED (module missing) → GREEN. Getter specs were written against already-existing code: no RED step (characterization tests). |
+| MEDIUM: dead `statusLabel` | removed from members-list | build |
+| LOW: `string`-typed helpers / per-call tables | typed `Record<Status, PillTone>` module constants | build |
+
+Final: `ng build` OK (initial 490.84 kB < 500 kB budget); `ng test --watch=false` → 198 files, 2007 tests passed.

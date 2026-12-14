@@ -38,6 +38,7 @@ import {
   StatusPillComponent,
   type PillTone,
 } from '../../../../shared/status-pill/status-pill.component';
+import { legacyToneToPill } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-membership-review',
   standalone: true,
@@ -370,11 +371,7 @@ export class MembershipReviewComponent implements OnInit {
 
   /** Maps the legacy tone to the stitch v3 status-pill tone (presentation only). */
   pillTone(status: string): PillTone {
-    const tone = this.statusTone(status);
-    if (tone === 'good') return 'success';
-    if (tone === 'bad') return 'error';
-    if (tone === 'warn') return 'warning';
-    return 'neutral';
+    return legacyToneToPill(this.statusTone(status));
   }
 
   slaTone(sla: SlaInfo): string {

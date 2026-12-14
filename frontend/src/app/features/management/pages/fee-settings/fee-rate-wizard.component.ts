@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { toUserMessageKey } from '../../../../core/errors/user-error';
 import type { FeeSetting } from '../../../../core/models/admin.model';
@@ -40,14 +48,21 @@ const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
           {{ 'admin.feeSettings.wizard.done' | translate: { date: day(finished.date) } }}
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-secondary" data-testid="wiz-again" (click)="startOver()">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-testid="wiz-again"
+            (click)="startOver()"
+          >
             {{ 'admin.feeSettings.wizard.again' | translate }}
           </button>
         </div>
       } @else if (wizardFees().length === 0) {
         <p data-testid="wiz-no-fees">{{ 'admin.feeSettings.wizard.noFees' | translate }}</p>
         @if (hasOtherShapes()) {
-          <p class="field-hint" data-testid="wiz-other-hint">{{ 'admin.feeSettings.wizard.otherHint' | translate }}</p>
+          <p class="field-hint" data-testid="wiz-other-hint">
+            {{ 'admin.feeSettings.wizard.otherHint' | translate }}
+          </p>
         }
       } @else {
         <p class="field-hint" data-testid="wiz-step">
@@ -63,32 +78,55 @@ const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
           <h3 class="wizard-heading">{{ 'admin.feeSettings.wizard.feeStep' | translate }}</h3>
           <div class="field">
             <label for="wizFee">{{ 'admin.feeSettings.wizard.feeLabel' | translate }}</label>
-            <select id="wizFee" data-testid="wiz-fee" (change)="onFeeChange($any($event.target).value)">
-              <option value="" [selected]="selectedKey() === ''">{{ 'admin.feeSettings.wizard.choose' | translate }}</option>
+            <select
+              id="wizFee"
+              data-testid="wiz-fee"
+              (change)="onFeeChange($any($event.target).value)"
+            >
+              <option value="" [selected]="selectedKey() === ''">
+                {{ 'admin.feeSettings.wizard.choose' | translate }}
+              </option>
               @for (ft of wizardFees(); track ft.key) {
-                <option [value]="ft.key" [selected]="ft.key === selectedKey()">{{ label(ft) }}</option>
+                <option [value]="ft.key" [selected]="ft.key === selectedKey()">
+                  {{ label(ft) }}
+                </option>
               }
             </select>
           </div>
 
           @if (historyFailed()) {
             <div class="error-box" role="alert" data-testid="wiz-error">
-              <p style="margin: 0 0 0.5rem">{{ 'admin.feeSettings.wizard.historyError' | translate }}</p>
-              <button type="button" class="btn btn-secondary" data-testid="wiz-retry" (click)="reloadHistory()">
+              <p style="margin: 0 0 0.5rem">
+                {{ 'admin.feeSettings.wizard.historyError' | translate }}
+              </p>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-testid="wiz-retry"
+                (click)="reloadHistory()"
+              >
                 {{ 'admin.feeSettings.wizard.retry' | translate }}
               </button>
             </div>
           } @else if (history()) {
             @if (current(); as rate) {
               <p data-testid="wiz-current">
-                {{ 'admin.feeSettings.wizard.current' | translate: { amount: money(rate.value), date: day(rate.startDate) } }}
+                {{
+                  'admin.feeSettings.wizard.current'
+                    | translate: { amount: money(rate.value), date: day(rate.startDate) }
+                }}
               </p>
             } @else {
-              <p data-testid="wiz-current-none">{{ 'admin.feeSettings.wizard.noCurrent' | translate }}</p>
+              <p data-testid="wiz-current-none">
+                {{ 'admin.feeSettings.wizard.noCurrent' | translate }}
+              </p>
             }
             @if (scheduled(); as upcoming) {
               <div class="error-box" role="status" data-testid="wiz-scheduled">
-                {{ 'admin.feeSettings.wizard.scheduled' | translate: { amount: money(upcoming.value), date: day(upcoming.startDate) } }}
+                {{
+                  'admin.feeSettings.wizard.scheduled'
+                    | translate: { amount: money(upcoming.value), date: day(upcoming.startDate) }
+                }}
               </div>
             }
           }
@@ -106,11 +144,15 @@ const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
               (input)="onAmountInput($any($event.target).value)"
             />
             @if (sameAsCurrent()) {
-              <p class="field-hint" data-testid="wiz-same">{{ 'admin.feeSettings.wizard.same' | translate }}</p>
+              <p class="field-hint" data-testid="wiz-same">
+                {{ 'admin.feeSettings.wizard.same' | translate }}
+              </p>
             }
           </div>
           @if (hasOtherShapes()) {
-            <p class="field-hint" data-testid="wiz-other-hint">{{ 'admin.feeSettings.wizard.otherHint' | translate }}</p>
+            <p class="field-hint" data-testid="wiz-other-hint">
+              {{ 'admin.feeSettings.wizard.otherHint' | translate }}
+            </p>
           }
         }
 
@@ -134,29 +176,59 @@ const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
           <h3 class="wizard-heading">{{ 'admin.feeSettings.wizard.confirmStep' | translate }}</h3>
           <p class="wizard-summary" data-testid="wiz-summary">
             @if (current(); as rate) {
-              {{ 'admin.feeSettings.wizard.summary' | translate: { old: money(rate.value), new: money(amount()), date: day(effectiveDate()) } }}
+              {{
+                'admin.feeSettings.wizard.summary'
+                  | translate
+                    : { old: money(rate.value), new: money(amount()), date: day(effectiveDate()) }
+              }}
             } @else {
-              {{ 'admin.feeSettings.wizard.summaryNoOld' | translate: { new: money(amount()), date: day(effectiveDate()) } }}
+              {{
+                'admin.feeSettings.wizard.summaryNoOld'
+                  | translate: { new: money(amount()), date: day(effectiveDate()) }
+              }}
             }
           </p>
           @if (saveErrorKey(); as errorKey) {
-            <div class="error-box" role="alert" data-testid="wiz-error">{{ errorKey | translate }}</div>
+            <div class="error-box" role="alert" data-testid="wiz-error">
+              {{ errorKey | translate }}
+            </div>
           }
         }
 
         <div class="form-actions wizard-actions">
           @if (step() > 1) {
-            <button type="button" class="btn btn-secondary" data-testid="wiz-back" [disabled]="saving()" (click)="back()">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-testid="wiz-back"
+              [disabled]="saving()"
+              (click)="back()"
+            >
               {{ 'admin.feeSettings.wizard.back' | translate }}
             </button>
           }
           @if (step() < 3) {
-            <button type="button" class="btn btn-primary" data-testid="wiz-next" [disabled]="!canNext()" (click)="next()">
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="wiz-next"
+              [disabled]="!canNext()"
+              (click)="next()"
+            >
               {{ 'admin.feeSettings.wizard.next' | translate }}
             </button>
           } @else {
-            <button type="button" class="btn btn-primary" data-testid="wiz-confirm" [disabled]="saving()" (click)="confirm()">
-              {{ (saving() ? 'admin.feeSettings.wizard.saving' : 'admin.feeSettings.wizard.confirm') | translate }}
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="wiz-confirm"
+              [disabled]="saving()"
+              (click)="confirm()"
+            >
+              {{
+                (saving() ? 'admin.feeSettings.wizard.saving' : 'admin.feeSettings.wizard.confirm')
+                  | translate
+              }}
             </button>
           }
         </div>
@@ -227,8 +299,12 @@ export class FeeRateWizardComponent {
   private readonly lang = computed(() => (this.translate.currentLang() === 'en' ? 'en' : 'bn'));
 
   readonly wizardFees = computed(() => this.feeTypes().filter(isWizardFee));
-  readonly hasOtherShapes = computed(() => this.feeTypes().some((ft) => ft.isActive && !isWizardFee(ft)));
-  readonly selectedFee = computed(() => this.wizardFees().find((ft) => ft.key === this.selectedKey()) ?? null);
+  readonly hasOtherShapes = computed(() =>
+    this.feeTypes().some((ft) => ft.isActive && !isWizardFee(ft)),
+  );
+  readonly selectedFee = computed(
+    () => this.wizardFees().find((ft) => ft.key === this.selectedKey()) ?? null,
+  );
   readonly current = computed(() => {
     const rows = this.history();
     return rows ? currentRate(rows, this.today()) : null;

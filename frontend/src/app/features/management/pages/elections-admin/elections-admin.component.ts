@@ -17,6 +17,7 @@ import {
   type ElectionAdminDetail,
 } from '../../../../core/services/elections.service';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { ELECTION_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 
 const OBJECT_URL_REVOKE_MS = 1000;
 
@@ -426,9 +427,7 @@ export class ElectionsAdminComponent implements OnInit {
 
   /** Presentation only: election / nomination / complaint status -> pill tone (same green/amber/blue semantics as before). */
   statusPillTone(status: string): PillTone {
-    if (status === 'confirmed' || status === 'approved' || status === 'resolved') return 'success';
-    if (status === 'cancelled' || status === 'rejected') return 'warning';
-    return 'info';
+    return toneOf(ELECTION_STATUS_TONES, status, 'info');
   }
 
   readonly lang = this.language.lang;

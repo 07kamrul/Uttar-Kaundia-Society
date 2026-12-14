@@ -226,77 +226,7 @@
               </p>
             }
 
-            <dl class="preview-facts">
-              <div class="fact">
-                <dt>
-                  <app-icon name="user" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.member' | translate }}
-                </dt>
-                <dd>{{ sel.memberName }}</dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="phone" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.mobile' | translate }}
-                </dt>
-                <dd><app-phone-link [value]="sel.memberMobile" /></dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="doc" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.khatian' | translate }}
-                </dt>
-                <dd>{{ digits(sel.khatianNo) }}</dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="pin" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.dag' | translate }}
-                </dt>
-                <dd>{{ dagSummary(sel) }}</dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="id-card" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.property' | translate }}
-                </dt>
-                <dd>#{{ digits(sel.propertyId) }}</dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="layers" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.landQuantity' | translate }}
-                </dt>
-                <dd>{{ digits(sel.landQuantity) }}</dd>
-              </div>
-              <div class="fact">
-                <dt>
-                  <app-icon name="chart" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.computedArea' | translate }}
-                </dt>
-                <dd>
-                  {{ digits(sel.computedAreaSqm) }} m² ·
-                  {{ digits(sel.computedAreaShotangsho) }}
-                  {{ 'member.plotMap.details.shotangsho' | translate }}
-                </dd>
-              </div>
-              <div class="fact rs-fact">
-                <dt>
-                  <app-icon name="map" [size]="13" />
-                  {{ 'admin.plotBoundaries.table.rsMatch' | translate }}
-                </dt>
-                <dd>
-                  @if (sel.rsPlotNo) {
-                    {{
-                      'admin.plotBoundaries.rsMatchValue'
-                        | translate: { dag: digits(sel.rsPlotNo), pct: digits(sel.rsMatchPct) }
-                    }}
-                  } @else {
-                    {{ 'admin.plotBoundaries.rsNoMatch' | translate }}
-                  }
-                </dd>
-              </div>
-            </dl>
+            <app-boundary-facts [boundary]="sel" [lang]="lang()" />
 
             @if (actionErrorKey(); as key) {
               <div class="error-box" role="alert">
@@ -350,66 +280,11 @@
       </div>
     }
   } @else {
-    @if (disputes().length === 0) {
-      <div class="pb-empty-state">
-        <span class="pb-empty-icon" aria-hidden="true">
-          <app-icon name="shield" [size]="26" />
-        </span>
-        <p class="pb-empty-title">{{ 'admin.plotBoundaries.disputes.empty' | translate }}</p>
-      </div>
-    }
-    <ul class="pb-list">
-      @for (dispute of disputes(); track dispute.id) {
-        <li class="card pb-item dispute-card">
-          <div class="dispute-row">
-            <div class="dispute-info">
-              <span class="pb-item-title">
-                <span class="pb-id-chip">#{{ digits(dispute.boundaryId) }}</span>
-                @if (dispute.otherBoundaryId) {
-                  <span class="pb-id-chip">↔ #{{ digits(dispute.otherBoundaryId) }}</span>
-                }
-                <app-status-pill
-                  [labelKey]="'admin.plotBoundaries.disputes.' + dispute.status"
-                  [tone]="disputeTone(dispute.status)"
-                />
-              </span>
-              <span class="pb-item-sub">
-                {{ 'admin.plotBoundaries.disputes.overlap' | translate }}:
-                {{ digits(dispute.overlapAreaSqm) }} m²
-                @if (dispute.note) {
-                  · {{ dispute.note }}
-                }
-              </span>
-            </div>
-            @if (dispute.status === 'open') {
-              <div class="dispute-actions">
-                <button
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  (click)="openDisputeResolve(dispute, false)"
-                >
-                  {{ 'admin.plotBoundaries.disputes.resolve' | translate }}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-secondary btn-sm"
-                  (click)="openDisputeResolve(dispute, true)"
-                >
-                  {{ 'admin.plotBoundaries.disputes.dismiss' | translate }}
-                </button>
-              </div>
-            } @else {
-              <span class="pb-item-sub">
-                {{ 'admin.plotBoundaries.disputes.' + dispute.status | translate }}
-                @if (dispute.resolutionNote) {
-                  · {{ dispute.resolutionNote }}
-                }
-              </span>
-            }
-          </div>
-        </li>
-      }
-    </ul>
+    <app-dispute-list
+      [disputes]="disputes()"
+      [lang]="lang()"
+      (resolve)="openDisputeResolve($event.dispute, $event.dismiss)"
+    />
   }
 
   <!-- Approve modal (note optional) -->
