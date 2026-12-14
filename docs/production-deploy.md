@@ -63,7 +63,18 @@ On the production host, in the deploy directory (the one containing
    |---|---|
    | `[secrets] ERROR: ... /app/secrets is not a mounted volume` | Outside dev mode the key must persist. A Dokploy **Application** (plain Swarm service) ignores the `backend_secrets` volume in `docker-compose.yml` — add a volume at `/app/secrets` (Advanced → Volumes), or set `FIELD_ENCRYPTION_KEY` and `SECRET_KEY` in Environment. |
    | `ValueError: JWT secret is using the insecure default` / `FIELD_ENCRYPTION_KEY is not set` | Same as above: set real values, or mount `/app/secrets`. |
+   | `[preflight] FATAL: ... Fix: ...` | Startup check (`backend/scripts/preflight.sh`, run automatically by the entrypoint). Do what the `Fix:` line says — e.g. invalid Fernet key, `DATABASE_URL` missing or using `postgres://` instead of `postgresql+asyncpg://`. |
+   | `[run] ERROR: host '...' does not resolve` | The backend service is not on the same Docker network as Postgres; attach it, or use the database's internal host name in `DATABASE_URL`. |
    | asyncpg / alembic traceback | `DATABASE_URL` wrong or Postgres unreachable from the service network. |
+
+   ### Frontend build fails at `npm ci`
+
+   The runtime image is now plain nginx (no `npm install -g serve`), so only
+   the build stage touches npm. On failure the build log prints the tail of
+   npm's own log. If the registry is unreachable from the VPS, set the build
+   arg `NPM_REGISTRY` to a mirror (Dokploy: Build → Build Args, e.g.
+   `NPM_REGISTRY=https://registry.npmmirror.com/`), or build in CI and deploy
+   the published image (`docker-compose.prod.yml`).
 
    If data already exists, reuse the **existing** encryption key (see the
    section above) — never generate a new one. After fixing, redeploy; if the

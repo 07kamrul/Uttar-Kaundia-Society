@@ -42,6 +42,10 @@ fi
 # Must come before setup: migrations import app.core.crypto, which needs the key.
 . scripts/ensure_secrets.sh
 
+# Fail fast with a readable FATAL/Fix line for config errors (missing/invalid
+# keys, bad DATABASE_URL) instead of a traceback deep inside migrations.
+sh scripts/preflight.sh
+
 sh scripts/run.sh setup
 
 log "Setup complete, starting: $*"
