@@ -1,6 +1,12 @@
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildApplicableDocGroup, buildPropertyGroup, buildRegistrationForm, propertiesArray, applicableDocsArray } from '../registration-form.builder';
+import {
+  buildApplicableDocGroup,
+  buildPropertyGroup,
+  buildRegistrationForm,
+  propertiesArray,
+  applicableDocsArray,
+} from '../registration-form.builder';
 import { DraftFileStore, RegistrationDraftService } from './registration-draft.service';
 
 const DRAFT_KEY = 'ukams_registration_draft';
@@ -99,7 +105,9 @@ describe('RegistrationDraftService with an IndexedDB-style file store', () => {
 
     await service.restoreFiles(fresh, draft);
     expect(fresh.get('memberPhoto')!.value).toBe(PHOTO);
-    expect(propertiesArray(fresh).at(0).get('applicableDocs')!.get('0')!.value.fileDataUrl).toBe(DOC);
+    expect(propertiesArray(fresh).at(0).get('applicableDocs')!.get('0')!.value.fileDataUrl).toBe(
+      DOC,
+    );
   });
 
   it('never loses text fields when the store cannot be written: files fall back inline', async () => {
@@ -150,6 +158,120 @@ describe('IndexedDB draft store availability', () => {
       expect(createIndexedDbFileStore()).toBeNull();
     } finally {
       Object.defineProperty(globalThis, 'indexedDB', { value: original, configurable: true });
+    }
+  });
+});
+
+/**
+ * Minimal in-memory IndexedDB standing in for jsdom's missing implementation.
+ * Only what indexed-db-file-store.ts uses: open (+upgradeneeded), one object
+ * store, clear/put/getAllKeys/getAll, and transaction completion events.
+ */
+interface FakeRequest<T> {
+  result?: T;
+  error: unknown;
+  onsuccess: ((event: unknown) => void) | null;
+  onerror: ((event: unknown) => void) | null;
+  onupgradeneeded: ((event: unknown) => void) | null;
+}
+
+function fakeRequest<T>(work: (request: FakeRequest<T>) => T, withUpgrade = false): FakeRequest<T> {
+  const request: FakeRequest<T> = {
+    error: null,
+    onsuccess: null,
+    onerror: null,
+    onupgradeneeded: null,
+  };
+  queueMicrotask(() => {
+    try {
+      // Like the real API, the result exists by the time upgradeneeded fires.
+      request.result = work(request);
+      if (withUpgrade) request.onupgradeneeded?.({});
+    } catch (error) {
+      request.error = error;
+      request.onerror?.({});
+      return;
+    }
+    request.onsuccess?.({});
+  });
+  return request;
+}
+
+function installFakeIndexedDB(): { restore: () => void; data: Map<string, string> } {
+  const data = new Map<string, string>();
+  const fake = {
+    open: (_name: string, _version: number) =>
+      fakeRequest(
+        () => ({
+          close: () => undefined,
+          createObjectStore: () => undefined,
+          transaction: (_store: string, _mode: string) => {
+            const tx = {
+              oncomplete: null as ((event: unknown) => void) | null,
+              onerror: null as ((event: unknown) => void) | null,
+              onabort: null as ((event: unknown) => void) | null,
+              objectStore: () => ({
+                clear: () => data.clear(),
+                put: (value: string, key: string) => void data.set(key, value),
+                getAllKeys: () => fakeRequest(() => [...data.keys()]),
+                getAll: () => fakeRequest(() => [...data.values()]),
+              }),
+            };
+            queueMicrotask(() => tx.oncomplete?.({}));
+            return tx;
+          },
+        }),
+        true,
+      ),
+  };
+  const original = (globalThis as { indexedDB?: unknown }).indexedDB;
+  Object.defineProperty(globalThis, 'indexedDB', { value: fake, configurable: true });
+  return {
+    restore: () =>
+      Object.defineProperty(globalThis, 'indexedDB', { value: original, configurable: true }),
+    data,
+  };
+}
+
+describe('IndexedDbFileStore save/load/clear against a fake IndexedDB', () => {
+  it('round-trips entries: saveAll replaces the set, loadAll reads it back', async () => {
+    const fake = installFakeIndexedDB();
+    const { createIndexedDbFileStore } = await import('./indexed-db-file-store');
+    try {
+      const store = createIndexedDbFileStore();
+      expect(store).not.toBeNull();
+
+      await store!.saveAll({ memberPhoto: 'data:a', doc: 'data:b' });
+      await expect(store!.loadAll()).resolves.toEqual({ memberPhoto: 'data:a', doc: 'data:b' });
+
+      // Every write replaces the whole set: removed keys do not linger.
+      await store!.saveAll({ memberPhoto: 'data:a2' });
+      await expect(store!.loadAll()).resolves.toEqual({ memberPhoto: 'data:a2' });
+    } finally {
+      fake.restore();
+    }
+  });
+
+  it('clear() empties the store', async () => {
+    const fake = installFakeIndexedDB();
+    const { createIndexedDbFileStore } = await import('./indexed-db-file-store');
+    try {
+      const store = createIndexedDbFileStore()!;
+      await store.saveAll({ k: 'v' });
+      await store.clear();
+      await expect(store.loadAll()).resolves.toEqual({});
+    } finally {
+      fake.restore();
+    }
+  });
+
+  it('returns a store when indexedDB exists (factory sanity)', async () => {
+    const fake = installFakeIndexedDB();
+    const { createIndexedDbFileStore } = await import('./indexed-db-file-store');
+    try {
+      expect(createIndexedDbFileStore()).not.toBeNull();
+    } finally {
+      fake.restore();
     }
   });
 });
