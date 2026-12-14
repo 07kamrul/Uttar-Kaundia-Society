@@ -54,6 +54,21 @@ On the production host, in the deploy directory (the one containing
       (logs everyone out once) and `CORS_ORIGINS`, then run
       `./scripts/server-deploy.sh`.
 
+   ### Backend task exits with code 1 (Swarm "rollback paused")
+
+   Read the log first: `docker service logs --tail 100 <backend-service>`
+   (Dokploy: app → Logs). Match the first error line:
+
+   | Log line | Fix |
+   |---|---|
+   | `[secrets] ERROR: ... /app/secrets is not a mounted volume` | Outside dev mode the key must persist. A Dokploy **Application** (plain Swarm service) ignores the `backend_secrets` volume in `docker-compose.yml` — add a volume at `/app/secrets` (Advanced → Volumes), or set `FIELD_ENCRYPTION_KEY` and `SECRET_KEY` in Environment. |
+   | `ValueError: JWT secret is using the insecure default` / `FIELD_ENCRYPTION_KEY is not set` | Same as above: set real values, or mount `/app/secrets`. |
+   | asyncpg / alembic traceback | `DATABASE_URL` wrong or Postgres unreachable from the service network. |
+
+   If data already exists, reuse the **existing** encryption key (see the
+   section above) — never generate a new one. After fixing, redeploy; if the
+   service stays paused, run `docker service update --force <backend-service>`.
+
 2. Get the scripts (they live in the repo, so a checkout of `main` works):
    `scripts/server-deploy.sh` and `scripts/auto-deploy-check.sh`.
 
