@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>প্লট সীমানা (প্রশাসক) — উত্তর কাউন্দিয়া সোসাইটি</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#8A6D2B',
+        'success': '#1D6B44',
+        'on-success': '#FFFFFF',
+        'success-container': '#D2F4DF',
+        'on-success-container': '#0B3D24',
+        'warning': '#9A4A05',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#6B3100',
+        'light-primary': '#00331E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#164A32',
+        'light-on-primary-container': '#D2E8D8',
+        'light-secondary': '#4F6356',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CFE5D5',
+        'light-on-secondary-container': '#22342A',
+        'light-tertiary': '#4B1D1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#663234',
+        'light-on-tertiary-container': '#FFDAD9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#191C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD6',
+        'light-surface-bright': '#F9FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E1E3DF',
+        'light-on-surface': '#191C1A',
+        'light-surface-variant': '#DCE5DC',
+        'light-on-surface-variant': '#414943',
+        'light-outline': '#717972',
+        'light-outline-variant': '#C0C9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#9DD2B2',
+        'dark-primary': '#9DD2B2',
+        'dark-on-primary': '#003822',
+        'dark-primary-container': '#164A32',
+        'dark-on-primary-container': '#D2E8D8',
+        'dark-secondary': '#B6CCBC',
+        'dark-on-secondary': '#22342A',
+        'dark-secondary-container': '#384B3F',
+        'dark-on-secondary-container': '#D2E8D8',
+        'dark-tertiary': '#FEB3B4',
+        'dark-on-tertiary': '#512124',
+        'dark-tertiary-container': '#663234',
+        'dark-on-tertiary-container': '#FFDAD9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1A',
+        'dark-surface-container': '#1D201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E1E3DF',
+        'dark-surface-variant': '#414943',
+        'dark-on-surface-variant': '#C0C9C1',
+        'dark-outline': '#8A938C',
+        'dark-outline-variant': '#414943',
+        'dark-inverse-surface': '#E1E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#36684E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Reddit+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    body { font-family: 'Commissioner', 'Noto Sans Bengali', sans-serif; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Utility Header -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="h-16 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span></div>
+        <div class="min-w-0">
+          <span data-design-text-token="title-sm" class="block font-title text-title-sm text-light-on-surface truncate">উত্তর কাউন্দিয়া সোসাইটি</span>
+          <span data-design-text-token="body-sm" class="hidden sm:block font-body text-body-sm text-light-on-surface-variant truncate">উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি</span>
+        </div>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">প্রশাসক</span>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4 flex-col gap-4" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <nav class="flex flex-col gap-1" aria-label="প্রশাসক নেভিগেশন">
+        <span class="px-3 py-1 font-label text-label-sm text-light-on-surface-variant">ব্যবস্থাপনা</span>
+        <a href="#complaints" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">report_problem</span><span>অভিযোগ ব্যবস্থাপনা</span></a>
+        <a href="#fund-control" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span><span>তহবিল নিয়ন্ত্রণ</span></a>
+        <a href="#members" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">people</span><span>সদস্য তালিকা</span></a>
+        <a href="#subscriptions" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span><span>চাঁদা ব্যবস্থাপনা</span></a>
+        <a href="#payment-verification" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span><span>পেমেন্ট যাচাই</span></a>
+        <a href="#plot-boundaries" class="flex items-center gap-3 px-3 py-2 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span><span>প্লট সীমানা</span></a>
+
+        <span class="px-3 pt-3 pb-1 font-label text-label-sm text-light-on-surface-variant">প্রশাসন</span>
+        <a href="#roles" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span><span>ভূমিকা ও অনুমতি</span></a>
+        <a href="#fee-settings" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span>ফি সেটিংস</span></a>
+        <a href="#payment-accounts" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span><span>পেমেন্ট অ্যাকাউন্ট</span></a>
+        <a href="#audit-log" class="flex items-center gap-3 px-3 py-2 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span>অডিট লগ</span></a>
+      </nav>
+    </aside>
+
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
+      <div class="max-w-5xl mx-auto flex flex-col gap-6">
+
+        <header>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">প্লট সীমানা</h1>
+          <p id="page-subtitle" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty mt-1">সদস্যদের আঁকা প্লট সীমানা পর্যালোচনা করুন</p>
+        </header>
+
+        <!-- Tabs -->
+        <div class="border-b border-light-outline-variant flex gap-4" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-tab="review" class="tab-btn px-3 py-2.5 border-b-2 border-light-primary text-light-primary font-label text-label-md">পর্যালোচনার তালিকা</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="disputes" class="tab-btn px-3 py-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md">মতবিরোধ</button>
+        </div>
+
+        <!-- Tab 1: পর্যালোচনার তালিকা -->
+        <section id="panel-review" class="tab-panel flex flex-col gap-5">
+          <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 flex flex-col lg:flex-row lg:items-center gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 bg-light-surface-container-low p-1 rounded-full">
+              <button type="button" class="filter-chip px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">অনুমোদনের অপেক্ষায়</button>
+              <button type="button" class="filter-chip px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">অনুমোদিত</button>
+              <button type="button" class="filter-chip px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">বাতিল</button>
+              <button type="button" class="filter-chip px-3.5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-sm">মুছে ফেলা</button>
+            </div>
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined text-light-on-surface-variant text-title-sm absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">location_on</span>
+              <input type="text" placeholder="দাগ নম্বর দিয়ে খুঁজুন" class="w-full pl-9 pr-3.5 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm">
+            </div>
+            <button type="button" id="open-boundary-modal" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container shrink-0">
+              <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+              <span>সীমানা যোগ করুন</span>
+            </button>
+            <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+              <input type="checkbox" class="sr-only peer">
+              <span class="w-9 h-5 rounded-full bg-light-surface-container-highest peer-checked:bg-light-primary relative transition-colors"><span class="w-4 h-4 rounded-full bg-light-surface-container-lowest absolute top-0.5 left-0.5 transition-transform"></span></span>
+              <span class="font-body text-body-sm text-light-on-surface-variant">মুছে ফেলাগুলো দেখান</span>
+            </label>
+          </div>
+
+          <div class="bg-light-surface-container-lowest rounded-lg border border-dashed border-light-outline-variant p-12 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="w-11 h-11 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+            </div>
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">এই ফিল্টারে কোনো সীমানা পাওয়া যায়নি।</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">অন্য কোনো অবস্থা বেছে নিন অথবা খোঁজা মুছে ফেলুন।</p>
+          </div>
+        </section>
+
+        <!-- Tab 2: মতবিরোধ -->
+        <section id="panel-disputes" hidden class="tab-panel flex flex-col gap-5">
+          <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 flex items-center">
+            <div class="flex flex-wrap items-center gap-1.5 bg-light-surface-container-low p-1 rounded-full">
+              <button type="button" class="px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">খোলা</button>
+              <button type="button" class="px-4 py-1.5 rounded-full text-light-on-surface-variant font-label text-label-sm">মীমাংসা হয়েছে</button>
+              <button type="button" class="px-4 py-1.5 rounded-full text-light-on-surface-variant font-label text-label-sm">বাতিল</button>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-lowest rounded-lg border border-dashed border-light-outline-variant p-12 flex flex-col items-center justify-center text-center gap-2.5">
+            <div class="w-11 h-11 rounded-full bg-light-surface-container-low flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shield</span>
+            </div>
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">এই ফিল্টারে কোনো মতবিরোধ নেই।</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Boundary Modal -->
+  <div id="boundary-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-4">
+    <div class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant w-full max-w-2xl p-6 flex flex-col gap-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">সীমানা যোগ করুন</h3>
+        <button type="button" id="close-boundary-modal" class="p-1.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low" aria-label="বন্ধ করুন"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="flex flex-col gap-1"><span class="font-label text-label-sm">সদস্য আইডি</span><input type="text" placeholder="যেমন: UKAMKS-7" class="rounded-md border border-light-outline-variant px-3 py-2 text-body-sm"></label>
+        <label class="flex flex-col gap-1"><span class="font-label text-label-sm">প্রপার্টি আইডি</span><input type="text" placeholder="প্রপার্টি আইডি" class="rounded-md border border-light-outline-variant px-3 py-2 text-body-sm"></label>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <span class="font-label text-label-sm text-light-on-surface">ম্যাপে প্লটের সীমানা আঁকুন</span>
+        <div class="relative rounded-md border border-light-outline-variant bg-light-surface-container-low h-64 overflow-hidden">
+          <!-- Offline Architectural Mouza Map Vector -->
+          <svg viewBox="0 0 600 260" class="w-full h-full" role="img" aria-label="উত্তর কাউন্দিয়া মৌজা ম্যাপ">
+            <rect width="600" height="260" class="fill-light-surface-container-low"></rect>
+            <path d="M0,180 Q180,140 320,190 T600,150 L600,260 L0,260 Z" class="fill-light-secondary-container/40"></path>
+            <path d="M40,60 L560,60 M120,20 L120,240 M300,20 L300,240 M460,20 L460,240" class="stroke-light-outline-variant" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <rect x="210" y="95" width="90" height="65" rx="4" class="fill-light-primary/10 stroke-light-primary" stroke-width="2"></rect>
+            <circle cx="255" cy="128" r="5" class="fill-light-primary"></circle>
+          </svg>
+          <div class="absolute top-3 left-3 flex flex-col rounded-md border border-light-outline-variant bg-light-surface-container-lowest shadow-sm overflow-hidden">
+            <button type="button" class="w-8 h-8 flex items-center justify-center hover:bg-light-surface-container-low border-b border-light-outline-variant font-title text-title-sm" aria-label="জুম ইন">+</button>
+            <button type="button" class="w-8 h-8 flex items-center justify-center hover:bg-light-surface-container-low font-title text-title-sm" aria-label="জুম আউট">−</button>
+          </div>
+          <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant shadow-sm">Click to place first vertex</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+        <p class="font-body text-body-sm text-light-on-surface-variant text-pretty">পয়েন্ট বসাতে ম্যাপে ক্লিক/ট্যাপ করুন; আকৃতি সম্পূর্ণ করতে প্রথম পয়েন্টে ক্লিক (বা ডাবল-ক্লিক) করুন।</p>
+        <button type="button" class="px-3.5 py-1.5 rounded-md border border-light-outline-variant font-label text-label-sm shrink-0">আঁকা বাতিল করুন</button>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-light-outline-variant">
+        <button type="button" id="cancel-boundary-modal" class="px-4 py-2 rounded-md border border-light-outline-variant font-label text-label-md">বাতিল</button>
+        <button type="button" id="save-boundary-modal" class="px-4 py-2 rounded-md bg-light-primary text-light-on-primary font-label text-label-md">সংরক্ষণ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const subtitleEl = document.getElementById('page-subtitle');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.setAttribute('aria-selected', 'false');
+          b.className = 'tab-btn px-3 py-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md';
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.className = 'tab-btn px-3 py-2.5 border-b-2 border-light-primary text-light-primary font-label text-label-md';
+        document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== 'panel-' + target; });
+        subtitleEl.textContent = target === 'disputes'
+          ? 'সীমানা মতবিরোধ - মীমাংসায় boundary.manage অনুমতি প্রয়োজন'
+          : 'সদস্যদের আঁকা প্লট সীমানা পর্যালোচনা করুন';
+      });
+    });
+
+    const modal = document.getElementById('boundary-modal');
+    document.getElementById('open-boundary-modal')?.addEventListener('click', () => modal.hidden = false);
+    ['close-boundary-modal', 'cancel-boundary-modal', 'save-boundary-modal'].forEach(id => {
+      document.getElementById(id)?.addEventListener('click', () => modal.hidden = true);
+    });
+  </script>
+
+
+</body></html>

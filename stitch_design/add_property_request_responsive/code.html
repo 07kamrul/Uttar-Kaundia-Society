@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>সম্পত্তি সংযোজনের অনুরোধ — উত্তর কাউন্দিয়া সোসাইটি</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#8A6D2B',
+        'success': '#1D6B44',
+        'on-success': '#FFFFFF',
+        'success-container': '#D2F4DF',
+        'on-success-container': '#0B3D24',
+        'warning': '#9A4A05',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#6B3100',
+        'light-primary': '#00331E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#164A32',
+        'light-on-primary-container': '#D2E8D8',
+        'light-secondary': '#4F6356',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CFE5D5',
+        'light-on-secondary-container': '#22342A',
+        'light-tertiary': '#4B1D1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#663234',
+        'light-on-tertiary-container': '#FFDAD9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#191C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD6',
+        'light-surface-bright': '#F9FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E1E3DF',
+        'light-on-surface': '#191C1A',
+        'light-surface-variant': '#DCE5DC',
+        'light-on-surface-variant': '#414943',
+        'light-outline': '#717972',
+        'light-outline-variant': '#C0C9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#9DD2B2',
+        'dark-primary': '#9DD2B2',
+        'dark-on-primary': '#003822',
+        'dark-primary-container': '#164A32',
+        'dark-on-primary-container': '#D2E8D8',
+        'dark-secondary': '#B6CCBC',
+        'dark-on-secondary': '#22342A',
+        'dark-secondary-container': '#384B3F',
+        'dark-on-secondary-container': '#D2E8D8',
+        'dark-tertiary': '#FEB3B4',
+        'dark-on-tertiary': '#512124',
+        'dark-tertiary-container': '#663234',
+        'dark-on-tertiary-container': '#FFDAD9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1A',
+        'dark-surface-container': '#1D201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E1E3DF',
+        'dark-surface-variant': '#414943',
+        'dark-on-surface-variant': '#C0C9C1',
+        'dark-outline': '#8A938C',
+        'dark-outline-variant': '#414943',
+        'dark-inverse-surface': '#E1E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#36684E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Reddit+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    body { font-family: 'Commissioner', 'Noto Sans Bengali', sans-serif; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Utility Header -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="h-16 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="মেনু খুলুন" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span></button>
+        <a href="#home" class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span></div>
+          <div class="min-w-0">
+            <span data-design-text-token="title-sm" class="block font-title text-title-sm text-light-on-surface truncate">উত্তর কাউন্দিয়া সোসাইটি</span>
+            <span data-design-text-token="body-sm" class="hidden sm:block font-body text-body-sm text-light-on-surface-variant truncate">উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি</span>
+          </div>
+        </a>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div role="group" aria-label="Language switch" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <button type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md"><span data-design-text-token="label-md">বাংলা</span></button>
+          <button type="button" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md"><span data-design-text-token="label-md">English</span></button>
+        </div>
+        <button type="button" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <span class="w-7 h-7 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">KH</span>
+          <span data-design-text-token="label-lg" class="hidden md:inline font-label text-label-lg text-light-on-surface">Md. Kamrul Hasan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell Body -->
+  <div class="flex-1 flex min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4 flex-col justify-between gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <div class="relative">
+          <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="মেনু খুঁজুন" placeholder="মেনু খুঁজুন..." class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant">
+        </div>
+        <nav class="flex flex-col gap-1" aria-label="প্রাথমিক নেভিগেশন">
+          <a href="#home" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">dashboard</span><span data-design-text-token="label-lg">হোম</span></a>
+          <a href="#payments" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">credit_card</span><span data-design-text-token="label-lg">পেমেন্ট</span></a>
+          <a href="#my-land" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">map</span><span data-design-text-token="label-lg">আমার জমি</span></a>
+          <a href="#organization" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">groups</span><span data-design-text-token="label-lg">সংগঠন</span></a>
+          <a href="#profile" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">person</span><span data-design-text-token="label-lg">আমার প্রোফাইল</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Focused Form Content -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
+      <div class="max-w-4xl mx-auto flex flex-col gap-6">
+
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">সম্পত্তি সংযোজনের অনুরোধ</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">আপনার পরিবর্তনটি প্রশাসকের পর্যালোচনার জন্য জমা দিন।</p>
+          </div>
+          <a href="#my-land" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low self-start sm:self-auto">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">ফিরে যান</span>
+          </a>
+        </header>
+
+        <form class="flex flex-col gap-6">
+          <!-- Property Info Card -->
+          <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 shadow-sm flex flex-col gap-5">
+            <header class="flex items-center gap-2.5 pb-3 border-b border-light-surface-container-high">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">location_on</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">সম্পত্তির তথ্য</h2>
+            </header>
+
+            <!-- Property Type -->
+            <div class="flex flex-col gap-2">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">সম্পত্তির ধরন *</span>
+              <div class="flex flex-wrap gap-3">
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary" checked><span>জমি</span></label>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>ফ্ল্যাট</span></label>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>বাড়ি</span></label>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>প্লট</span></label>
+                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant cursor-pointer"><input type="checkbox" class="rounded text-light-primary focus:ring-light-primary"><span>অন্যান্য</span></label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="khatian" class="font-label text-label-md text-light-on-surface">খতিয়ান নং *</label>
+                <input id="khatian" type="text" placeholder="খতিয়ান নম্বর লিখুন" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="holding" class="font-label text-label-md text-light-on-surface">হোল্ডিং নম্বর</label>
+                <input id="holding" type="text" placeholder="হোল্ডিং নম্বর (যদি থাকে)" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="cs-dag" class="font-label text-label-md text-light-on-surface">সিএস দাগ নং *</label>
+                <input id="cs-dag" type="text" placeholder="সিএস দাগ" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="rs-dag" class="font-label text-label-md text-light-on-surface">আরএস দাগ নং *</label>
+                <input id="rs-dag" type="text" placeholder="আরএস দাগ" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="total-area" class="font-label text-label-md text-light-on-surface">মোট জমির পরিমাণ (শতাংশ) *</label>
+                <input id="total-area" type="text" placeholder="যেমন: ২.৫" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="my-share" class="font-label text-label-md text-light-on-surface">আমার অংশের পরিমাণ *</label>
+                <input id="my-share" type="text" placeholder="যেমন: ১.২৫" class="rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md px-3 py-2.5">
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">মালিকানা *</span>
+              <div class="flex flex-wrap gap-4">
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="ownership" value="single" class="text-light-primary focus:ring-light-primary" checked><span>একক</span></label>
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="ownership" value="joint" class="text-light-primary focus:ring-light-primary"><span>যৌথ</span></label>
+              </div>
+            </div>
+          </section>
+
+          <!-- Documents Upload Card -->
+          <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 shadow-sm flex flex-col gap-4">
+            <header class="flex items-center gap-2.5 pb-3 border-b border-light-surface-container-high">
+              <span class="material-symbols-outlined text-light-primary" aria-hidden="true">description</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">নথিপত্র</h2>
+            </header>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">সর্বোচ্চ ১০ এমবি (JPG / PNG / PDF)</p>
+            <button type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md border border-dashed border-light-outline bg-light-surface-container-low text-light-primary font-label text-label-lg hover:bg-light-surface-container self-start">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg">নথি যোগ করুন</span>
+            </button>
+          </section>
+
+          <!-- Form Actions -->
+          <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3">
+            <a href="#my-land" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">বাতিল</a>
+            <button type="submit" class="inline-flex items-center justify-center px-6 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">অনুরোধ পাঠান</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="মোবাইল নিচের নেভিগেশন" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-2 py-1.5 grid grid-cols-5 gap-1">
+    <a href="#home" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span><span data-design-text-token="label-sm" class="font-label text-label-sm">হোম</span></a>
+    <a href="#payments" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">credit_card</span><span data-design-text-token="label-sm" class="font-label text-label-sm">পেমেন্ট</span></a>
+    <a href="#my-land" class="flex flex-col items-center justify-center py-1 rounded-md text-light-primary"><span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">map</span><span data-design-text-token="label-sm" class="font-label text-label-sm">জমি</span></a>
+    <a href="#organization" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span><span data-design-text-token="label-sm" class="font-label text-label-sm">সংগঠন</span></a>
+    <a href="#profile" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span><span data-design-text-token="label-sm" class="font-label text-label-sm">প্রোফাইল</span></a>
+  </nav>
+
+
+</body></html>

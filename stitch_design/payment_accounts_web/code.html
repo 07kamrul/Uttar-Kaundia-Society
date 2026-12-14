@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>পেমেন্ট অ্যাকাউন্ট — উত্তর কাউন্দিয়া সোসাইটি প্রশাসন</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F5DC',
+        'on-success-container': '#0B461B',
+        'warning': '#8C5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEFD2',
+        'on-warning-container': '#5A3800',
+        'light-primary': '#032514',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A3B28',
+        'light-on-primary-container': '#D4FADE',
+        'light-secondary': '#765A0A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFD87F',
+        'light-on-secondary-container': '#3F2E00',
+        'light-tertiary': '#37141A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#50292E',
+        'light-on-tertiary-container': '#FFD9DC',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FAF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EEEEEA',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E3E3DF',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F1F1ED',
+        'light-inverse-primary': '#AACFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#AACFB5',
+        'dark-on-primary': '#153724',
+        'dark-primary-container': '#1A3B28',
+        'dark-on-primary-container': '#D4FADE',
+        'dark-secondary': '#E7C26B',
+        'dark-on-secondary': '#3F2E00',
+        'dark-secondary-container': '#6B5100',
+        'dark-on-secondary-container': '#FFEFD2',
+        'dark-tertiary': '#F3B7BD',
+        'dark-on-tertiary': '#4B252A',
+        'dark-tertiary-container': '#50292E',
+        'dark-on-tertiary-container': '#FFD9DC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E3DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383A37',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E3E3DF',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E3E3DF',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#446650',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hind Siliguri"', 'sans-serif'],
+        'headline': ['"Hind Siliguri"', 'sans-serif'],
+        'title': ['"Hind Siliguri"', 'sans-serif'],
+        'body': ['"Hind Siliguri"', 'sans-serif'],
+        'label': ['"Hind Siliguri"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_balance</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">উত্তর কাউন্দিয়া সোসাইটি</span>
+          <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-1" role="group" aria-label="ভাষা নির্বাচন">
+          <button type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">বাংলা</button>
+          <button type="button" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md">English</button>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center font-label text-label-md">প্র</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">প্রশাসক</span>
+          <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex">
+      <!-- Persistent Left Navigation Rail -->
+      <aside class="w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav class="flex flex-col gap-gutter-md" aria-label="প্রশাসন নেভিগেশন">
+          <ul class="flex flex-col gap-1">
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">inventory_2</span><span class="text-body-md">সম্পদ রেজিস্টার</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">volunteer_activism</span><span class="text-body-md">কল্যাণ কার্যক্রম</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span><span class="text-body-md">সাবমিশন</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">real_estate_agent</span><span class="text-body-md">সম্পত্তি সংক্রান্ত অনুরোধ</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span><span class="text-body-md">সদস্য তালিকা</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">payments</span><span class="text-body-md">চাঁদা ব্যবস্থাপনা</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">receipt_long</span><span class="text-body-md">ফি পরিশোধ</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified</span><span class="text-body-md">পেমেন্ট যাচাই</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">location_on</span><span class="text-body-md">প্লট সীমানা</span></a></li>
+          </ul>
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between px-3 py-1">
+              <span class="font-label text-label-md text-light-on-surface-variant">প্রশাসন</span>
+              <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md tabular-nums">১০</span>
+            </div>
+            <ul class="flex flex-col gap-1">
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span><span class="text-body-md">ভূমিকা ও অনুমতি</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span><span class="text-body-md">ফি সেটিংস</span></a></li>
+              <li><a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_balance_wallet</span><span>পেমেন্ট অ্যাকাউন্ট</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">request_quote</span><span class="text-body-md">সোসাইটি খরচ</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span><span class="text-body-md">আর্থিক ব্যবস্থাপনা</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span><span class="text-body-md">পরিকল্পনা ব্যবস্থাপনা</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">security</span><span class="text-body-md">অডিট লগ</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">list_alt</span><span class="text-body-md">কনফিগ তালিকা</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span><span class="text-body-md">নোটিশ ব্যবস্থাপনা</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">event</span><span class="text-body-md">অনুষ্ঠান ব্যবস্থাপনা</span></a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-light-surface-variant text-light-on-surface-variant flex items-center justify-center font-label text-label-lg shrink-0">প্র</div>
+          <div class="flex flex-col"><span class="font-label text-label-lg text-light-on-surface">প্রশাসক</span><span class="font-body text-label-md text-light-on-surface-variant">সুপার অ্যাডমিন</span></div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-6xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">পেমেন্ট অ্যাকাউন্ট</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">সদস্যরা যেসব ব্যাংক হিসাব ও মোবাইল ব্যাংকিং নম্বরে টাকা পাঠান সেগুলো পরিচালনা করুন</p>
+          </div>
+          <button id="open-new-acc-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">নতুন অ্যাকাউন্ট</span>
+          </button>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-1 gap-1" role="tablist">
+            <button type="button" class="filter-type-btn px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md" data-type="all">সব</button>
+            <button type="button" class="filter-type-btn px-4 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md" data-type="bank">ব্যাংক</button>
+            <button type="button" class="filter-type-btn px-4 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md" data-type="mfs">মোবাইল ব্যাংকিং</button>
+          </div>
+
+          <div class="inline-flex items-center gap-gutter-xs">
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md border border-light-outline-variant">সব (২)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md border border-light-outline-variant hover:bg-light-surface-container-low">সক্রিয় (২)</button>
+            <button type="button" class="px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant font-label text-label-md border border-light-outline-variant hover:bg-light-surface-container-low">নিষ্ক্রিয় (০)</button>
+          </div>
+        </div>
+
+        <!-- Accounts List -->
+        <section class="flex flex-col gap-gutter-md" aria-label="পেমেন্ট অ্যাকাউন্ট তালিকা">
+          <!-- Bank Account Card -->
+          <article data-acc-type="bank" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_balance</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">ব্র্যাক ব্যাংক - শ্যামপুর</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">সক্রিয়</span>
+                </div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">BRAC BANK PLC ••••0001 • Md Kamrul Hasan</p>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">শ্যামপুর এসএমই/কৃষি শাখা • রাউটিং: 060276537</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="উপরে নিন" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard_arrow_up</span></button>
+              <button type="button" aria-label="নিচে নিন" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard_arrow_down</span></button>
+              <button type="button" class="edit-acc-btn px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">সম্পাদনা</button>
+              <button type="button" class="px-3 py-2 rounded bg-light-error text-light-on-error font-label text-label-md hover:opacity-90">নিষ্ক্রিয় করুন</button>
+            </div>
+          </article>
+
+          <!-- Mobile Banking Card -->
+          <article data-acc-type="mfs" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">smartphone</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <div class="flex items-center gap-gutter-sm">
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">বিকাশ - পার্সোনাল</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">সক্রিয়</span>
+                </div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">BKASH ••••0421 • পার্সোনাল (MFS)</p>
+                <p data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">পেমেন্টের পর ট্রানজেকশন আইডি দিন</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="উপরে নিন" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard_arrow_up</span></button>
+              <button type="button" aria-label="নিচে নিন" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-md" aria-hidden="true">keyboard_arrow_down</span></button>
+              <button type="button" class="edit-acc-btn px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">সম্পাদনা</button>
+              <button type="button" class="px-3 py-2 rounded bg-light-error text-light-on-error font-label text-label-md hover:opacity-90">নিষ্ক্রিয় করুন</button>
+            </div>
+          </article>
+        </section>
+
+        <footer class="pt-gutter-md pb-gutter-sm text-center border-t border-light-outline-variant mt-auto">
+          <p class="font-body text-label-md text-light-on-surface-variant">© ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- New / Edit Payment Account Modal -->
+  <div id="acc-modal" hidden class="fixed inset-0 z-50 bg-light-scrim/50 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="acc-modal-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg w-full max-w-2xl overflow-hidden shadow-xl flex flex-col max-h-[921px]" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+      <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+        <h2 id="acc-modal-title" class="font-title text-title-lg text-light-on-surface">নতুন পেমেন্ট অ্যাকাউন্ট</h2>
+        <button id="close-acc-modal" type="button" aria-label="বন্ধ করুন" class="w-9 h-9 rounded border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="acc-form" class="p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-lg text-light-on-surface">অ্যাকাউন্টের ধরন *</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" id="tab-bank" class="flex items-center justify-center gap-2 py-2.5 rounded border border-light-primary bg-success-container/40 text-light-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+              <span>ব্যাংক</span>
+            </button>
+            <button type="button" id="tab-mfs" class="flex items-center justify-center gap-2 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">smartphone</span>
+              <span>মোবাইল ব্যাংকিং</span>
+            </button>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-light-on-surface">প্রদর্শনের নাম *</span>
+          <input id="acc-display-name" type="text" placeholder="যেমন: ব্র্যাক ব্যাংক - শ্যামপুর" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+        </label>
+
+        <!-- Bank Fields -->
+        <div id="bank-fields" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">ব্যাংকের নাম *</span>
+              <input id="acc-bank-name" type="text" placeholder="ব্র্যাক ব্যাংক পিএলসি" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">শাখা</span>
+              <input id="acc-branch" type="text" placeholder="শ্যামপুর এসএমই/কৃষি শাখা" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-light-on-surface">হিসাবের নাম *</span>
+            <input id="acc-holder" type="text" placeholder="Md Kamrul Hasan" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">হিসাব নম্বর *</span>
+              <input id="acc-number" type="text" placeholder="1071193760001" class="w-full px-3 py-2 rounded border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">রাউটিং নম্বর (৯ সংখ্যা)</span>
+              <input id="acc-routing" type="text" placeholder="060276537" class="w-full px-3 py-2 rounded border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+          </div>
+        </div>
+
+        <!-- MFS Fields -->
+        <div id="mfs-fields" hidden class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">প্রোভাইডার *</span>
+              <select class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <option>বিকাশ</option>
+                <option>নগদ</option>
+                <option>রকেট</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">মোবাইল ব্যাংকিং নম্বর *</span>
+              <input type="tel" placeholder="০১৭১২৩৪৫৬৭৮" class="w-full px-3 py-2 rounded border border-light-outline-variant font-mono text-mono-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">অ্যাকাউন্টের ধরন (MFS)</span>
+              <select class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <option>পার্সোনাল</option>
+                <option>মার্চেন্ট</option>
+                <option>এজেন্ট</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-lg text-light-on-surface">হিসাবের নামে ঘর (ঐচ্ছিক)</span>
+              <input type="text" placeholder="অ্যাকাউন্টধারীর নাম" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </label>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-light-on-surface">পাঠানোর নির্দেশনা (ঐচ্ছিক)</span>
+          <textarea rows="2" placeholder="পেমেন্টের পর ট্রানজেকশন আইডি দিন" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none"></textarea>
+        </label>
+
+        <div class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-light-on-surface">QR ছবি (ঐচ্ছিক)</span>
+          <label class="flex items-center gap-3 px-4 py-3 rounded border border-dashed border-light-outline-variant bg-light-surface-container-low cursor-pointer hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">upload_file</span>
+            <span class="font-body text-body-md text-light-on-surface-variant">ছবি নির্বাচন করুন (PNG / JPG)</span>
+            <input type="file" accept="image/*" class="sr-only">
+          </label>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button id="cancel-acc-modal" type="button" class="px-gutter-md py-2 rounded border border-light-outline-variant font-label text-label-lg">বাতিল</button>
+          <button type="submit" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">সংরক্ষণ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('acc-modal');
+      const modalTitle = document.getElementById('acc-modal-title');
+      const bankFields = document.getElementById('bank-fields');
+      const mfsFields = document.getElementById('mfs-fields');
+      const tabBank = document.getElementById('tab-bank');
+      const tabMfs = document.getElementById('tab-mfs');
+
+      function setTab(type) {
+        const isBank = type === 'bank';
+        bankFields.hidden = !isBank;
+        mfsFields.hidden = isBank;
+        tabBank.className = isBank
+          ? 'flex items-center justify-center gap-2 py-2.5 rounded border border-light-primary bg-success-container/40 text-light-primary font-label text-label-lg'
+          : 'flex items-center justify-center gap-2 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg';
+        tabMfs.className = !isBank
+          ? 'flex items-center justify-center gap-2 py-2.5 rounded border border-light-primary bg-success-container/40 text-light-primary font-label text-label-lg'
+          : 'flex items-center justify-center gap-2 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg';
+      }
+
+      tabBank.addEventListener('click', () => setTab('bank'));
+      tabMfs.addEventListener('click', () => setTab('mfs'));
+
+      document.getElementById('open-new-acc-btn').addEventListener('click', () => {
+        modalTitle.textContent = 'নতুন পেমেন্ট অ্যাকাউন্ট';
+        setTab('bank');
+        modal.hidden = false;
+      });
+      document.querySelectorAll('.edit-acc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalTitle.textContent = 'পেমেন্ট অ্যাকাউন্ট সম্পাদনা';
+          modal.hidden = false;
+        });
+      });
+      document.getElementById('close-acc-modal').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('cancel-acc-modal').addEventListener('click', () => { modal.hidden = true; });
+      document.getElementById('acc-form').addEventListener('submit', (e) => { e.preventDefault(); modal.hidden = true; });
+
+      document.querySelectorAll('.filter-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-type-btn').forEach(b => {
+            b.className = 'filter-type-btn px-4 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md';
+          });
+          btn.className = 'filter-type-btn px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-md';
+          const t = btn.dataset.type;
+          document.querySelectorAll('article[data-acc-type]').forEach(card => {
+            card.hidden = t !== 'all' && card.dataset.accType !== t;
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

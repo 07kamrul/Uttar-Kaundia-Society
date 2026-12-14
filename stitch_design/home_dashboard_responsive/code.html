@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>হোম — উত্তর কাউন্দিয়া সোসাইটি</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-gold': '#8A6D2B',
+        'success': '#1D6B44',
+        'on-success': '#FFFFFF',
+        'success-container': '#D2F4DF',
+        'on-success-container': '#0B3D24',
+        'warning': '#9A4A05',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#6B3100',
+        'light-primary': '#00331E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#164A32',
+        'light-on-primary-container': '#D2E8D8',
+        'light-secondary': '#4F6356',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CFE5D5',
+        'light-on-secondary-container': '#22342A',
+        'light-tertiary': '#4B1D1F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#663234',
+        'light-on-tertiary-container': '#FFDAD9',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#191C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD6',
+        'light-surface-bright': '#F9FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E1E3DF',
+        'light-on-surface': '#191C1A',
+        'light-surface-variant': '#DCE5DC',
+        'light-on-surface-variant': '#414943',
+        'light-outline': '#717972',
+        'light-outline-variant': '#C0C9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#9DD2B2',
+        'dark-primary': '#9DD2B2',
+        'dark-on-primary': '#003822',
+        'dark-primary-container': '#164A32',
+        'dark-on-primary-container': '#D2E8D8',
+        'dark-secondary': '#B6CCBC',
+        'dark-on-secondary': '#22342A',
+        'dark-secondary-container': '#384B3F',
+        'dark-on-secondary-container': '#D2E8D8',
+        'dark-tertiary': '#FEB3B4',
+        'dark-on-tertiary': '#512124',
+        'dark-tertiary-container': '#663234',
+        'dark-on-tertiary-container': '#FFDAD9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E1E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#191C1A',
+        'dark-surface-container': '#1D201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E1E3DF',
+        'dark-surface-variant': '#414943',
+        'dark-on-surface-variant': '#C0C9C1',
+        'dark-outline': '#8A938C',
+        'dark-outline-variant': '#414943',
+        'dark-inverse-surface': '#E1E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#36684E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Noto+Sans+Bengali:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Reddit+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    body {
+      font-family: 'Commissioner', 'Noto Sans Bengali', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Utility Header (Shared App Shell) -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="h-16 px-4 lg:px-6 flex items-center justify-between gap-3">
+      <!-- Left: Mobile Menu Trigger + Society Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" type="button" aria-label="মেনু খুলুন" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+
+        <a href="#home" class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance</span>
+          </div>
+          <div class="min-w-0">
+            <span data-design-text-token="title-sm" data-i18n="brandTitle" class="block font-title text-title-sm text-light-on-surface truncate">উত্তর কাউন্দিয়া সোসাইটি</span>
+            <span data-design-text-token="body-sm" data-i18n="brandSubtitle" class="hidden sm:block font-body text-body-sm text-light-on-surface-variant truncate">উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Right: Language Toggle + User Pill -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div role="group" aria-label="Language switch" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <button id="lang-bn" type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">বাংলা</span>
+          </button>
+          <button id="lang-en" type="button" class="px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">English</span>
+          </button>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-label text-label-md shrink-0">KH</span>
+          <span data-design-text-token="label-lg" class="hidden md:inline font-label text-label-lg text-light-on-surface">Md. Kamrul Hasan</span>
+          <span class="material-symbols-outlined text-body-md text-light-on-surface-variant hidden sm:inline" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Over Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-40 lg:hidden hidden" role="dialog" aria-modal="true" aria-label="মোবাইল নেভিগেশন">
+    <div id="drawer-backdrop" class="fixed inset-0 bg-light-on-surface/40"></div>
+    <aside class="relative w-72 max-w-full min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4 flex flex-col justify-between gap-6 z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between pb-3 border-b border-light-surface-container-high">
+          <span data-design-text-token="title-md" data-i18n="menuLabel" class="font-title text-title-md text-light-on-surface">মেনু</span>
+          <button id="close-drawer-btn" type="button" aria-label="মেনু বন্ধ করুন" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav class="flex flex-col gap-1" aria-label="প্রাথমিক নেভিগেশন">
+          <a href="#home" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+            <span data-design-text-token="label-lg" data-i18n="navHome">হোম</span>
+          </a>
+          <a href="#payments" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+            <span data-design-text-token="label-lg" data-i18n="navPayments">পেমেন্ট</span>
+          </a>
+          <a href="#my-land" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">map</span>
+            <span data-design-text-token="label-lg" data-i18n="navLand">আমার জমি</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" data-i18n="navOrg">সংগঠন</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" data-i18n="navProfile">আমার প্রোফাইল</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Md. Kamrul Hasan</p>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">UKAMKS-1</p>
+        </div>
+        <span class="material-symbols-outlined text-light-primary" aria-hidden="true">badge</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Main Shell Body: Desktop Rail + Main Content -->
+  <div class="flex-1 flex min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Desktop Left Sidebar -->
+    <aside id="desktop-sidebar" class="hidden lg:flex w-64 shrink-0 min-h-[1024px] bg-light-surface-container-lowest border-r border-light-outline-variant p-4 flex-col justify-between gap-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <!-- Quick Menu Search -->
+        <div class="relative">
+          <span class="material-symbols-outlined text-body-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="মেনু খুঁজুন" placeholder="মেনু খুঁজুন..." class="w-full pl-9 pr-3 py-2 rounded-md bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        </div>
+
+        <!-- Nav Section Header -->
+        <div class="flex items-center justify-between px-2">
+          <span data-design-text-token="label-md" data-i18n="menuLabel" class="font-label text-label-md text-light-on-surface-variant">মেনু</span>
+          <!-- COMPONENT: badge-numeric -->
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md tabular-nums">
+            <span data-design-text-token="label-md">৫</span>
+          </span>
+        </div>
+
+        <!-- Primary Navigation Links -->
+        <nav class="flex flex-col gap-1" aria-label="প্রাথমিক নেভিগেশন">
+          <a href="#home" class="flex items-center gap-3 px-3 py-2.5 rounded-md bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+            <span data-design-text-token="label-lg" data-i18n="navHome">হোম</span>
+          </a>
+          <a href="#payments" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+            <span data-design-text-token="label-lg" data-i18n="navPayments">পেমেন্ট</span>
+          </a>
+          <a href="#my-land" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">map</span>
+            <span data-design-text-token="label-lg" data-i18n="navLand">আমার জমি</span>
+          </a>
+          <a href="#organization" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+            <span data-design-text-token="label-lg" data-i18n="navOrg">সংগঠন</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-3 px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" data-i18n="navProfile">আমার প্রোফাইল</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Member Identity Card at Sidebar Bottom -->
+      <div class="flex flex-col gap-3">
+        <div class="p-3 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">KH</div>
+            <div class="min-w-0">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">Md. Kamrul Hasan</p>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">UKAMKS-1</p>
+            </div>
+          </div>
+          <button type="button" aria-label="ডিজিটাল আইডি কার্ড" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-primary hover:bg-light-secondary-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
+      <div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+        <!-- Hero Greeting & Primary Actions -->
+        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="display-lg" data-i18n="greetingTitle" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+              শুভ অপরাহ্ন, Md. Kamrul Hasan
+            </h1>
+            <p data-design-text-token="body-md" data-i18n="greetingSub" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              আপনার সদস্যপদ, জমি ও পেমেন্টের সারসংক্ষেপ এক নজরে দেখুন।
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-md" data-i18n="memberIdPrefix" class="font-label text-label-md">সদস্য আইডি:</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums">UKAMKS-1</span>
+            </div>
+
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-lg" data-i18n="ctaPay">পেমেন্ট করুন</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Primary Summary Bento (Status + Dues) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Status Card -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-2">
+                <span data-design-text-token="label-md" data-i18n="statusLabel" class="font-label text-label-md text-light-on-surface-variant">আমার অবস্থা</span>
+                <div class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-headline-md text-success" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+                  <h2 data-design-text-token="headline-md" data-i18n="statusAllGood" class="font-headline text-headline-md text-light-on-surface">সব ঠিক আছে</h2>
+                </div>
+                <p data-design-text-token="body-md" data-i18n="statusDesc" class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                  আপনার সদস্যপদ সক্রিয় রয়েছে এবং কোনো নথি বা পেমেন্ট যাচাইকরণ বকেয়া নেই।
+                </p>
+              </div>
+              <!-- COMPONENT: badge-success -->
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">check_circle</span>
+                <span data-design-text-token="label-md" data-i18n="approvedBadge">অনুমোদিত</span>
+              </span>
+            </div>
+
+            <!-- Compact Key Property & Document Snapshot -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-light-surface-container-high">
+              <div class="p-3 rounded-md bg-light-surface-container-low flex flex-col gap-0.5">
+                <span data-design-text-token="body-sm" data-i18n="snapLandLabel" class="font-body text-body-sm text-light-on-surface-variant">নিবন্ধিত জমি</span>
+                <span data-design-text-token="title-sm" data-i18n="snapLandVal" class="font-title text-title-sm text-light-on-surface tabular-nums">১টি প্লট (৯ শতাংশ)</span>
+              </div>
+              <div class="p-3 rounded-md bg-light-surface-container-low flex flex-col gap-0.5">
+                <span data-design-text-token="body-sm" data-i18n="snapKhatianLabel" class="font-body text-body-sm text-light-on-surface-variant">খতিয়ান ও দাগ</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">2025-100801 · RS 830</span>
+              </div>
+              <div class="p-3 rounded-md bg-light-surface-container-low flex flex-col gap-0.5">
+                <span data-design-text-token="body-sm" data-i18n="snapDocsLabel" class="font-body text-body-sm text-light-on-surface-variant">খাজনা/কর রশিদ</span>
+                <span data-design-text-token="title-sm" data-i18n="snapDocsVal" class="font-title text-title-sm text-success">জমা আছে</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Dues Summary Card -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-3">
+              <h2 data-design-text-token="title-md" data-i18n="duesTitle" class="font-title text-title-md text-light-on-surface">আমার বকেয়া</h2>
+              <div class="w-9 h-9 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+              </div>
+            </header>
+
+            <div class="flex flex-col gap-1">
+              <p data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface tabular-nums">৳ ০</p>
+              <p data-design-text-token="body-md" data-i18n="paidSoFar" class="font-body text-body-md text-light-on-surface-variant tabular-nums">পরিশোধ করেছি: ৳ ০</p>
+            </div>
+
+            <footer class="pt-4 border-t border-light-surface-container-high flex items-center justify-between gap-3">
+              <a href="#payments" class="inline-flex items-center gap-1 font-label text-label-lg text-light-primary hover:underline">
+                <span data-design-text-token="label-lg" data-i18n="viewAllPayments">সব পেমেন্ট দেখুন</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+              </a>
+              <span data-design-text-token="body-sm" data-i18n="duesClear" class="font-body text-body-sm text-success">কোনো বকেয়া নেই</span>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Notices & Events Row -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-sm flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-light-primary" aria-hidden="true">campaign</span>
+                <h2 data-design-text-token="title-md" data-i18n="latestNoticeTitle" class="font-title text-title-md text-light-on-surface">সর্বশেষ নোটিশ</h2>
+              </div>
+              <a href="#notices" class="font-label text-label-md text-light-primary hover:underline">
+                <span data-design-text-token="label-md" data-i18n="seeAll">সব দেখুন</span>
+              </a>
+            </header>
+            <p data-design-text-token="body-md" data-i18n="noNotices" class="font-body text-body-md text-light-on-surface-variant">এখন কোনো নতুন নোটিশ নেই।</p>
+          </article>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-sm flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-light-primary" aria-hidden="true">event</span>
+                <h2 data-design-text-token="title-md" data-i18n="upcomingEventTitle" class="font-title text-title-md text-light-on-surface">পরবর্তী অনুষ্ঠান</h2>
+              </div>
+              <a href="#events" class="font-label text-label-md text-light-primary hover:underline">
+                <span data-design-text-token="label-md" data-i18n="seeAll">সব দেখুন</span>
+              </a>
+            </header>
+            <p data-design-text-token="body-md" data-i18n="noEvents" class="font-body text-body-md text-light-on-surface-variant">কোনো আসন্ন অনুষ্ঠান নির্ধারিত হয়নি।</p>
+          </article>
+        </section>
+
+        <!-- Quick Services Grid -->
+        <section class="flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 data-design-text-token="headline-sm" data-i18n="quickServicesTitle" class="font-headline text-headline-sm text-light-on-surface">দ্রুত সেবা</h2>
+            <span data-design-text-token="body-sm" data-i18n="quickServicesSub" class="font-body text-body-sm text-light-on-surface-variant">প্রয়োজনীয় সেবায় দ্রুত প্রবেশ করুন</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 items-stretch">
+            <!-- Quick Service 1 -->
+            <a href="#payments" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsPay" class="font-title text-title-sm text-light-on-surface">পেমেন্ট করুন</span>
+            </a>
+
+            <!-- Quick Service 2 -->
+            <a href="#id-card" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsId" class="font-title text-title-sm text-light-on-surface">আইডি কার্ড</span>
+            </a>
+
+            <!-- Quick Service 3 -->
+            <a href="#my-land" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">layers</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsLand" class="font-title text-title-sm text-light-on-surface">আমার জমি</span>
+            </a>
+
+            <!-- Quick Service 4 -->
+            <a href="#boundary-map" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">map</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsMap" class="font-title text-title-sm text-light-on-surface">জমির সীমানা ম্যাপ</span>
+            </a>
+
+            <!-- Quick Service 5 -->
+            <a href="#help" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">support_agent</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsHelp" class="font-title text-title-sm text-light-on-surface">অভিযোগ / সাহায্য</span>
+            </a>
+
+            <!-- Quick Service 6 -->
+            <a href="#decisions" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 flex flex-col items-start gap-3 hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change">
+              <div class="w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+              </div>
+              <span data-design-text-token="title-sm" data-i18n="qsDecisions" class="font-title text-title-sm text-light-on-surface">সভার সিদ্ধান্ত</span>
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="max-w-6xl mx-auto mt-10 pt-6 border-t border-light-outline-variant text-center">
+        <p data-design-text-token="body-sm" data-i18n="footerCopy" class="font-body text-body-sm text-light-on-surface-variant">
+          © ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Mobile Sticky Bottom Navigation Bar -->
+  <nav aria-label="মোবাইল নিচের নেভিগেশন" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant px-2 py-1.5 grid grid-cols-5 gap-1">
+    <a href="#home" class="flex flex-col items-center justify-center py-1 rounded-md text-light-primary">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+      <span data-design-text-token="label-sm" data-i18n="navHome" class="font-label text-label-sm">হোম</span>
+    </a>
+    <a href="#payments" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">credit_card</span>
+      <span data-design-text-token="label-sm" data-i18n="navPayments" class="font-label text-label-sm">পেমেন্ট</span>
+    </a>
+    <a href="#my-land" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span>
+      <span data-design-text-token="label-sm" data-i18n="navLandShort" class="font-label text-label-sm">জমি</span>
+    </a>
+    <a href="#organization" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">groups</span>
+      <span data-design-text-token="label-sm" data-i18n="navOrg" class="font-label text-label-sm">সংগঠন</span>
+    </a>
+    <a href="#profile" class="flex flex-col items-center justify-center py-1 rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+      <span data-design-text-token="label-sm" data-i18n="navProfileShort" class="font-label text-label-sm">প্রোফাইল</span>
+    </a>
+  </nav>
+
+  <script>
+    (function () {
+      const drawer = document.getElementById('mobile-drawer');
+      const openBtn = document.getElementById('mobile-menu-btn');
+      const closeBtn = document.getElementById('close-drawer-btn');
+      const backdrop = document.getElementById('drawer-backdrop');
+
+      function openDrawer() { drawer.classList.remove('hidden'); }
+      function closeDrawer() { drawer.classList.add('hidden'); }
+
+      if (openBtn) openBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+      const copy = {
+        bn: {
+          brandTitle: 'উত্তর কাউন্দিয়া সোসাইটি',
+          brandSubtitle: 'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি',
+          menuLabel: 'মেনু',
+          navHome: 'হোম',
+          navPayments: 'পেমেন্ট',
+          navLand: 'আমার জমি',
+          navLandShort: 'জমি',
+          navOrg: 'সংগঠন',
+          navProfile: 'আমার প্রোফাইল',
+          navProfileShort: 'প্রোফাইল',
+          greetingTitle: 'শুভ অপরাহ্ন, Md. Kamrul Hasan',
+          greetingSub: 'আপনার সদস্যপদ, জমি ও পেমেন্টের সারসংক্ষেপ এক নজরে দেখুন।',
+          memberIdPrefix: 'সদস্য আইডি:',
+          ctaPay: 'পেমেন্ট করুন',
+          statusLabel: 'আমার অবস্থা',
+          statusAllGood: 'সব ঠিক আছে',
+          statusDesc: 'আপনার সদস্যপদ সক্রিয় রয়েছে এবং কোনো নথি বা পেমেন্ট যাচাইকরণ বকেয়া নেই।',
+          approvedBadge: 'অনুমোদিত',
+          snapLandLabel: 'নিবন্ধিত জমি',
+          snapLandVal: '১টি প্লট (৯ শতাংশ)',
+          snapKhatianLabel: 'খতিয়ান ও দাগ',
+          snapDocsLabel: 'খাজনা/কর রশিদ',
+          snapDocsVal: 'জমা আছে',
+          duesTitle: 'আমার বকেয়া',
+          paidSoFar: 'পরিশোধ করেছি: ৳ ০',
+          viewAllPayments: 'সব পেমেন্ট দেখুন',
+          duesClear: 'কোনো বকেয়া নেই',
+          latestNoticeTitle: 'সর্বশেষ নোটিশ',
+          upcomingEventTitle: 'পরবর্তী অনুষ্ঠান',
+          seeAll: 'সব দেখুন',
+          noNotices: 'এখন কোনো নতুন নোটিশ নেই।',
+          noEvents: 'কোনো আসন্ন অনুষ্ঠান নির্ধারিত হয়নি।',
+          quickServicesTitle: 'দ্রুত সেবা',
+          quickServicesSub: 'প্রয়োজনীয় সেবায় দ্রুত প্রবেশ করুন',
+          qsPay: 'পেমেন্ট করুন',
+          qsId: 'আইডি কার্ড',
+          qsLand: 'আমার জমি',
+          qsMap: 'জমির সীমানা ম্যাপ',
+          qsHelp: 'অভিযোগ / সাহায্য',
+          qsDecisions: 'সভার সিদ্ধান্ত',
+          footerCopy: '© ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।'
+        },
+        en: {
+          brandTitle: 'Uttar Kaundia Society',
+          brandSubtitle: 'Uttar Kaundia Housing Owners Welfare Society',
+          menuLabel: 'Menu',
+          navHome: 'Home',
+          navPayments: 'Payments',
+          navLand: 'My Land',
+          navLandShort: 'Land',
+          navOrg: 'Organization',
+          navProfile: 'My Profile',
+          navProfileShort: 'Profile',
+          greetingTitle: 'Good Afternoon, Md. Kamrul Hasan',
+          greetingSub: 'Overview of your membership, land records, and dues at a glance.',
+          memberIdPrefix: 'Member ID:',
+          ctaPay: 'Make Payment',
+          statusLabel: 'My Status',
+          statusAllGood: 'All Clear',
+          statusDesc: 'Your membership is active with no pending document or payment verifications.',
+          approvedBadge: 'Approved',
+          snapLandLabel: 'Registered Land',
+          snapLandVal: '1 Plot (9 Decimal)',
+          snapKhatianLabel: 'Khatian & Dag',
+          snapDocsLabel: 'Land Tax Receipt',
+          snapDocsVal: 'Submitted',
+          duesTitle: 'My Dues',
+          paidSoFar: 'Total Paid: ৳ 0',
+          viewAllPayments: 'View all payments',
+          duesClear: 'No dues',
+          latestNoticeTitle: 'Latest Notice',
+          upcomingEventTitle: 'Upcoming Event',
+          seeAll: 'View all',
+          noNotices: 'No active notices right now.',
+          noEvents: 'No upcoming events scheduled.',
+          quickServicesTitle: 'Quick Services',
+          quickServicesSub: 'Jump directly to key member actions',
+          qsPay: 'Make Payment',
+          qsId: 'ID Card',
+          qsLand: 'My Land',
+          qsMap: 'Boundary Map',
+          qsHelp: 'Complaints / Help',
+          qsDecisions: 'Meeting Decisions',
+          footerCopy: '© 2026 Uttar Kaundia Housing Owners Welfare Society. Built by Anshin Tech.'
+        }
+      };
+
+      const btnBn = document.getElementById('lang-bn');
+      const btnEn = document.getElementById('lang-en');
+
+      function setLang(lang) {
+        const dict = copy[lang];
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        if (lang === 'bn') {
+          btnBn.className = 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change';
+          btnEn.className = 'px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change';
+        } else {
+          btnEn.className = 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change';
+          btnBn.className = 'px-3 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change';
+        }
+      }
+
+      if (btnBn) btnBn.addEventListener('click', () => setLang('bn'));
+      if (btnEn) btnEn.addEventListener('click', () => setLang('en'));
+    })();
+  </script>
+
+
+</body></html>

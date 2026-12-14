@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="bn"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>অডিট লগ — উত্তর কাউন্দিয়া সোসাইটি প্রশাসন</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F5DC',
+        'on-success-container': '#0B461B',
+        'warning': '#8C5A00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEFD2',
+        'on-warning-container': '#5A3800',
+        'light-primary': '#032514',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A3B28',
+        'light-on-primary-container': '#D4FADE',
+        'light-secondary': '#765A0A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFD87F',
+        'light-on-secondary-container': '#3F2E00',
+        'light-tertiary': '#37141A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#50292E',
+        'light-on-tertiary-container': '#FFD9DC',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF9F6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#FAF9F6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FAF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F0',
+        'light-surface-container': '#EEEEEA',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E3E3DF',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DEE4DC',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F1F1ED',
+        'light-inverse-primary': '#AACFB5',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#AACFB5',
+        'dark-on-primary': '#153724',
+        'dark-primary-container': '#1A3B28',
+        'dark-on-primary-container': '#D4FADE',
+        'dark-secondary': '#E7C26B',
+        'dark-on-secondary': '#3F2E00',
+        'dark-secondary-container': '#6B5100',
+        'dark-on-secondary-container': '#FFEFD2',
+        'dark-tertiary': '#F3B7BD',
+        'dark-on-tertiary': '#4B252A',
+        'dark-tertiary-container': '#50292E',
+        'dark-on-tertiary-container': '#FFD9DC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E3E3DF',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383A37',
+        'dark-surface-container-lowest': '#0D0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#292A28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E3E3DF',
+        'dark-surface-variant': '#424843',
+        'dark-on-surface-variant': '#C2C8C1',
+        'dark-outline': '#8C928C',
+        'dark-outline-variant': '#424843',
+        'dark-inverse-surface': '#E3E3DF',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#446650',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Hind Siliguri"', 'sans-serif'],
+        'headline': ['"Hind Siliguri"', 'sans-serif'],
+        'title': ['"Hind Siliguri"', 'sans-serif'],
+        'body': ['"Hind Siliguri"', 'sans-serif'],
+        'label': ['"Hind Siliguri"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-3 flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_balance</span></div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface leading-tight">উত্তর কাউন্দিয়া সোসাইটি</span>
+          <span class="font-body text-label-md text-light-on-surface-variant">উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-1">
+          <button type="button" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">বাংলা</button>
+          <button type="button" class="px-3 py-1 rounded-full text-light-on-surface-variant font-label text-label-md">English</button>
+        </div>
+        <button type="button" class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+          <span class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary inline-flex items-center justify-center font-label text-label-md">প্র</span>
+          <span class="font-label text-label-lg text-light-on-surface">প্রশাসক</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex">
+      <aside class="w-64 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav class="flex flex-col gap-gutter-md" aria-label="প্রশাসন নেভিগেশন">
+          <ul class="flex flex-col gap-1">
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span><span class="text-body-md">সদস্য তালিকা</span></a></li>
+            <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">payments</span><span class="text-body-md">চাঁদা ব্যবস্থাপনা</span></a></li>
+          </ul>
+          <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between px-3 py-1"><span class="font-label text-label-md text-light-on-surface-variant">প্রশাসন</span><span class="px-2 py-0.5 rounded-full bg-light-surface-container-high font-label text-label-md tabular-nums">১০</span></div>
+            <ul class="flex flex-col gap-1">
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span><span class="text-body-md">ফি সেটিংস</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span><span class="text-body-md">পেমেন্ট অ্যাকাউন্ট</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">request_quote</span><span class="text-body-md">সোসাইটি খরচ</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span><span class="text-body-md">আর্থিক ব্যবস্থাপনা</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">map</span><span class="text-body-md">পরিকল্পনা ব্যবস্থাপনা</span></a></li>
+              <li><a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">security</span><span>অডিট লগ</span></a></li>
+              <li><a href="#" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">list_alt</span><span class="text-body-md">কনফিগ তালিকা</span></a></li>
+            </ul>
+          </div>
+        </nav>
+        <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-full bg-light-surface-variant flex items-center justify-center font-label text-label-lg shrink-0">প্র</div>
+          <div class="flex flex-col"><span class="font-label text-label-lg">প্রশাসক</span><span class="font-body text-label-md text-light-on-surface-variant">সুপার অ্যাডমিন</span></div>
+        </div>
+      </aside>
+
+      <main class="flex-1 p-gutter-lg max-w-6xl mx-auto w-full flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface">অডিট লগ</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">কে কী বদলেছে তার পূর্ণাঙ্গ খাতা (সর্বশেষ ১০০টি এন্ট্রি)</p>
+        </div>
+
+        <!-- Filters Card -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-title-md absolute left-3" aria-hidden="true">search</span>
+            <input type="search" placeholder="কাজ, লক্ষ্য বা বিস্তারিত দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-2.5 rounded border border-light-outline-variant text-body-md focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-gutter-sm">
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">শুরুর তারিখ</span><input type="date" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">শেষের তারিখ</span><input type="date" class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md"></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">ব্যক্তি</span><select class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md"><option>সব</option><option>#1 (প্রশাসক)</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">কাজের ধরন</span><select class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md"><option>সব</option><option>member.approve</option><option>auth.login</option></select></label>
+            <label class="flex flex-col gap-1"><span class="font-label text-label-md text-light-on-surface-variant">সত্তার ধরন</span><select class="w-full px-3 py-2 rounded border border-light-outline-variant text-body-md"><option>সব</option><option>member</option><option>notice</option><option>fee_setting</option></select></label>
+          </div>
+        </section>
+
+        <!-- Audit Log Table -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">সময়</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">ব্যক্তি</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">কাজ</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">লক্ষ্য</th>
+                  <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right">বিস্তারিত</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr class="hover:bg-light-surface-container-low/50">
+                  <td class="px-gutter-md py-3 font-body text-body-md tabular-nums">১৪ ডিসেম্বর ২০২৬ • ৩:৫৩ PM</td>
+                  <td class="px-gutter-md py-3 font-label text-label-lg">#1</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm">finance_transaction.report_notice</span></td>
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant">notice #1</td>
+                  <td class="px-gutter-md py-3 text-right"><button type="button" class="px-3 py-1 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">বিস্তারিত দেখুন</button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/50">
+                  <td class="px-gutter-md py-3 font-body text-body-md tabular-nums">১৪ ডিসেম্বর ২০২৬ • ২:৩৯ PM</td>
+                  <td class="px-gutter-md py-3 font-label text-label-lg">#1</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-mono-sm">member.approve</span></td>
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant">member #10</td>
+                  <td class="px-gutter-md py-3 text-right"><button type="button" class="px-3 py-1 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">বিস্তারিত দেখুন</button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/50">
+                  <td class="px-gutter-md py-3 font-body text-body-md tabular-nums">১৪ ডিসেম্বর ২০২৬ • ২:১৮ PM</td>
+                  <td class="px-gutter-md py-3 font-label text-label-lg">#1</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm">auth.login</span></td>
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant">admin_user #1</td>
+                  <td class="px-gutter-md py-3 text-right"><button type="button" class="px-3 py-1 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">বিস্তারিত দেখুন</button></td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/50">
+                  <td class="px-gutter-md py-3 font-body text-body-md tabular-nums">১৪ ডিসেম্বর ২০২৬ • ১২:৫০ PM</td>
+                  <td class="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant">—</td>
+                  <td class="px-gutter-md py-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-mono text-mono-sm">land.dag_detail_lookup</span></td>
+                  <td class="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant">land_dag #bds:039:19010</td>
+                  <td class="px-gutter-md py-3 text-right"><button type="button" class="px-3 py-1 rounded border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">বিস্তারিত দেখুন</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div class="px-gutter-md py-3 border-t border-light-outline-variant flex items-center justify-between">
+            <span class="font-body text-label-md text-light-on-surface-variant tabular-nums">১–২৫ / ১০০</span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface-variant">পূর্ববর্তী</button>
+              <span class="font-label text-label-md tabular-nums">১ / ৪</span>
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface">পরবর্তী</button>
+            </div>
+          </div>
+        </section>
+
+        <footer class="pt-gutter-md pb-gutter-sm text-center border-t border-light-outline-variant mt-auto">
+          <p class="font-body text-label-md text-light-on-surface-variant">© ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
