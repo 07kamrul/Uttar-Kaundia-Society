@@ -28,7 +28,9 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
       </header>
 
       @if (error()) {
-        <div class="error-box" role="alert"><p style="margin: 0">{{ error() }}</p></div>
+        <div class="error-box" role="alert">
+          <p style="margin: 0">{{ error() }}</p>
+        </div>
       }
 
       <!-- Apply -->
@@ -43,7 +45,9 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         <div class="ds-card-body">
           <form (ngSubmit)="apply()" #applyForm="ngForm">
             <div class="field">
-              <span class="wf-type-label" id="wf-type-label">{{ 'welfareFund.type' | translate }}</span>
+              <span class="wf-type-label" id="wf-type-label">{{
+                'welfareFund.type' | translate
+              }}</span>
               <div class="wf-type-grid" role="radiogroup" aria-labelledby="wf-type-label">
                 @for (type of requestTypes(); track type.key) {
                   <button
@@ -64,24 +68,44 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
               <label for="wf-amount">{{ 'welfareFund.amount' | translate }}</label>
               <div class="wf-amount-wrap">
                 <span class="wf-amount-prefix">৳</span>
-                <input id="wf-amount" class="field-control" type="number" min="1" name="amount"
-                       [(ngModel)]="formAmount" required />
+                <input
+                  id="wf-amount"
+                  class="field-control"
+                  type="number"
+                  min="1"
+                  name="amount"
+                  [(ngModel)]="formAmount"
+                  required
+                />
               </div>
             </div>
             <div class="field">
               <label for="wf-reason">{{ 'welfareFund.reason' | translate }}</label>
-              <textarea id="wf-reason" class="field-control" rows="4" name="reason"
-                        [(ngModel)]="formReason" maxlength="5000" required></textarea>
+              <textarea
+                id="wf-reason"
+                class="field-control"
+                rows="4"
+                name="reason"
+                [(ngModel)]="formReason"
+                maxlength="5000"
+                required
+              ></textarea>
             </div>
             @if (formError()) {
               <p class="field-error">{{ formError() }}</p>
             }
             @if (applySuccess()) {
-              <p class="gov-success"><app-icon name="check-circle" [size]="16" /> {{ 'welfareFund.applySuccess' | translate }}</p>
+              <p class="gov-success">
+                <app-icon name="check-circle" [size]="16" />
+                {{ 'welfareFund.applySuccess' | translate }}
+              </p>
             }
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary"
-                      [disabled]="applyForm.invalid || !formAmount || !formReason.trim() || saving()">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="applyForm.invalid || !formAmount || !formReason.trim() || saving()"
+              >
                 {{ 'welfareFund.apply' | translate }}
               </button>
             </div>
@@ -103,7 +127,9 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
           } @else if (loadFailed()) {
             <div class="error-box" role="alert">
               <p style="margin: 0 0 0.75rem">{{ 'common.loadFailed' | translate }}</p>
-              <button type="button" class="btn btn-secondary retry-btn" (click)="load()">{{ 'common.retry' | translate }}</button>
+              <button type="button" class="btn btn-secondary retry-btn" (click)="load()">
+                {{ 'common.retry' | translate }}
+              </button>
             </div>
           } @else if (requests().length === 0) {
             <div class="gov-empty">
@@ -113,7 +139,16 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
           } @else {
             <div class="wf-list">
               @for (request of requests(); track request.id) {
-                <article class="gov-item" [class.gov-item-green]="request.status === 'approved' || request.status === 'disbursed'" [class.gov-item-red]="request.status === 'rejected'" [class.gov-item-blue]="request.status === 'submitted' || request.status === 'under_review'">
+                <article
+                  class="gov-item"
+                  [class.gov-item-green]="
+                    request.status === 'approved' || request.status === 'disbursed'
+                  "
+                  [class.gov-item-red]="request.status === 'rejected'"
+                  [class.gov-item-blue]="
+                    request.status === 'submitted' || request.status === 'under_review'
+                  "
+                >
                   <div class="gov-item-head">
                     <strong class="ds-mono">{{ request.requestNo }}</strong>
                     <span class="ds-tag" [attr.data-tone]="requestTone(request.status)">
@@ -121,10 +156,21 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
                     </span>
                   </div>
                   <div class="gov-item-chiprow">
-                    <span class="wf-type-chip"><app-icon [name]="typeIcon(request.requestType)" [size]="14" /> {{ 'welfareFund.types.' + request.requestType | translate }}</span>
-                    · {{ 'welfareFund.amountLabel' | translate: { amount: taka(request.amountRequested) } }}
+                    <span class="wf-type-chip"
+                      ><app-icon [name]="typeIcon(request.requestType)" [size]="14" />
+                      {{ 'welfareFund.types.' + request.requestType | translate }}</span
+                    >
+                    ·
+                    {{
+                      'welfareFund.amountLabel'
+                        | translate: { amount: taka(request.amountRequested) }
+                    }}
                     @if (request.approvedAmount != null) {
-                      · <strong>{{ 'welfareFund.approvedLabel' | translate: { amount: taka(request.approvedAmount) } }}</strong>
+                      ·
+                      <strong>{{
+                        'welfareFund.approvedLabel'
+                          | translate: { amount: taka(request.approvedAmount) }
+                      }}</strong>
                     }
                   </div>
                   <p>{{ request.reason }}</p>
@@ -134,8 +180,16 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
                       <p>{{ request.committeeReason }}</p>
                     </div>
                   }
-                  @if (request.status === 'approved' || request.status === 'rejected' || request.status === 'disbursed') {
-                    <button type="button" class="btn btn-secondary btn-sm" (click)="downloadLetter(request)">
+                  @if (
+                    request.status === 'approved' ||
+                    request.status === 'rejected' ||
+                    request.status === 'disbursed'
+                  ) {
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="downloadLetter(request)"
+                    >
                       <span class="wf-btn-icon"><app-icon name="download" [size]="15" /></span>
                       {{ 'welfareFund.decisionLetter' | translate }}
                     </button>
@@ -150,18 +204,35 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
   `,
   styles: [
     `
-      .retry-btn { flex-wrap: wrap; }
-      @media (max-width: 640px) { .retry-btn { width: 100%; } }
-      .page-container { display: grid; gap: 1rem; }
+      .retry-btn {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 640px) {
+        .retry-btn {
+          width: 100%;
+        }
+      }
+      .page-container {
+        display: grid;
+        gap: 1rem;
+      }
       /* Support-type picker: tap cards instead of a bare select. */
-      .wf-type-label { font-size: 0.875rem; font-weight: 500; color: var(--gray-700); margin-bottom: 0.25rem; display: block; }
+      .wf-type-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-700);
+        margin-bottom: 0.25rem;
+        display: block;
+      }
       .wf-type-grid {
         display: grid;
         gap: 0.6rem;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       @media (min-width: 640px) {
-        .wf-type-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .wf-type-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
       }
       .wf-type-card {
         position: relative;
@@ -176,9 +247,14 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         font: inherit;
         cursor: pointer;
         text-align: center;
-        transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+        transition:
+          border-color 0.12s,
+          background-color 0.12s,
+          box-shadow 0.12s;
       }
-      .wf-type-card:hover { border-color: var(--field-border-hover); }
+      .wf-type-card:hover {
+        border-color: var(--field-border-hover);
+      }
       .wf-type-card.is-picked {
         border-color: var(--emerald-600);
         background: var(--emerald-50);
@@ -194,8 +270,15 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         background: var(--surface-2);
         color: var(--emerald-800);
       }
-      .wf-type-card.is-picked .wf-type-icon { background: var(--emerald-800); color: #fff; }
-      .wf-type-name { font-size: 0.82rem; font-weight: 700; line-height: 1.35; }
+      .wf-type-card.is-picked .wf-type-icon {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+      }
+      .wf-type-name {
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.35;
+      }
       .wf-type-check {
         position: absolute;
         top: 0.4rem;
@@ -211,13 +294,18 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         background: var(--surface);
       }
       .wf-type-card.is-picked .wf-type-check {
-        background: var(--emerald-600);
-        border-color: var(--emerald-600);
-        color: #fff;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-on-primary);
       }
       /* Amount with a fixed taka prefix beside the global-styled input. */
-      .wf-amount-field { max-width: 18rem; }
-      .wf-amount-wrap { display: flex; align-items: stretch; }
+      .wf-amount-field {
+        max-width: 18rem;
+      }
+      .wf-amount-wrap {
+        display: flex;
+        align-items: stretch;
+      }
       .wf-amount-prefix {
         display: inline-flex;
         align-items: center;
@@ -231,10 +319,25 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         font-size: 0.9rem;
         flex-shrink: 0;
       }
-      .wf-amount-wrap .field-control { border-radius: 0 var(--field-radius) var(--field-radius) 0; }
-      .wf-list { display: grid; gap: 0.85rem; }
-      .wf-type-chip { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; color: var(--gray-700); }
-      .wf-btn-icon { display: inline-flex; vertical-align: -3px; margin-inline-end: 0.3rem; }
+      .wf-amount-wrap .field-control {
+        border-radius: 0 var(--field-radius) var(--field-radius) 0;
+      }
+      .wf-list {
+        display: grid;
+        gap: 0.85rem;
+      }
+      .wf-type-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-weight: 600;
+        color: var(--gray-700);
+      }
+      .wf-btn-icon {
+        display: inline-flex;
+        vertical-align: -3px;
+        margin-inline-end: 0.3rem;
+      }
     `,
   ],
 })

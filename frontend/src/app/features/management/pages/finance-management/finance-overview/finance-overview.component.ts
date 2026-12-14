@@ -4,6 +4,10 @@ import type { FinanceOverview, FinanceStatus } from '../../../../../core/service
 import type { ArrearItem } from '../../../../../core/services/governance.service';
 import { IconComponent, type IconName } from '../../../../../shared/icon/icon.component';
 import { BnDatePipe, BnNumberPipe, TakaPipe } from '../../../../../shared/pipes/bn-pipes';
+import {
+  StatTileComponent,
+  type StatTone,
+} from '../../../../../shared/stat-tile/stat-tile.component';
 
 /** How many members the "highest dues" card lists. */
 const TOP_DUES_LIMIT = 5;
@@ -16,6 +20,7 @@ interface KpiCard {
   readonly icon: IconName;
   readonly value: number;
   readonly isNegative: boolean;
+  readonly tone: StatTone;
 }
 
 const STATUS_CLASS: Record<FinanceStatus, string> = {
@@ -30,7 +35,7 @@ const STATUS_CLASS: Record<FinanceStatus, string> = {
   selector: 'app-finance-overview',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, IconComponent, BnDatePipe, BnNumberPipe, TakaPipe],
+  imports: [TranslatePipe, IconComponent, StatTileComponent, BnDatePipe, BnNumberPipe, TakaPipe],
   templateUrl: './finance-overview.component.html',
   styleUrl: './finance-overview.component.scss',
 })
@@ -42,18 +47,19 @@ export class FinanceOverviewComponent {
 
   readonly kpis = computed<KpiCard[]>(() => {
     const o = this.overview();
-    const card = (key: KpiKey, icon: IconName, value: number): KpiCard => ({
+    const card = (key: KpiKey, icon: IconName, value: number, tone: StatTone): KpiCard => ({
       key,
       labelKey: `admin.financeManagement.overview.${key}`,
       icon,
       value,
       isNegative: value < 0,
+      tone: value < 0 ? 'error' : tone,
     });
     return [
-      card('monthIncome', 'coin', o.monthIncome),
-      card('monthExpense', 'receipt', o.monthExpense),
-      card('monthNet', 'chart', o.monthNet),
-      card('balance', 'wallet', o.balance),
+      card('monthIncome', 'coin', o.monthIncome, 'success'),
+      card('monthExpense', 'receipt', o.monthExpense, 'warning'),
+      card('monthNet', 'chart', o.monthNet, 'primary'),
+      card('balance', 'wallet', o.balance, 'neutral'),
     ];
   });
 

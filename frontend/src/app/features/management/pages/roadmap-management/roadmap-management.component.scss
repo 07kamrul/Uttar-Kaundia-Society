@@ -1,9 +1,21 @@
 // Committee roadmap editor - global tokens only, so light/dark follow.
 @use '../../../../../styles/responsive' as r;
 
-
 .rm-page {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg, 24px);
+}
+
+.rm-page > * {
+  margin-bottom: 0;
+}
+
+/* status pill replaces the mini-pill colours (status is text + icon, not colour only) */
+app-status-pill.mini-pill {
+  background: none;
+  padding: 0;
 }
 
 .header-actions {
@@ -26,13 +38,13 @@
   margin-bottom: 1rem;
   padding: 0.65rem 1rem;
   border-radius: var(--radius-md);
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
   font-weight: 600;
 }
 
 .rm-muted {
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   font-size: 0.875rem;
   margin: 0.75rem 0 0;
 }
@@ -58,11 +70,11 @@
   font-family: var(--font-heading);
   font-size: 2rem;
   font-weight: 700;
-  color: var(--emerald-800);
+  color: var(--color-primary);
 }
 
 .rm-overall-label {
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .rm-notify,
@@ -71,13 +83,13 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
 
   input {
     width: 1.1rem;
     height: 1.1rem;
-    accent-color: var(--emerald-800);
+    accent-color: var(--color-primary);
   }
 }
 
@@ -98,8 +110,8 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--gray-200);
-  background: var(--surface-2);
+  border-bottom: 1px solid var(--color-outline);
+  background: var(--color-surface-container-low);
 }
 
 .rm-section-title {
@@ -109,13 +121,13 @@
     margin: 0;
     font-family: var(--font-heading);
     font-size: 1.15rem;
-    color: var(--gray-800);
+    color: var(--color-on-surface);
   }
 }
 
 .rm-window {
   font-size: 0.8125rem;
-  color: var(--red-700);
+  color: var(--color-error);
   font-weight: 600;
 }
 
@@ -127,15 +139,15 @@
 
 .rm-bar {
   height: 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
   overflow: hidden;
 
   span {
     display: block;
     height: 100%;
-    background: var(--emerald-800);
+    background: var(--color-primary);
     transition: width 0.4s ease;
   }
 }
@@ -143,7 +155,7 @@
 .rm-bar-label {
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 /* Items */
@@ -162,7 +174,7 @@
   transition: opacity 0.15s ease;
 
   & + & {
-    border-top: 1px solid var(--gray-200);
+    border-top: 1px solid var(--color-outline);
   }
 }
 
@@ -183,7 +195,7 @@
 
 .rm-text {
   margin: 0;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -191,8 +203,8 @@
 .rm-note {
   margin: 0.3rem 0 0;
   padding-left: 0.6rem;
-  border-left: 3px solid var(--gold);
-  color: var(--gray-700);
+  border-left: 3px solid var(--color-secondary-container);
+  color: var(--color-on-surface-variant);
   font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
@@ -203,29 +215,29 @@
   gap: 0.25rem 0.9rem;
   margin: 0.3rem 0 0;
   font-size: 0.8rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .rm-empty {
   padding: 1rem 1.25rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   font-size: 0.875rem;
 }
 
 /* Segmented status control */
 .rm-status {
   display: inline-flex;
-  border: 1px solid var(--gray-200);
-  border-radius: 999px;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-full);
   overflow: hidden;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .seg {
   padding: 0.35rem 0.75rem;
   border: 0;
   background: transparent;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -236,15 +248,15 @@
     color 0.15s ease;
 
   & + & {
-    border-left: 1px solid var(--gray-200);
+    border-left: 1px solid var(--color-outline);
   }
 
   &:hover:not(:disabled):not(.seg-active) {
-    background: var(--surface-2);
+    background: var(--color-surface-container-low);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--color-secondary-container);
     outline-offset: -2px;
   }
 
@@ -254,18 +266,18 @@
 }
 
 .seg-planned.seg-active {
-  background: var(--gray-700);
-  color: var(--surface);
+  background: var(--color-on-surface-variant);
+  color: var(--color-surface);
 }
 
 .seg-in_progress.seg-active {
-  background: var(--gold-strong);
-  color: var(--surface);
+  background: var(--color-gold-strong);
+  color: var(--color-surface);
 }
 
 .seg-done.seg-active {
-  background: var(--emerald-800);
-  color: var(--surface);
+  background: var(--color-primary);
+  color: var(--color-surface);
 }
 
 .rm-status-form {
@@ -287,19 +299,19 @@
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
   transition:
     background 0.15s ease,
     color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background: var(--surface-2);
-    color: var(--gray-800);
+    background: var(--color-surface-container-low);
+    color: var(--color-on-surface);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--color-secondary-container);
     outline-offset: 1px;
   }
 
@@ -319,8 +331,8 @@
 }
 
 .icon-btn-danger:hover:not(:disabled) {
-  background: var(--red-50);
-  color: var(--red-700);
+  background: var(--color-error-container);
+  color: var(--color-error);
 }
 
 /* Archive history */
@@ -338,12 +350,12 @@
   background: none;
   font: inherit;
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   cursor: pointer;
   text-align: left;
 
   &:focus-visible {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--color-secondary-container);
     outline-offset: 2px;
   }
 }
@@ -361,13 +373,13 @@
 .rm-cycle {
   margin-top: 0.75rem;
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
 
   summary {
     cursor: pointer;
     font-weight: 600;
-    color: var(--gray-700);
+    color: var(--color-on-surface-variant);
   }
 
   ul {
@@ -389,24 +401,24 @@
 .mini-pill {
   flex-shrink: 0;
   padding: 0 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   font-size: 0.7rem;
   font-weight: 700;
 }
 
 .mini-done {
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
 }
 
 .mini-in_progress {
-  background: var(--amber-50);
-  color: var(--gold-strong);
+  background: var(--color-warning-container);
+  color: var(--color-gold-strong);
 }
 
 .mini-planned {
-  background: var(--surface-2);
-  color: var(--gray-700);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
 }
 
 /* Modals: scrollable so tall forms never clip on short screens. */
@@ -521,7 +533,7 @@
     margin: 1rem -1.5rem 0;
     padding: 0.75rem 1.5rem max(0.75rem, env(safe-area-inset-bottom));
     background: var(--modal-surface);
-    border-top: 1px solid var(--gray-200);
+    border-top: 1px solid var(--color-outline);
 
     .btn {
       flex: 1;

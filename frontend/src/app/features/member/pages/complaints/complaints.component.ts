@@ -6,6 +6,10 @@ import { SectionLoaderComponent } from '../../../../shared/section-loader/sectio
 import { TranslatePipe } from '@ngx-translate/core';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import {
   Complaint,
   ComplaintConstants,
   GovernanceService,
@@ -30,7 +34,15 @@ function saveBlob(blob: Blob, filename: string): void {
   selector: 'app-complaints',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionLoaderComponent, TranslatePipe, DatePipe, FormsModule, IconComponent, RouterLink],
+  imports: [
+    SectionLoaderComponent,
+    TranslatePipe,
+    DatePipe,
+    FormsModule,
+    IconComponent,
+    RouterLink,
+    StatusPillComponent,
+  ],
   template: `
     <div class="page-container">
       <header class="gov-hero">
@@ -84,7 +96,13 @@ function saveBlob(blob: Blob, filename: string): void {
           <form (ngSubmit)="submitComplaint()" #form="ngForm">
             <div class="field">
               <label for="category">{{ 'complaintsModule.new.category' | translate }}</label>
-              <select id="category" class="field-control" name="category" [(ngModel)]="category" required>
+              <select
+                id="category"
+                class="field-control"
+                name="category"
+                [(ngModel)]="category"
+                required
+              >
                 @for (cat of constants()?.categories ?? []; track cat.key) {
                   <option [value]="cat.key">{{ cat.bn }}</option>
                 }
@@ -92,18 +110,40 @@ function saveBlob(blob: Blob, filename: string): void {
             </div>
             <div class="field">
               <label for="subject">{{ 'complaintsModule.new.subject' | translate }}</label>
-              <input id="subject" class="field-control" name="subject" [(ngModel)]="subject" required />
+              <input
+                id="subject"
+                class="field-control"
+                name="subject"
+                [(ngModel)]="subject"
+                required
+              />
             </div>
             <div class="field">
               <label for="details">{{ 'complaintsModule.new.details' | translate }}</label>
-              <textarea id="details" class="field-control" name="details" rows="4" [(ngModel)]="details" required></textarea>
+              <textarea
+                id="details"
+                class="field-control"
+                name="details"
+                rows="4"
+                [(ngModel)]="details"
+                required
+              ></textarea>
             </div>
-            @if (formError()) { <p class="field-error">{{ formError() | translate }}</p> }
+            @if (formError()) {
+              <p class="field-error">{{ formError() | translate }}</p>
+            }
             @if (formSuccess()) {
-              <p class="gov-success"><app-icon name="check-circle" [size]="16" /> {{ 'complaintsModule.new.success' | translate }}</p>
+              <p class="gov-success">
+                <app-icon name="check-circle" [size]="16" />
+                {{ 'complaintsModule.new.success' | translate }}
+              </p>
             }
             <div class="form-actions">
-              <button class="btn btn-primary" type="submit" [disabled]="form.invalid || submitting()">
+              <button
+                class="btn btn-primary"
+                type="submit"
+                [disabled]="form.invalid || submitting()"
+              >
                 {{ 'complaintsModule.new.submit' | translate }}
               </button>
             </div>
@@ -124,7 +164,9 @@ function saveBlob(blob: Blob, filename: string): void {
           } @else if (loadFailed()) {
             <div class="error-box" role="alert">
               <p style="margin: 0 0 0.75rem">{{ 'common.loadFailed' | translate }}</p>
-              <button type="button" class="btn btn-secondary retry-btn" (click)="load()">{{ 'common.retry' | translate }}</button>
+              <button type="button" class="btn btn-secondary retry-btn" (click)="load()">
+                {{ 'common.retry' | translate }}
+              </button>
             </div>
           } @else if (complaints().length === 0) {
             <div class="gov-empty">
@@ -137,19 +179,40 @@ function saveBlob(blob: Blob, filename: string): void {
                 <tbody>
                   @for (complaint of complaints(); track complaint.id) {
                     <tr (click)="toggle(complaint.id)" class="co-row">
-                      <td [attr.data-label]="'complaintsModule.no' | translate"><span class="ds-mono">{{ complaint.complaint_no }}</span></td>
+                      <td [attr.data-label]="'complaintsModule.no' | translate">
+                        <span class="ds-mono">{{ complaint.complaint_no }}</span>
+                      </td>
                       <td [attr.data-label]="'complaintsModule.subject' | translate">
                         {{ complaint.subject }}
-                        <app-icon class="co-chevron" [name]="openId() === complaint.id ? 'chevron-down' : 'chevron-right'" [size]="15" />
+                        <app-icon
+                          class="co-chevron"
+                          [name]="openId() === complaint.id ? 'chevron-down' : 'chevron-right'"
+                          [size]="15"
+                        />
                       </td>
                       <td [attr.data-label]="'complaintsModule.status' | translate">
-                        <span class="ds-tag" [attr.data-tone]="statusTone(complaint.status)">{{ 'complaintsModule.statuses.' + complaint.status | translate }}</span>
+                        <app-status-pill
+                          class="co-status"
+                          [attr.data-tone]="statusTone(complaint.status)"
+                          [labelKey]="'complaintsModule.statuses.' + complaint.status"
+                          [tone]="statusPillTone(complaint.status)"
+                        />
                       </td>
                       <td [attr.data-label]="'complaintsModule.slaAck' | translate">
-                        <span class="ds-badge" [attr.data-tone]="slaTone(complaint.sla_ack)">{{ ('complaintsAdmin.sla.' + complaint.sla_ack.state | translate) + ' (' + digits(complaint.sla_ack.days_remaining) + ')' }}</span>
+                        <span class="ds-badge" [attr.data-tone]="slaTone(complaint.sla_ack)">{{
+                          ('complaintsAdmin.sla.' + complaint.sla_ack.state | translate) +
+                            ' (' +
+                            digits(complaint.sla_ack.days_remaining) +
+                            ')'
+                        }}</span>
                       </td>
                       <td [attr.data-label]="'complaintsModule.slaUpdate' | translate">
-                        <span class="ds-badge" [attr.data-tone]="slaTone(complaint.sla_update)">{{ ('complaintsAdmin.sla.' + complaint.sla_update.state | translate) + ' (' + digits(complaint.sla_update.days_remaining) + ')' }}</span>
+                        <span class="ds-badge" [attr.data-tone]="slaTone(complaint.sla_update)">{{
+                          ('complaintsAdmin.sla.' + complaint.sla_update.state | translate) +
+                            ' (' +
+                            digits(complaint.sla_update.days_remaining) +
+                            ')'
+                        }}</span>
                       </td>
                     </tr>
                     @if (openId() === complaint.id) {
@@ -157,16 +220,30 @@ function saveBlob(blob: Blob, filename: string): void {
                         <td colspan="5">
                           <p class="co-details">{{ complaint.details }}</p>
                           @if (complaint.resolution_note) {
-                            <p class="co-resolution"><strong>{{ 'complaintsModule.resolution' | translate }}:</strong> {{ complaint.resolution_note }}</p>
+                            <p class="co-resolution">
+                              <strong>{{ 'complaintsModule.resolution' | translate }}:</strong>
+                              {{ complaint.resolution_note }}
+                            </p>
                           }
                           <ol class="gov-timeline">
                             @for (event of complaint.timeline; track $index) {
-                              <li><strong>{{ 'complaintsModule.events.' + event.event | translate }}</strong> — {{ event.at | date: 'yyyy-MM-dd' }}</li>
+                              <li>
+                                <strong>{{
+                                  'complaintsModule.events.' + event.event | translate
+                                }}</strong>
+                                — {{ event.at | date: 'yyyy-MM-dd' }}
+                              </li>
                             }
                           </ol>
                           @if (complaint.is_land_protection) {
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="downloadLandForm(complaint, $event)">
-                              <span class="co-btn-icon"><app-icon name="download" [size]="15" /></span>
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              (click)="downloadLandForm(complaint, $event)"
+                            >
+                              <span class="co-btn-icon"
+                                ><app-icon name="download" [size]="15"
+                              /></span>
                               {{ 'complaintsModule.downloadFormCopy' | translate }}
                             </button>
                           }
@@ -184,9 +261,18 @@ function saveBlob(blob: Blob, filename: string): void {
   `,
   styles: [
     `
-      .retry-btn { flex-wrap: wrap; }
-      @media (max-width: 639px) { .retry-btn { width: 100%; } }
-      .page-container { display: grid; gap: 1rem; }
+      .retry-btn {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 639px) {
+        .retry-btn {
+          width: 100%;
+        }
+      }
+      .page-container {
+        display: grid;
+        gap: 1rem;
+      }
       .co-tiles {
         display: grid;
         gap: 0.75rem;
@@ -194,14 +280,37 @@ function saveBlob(blob: Blob, filename: string): void {
         margin-bottom: 0.25rem;
       }
       @media (min-width: 640px) {
-        .co-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .co-tiles {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
-      .co-row { cursor: pointer; }
-      .co-chevron { color: var(--gray-400); vertical-align: -2px; }
-      .detail-row td { background: var(--gray-50); }
-      .co-details { margin: 0 0 0.5rem; font-size: 0.88rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .co-resolution { margin: 0; font-size: 0.88rem; color: var(--emerald-800); }
-      .co-btn-icon { display: inline-flex; vertical-align: -3px; margin-inline-end: 0.3rem; }
+      .co-row {
+        cursor: pointer;
+      }
+      .co-chevron {
+        color: var(--gray-400);
+        vertical-align: -2px;
+      }
+      .detail-row td {
+        background: var(--gray-50);
+      }
+      .co-details {
+        margin: 0 0 0.5rem;
+        font-size: 0.88rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .co-resolution {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--emerald-800);
+      }
+      .co-btn-icon {
+        display: inline-flex;
+        vertical-align: -3px;
+        margin-inline-end: 0.3rem;
+      }
     `,
   ],
 })
@@ -274,7 +383,9 @@ export class ComplaintsComponent implements OnInit {
 
   downloadLandForm(complaint: Complaint, event: Event): void {
     event.stopPropagation();
-    this.governance.landFormPdf(complaint.id).subscribe((blob) => saveBlob(blob, `${complaint.complaint_no}.pdf`));
+    this.governance
+      .landFormPdf(complaint.id)
+      .subscribe((blob) => saveBlob(blob, `${complaint.complaint_no}.pdf`));
   }
 
   digits(value: number | string): string {
@@ -286,6 +397,15 @@ export class ComplaintsComponent implements OnInit {
     if (status === 'rejected') return 'bad';
     if (status === 'acknowledged' || status === 'investigating') return 'warn';
     return 'neutral';
+  }
+
+  /** Maps the ds-tag tone onto the stitch v3 status pill tones. */
+  statusPillTone(status: string): PillTone {
+    const tone = this.statusTone(status);
+    if (tone === 'good') return 'success';
+    if (tone === 'bad') return 'error';
+    if (tone === 'warn') return 'warning';
+    return status === 'submitted' ? 'info' : 'neutral';
   }
 
   slaTone(sla: SlaInfo): string {

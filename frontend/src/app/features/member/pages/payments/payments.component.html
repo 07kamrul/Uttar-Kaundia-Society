@@ -1,7 +1,5 @@
 <div class="payments-page">
-  <div class="page-header">
-    <h1 class="page-title">{{ 'member.payments.title' | translate }}</h1>
-  </div>
+  <app-page-header titleKey="member.payments.title" />
 
   @if (thanks()) {
     <div class="success-box" role="status">

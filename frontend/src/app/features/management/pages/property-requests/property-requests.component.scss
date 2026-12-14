@@ -144,3 +144,30 @@
     flex-basis: 8rem;
   }
 }
+
+// stitch v3 (admin_property_requests): former inline styles.
+.pr-count-badge {
+  margin-inline-start: var(--space-sm);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.pr-error-text {
+  margin: 0;
+}
+
+.pr-retry {
+  margin-top: var(--space-sm);
+  min-height: 44px;
+}
+
+.pr-num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .pr-action-buttons .btn {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+}

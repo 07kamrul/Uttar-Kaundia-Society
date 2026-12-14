@@ -1,24 +1,27 @@
 <div class="rm-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.roadmap.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.roadmap.subtitle' | translate }}</p>
-    </div>
-    <div class="header-actions">
+  <app-page-header titleKey="admin.roadmap.title" subtitleKey="admin.roadmap.subtitle">
+    <div actions class="header-actions">
       <a routerLink="/roadmap" class="btn btn-secondary">
         <app-icon name="eye" [size]="16" /> {{ 'admin.roadmap.viewAsMember' | translate }}
       </a>
-      <button type="button" class="btn btn-secondary" (click)="openArchive()" [disabled]="!roadmap()?.totals?.total">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="openArchive()"
+        [disabled]="!roadmap()?.totals?.total"
+      >
         <app-icon name="inbox" [size]="16" /> {{ 'admin.roadmap.archive.button' | translate }}
       </button>
       <button type="button" class="btn btn-primary" (click)="openCreate()" [disabled]="!roadmap()">
         <app-icon name="plus" [size]="16" /> {{ 'admin.roadmap.add' | translate }}
       </button>
     </div>
-  </div>
+  </app-page-header>
 
   @if (actionError()) {
-    <div class="error-box" role="alert"><p style="margin:0">{{ actionError() }}</p></div>
+    <div class="error-box" role="alert">
+      <p style="margin: 0">{{ actionError() }}</p>
+    </div>
   }
   @if (archiveDone(); as archived) {
     <div class="success-note" role="status">
@@ -31,19 +34,28 @@
     <div class="card"><app-section-loader variant="rows" [count]="5" /></div>
   } @else if (loadError()) {
     <div class="error-box" role="alert">
-      <p style="margin:0 0 0.5rem">{{ 'member.roadmap.loadError' | translate }}</p>
-      <button type="button" class="btn btn-secondary btn-sm" (click)="load()">{{ 'common.retry' | translate }}</button>
+      <p style="margin: 0 0 0.5rem">{{ 'member.roadmap.loadError' | translate }}</p>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
     </div>
   } @else if (roadmap(); as data) {
     <div class="card rm-toolbar">
       <div class="rm-overall">
         <span class="rm-overall-pct">{{ digits(data.totals.percent) }}%</span>
         <span class="rm-overall-label">
-          {{ 'admin.roadmap.overall' | translate: { done: digits(data.totals.done), total: digits(data.totals.total) } }}
+          {{
+            'admin.roadmap.overall'
+              | translate: { done: digits(data.totals.done), total: digits(data.totals.total) }
+          }}
         </span>
       </div>
       <label class="rm-notify">
-        <input type="checkbox" [checked]="notifyOnDone()" (change)="notifyOnDone.set($any($event.target).checked)" />
+        <input
+          type="checkbox"
+          [checked]="notifyOnDone()"
+          (change)="notifyOnDone.set($any($event.target).checked)"
+        />
         <span>{{ 'admin.roadmap.notifyOnDone' | translate }}</span>
       </label>
     </div>
@@ -69,7 +81,8 @@
             <span class="rm-bar-label">
               {{
                 'member.roadmap.progressShort'
-                  | translate: { done: digits(tf.done), total: digits(tf.total), pct: digits(tf.percent) }
+                  | translate
+                    : { done: digits(tf.done), total: digits(tf.total), pct: digits(tf.percent) }
               }}
             </span>
           </div>
@@ -79,7 +92,13 @@
         </header>
 
         <ol class="rm-list">
-          @for (item of tf.items; track item.id; let i = $index; let first = $first; let last = $last) {
+          @for (
+            item of tf.items;
+            track item.id;
+            let i = $index;
+            let first = $first;
+            let last = $last
+          ) {
             <li class="rm-item" [class.rm-item-busy]="busyItemId() === item.id">
               <div class="rm-order">
                 <button
@@ -110,9 +129,13 @@
                 @if (item.completedAt || item.targetDate || item.owner) {
                   <p class="rm-meta">
                     @if (item.status === 'done' && item.completedAt) {
-                      <span>{{ 'member.roadmap.completedOn' | translate: { date: date(item.completedAt) } }}</span>
+                      <span>{{
+                        'member.roadmap.completedOn' | translate: { date: date(item.completedAt) }
+                      }}</span>
                     } @else if (item.targetDate) {
-                      <span>{{ 'member.roadmap.target' | translate: { date: date(item.targetDate) } }}</span>
+                      <span>{{
+                        'member.roadmap.target' | translate: { date: date(item.targetDate) }
+                      }}</span>
                     }
                     @if (item.owner) {
                       <span>{{ item.owner }}</span>
@@ -121,7 +144,11 @@
                 }
               </div>
 
-              <div class="rm-status" role="group" [attr.aria-label]="'admin.roadmap.statusAria' | translate">
+              <div
+                class="rm-status"
+                role="group"
+                [attr.aria-label]="'admin.roadmap.statusAria' | translate"
+              >
                 @for (status of statuses; track status) {
                   <button
                     type="button"
@@ -164,7 +191,12 @@
 
     <!-- Archived cycles -->
     <section class="card rm-history">
-      <button type="button" class="rm-history-toggle" (click)="toggleHistory()" [attr.aria-expanded]="historyOpen()">
+      <button
+        type="button"
+        class="rm-history-toggle"
+        (click)="toggleHistory()"
+        [attr.aria-expanded]="historyOpen()"
+      >
         <app-icon name="inbox" [size]="16" />
         <span>{{ 'admin.roadmap.archive.history' | translate }}</span>
         <span class="rm-chevron" [class.rm-chevron-open]="historyOpen()">
@@ -185,9 +217,11 @@
               <ul>
                 @for (item of cycle.items; track item.id) {
                   <li>
-                    <span [class]="'mini-pill mini-' + item.status">
-                      {{ 'member.roadmap.status.' + item.status | translate }}
-                    </span>
+                    <app-status-pill
+                      [class]="'mini-pill mini-' + item.status"
+                      [labelKey]="'member.roadmap.status.' + item.status"
+                      [tone]="statusTone(item.status)"
+                    />
                     {{ item.text }}
                   </li>
                 }
@@ -207,12 +241,22 @@
 <!-- Add / edit modal -->
 @if (formOpen()) {
   <div class="modal-backdrop" (click)="closeForm()">
-    <div appDialog (dismiss)="closeForm()" class="modal-card modal-card-wide" (click)="$event.stopPropagation()">
+    <div
+      appDialog
+      (dismiss)="closeForm()"
+      class="modal-card modal-card-wide"
+      (click)="$event.stopPropagation()"
+    >
       <h3 class="modal-title">
-        {{ (editing() ? 'admin.roadmap.form.editTitle' : 'admin.roadmap.form.createTitle') | translate }}
+        {{
+          (editing() ? 'admin.roadmap.form.editTitle' : 'admin.roadmap.form.createTitle')
+            | translate
+        }}
       </h3>
       @if (formError()) {
-        <div class="error-box" role="alert"><p style="margin:0">{{ formError() }}</p></div>
+        <div class="error-box" role="alert">
+          <p style="margin: 0">{{ formError() }}</p>
+        </div>
       }
 
       <div class="field">
@@ -231,7 +275,12 @@
 
       <div class="field">
         <label for="rmText">{{ 'admin.roadmap.form.text' | translate }} *</label>
-        <textarea id="rmText" rows="2" [(ngModel)]="form.text" [attr.maxlength]="textMax"></textarea>
+        <textarea
+          id="rmText"
+          rows="2"
+          [(ngModel)]="form.text"
+          [attr.maxlength]="textMax"
+        ></textarea>
       </div>
 
       @if (!editing()) {
@@ -256,7 +305,11 @@
       <div class="form-grid">
         <div class="field">
           <label>{{ 'admin.roadmap.form.targetDate' | translate }}</label>
-          <app-date-picker [value]="form.targetDate" (valueChange)="form.targetDate = $event" [clearable]="true" />
+          <app-date-picker
+            [value]="form.targetDate"
+            (valueChange)="form.targetDate = $event"
+            [clearable]="true"
+          />
         </div>
         <div class="field">
           <label for="rmOwner">{{ 'admin.roadmap.form.owner' | translate }}</label>
@@ -289,7 +342,12 @@
       }
 
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" (click)="closeForm()" [disabled]="formBusy()">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeForm()"
+          [disabled]="formBusy()"
+        >
           {{ 'common.cancel' | translate }}
         </button>
         <button type="button" class="btn btn-primary" (click)="saveForm()" [disabled]="formBusy()">
@@ -306,7 +364,12 @@
 <!-- Archive modal -->
 @if (archiveOpen()) {
   <div class="modal-backdrop" (click)="archiveOpen.set(false)">
-    <div appDialog (dismiss)="archiveOpen.set(false)" class="modal-card" (click)="$event.stopPropagation()">
+    <div
+      appDialog
+      (dismiss)="archiveOpen.set(false)"
+      class="modal-card"
+      (click)="$event.stopPropagation()"
+    >
       <h3 class="modal-title">{{ 'admin.roadmap.archive.title' | translate }}</h3>
       <p class="modal-message">{{ 'admin.roadmap.archive.message' | translate }}</p>
       <label class="rm-radio">
@@ -318,13 +381,25 @@
         <span>{{ 'admin.roadmap.archive.all' | translate }}</span>
       </label>
       @if (archiveError()) {
-        <div class="error-box" role="alert"><p style="margin:0">{{ archiveError() }}</p></div>
+        <div class="error-box" role="alert">
+          <p style="margin: 0">{{ archiveError() }}</p>
+        </div>
       }
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" (click)="archiveOpen.set(false)" [disabled]="archiveBusy()">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="archiveOpen.set(false)"
+          [disabled]="archiveBusy()"
+        >
           {{ 'common.cancel' | translate }}
         </button>
-        <button type="button" class="btn btn-primary" (click)="confirmArchive()" [disabled]="archiveBusy()">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="confirmArchive()"
+          [disabled]="archiveBusy()"
+        >
           @if (archiveBusy()) {
             <span class="spinner"></span>
           }

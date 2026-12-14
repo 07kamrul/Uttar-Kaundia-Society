@@ -1,10 +1,8 @@
 <div class="rm">
-  <header class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.roleManagement.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.roleManagement.pageSubtitle' | translate }}</p>
-    </div>
-  </header>
+  <app-page-header
+    titleKey="admin.roleManagement.title"
+    subtitleKey="admin.roleManagement.pageSubtitle"
+  />
 
   @if (loading()) {
     <app-section-loader variant="cards" [count]="4" />

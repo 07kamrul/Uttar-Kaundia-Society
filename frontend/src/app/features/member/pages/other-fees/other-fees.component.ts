@@ -21,6 +21,7 @@ import {
 } from '../../../../core/services/other-fees.service';
 import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 
 const MAX_ADDITIONAL_HEADS = 20;
 const RELATIONS = ['spouse', 'child', 'guest'] as const;
@@ -38,7 +39,15 @@ interface HeadLabel {
   selector: 'app-member-other-fees',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionLoaderComponent, KeyValuePipe, FormsModule, TranslatePipe, DatePickerComponent, IconComponent],
+  imports: [
+    SectionLoaderComponent,
+    KeyValuePipe,
+    FormsModule,
+    TranslatePipe,
+    DatePickerComponent,
+    IconComponent,
+    PageHeaderComponent,
+  ],
   templateUrl: './other-fees.component.html',
   styleUrl: './other-fees.component.css',
 })
@@ -92,7 +101,8 @@ export class OtherFeesComponent implements OnInit {
   readonly calculation = computed(() => this.selectedTypeInfo()?.calculation ?? null);
 
   readonly isPayOncePaid = computed(
-    () => this.selectedTypeInfo()?.payOnce === true && this.selectedTypeInfo()?.alreadyPaid === true,
+    () =>
+      this.selectedTypeInfo()?.payOnce === true && this.selectedTypeInfo()?.alreadyPaid === true,
   );
 
   readonly breakdown = computed(() => {
@@ -112,7 +122,14 @@ export class OtherFeesComponent implements OnInit {
       };
     }
     if (type.calculation === 'fixed' && type.amount != null) {
-      return { mode: 'fixed' as const, count: null, total: type.amount, headFee: type.amount, additionalHeadFee: null, additionalAmount: null };
+      return {
+        mode: 'fixed' as const,
+        count: null,
+        total: type.amount,
+        headFee: type.amount,
+        additionalHeadFee: null,
+        additionalAmount: null,
+      };
     }
     return null;
   });
@@ -145,7 +162,8 @@ export class OtherFeesComponent implements OnInit {
     this.otherFeesService.getFeeTypes(this.paymentDate).subscribe({
       next: (types) => {
         this.feeTypes.set(types);
-        const wanted = preselect && types.some((t) => t.key === preselect) ? preselect : types[0]?.key ?? null;
+        const wanted =
+          preselect && types.some((t) => t.key === preselect) ? preselect : (types[0]?.key ?? null);
         if (wanted) this.selectType(wanted);
         this.feeLoading = false;
         this.cdr.markForCheck();
@@ -215,7 +233,9 @@ export class OtherFeesComponent implements OnInit {
   }
 
   get labelsValid(): boolean {
-    return this.calculation() !== 'picnic' || this.labels.every((label) => label.name.trim().length > 0);
+    return (
+      this.calculation() !== 'picnic' || this.labels.every((label) => label.name.trim().length > 0)
+    );
   }
 
   get amountValid(): boolean {
@@ -275,9 +295,9 @@ export class OtherFeesComponent implements OnInit {
         },
         error: (err: unknown) => {
           this.saving = false;
-          const detail = (err as { error?: { detail?: string | { message?: string } } })?.error?.detail;
-          const message =
-            typeof detail === 'string' ? detail : (detail?.message ?? undefined);
+          const detail = (err as { error?: { detail?: string | { message?: string } } })?.error
+            ?.detail;
+          const message = typeof detail === 'string' ? detail : (detail?.message ?? undefined);
           this.formError = message ?? this.translate.instant('member.otherFees.saveError');
           this.cdr.markForCheck();
         },

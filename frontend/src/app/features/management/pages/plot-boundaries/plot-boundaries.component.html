@@ -1,22 +1,19 @@
 <div class="pb-page">
-  <header class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.plotBoundaries.title' | translate }}</h1>
-      <p class="page-subtitle">
-        @if (tab() === 'disputes') {
-          {{ 'admin.plotBoundaries.disputes.subtitle' | translate }}
-        } @else {
-          {{ 'admin.plotBoundaries.subtitle' | translate }}
-        }
-      </p>
-    </div>
+  <app-page-header
+    titleKey="admin.plotBoundaries.title"
+    [subtitleKey]="
+      tab() === 'disputes'
+        ? 'admin.plotBoundaries.disputes.subtitle'
+        : 'admin.plotBoundaries.subtitle'
+    "
+  >
     @if (tab() === 'queue' && pendingCount() > 0) {
-      <span class="pb-header-badge">
+      <span actions class="pb-header-badge">
         <app-icon name="inbox" [size]="16" />
         {{ digits(pendingCount()) }}
       </span>
     }
-  </header>
+  </app-page-header>
 
   @if (statusMessage(); as message) {
     <div class="pb-callout success" role="status">
@@ -132,24 +129,29 @@
       <div class="pb-layout" [class.pb-detail-open]="selected() !== null">
         <section class="pb-list-panel">
           <p class="pb-count">
-            {{ 'admin.plotBoundaries.list.count' | translate: { count: digits(boundaries().length) } }}
+            {{
+              'admin.plotBoundaries.list.count' | translate: { count: digits(boundaries().length) }
+            }}
           </p>
           <ul class="pb-list">
             @for (boundary of boundaries(); track boundary.id) {
               <li class="card pb-item" [class.pb-item-selected]="selected()?.id === boundary.id">
                 <button type="button" class="pb-item-main" (click)="select(boundary)">
-                  <span class="pb-avatar" aria-hidden="true">{{ initials(boundary.memberName) }}</span>
+                  <span class="pb-avatar" aria-hidden="true">{{
+                    initials(boundary.memberName)
+                  }}</span>
                   <span class="pb-item-body">
                     <span class="pb-item-title">
                       <span class="pb-item-dag">{{ dagSummary(boundary) }}</span>
-                      <span class="status-chip" [class]="'status-' + boundary.status">
-                        {{ 'member.plotMap.status.' + boundary.status | translate }}
-                      </span>
+                      <app-status-pill
+                        [labelKey]="'member.plotMap.status.' + boundary.status"
+                        [tone]="boundaryTone(boundary.status)"
+                      />
                     </span>
                     <span class="pb-item-sub">
                       {{ boundary.memberName }}
-                      · v{{ digits(boundary.currentVersion) }}
-                      · {{ digits(boundary.computedAreaSqm) }} m²
+                      · v{{ digits(boundary.currentVersion) }} ·
+                      {{ digits(boundary.computedAreaSqm) }} m²
                     </span>
                   </span>
                   <app-icon class="pb-item-chevron" name="chevron-right" [size]="16" />
@@ -170,9 +172,10 @@
                 {{ 'admin.plotBoundaries.preview.title' | translate }}
                 <span class="pb-id-chip">#{{ digits(sel.id) }}</span>
               </h2>
-              <span class="status-chip" [class]="'status-' + sel.status">
-                {{ 'member.plotMap.status.' + sel.status | translate }}
-              </span>
+              <app-status-pill
+                [labelKey]="'member.plotMap.status.' + sel.status"
+                [tone]="boundaryTone(sel.status)"
+              />
               <button
                 type="button"
                 class="pb-close"
@@ -284,7 +287,10 @@
                 </dt>
                 <dd>
                   @if (sel.rsPlotNo) {
-                    {{ 'admin.plotBoundaries.rsMatchValue' | translate: { dag: digits(sel.rsPlotNo), pct: digits(sel.rsMatchPct) } }}
+                    {{
+                      'admin.plotBoundaries.rsMatchValue'
+                        | translate: { dag: digits(sel.rsPlotNo), pct: digits(sel.rsMatchPct) }
+                    }}
                   } @else {
                     {{ 'admin.plotBoundaries.rsNoMatch' | translate }}
                   }
@@ -362,12 +368,10 @@
                 @if (dispute.otherBoundaryId) {
                   <span class="pb-id-chip">↔ #{{ digits(dispute.otherBoundaryId) }}</span>
                 }
-                <span
-                  class="status-chip"
-                  [class]="'status-' + (dispute.status === 'open' ? 'disputed' : dispute.status)"
-                >
-                  {{ 'admin.plotBoundaries.disputes.' + dispute.status | translate }}
-                </span>
+                <app-status-pill
+                  [labelKey]="'admin.plotBoundaries.disputes.' + dispute.status"
+                  [tone]="disputeTone(dispute.status)"
+                />
               </span>
               <span class="pb-item-sub">
                 {{ 'admin.plotBoundaries.disputes.overlap' | translate }}:
@@ -411,7 +415,12 @@
   <!-- Approve modal (note optional) -->
   @if (approveOpen()) {
     <div class="modal-backdrop" (click)="approveOpen.set(false)">
-      <div appDialog (dismiss)="approveOpen.set(false)" class="modal-card" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="approveOpen.set(false)"
+        class="modal-card"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.actions.approve' | translate }}</h3>
           <button
@@ -453,7 +462,12 @@
   <!-- Reject modal (note required) -->
   @if (rejectOpen()) {
     <div class="modal-backdrop" (click)="rejectOpen.set(false)">
-      <div appDialog (dismiss)="rejectOpen.set(false)" class="modal-card" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="rejectOpen.set(false)"
+        class="modal-card"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.actions.reject' | translate }}</h3>
           <button
@@ -469,15 +483,20 @@
           {{ 'admin.plotBoundaries.modal.noteRequired' | translate }}
         </label>
         @if (consoleOn) {
-          <app-reason-picker [category]="reasonCategory" inputId="reject-note" [value]="rejectNote()" (valueChange)="rejectNote.set($event)" />
+          <app-reason-picker
+            [category]="reasonCategory"
+            inputId="reject-note"
+            [value]="rejectNote()"
+            (valueChange)="rejectNote.set($event)"
+          />
         } @else {
-        <textarea
-          id="reject-note"
-          class="modal-textarea"
-          rows="3"
-          [value]="rejectNote()"
-          (input)="rejectNote.set($any($event.target).value)"
-        ></textarea>
+          <textarea
+            id="reject-note"
+            class="modal-textarea"
+            rows="3"
+            [value]="rejectNote()"
+            (input)="rejectNote.set($any($event.target).value)"
+          ></textarea>
         }
         <div class="modal-actions">
           <button type="button" class="btn btn-secondary btn-sm" (click)="rejectOpen.set(false)">
@@ -499,7 +518,12 @@
   <!-- Version history modal -->
   @if (versionsOpen()) {
     <div class="modal-backdrop" (click)="versionsOpen.set(false)">
-      <div appDialog (dismiss)="versionsOpen.set(false)" class="modal-card modal-wide" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="versionsOpen.set(false)"
+        class="modal-card modal-wide"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.versions.title' | translate }}</h3>
           <button
@@ -533,7 +557,9 @@
                   <td attr.data-label="{{ 'admin.plotBoundaries.versions.version' | translate }}">
                     {{ digits(version.version) }}
                   </td>
-                  <td attr.data-label="{{ 'admin.plotBoundaries.versions.changeType' | translate }}">
+                  <td
+                    attr.data-label="{{ 'admin.plotBoundaries.versions.changeType' | translate }}"
+                  >
                     {{ version.changeType }}
                   </td>
                   <td attr.data-label="{{ 'admin.plotBoundaries.versions.status' | translate }}">
@@ -569,7 +595,12 @@
   <!-- Delete modal (reason mandatory, soft delete) -->
   @if (deleteOpen()) {
     <div class="modal-backdrop" (click)="deleteOpen.set(false)">
-      <div appDialog (dismiss)="deleteOpen.set(false)" class="modal-card" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="deleteOpen.set(false)"
+        class="modal-card"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.actions.delete' | translate }}</h3>
           <button
@@ -612,7 +643,12 @@
   <!-- Add polygon modal (draw on the map, goes live immediately) -->
   @if (addOpen()) {
     <div class="modal-backdrop" (click)="closeShapeModal()">
-      <div appDialog (dismiss)="closeShapeModal()" class="modal-card modal-wide" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="closeShapeModal()"
+        class="modal-card modal-wide"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.actions.add' | translate }}</h3>
           <button
@@ -626,27 +662,37 @@
         </div>
         <div class="add-id-row">
           <div>
-            <label class="modal-label" for="add-member">{{ 'admin.plotBoundaries.add.memberId' | translate }}</label>
+            <label class="modal-label" for="add-member">{{
+              'admin.plotBoundaries.add.memberId' | translate
+            }}</label>
             <input
               id="add-member"
               type="number"
               class="modal-input"
               [value]="addMemberId() ?? ''"
-              (input)="addMemberId.set($any($event.target).value ? +$any($event.target).value : null)"
+              (input)="
+                addMemberId.set($any($event.target).value ? +$any($event.target).value : null)
+              "
             />
           </div>
           <div>
-            <label class="modal-label" for="add-property">{{ 'admin.plotBoundaries.add.propertyId' | translate }}</label>
+            <label class="modal-label" for="add-property">{{
+              'admin.plotBoundaries.add.propertyId' | translate
+            }}</label>
             <input
               id="add-property"
               type="number"
               class="modal-input"
               [value]="addPropertyId() ?? ''"
-              (input)="addPropertyId.set($any($event.target).value ? +$any($event.target).value : null)"
+              (input)="
+                addPropertyId.set($any($event.target).value ? +$any($event.target).value : null)
+              "
             />
           </div>
         </div>
-        <label class="modal-label">{{ 'admin.plotBoundaries.add.geometryLabel' | translate }}</label>
+        <label class="modal-label">{{
+          'admin.plotBoundaries.add.geometryLabel' | translate
+        }}</label>
         <div class="shape-map" aria-hidden="true"></div>
         <div class="shape-map-toolbar">
           @if (shapeDrawing()) {
@@ -673,8 +719,7 @@
               <ul class="overlap-list">
                 @for (overlap of addOverlaps(); track overlap.boundary_id) {
                   <li>
-                    #{{ digits(overlap.boundary_id) }} —
-                    {{ digits(overlap.overlap_area_sqm) }} m²
+                    #{{ digits(overlap.boundary_id) }} — {{ digits(overlap.overlap_area_sqm) }} m²
                   </li>
                 }
               </ul>
@@ -696,7 +741,9 @@
           <button
             type="button"
             class="btn btn-primary btn-sm"
-            [disabled]="!addMemberId() || !addPropertyId() || !shapeGeometry().trim() || addSaving()"
+            [disabled]="
+              !addMemberId() || !addPropertyId() || !shapeGeometry().trim() || addSaving()
+            "
             (click)="confirmAdd(addConfirmOverlap())"
           >
             {{ 'common.save' | translate }}
@@ -709,7 +756,12 @@
   <!-- Edit polygon modal (draw on the map; the JSON mirrors the drawing) -->
   @if (editOpen()) {
     <div class="modal-backdrop" (click)="closeShapeModal()">
-      <div appDialog (dismiss)="closeShapeModal()" class="modal-card modal-wide" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="closeShapeModal()"
+        class="modal-card modal-wide"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">{{ 'admin.plotBoundaries.actions.edit' | translate }}</h3>
           <button
@@ -757,8 +809,7 @@
               <ul class="overlap-list">
                 @for (overlap of editOverlaps(); track overlap.boundary_id) {
                   <li>
-                    #{{ digits(overlap.boundary_id) }} —
-                    {{ digits(overlap.overlap_area_sqm) }} m²
+                    #{{ digits(overlap.boundary_id) }} — {{ digits(overlap.overlap_area_sqm) }} m²
                   </li>
                 }
               </ul>
@@ -793,7 +844,12 @@
   <!-- Dispute resolve/dismiss modal -->
   @if (disputeResolveTarget(); as dispute) {
     <div class="modal-backdrop" (click)="disputeResolveTarget.set(null)">
-      <div appDialog (dismiss)="disputeResolveTarget.set(null)" class="modal-card" (click)="$event.stopPropagation()">
+      <div
+        appDialog
+        (dismiss)="disputeResolveTarget.set(null)"
+        class="modal-card"
+        (click)="$event.stopPropagation()"
+      >
         <div class="modal-head">
           <h3 class="modal-title">
             {{

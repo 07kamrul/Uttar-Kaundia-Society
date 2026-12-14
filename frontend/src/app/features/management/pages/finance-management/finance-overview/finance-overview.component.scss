@@ -17,58 +17,12 @@
 
 .fo-kpi {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
   min-width: 0;
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
 
-.fo-kpi-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-}
-
-.fo-kpi-label {
-  margin: var(--space-sm) 0 0;
-  font: var(--text-label-lg);
-  color: var(--color-on-surface-variant);
-}
-
-.fo-kpi-value {
-  margin: 0;
-  font: var(--text-kpi-lg);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-on-surface);
-  overflow-wrap: anywhere;
-}
-
-.fo-kpi.is-negative {
-  .fo-kpi-icon {
-    background: var(--color-error-container);
-    color: var(--color-on-error-container);
+  > app-stat-tile {
+    flex: 1;
+    min-width: 0;
   }
-
-  .fo-kpi-value {
-    color: var(--color-error);
-  }
-}
-
-.fo-kpi-note {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-  font: var(--text-label-sm);
-  color: var(--color-error);
 }
 
 .fo-pending {
@@ -249,12 +203,8 @@
 }
 
 @include r.down(md) {
-  .fo-kpi {
-    padding: var(--space-md);
-  }
-
-  .fo-kpi-value {
-    font: var(--text-headline-sm);
+  .fo-kpis {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fo-recent-row {

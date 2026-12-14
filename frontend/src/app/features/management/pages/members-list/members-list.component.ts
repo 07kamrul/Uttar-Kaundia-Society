@@ -28,11 +28,18 @@ const STATUS_FILTERS: readonly MemberStatusFilter[] = ['all', 'approved', 'pendi
 /** Rows per page; the list endpoint returns every member, so paging is client-side. */
 const PAGE_SIZE = 20;
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 @Component({
   selector: 'app-members-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusPillComponent,
+    PageHeaderComponent,
     EmptyStateComponent,
     IconComponent,
     ConfirmModalComponent,
@@ -136,6 +143,14 @@ export class MembersListComponent {
     const next = this.page() + delta;
     if (next < 1 || next > this.pageCount()) return;
     this.page.set(next);
+  }
+
+  /** Presentation only: membership status → stitch v3 pill tone. */
+  pillTone(status: string): PillTone {
+    if (status === 'approved') return 'success';
+    if (status === 'rejected') return 'error';
+    if (status === 'pending') return 'warning';
+    return 'neutral';
   }
 
   statusLabel(status: string): string {

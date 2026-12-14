@@ -38,7 +38,15 @@ interface ItemForm {
 }
 
 function emptyForm(timeframeId: number | null): ItemForm {
-  return { timeframeId, text: '', status: 'planned', targetDate: '', owner: '', note: '', notify: true };
+  return {
+    timeframeId,
+    text: '',
+    status: 'planned',
+    targetDate: '',
+    owner: '',
+    note: '',
+    notify: true,
+  };
 }
 
 /** Returns the i18n key of the first validation problem, or '' when valid. */
@@ -53,12 +61,28 @@ export function validateRoadmapForm(form: ItemForm): string {
 }
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 
 @Component({
   selector: 'app-roadmap-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, RouterLink, TranslatePipe, IconComponent, DatePickerComponent, ConfirmModalComponent, SectionLoaderComponent],
+  imports: [
+    DialogDirective,
+    FormsModule,
+    RouterLink,
+    TranslatePipe,
+    IconComponent,
+    DatePickerComponent,
+    ConfirmModalComponent,
+    SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './roadmap-management.component.html',
   styleUrl: './roadmap-management.component.scss',
 })
@@ -68,6 +92,13 @@ export class RoadmapManagementComponent implements OnInit {
   private readonly language = inject(LanguageService);
 
   readonly statuses = ROADMAP_STATUSES;
+
+  /** Presentation only: pill tone for a roadmap item status. */
+  statusTone(status: string): PillTone {
+    if (status === 'done') return 'success';
+    if (status === 'in_progress') return 'warning';
+    return 'neutral';
+  }
   readonly textMax = TEXT_MAX;
   readonly ownerMax = OWNER_MAX;
   readonly noteMax = NOTE_MAX;
@@ -138,7 +169,8 @@ export class RoadmapManagementComponent implements OnInit {
   }
 
   private errorMessage(err: unknown): string {
-    if (err instanceof HttpErrorResponse && typeof err.error?.detail === 'string') return err.error.detail;
+    if (err instanceof HttpErrorResponse && typeof err.error?.detail === 'string')
+      return err.error.detail;
     return this.translate.instant('admin.roadmap.errors.generic');
   }
 
@@ -218,7 +250,11 @@ export class RoadmapManagementComponent implements OnInit {
     };
     const request = editing
       ? this.roadmapService.updateItem(editing.id, payload)
-      : this.roadmapService.createItem({ ...payload, status: this.form.status, notify: this.form.notify });
+      : this.roadmapService.createItem({
+          ...payload,
+          status: this.form.status,
+          notify: this.form.notify,
+        });
 
     this.formBusy.set(true);
     this.formError.set('');

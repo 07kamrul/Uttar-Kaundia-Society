@@ -47,11 +47,13 @@ function defaultRoleName(roles: readonly RoleDef[]): string {
   return (roles.find((role) => role.name !== SUPER_ADMIN_ROLE) ?? roles[0])?.name ?? '';
 }
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 @Component({
   selector: 'app-role-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
     FormsModule,
     TranslatePipe,
     PasswordFieldComponent,
@@ -164,7 +166,10 @@ export class RoleManagementComponent {
         },
         error: (err: unknown) => {
           this.errorKey.set(
-            typeof err === 'object' && err !== null && 'key' in err && typeof (err as { key?: unknown }).key === 'string'
+            typeof err === 'object' &&
+              err !== null &&
+              'key' in err &&
+              typeof (err as { key?: unknown }).key === 'string'
               ? (err as { key: string }).key
               : `${ERR}loadPermissionsFailed`,
           );
@@ -176,11 +181,7 @@ export class RoleManagementComponent {
 
   /** Maps a load failure to its i18n key so forkJoin reports which call failed. */
   private tagged<T>(source: Observable<T>, key: string): Observable<T> {
-    return source.pipe(
-      catchError(() =>
-        throwError(() => ({ key: `${ERR}${key}` })),
-      ),
-    );
+    return source.pipe(catchError(() => throwError(() => ({ key: `${ERR}${key}` }))));
   }
 
   private loadUsers(): void {

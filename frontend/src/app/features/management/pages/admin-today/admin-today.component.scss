@@ -3,17 +3,20 @@
 }
 
 .today-page {
+  max-width: 64rem;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
 }
 
 .today-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md);
+  display: block;
+}
+
+// The shared header carries its own bottom margin; the page gap spaces it.
+.today-header ::ng-deep .page-header {
+  margin-bottom: 0;
 }
 
 .today-title {
@@ -23,7 +26,7 @@
 }
 
 .today-updated {
-  margin: var(--space-xs) 0 0;
+  margin: calc(-1 * var(--space-md)) 0 0;
   font: var(--text-body-md);
   color: var(--color-on-surface-variant);
 }

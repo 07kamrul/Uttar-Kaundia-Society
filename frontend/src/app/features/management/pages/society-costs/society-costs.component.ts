@@ -35,12 +35,27 @@ interface ManualAmount {
 }
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatTileComponent } from '../../../../shared/stat-tile/stat-tile.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 
 @Component({
   selector: 'app-society-costs',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, DatePipe, ConfirmModalComponent, IconComponent, DatePickerComponent, SectionLoaderComponent],
+  imports: [
+    DialogDirective,
+    PageHeaderComponent,
+    StatTileComponent,
+    StatusPillComponent,
+    FormsModule,
+    TranslatePipe,
+    DatePipe,
+    ConfirmModalComponent,
+    IconComponent,
+    DatePickerComponent,
+    SectionLoaderComponent,
+  ],
   templateUrl: './society-costs.component.html',
   styleUrl: './society-costs.component.scss',
 })
@@ -294,13 +309,19 @@ export class SocietyCostsComponent implements OnInit, OnDestroy {
     this.formError = '';
     this.formFieldErrors = {};
     if (!this.formTitle.trim()) {
-      this.formFieldErrors['title'] = this.translate.instant('admin.societyCosts.errors.titleRequired');
+      this.formFieldErrors['title'] = this.translate.instant(
+        'admin.societyCosts.errors.titleRequired',
+      );
     }
     if (this.formAmount == null || this.formAmount <= 0) {
-      this.formFieldErrors['totalAmount'] = this.translate.instant('admin.societyCosts.errors.amountRequired');
+      this.formFieldErrors['totalAmount'] = this.translate.instant(
+        'admin.societyCosts.errors.amountRequired',
+      );
     }
     if (!this.formDate) {
-      this.formFieldErrors['incurredDate'] = this.translate.instant('admin.societyCosts.errors.dateRequired');
+      this.formFieldErrors['incurredDate'] = this.translate.instant(
+        'admin.societyCosts.errors.dateRequired',
+      );
     }
     if (Object.keys(this.formFieldErrors).length) {
       this.cdr.markForCheck();

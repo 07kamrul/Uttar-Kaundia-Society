@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { map, switchMap } from 'rxjs';
@@ -45,12 +51,23 @@ const ERROR_KEYS: Record<string, string> = {
 
 /** Type tabs + status filter + reorder/activate rows, and a guided type-dependent form. */
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 
 @Component({
   selector: 'app-payment-accounts',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, IconComponent, SectionLoaderComponent, ConfirmModalComponent],
+  imports: [
+    DialogDirective,
+    PageHeaderComponent,
+    StatusPillComponent,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    SectionLoaderComponent,
+    ConfirmModalComponent,
+  ],
   templateUrl: './payment-accounts.component.html',
   styleUrl: './payment-accounts.component.scss',
 })
@@ -270,7 +287,9 @@ export class PaymentAccountsComponent implements OnInit {
       deactivating &&
       this.accounts.filter((a) => a.type === account.type && a.status === 'active').length <= 1;
     this.confirmTitle = this.translate.instant(
-      deactivating ? 'paymentAccounts.confirm.deactivateTitle' : 'paymentAccounts.confirm.activateTitle',
+      deactivating
+        ? 'paymentAccounts.confirm.deactivateTitle'
+        : 'paymentAccounts.confirm.activateTitle',
     );
     const key = lastOfType
       ? 'paymentAccounts.confirm.deactivateLastWarning'

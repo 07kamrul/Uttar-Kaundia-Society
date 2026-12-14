@@ -43,13 +43,13 @@ import {
       }
       .cf-legend {
         font-weight: 600;
-        color: var(--gray-800);
+        color: var(--color-on-surface);
         padding: 0;
       }
       .cf-hint {
         margin: 0.25rem 0 0.5rem;
         font-size: 0.85rem;
-        color: var(--gray-600);
+        color: var(--color-on-surface-variant);
       }
       .cf-grid {
         display: grid;
@@ -62,10 +62,10 @@ import {
         gap: 0.5rem;
         min-height: 44px;
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--gray-300);
+        border: 1px solid var(--color-outline);
         border-radius: var(--radius-sm);
         background: var(--surface);
-        color: var(--gray-800);
+        color: var(--color-on-surface);
         cursor: pointer;
         font-size: 0.9rem;
       }
@@ -73,11 +73,11 @@ import {
         width: 18px;
         height: 18px;
         flex: none;
-        accent-color: var(--emerald-600);
+        accent-color: var(--color-primary);
       }
       .cf-chip--on {
-        border-color: var(--red-600);
-        background: var(--red-50);
+        border-color: var(--color-error);
+        background: var(--color-error-container);
       }
       @media (max-width: 420px) {
         .cf-grid {

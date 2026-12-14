@@ -10,8 +10,18 @@
 /* ---------- Cards with section headers ---------- */
 
 .pr-card {
-  padding: 1.25rem;
+  padding: var(--space-lg);
   min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 639px) {
+  .pr-card {
+    padding: var(--space-md);
+  }
 }
 
 .pr-card-head {
@@ -20,28 +30,25 @@
   gap: 0.55rem;
   margin-bottom: 1rem;
   padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .pr-card-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 0.55rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
-  color: var(--emerald-800);
-  background: var(--emerald-50);
-  border: 1px solid color-mix(in srgb, var(--emerald-200) 55%, transparent);
+  color: var(--color-on-secondary-container);
+  background: var(--color-secondary-container);
 }
 
 .pr-card-title {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--emerald-800);
-  letter-spacing: 0.01em;
+  font: var(--text-title-md);
+  color: var(--color-on-surface);
 }
 
 /* ---------- Responsive field grids ---------- */
@@ -126,7 +133,7 @@
   margin: 0.25rem 0 0.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
 }
 
 .pr-existing-list {
@@ -143,9 +150,9 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   padding: 0.55rem 0.75rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: 0.5rem;
-  background: var(--surface-2);
+  background: var(--color-surface-container-low);
 }
 
 .pr-doc-pill {
@@ -154,13 +161,13 @@
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   white-space: nowrap;
-  color: var(--emerald-700);
-  background: var(--emerald-50);
+  color: var(--color-primary);
+  background: var(--color-primary-container);
   border: 1px solid color-mix(in srgb, var(--emerald-200) 60%, transparent);
 
   &.pr-doc-dropped {
     color: var(--gold-strong);
-    background: var(--amber-50);
+    background: var(--color-warning-container);
     border-color: var(--amber-200);
   }
 }
@@ -213,17 +220,17 @@
   gap: 0.4rem;
   min-height: var(--field-height);
   min-width: 0;
-  border: 1px dashed var(--gray-300);
+  border: 1px dashed var(--color-outline);
   border-radius: var(--field-radius);
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
   overflow: hidden;
 
   &:hover {
     border-color: var(--field-border-focus);
-    color: var(--emerald-800);
+    color: var(--color-primary);
   }
 }
 

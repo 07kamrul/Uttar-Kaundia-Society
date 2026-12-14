@@ -1,12 +1,10 @@
-<div style="max-width:72rem;margin:0 auto">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.feesManagement.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.feesManagement.subtitle' | translate }}</p>
-    </div>
-  </div>
+<div class="fm-page">
+  <app-page-header
+    titleKey="admin.feesManagement.title"
+    subtitleKey="admin.feesManagement.subtitle"
+  />
 
-  <div class="card" style="padding:1.25rem;margin-bottom:1.5rem">
+  <section class="card fm-filters" [attr.aria-label]="'admin.feesManagement.apply' | translate">
     <div class="form-grid">
       <div class="field">
         <label for="feeTypeFilter">{{ 'admin.feesManagement.feeTypeFilter' | translate }}</label>
@@ -14,18 +12,28 @@
           <option value="">{{ 'admin.feesManagement.allTypes' | translate }}</option>
           @for (option of feeTypeOptions; track option.value) {
             <option [value]="option.value">
-              {{ option.custom ? option.label : ('member.fees.types.' + option.value + '.label' | translate) }}
+              {{
+                option.custom
+                  ? option.label
+                  : ('member.fees.types.' + option.value + '.label' | translate)
+              }}
             </option>
           }
         </select>
       </div>
       <div class="field">
         <label for="memberFilter">{{ 'admin.feesManagement.memberFilter' | translate }}</label>
-        <input id="memberFilter" type="number" min="1" [(ngModel)]="memberFilter" placeholder="ID" />
+        <input
+          id="memberFilter"
+          type="number"
+          min="1"
+          [(ngModel)]="memberFilter"
+          placeholder="ID"
+        />
       </div>
       <div class="field">
         <label>{{ 'admin.feesManagement.dateRange' | translate }}</label>
-        <div class="grid-2" style="gap:0.5rem">
+        <div class="grid-2 fm-date-range">
           <app-date-picker
             [value]="dateFrom"
             (valueChange)="dateFrom = $event"
@@ -41,62 +49,99 @@
         </div>
       </div>
     </div>
-    <div style="display:flex;gap:0.5rem;margin-top:0.5rem;flex-wrap:wrap">
-      <button type="button" class="btn btn-primary" [disabled]="loading" (click)="load()">{{ 'admin.feesManagement.apply' | translate }}</button>
-      <button type="button" class="btn btn-secondary" [disabled]="loading" (click)="resetFilters()">{{ 'admin.feesManagement.reset' | translate }}</button>
+    <div class="fm-filter-actions">
+      <button type="button" class="btn btn-primary" [disabled]="loading" (click)="load()">
+        {{ 'admin.feesManagement.apply' | translate }}
+      </button>
+      <button type="button" class="btn btn-secondary" [disabled]="loading" (click)="resetFilters()">
+        {{ 'admin.feesManagement.reset' | translate }}
+      </button>
     </div>
-  </div>
+  </section>
 
-  <div class="card" style="padding:1.25rem;margin-bottom:1.5rem;display:flex;gap:2rem;flex-wrap:wrap">
-    <div>
-      <p class="field-hint" style="margin:0">{{ 'admin.feesManagement.totalCollected' | translate }}</p>
-      <strong style="font-size:1.25rem">৳ {{ totalCollected | number: '1.2-2' }}</strong>
-    </div>
-    <div>
-      <p class="field-hint" style="margin:0">{{ 'admin.feesManagement.count' | translate }}</p>
-      <strong style="font-size:1.25rem">{{ count }}</strong>
-    </div>
+  <div class="fm-stats">
+    <app-stat-tile
+      labelKey="admin.feesManagement.totalCollected"
+      [value]="totalCollectedLabel"
+      tone="primary"
+      icon="coin"
+    />
+    <app-stat-tile labelKey="admin.feesManagement.count" [value]="count" />
   </div>
 
   @if (loading) {
-    <div class="card" style="padding:1rem"><app-section-loader variant="rows" [count]="5" /></div>
+    <div class="card fm-loader"><app-section-loader variant="rows" [count]="5" /></div>
   } @else if (error) {
-    <div class="error-box"><p style="margin:0 0 0.5rem">{{ error }}</p><button type="button" class="btn btn-secondary" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+    <div class="error-box">
+      <p class="fm-error-text">{{ error }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   } @else {
     <div class="data-table-wrap table-scroll">
       <table class="data-table data-table-cards">
+        <caption class="sr-only">
+          {{
+            'admin.feesManagement.title' | translate
+          }}
+        </caption>
         <thead>
           <tr>
-            <th>{{ 'admin.feesManagement.memberColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.feeColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.dateColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.amountColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.methodColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.receiptColumn' | translate }}</th>
-            <th>{{ 'admin.feesManagement.noteColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.memberColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.feeColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.dateColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.amountColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.methodColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.receiptColumn' | translate }}</th>
+            <th scope="col">{{ 'admin.feesManagement.noteColumn' | translate }}</th>
           </tr>
         </thead>
         <tbody>
           @for (payment of payments; track payment.id) {
             <tr>
-              <td [attr.data-label]=" 'admin.feesManagement.memberColumn' | translate ">
-                {{ payment.memberName || ('#' + payment.memberId) }}
+              <td [attr.data-label]="'admin.feesManagement.memberColumn' | translate">
+                {{ payment.memberName || '#' + payment.memberId }}
               </td>
-              <td [attr.data-label]=" 'admin.feesManagement.feeColumn' | translate ">
-                <span class="fee-type-chip" [class.fee-type-chip-picnic]="payment.feeType === 'picnic'">
-                  {{ customFeeLabel(payment.feeType) || ('member.fees.types.' + payment.feeType + '.label' | translate) }}
+              <td [attr.data-label]="'admin.feesManagement.feeColumn' | translate">
+                <span
+                  class="fee-type-chip"
+                  [class.fee-type-chip-picnic]="payment.feeType === 'picnic'"
+                >
+                  {{
+                    customFeeLabel(payment.feeType) ||
+                      ('member.fees.types.' + payment.feeType + '.label' | translate)
+                  }}
                 </span>
               </td>
-              <td [attr.data-label]=" 'admin.feesManagement.dateColumn' | translate ">{{ payment.paymentDate }}</td>
-              <td [attr.data-label]=" 'admin.feesManagement.amountColumn' | translate ">৳ {{ payment.amount | number: '1.2-2' }}</td>
-              <td [attr.data-label]=" 'admin.feesManagement.methodColumn' | translate ">
+              <td [attr.data-label]="'admin.feesManagement.dateColumn' | translate">
+                {{ payment.paymentDate }}
+              </td>
+              <td
+                class="fm-num"
+                [attr.data-label]="'admin.feesManagement.amountColumn' | translate"
+              >
+                ৳ {{ payment.amount | number: '1.2-2' }}
+              </td>
+              <td [attr.data-label]="'admin.feesManagement.methodColumn' | translate">
                 {{ methodLabel(payment.paymentMethod) }}
               </td>
-              <td [attr.data-label]=" 'admin.feesManagement.receiptColumn' | translate ">{{ payment.receiptNo || '—' }}</td>
-              <td [attr.data-label]=" 'admin.feesManagement.noteColumn' | translate ">{{ payment.note || '—' }}</td>
+              <td
+                class="fm-num"
+                [attr.data-label]="'admin.feesManagement.receiptColumn' | translate"
+              >
+                {{ payment.receiptNo || '—' }}
+              </td>
+              <td [attr.data-label]="'admin.feesManagement.noteColumn' | translate">
+                {{ payment.note || '—' }}
+              </td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="empty-state"><app-empty-state icon="coin" titleKey="admin.feesManagement.emptyState" /></td></tr>
+            <tr>
+              <td colspan="7" class="empty-state">
+                <app-empty-state icon="coin" titleKey="admin.feesManagement.emptyState" />
+              </td>
+            </tr>
           }
         </tbody>
       </table>

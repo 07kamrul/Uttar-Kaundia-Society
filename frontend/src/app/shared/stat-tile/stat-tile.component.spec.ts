@@ -7,7 +7,12 @@ import { StatTileComponent, type StatTone } from './stat-tile.component';
 
 @Component({
   imports: [StatTileComponent],
-  template: `<app-stat-tile labelKey="common.retry" [value]="value()" [tone]="tone()" [hintKey]="hintKey()" />`,
+  template: `<app-stat-tile
+    labelKey="common.retry"
+    [value]="value()"
+    [tone]="tone()"
+    [hintKey]="hintKey()"
+  />`,
 })
 class Host {
   readonly value = signal<string | number>('৳ ৬০০');
@@ -15,7 +20,9 @@ class Host {
   readonly hintKey = signal<string | null>(null);
 }
 
-function setup(patch: Partial<{ value: string | number; tone: StatTone; hintKey: string | null }> = {}) {
+function setup(
+  patch: Partial<{ value: string | number; tone: StatTone; hintKey: string | null }> = {},
+) {
   TestBed.configureTestingModule({ imports: [Host], providers: [provideTranslateService()] });
   const t = TestBed.inject(TranslateService);
   t.setTranslation('bn', bn);
@@ -41,7 +48,9 @@ describe('StatTileComponent', () => {
   });
 
   it('applies the tone modifier class', () => {
-    expect(setup({ tone: 'warning' }).querySelector('.stat-tile.stat-tile--warning')).not.toBeNull();
+    expect(
+      setup({ tone: 'warning' }).querySelector('.stat-tile.stat-tile--warning'),
+    ).not.toBeNull();
   });
 
   it('omits the hint when none is given', () => {

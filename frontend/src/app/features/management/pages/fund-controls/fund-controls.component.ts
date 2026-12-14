@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
@@ -19,6 +26,11 @@ import {
   type MemberPickerOption,
 } from '../../../../shared/member-picker/member-picker.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 
@@ -30,42 +42,229 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
   selector: 'app-fund-controls',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, IconComponent, DatePickerComponent, MemberPickerComponent, SectionLoaderComponent],
+  imports: [
+    DialogDirective,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    DatePickerComponent,
+    MemberPickerComponent,
+    SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './fund-controls.component.html',
   styles: [
     `
-      .fc-page { display: grid; gap: 1rem; }
-      .fc-section-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.5rem; }
-      .fc-section-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-      .fc-section-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-      .fc-source-list { display: grid; gap: 0.4rem; margin: 0.5rem 0; padding: 0; list-style: none; }
-      .fc-source-list li { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-      .fc-source-key { color: var(--gray-500); font-size: 0.78rem; }
-      .fc-policy-note { border-inline-start: 3px solid var(--emerald-600, #2e5138); padding-inline-start: 0.75rem; }
-      .fc-policy-note p { margin: 0.2rem 0; }
-      .fc-threshold-value { font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
-      .fc-inline-form { display: flex; align-items: end; gap: 0.75rem; flex-wrap: wrap; }
-      .fc-saved { color: var(--emerald-700, #2e5138); font-weight: 600; }
-      .fc-grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0.75rem; }
-      .fc-grid-form .fc-full { grid-column: 1 / -1; }
-      .fc-report { border-top: 1px solid var(--gray-200, #e5e7eb); padding: 0.75rem 0; display: grid; gap: 0.5rem; }
-      .fc-report-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-      .fc-report-summary { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-      .fc-row-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-      .fc-reminder { display: flex; gap: 0.75rem; align-items: flex-start; border-inline-start: 4px solid var(--gold, #c9a34c); }
-      .fc-reminder p { margin: 0.15rem 0 0; }
-      .error-box { color: var(--red-600, #9c3a2c); }
-      .fc-load-error { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-      .fc-load-error p { margin: 0; }
-      @media (max-width: 640px) { .fc-load-error .btn { width: 100%; } }
-      .modal-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 45%); display: grid; place-items: center; padding: 1rem; z-index: 60; }
-      .modal-card { background: var(--surface, #fff); border-radius: 0.6rem; padding: 1.25rem; width: min(560px, 100%); max-height: 85vh; overflow: auto; display: grid; gap: 0.5rem; }
+      .fc-page {
+        display: grid;
+        gap: var(--space-lg, 24px);
+      }
+      .fc-row-actions .btn-sm,
+      .data-table td .btn-sm {
+        min-height: var(--touch-target-dense);
+      }
+      .fc-section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem;
+      }
+      .fc-section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .fc-section-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .fc-source-list {
+        display: grid;
+        gap: 0.4rem;
+        margin: 0.5rem 0;
+        padding: 0;
+        list-style: none;
+      }
+      .fc-source-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .fc-source-key {
+        color: var(--gray-500);
+        font-size: 0.78rem;
+      }
+      .fc-policy-note {
+        border-inline-start: 3px solid var(--emerald-600, #2e5138);
+        padding-inline-start: 0.75rem;
+      }
+      .fc-policy-note p {
+        margin: 0.2rem 0;
+      }
+      .fc-threshold-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .fc-inline-form {
+        display: flex;
+        align-items: end;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .fc-saved {
+        color: var(--emerald-700, #2e5138);
+        font-weight: 600;
+      }
+      .fc-grid-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+        gap: 0.75rem;
+      }
+      .fc-grid-form .fc-full {
+        grid-column: 1 / -1;
+      }
+      .fc-report {
+        border-top: 1px solid var(--gray-200, #e5e7eb);
+        padding: 0.75rem 0;
+        display: grid;
+        gap: 0.5rem;
+      }
+      .fc-report-head {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .fc-report-summary {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .fc-row-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .fc-reminder {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        border-inline-start: 4px solid var(--gold, #c9a34c);
+      }
+      .fc-reminder p {
+        margin: 0.15rem 0 0;
+      }
+      .error-box {
+        color: var(--red-600, #9c3a2c);
+      }
+      .fc-load-error {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .fc-load-error p {
+        margin: 0;
+      }
+      @media (max-width: 640px) {
+        .fc-load-error .btn {
+          width: 100%;
+        }
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 45%);
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        z-index: 60;
+      }
+      .modal-card {
+        background: var(--surface, #fff);
+        border-radius: 0.6rem;
+        padding: 1.25rem;
+        width: min(560px, 100%);
+        max-height: 85vh;
+        overflow: auto;
+        display: grid;
+        gap: 0.5rem;
+      }
+      /* Stitch v3 admin skin */
+      :host {
+        display: block;
+      }
+      .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-outline);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .page-title,
+      .gov-hero-title {
+        color: var(--color-primary);
+      }
+      .data-table td {
+        font-variant-numeric: tabular-nums;
+      }
+      .data-table thead th {
+        background: var(--color-surface-container-low);
+        color: var(--color-on-surface-variant);
+      }
+      .btn {
+        min-height: var(--touch-target, 44px);
+      }
+      .btn:focus-visible,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+      }
+      .fc-page .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-outline);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .fc-section-title {
+        font-size: var(--text-title-md, 1.05rem);
+        color: var(--color-primary);
+      }
+      .fc-threshold-value,
+      .fc-page .data-table td {
+        font-variant-numeric: tabular-nums;
+      }
+      .fc-reminder {
+        border-inline-start-color: var(--color-secondary);
+        background: var(--color-secondary-container);
+        color: var(--color-on-secondary-container);
+      }
+      .fc-page .btn:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+      }
+      .fc-page .btn {
+        min-height: var(--touch-target, 44px);
+      }
     `,
   ],
 })
 export class FundControlsComponent implements OnInit {
   readonly sections: Section[] = ['income-policy', 'threshold', 'signatories', 'audit', 'welfare'];
-  readonly welfareStatuses: WelfareRequestStatus[] = ['submitted', 'under_review', 'approved', 'rejected', 'disbursed'];
+  readonly welfareStatuses: WelfareRequestStatus[] = [
+    'submitted',
+    'under_review',
+    'approved',
+    'rejected',
+    'disbursed',
+  ];
 
   readonly section = signal<Section>('income-policy');
   readonly settings = signal<FundControlsSettings | null>(null);
@@ -148,6 +347,14 @@ export class FundControlsComponent implements OnInit {
     return this.translate.currentLang() || 'bn';
   }
 
+  /** Presentation only: maps a welfare application status to a pill tone. */
+  welfareTone(status: string): PillTone {
+    if (status === 'approved' || status === 'disbursed') return 'success';
+    if (status === 'rejected') return 'warning';
+    if (status === 'submitted' || status === 'under_review') return 'info';
+    return 'neutral';
+  }
+
   visibleTabs(): Section[] {
     return this.sections.filter((tab) => {
       if (tab === 'threshold') return this.canFund;
@@ -185,7 +392,11 @@ export class FundControlsComponent implements OnInit {
         this.members.set(
           members
             .filter((member) => member.status === 'approved')
-            .map((member) => ({ id: Number(member.id), fullName: member.fullName, memberId: member.memberId })),
+            .map((member) => ({
+              id: Number(member.id),
+              fullName: member.fullName,
+              memberId: member.memberId,
+            })),
         ),
       error: () => this.members.set([]),
     });
@@ -329,7 +540,9 @@ export class FundControlsComponent implements OnInit {
   }
 
   askDeactivate(row: BankSignatory): void {
-    const reason = window.prompt(this.translate.instant('fundControls.signatories.deactivateReason'));
+    const reason = window.prompt(
+      this.translate.instant('fundControls.signatories.deactivateReason'),
+    );
     if (reason === null || !reason.trim()) return;
     this.fundControls.deactivateSignatory(row.id, reason.trim()).subscribe({
       next: () => this.loadSignatories(),
@@ -343,7 +556,9 @@ export class FundControlsComponent implements OnInit {
     this.fundControls
       .downloadBankLetter()
       .pipe(finalize(() => (this.letterBusy = false)))
-      .subscribe((blob) => this.saveBlob(blob, `bank-signatories-${new Date().toISOString().slice(0, 10)}.pdf`));
+      .subscribe((blob) =>
+        this.saveBlob(blob, `bank-signatories-${new Date().toISOString().slice(0, 10)}.pdf`),
+      );
   }
 
   // ----- Audit reports -----
@@ -375,20 +590,27 @@ export class FundControlsComponent implements OnInit {
     if (!this.reportFile || !this.fyInput || !this.reportDateInput || this.reportBusy) return;
     this.reportBusy = true;
     this.reportError = '';
-    this.fundControls.uploadAuditReport(this.reportFile, this.fyInput.trim(), this.reportDateInput, this.summaryInput.trim() || undefined).subscribe({
-      next: () => {
-        this.reportBusy = false;
-        this.reportFile = null;
-        this.summaryInput = '';
-        this.loadReports();
-        this.cdr.markForCheck();
-      },
-      error: (err) => {
-        this.reportBusy = false;
-        this.reportError = this.fail(err, 'common.saveFailed');
-        this.cdr.markForCheck();
-      },
-    });
+    this.fundControls
+      .uploadAuditReport(
+        this.reportFile,
+        this.fyInput.trim(),
+        this.reportDateInput,
+        this.summaryInput.trim() || undefined,
+      )
+      .subscribe({
+        next: () => {
+          this.reportBusy = false;
+          this.reportFile = null;
+          this.summaryInput = '';
+          this.loadReports();
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          this.reportBusy = false;
+          this.reportError = this.fail(err, 'common.saveFailed');
+          this.cdr.markForCheck();
+        },
+      });
   }
 
   startEditSummary(report: AuditReport): void {
@@ -433,9 +655,9 @@ export class FundControlsComponent implements OnInit {
   }
 
   downloadReport(report: AuditReport): void {
-    this.fundControls.downloadAuditFile(report.id).subscribe((blob) =>
-      this.saveBlob(blob, `audit-report-${report.fiscalYear}.pdf`),
-    );
+    this.fundControls
+      .downloadAuditFile(report.id)
+      .subscribe((blob) => this.saveBlob(blob, `audit-report-${report.fiscalYear}.pdf`));
   }
 
   // ----- Welfare queue -----
@@ -444,21 +666,19 @@ export class FundControlsComponent implements OnInit {
   loadWelfare(silent = false): void {
     if (!silent) this.welfareLoading.set(true);
     this.welfareFailed.set(false);
-    this.fundControls
-      .welfareRequests(this.welfareStatusFilter || undefined)
-      .subscribe({
-        next: (rows) => {
-          this.welfareRequests.set(rows);
-          this.welfareLoading.set(false);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.welfareRequests.set([]);
-          this.welfareFailed.set(true);
-          this.welfareLoading.set(false);
-          this.cdr.markForCheck();
-        },
-      });
+    this.fundControls.welfareRequests(this.welfareStatusFilter || undefined).subscribe({
+      next: (rows) => {
+        this.welfareRequests.set(rows);
+        this.welfareLoading.set(false);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.welfareRequests.set([]);
+        this.welfareFailed.set(true);
+        this.welfareLoading.set(false);
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   startReview(row: WelfareFundRequest): void {
@@ -490,7 +710,10 @@ export class FundControlsComponent implements OnInit {
       this.cdr.markForCheck();
       return;
     }
-    if (this.decisionKind === 'approved' && (this.approvedAmount == null || this.approvedAmount <= 0)) {
+    if (
+      this.decisionKind === 'approved' &&
+      (this.approvedAmount == null || this.approvedAmount <= 0)
+    ) {
       this.decisionError = this.translate.instant('welfareFund.amountRequired');
       this.cdr.markForCheck();
       return;

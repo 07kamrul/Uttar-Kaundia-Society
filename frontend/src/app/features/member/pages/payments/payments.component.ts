@@ -23,6 +23,7 @@ import { IconComponent, type IconName } from '../../../../shared/icon/icon.compo
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { PayTitlePipe } from './pay-title.pipe';
 import { PayFlowDialogComponent, type PayFlowPreselect } from './pay-flow-dialog.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 
 type LoadState = 'loading' | 'error' | 'ready';
 
@@ -63,6 +64,7 @@ function parseOne<T extends string>(raw: string | null, allowed: readonly T[]): 
     EmptyStateComponent,
     IconComponent,
     PayFlowDialogComponent,
+    PageHeaderComponent,
   ],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.scss',

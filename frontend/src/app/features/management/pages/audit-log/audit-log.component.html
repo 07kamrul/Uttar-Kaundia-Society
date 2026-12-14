@@ -1,10 +1,5 @@
 <div class="al">
-  <header class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.auditLog.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.auditLog.pageSubtitle' | translate }}</p>
-    </div>
-  </header>
+  <app-page-header titleKey="admin.auditLog.title" subtitleKey="admin.auditLog.pageSubtitle" />
 
   @if (loading()) {
     <div class="al-card"><app-section-loader variant="rows" [count]="6" /></div>

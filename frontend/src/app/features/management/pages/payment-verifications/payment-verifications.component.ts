@@ -57,11 +57,13 @@ interface CopyStatus {
 }
 
 /** Committee queue: verify member-reported installment, cost-share and other-fee payments. */
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 @Component({
   selector: 'app-payment-verifications',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
     TranslatePipe,
     BnNumberPipe,
     BnDatePipe,

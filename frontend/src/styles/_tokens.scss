@@ -44,6 +44,25 @@
   --surface-4: #e7e9e5; /* surface-container-high */
   --modal-surface: #ffffff;
 
+  /* Legacy names that some components reference (often with hex fallbacks);
+     defined here so they follow the v3 palette in both themes. */
+  --gray-100: var(--surface-2);
+  --gray-900: var(--gray-800);
+  --emerald-500: var(--emerald-600);
+  --green-50: var(--color-success-container);
+  --green-100: var(--color-success-container);
+  --green-200: var(--color-success-container);
+  --green-800: var(--color-on-success-container);
+  --amber-100: var(--color-warning-container);
+  --amber-900: var(--color-on-warning-container);
+  --red-100: var(--color-error-container);
+  --red-500: var(--color-error);
+  --blue-50: var(--color-primary-container);
+  --blue-700: var(--color-primary);
+  --primary: var(--color-primary);
+  --border: var(--color-outline);
+  --text-muted: var(--color-on-surface-variant);
+
   /* Role tokens (Material-style, from the design system). */
   --color-background: var(--gray-50);
   --color-on-background: var(--gray-800);

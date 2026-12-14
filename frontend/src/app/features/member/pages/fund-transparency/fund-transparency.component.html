@@ -86,11 +86,12 @@
       [attr.aria-label]="'member.fundTransparency.summaryLabel' | translate"
     >
       <article class="summary-card" data-testid="fund-summary-card">
-        <span class="summary-label">
-          <app-icon name="coin" [size]="18" />
-          {{ 'member.fundTransparency.totalIncome' | translate }}
-        </span>
-        <p class="summary-value is-income">{{ taka(summary.totals.income) }}</p>
+        <app-stat-tile
+          labelKey="member.fundTransparency.totalIncome"
+          [value]="taka(summary.totals.income)"
+          tone="success"
+          icon="coin"
+        />
         @if (incomeDelta !== null) {
           <span
             class="delta"
@@ -103,11 +104,12 @@
         }
       </article>
       <article class="summary-card" data-testid="fund-summary-card">
-        <span class="summary-label">
-          <app-icon name="receipt" [size]="18" />
-          {{ 'member.fundTransparency.totalExpense' | translate }}
-        </span>
-        <p class="summary-value is-expense">{{ taka(summary.totals.expense) }}</p>
+        <app-stat-tile
+          labelKey="member.fundTransparency.totalExpense"
+          [value]="taka(summary.totals.expense)"
+          tone="error"
+          icon="receipt"
+        />
         @if (expenseDelta !== null) {
           <span
             class="delta"
@@ -120,13 +122,12 @@
         }
       </article>
       <article class="summary-card is-net" data-testid="fund-summary-card">
-        <span class="summary-label">
-          <app-icon name="wallet" [size]="18" />
-          {{ 'member.fundTransparency.netSaved' | translate }}
-        </span>
-        <p class="summary-value" [class.is-expense]="summary.totals.net < 0">
-          {{ taka(summary.totals.net) }}
-        </p>
+        <app-stat-tile
+          labelKey="member.fundTransparency.netSaved"
+          [value]="taka(summary.totals.net)"
+          [tone]="summary.totals.net < 0 ? 'error' : 'primary'"
+          icon="wallet"
+        />
         @if (netDelta !== null) {
           <span class="delta" [class.delta-good]="netDelta >= 0" [class.delta-bad]="netDelta < 0">
             {{ netDelta >= 0 ? '▲' : '▼' }} {{ percent(abs(netDelta)) }}

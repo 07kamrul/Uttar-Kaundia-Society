@@ -18,7 +18,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0.5rem 0 0;
+  margin: 0 0 var(--space-md);
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
   background: var(--emerald-50);
@@ -69,6 +69,11 @@
   background: var(--surface-2);
   color: var(--gray-700);
   border-color: var(--gray-200);
+}
+
+/* Item status uses the shared app-status-pill (icon + text). */
+.rm-status {
+  flex-shrink: 0;
 }
 
 /* ---------- "আমরা এখন কোথায় আছি" ---------- */

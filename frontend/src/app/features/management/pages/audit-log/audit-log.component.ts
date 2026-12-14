@@ -29,11 +29,13 @@ import {
 
 const PAGE_SIZES: readonly number[] = [10, 25, 50];
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 @Component({
   selector: 'app-audit-log',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
     BnTimePipe,
     FormsModule,
     TranslatePipe,

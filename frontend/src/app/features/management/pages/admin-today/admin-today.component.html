@@ -1,14 +1,7 @@
 <div class="today-page">
-  <header class="today-header">
-    <div>
-      <h1 class="today-title">{{ 'adminConsole.today.title' | translate }}</h1>
-      @if (asOf(); as at) {
-        <p class="today-updated">
-          {{ 'adminConsole.today.updatedAt' | translate }}: {{ at | bnDate }}, {{ at | bnTime }}
-        </p>
-      }
-    </div>
+  <app-page-header class="today-header" titleKey="adminConsole.today.title">
     <button
+      actions
       type="button"
       class="btn btn-secondary today-refresh"
       data-testid="today-refresh"
@@ -18,7 +11,12 @@
       <app-icon name="refresh" [size]="18" />
       {{ 'adminConsole.today.refresh' | translate }}
     </button>
-  </header>
+  </app-page-header>
+  @if (asOf(); as at) {
+    <p class="today-updated">
+      {{ 'adminConsole.today.updatedAt' | translate }}: {{ at | bnDate }}, {{ at | bnTime }}
+    </p>
+  }
 
   @switch (state()) {
     @case ('loading') {

@@ -53,8 +53,7 @@ const DISPUTE_TABS: DisputeStatus[] = ['open', 'resolved', 'dismissed'];
 /** Maps a failed admin save to an i18n key (overlap confirmation vs generic). */
 export function saveErrorKey(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) return 'admin.plotBoundaries.errors.generic';
-  const code =
-    (error.error as { detail?: { code?: string } } | null)?.detail?.code ?? null;
+  const code = (error.error as { detail?: { code?: string } } | null)?.detail?.code ?? null;
   if (code === 'OVERLAP_CONFIRMATION_REQUIRED') return 'admin.plotBoundaries.errors.overlapConfirm';
   if (error.status === 403) return 'admin.plotBoundaries.errors.forbidden';
   return 'admin.plotBoundaries.errors.generic';
@@ -66,12 +65,41 @@ export interface OverlapInfo {
 }
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+
+const BOUNDARY_TONES: Readonly<Record<string, PillTone>> = {
+  approved: 'success',
+  pending: 'warning',
+  rejected: 'error',
+  disputed: 'error',
+  deleted: 'neutral',
+};
+const DISPUTE_TONES: Readonly<Record<string, PillTone>> = {
+  open: 'error',
+  resolved: 'success',
+  dismissed: 'neutral',
+};
 
 @Component({
   selector: 'app-plot-boundaries',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, IconComponent, DatePipe, SectionLoaderComponent, PhoneLinkComponent, ReasonPickerComponent],
+  imports: [
+    DialogDirective,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    DatePipe,
+    SectionLoaderComponent,
+    PhoneLinkComponent,
+    ReasonPickerComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './plot-boundaries.component.html',
   styleUrl: './plot-boundaries.component.scss',
 })
@@ -100,6 +128,16 @@ export class PlotBoundariesComponent implements OnInit {
   readonly pendingCount = signal(0);
 
   readonly statusTabs = STATUS_TABS;
+
+  /** Presentation only: maps a boundary status to a status-pill tone. */
+  boundaryTone(status: string): PillTone {
+    return BOUNDARY_TONES[status] ?? 'neutral';
+  }
+
+  /** Presentation only: maps a dispute status to a status-pill tone. */
+  disputeTone(status: string): PillTone {
+    return DISPUTE_TONES[status] ?? 'neutral';
+  }
   readonly disputeTabs = DISPUTE_TABS;
 
   // Detail preview (mini map + declared info + actions).
@@ -197,7 +235,11 @@ export class PlotBoundariesComponent implements OnInit {
     if (!silent) this.loading.set(true);
     this.loadErrorKey.set(null);
     this.listSub = this.plotMapService
-      .adminList(this.statusFilter() || undefined, this.search().trim() || undefined, this.includeDeleted())
+      .adminList(
+        this.statusFilter() || undefined,
+        this.search().trim() || undefined,
+        this.includeDeleted(),
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (rows) => {
@@ -348,7 +390,13 @@ export class PlotBoundariesComponent implements OnInit {
           if (this.previewMap !== map) return;
           const rsLayer = L.geoJSON(collection as never, {
             interactive: false,
-            style: { color: '#b5530a', weight: 1.2, dashArray: '5,4', fillColor: '#e8a15a', fillOpacity: 0.06 },
+            style: {
+              color: '#b5530a',
+              weight: 1.2,
+              dashArray: '5,4',
+              fillColor: '#e8a15a',
+              fillOpacity: 0.06,
+            },
           }).addTo(map);
           rsLayer.bringToBack();
         },
@@ -417,7 +465,7 @@ export class PlotBoundariesComponent implements OnInit {
         error: (err: unknown) => {
           this.rejecting.set(false);
           this.actionErrorKey.set(
-            (err instanceof HttpErrorResponse && err.status === 422)
+            err instanceof HttpErrorResponse && err.status === 422
               ? 'admin.plotBoundaries.errors.noteRequired'
               : reviewErrorKey(err),
           );

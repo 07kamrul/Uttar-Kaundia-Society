@@ -5,11 +5,10 @@
         {{ 'admin.propertyRequests.title' | translate }}
         @if (!loading && !error && requests.length > 0) {
           <span
-            class="status-badge"
+            class="status-badge pr-count-badge"
             [class.status-pending]="statusFilter === 'pending'"
             [class.status-approved]="statusFilter === 'approved'"
             [class.status-cancelled]="statusFilter === 'cancelled'"
-            style="margin-left: 0.5rem"
           >
             {{ requests.length }}
           </span>
@@ -21,33 +20,52 @@
 
   <div class="field filter-field property-requests-filter">
     <label for="pr-status-filter">{{ 'admin.submissionsList.filterLabel' | translate }}</label>
-    <select id="pr-status-filter" [value]="statusFilter" [disabled]="loading" (change)="onFilterChange($event)">
+    <select
+      id="pr-status-filter"
+      [value]="statusFilter"
+      [disabled]="loading"
+      (change)="onFilterChange($event)"
+    >
       @for (s of statuses; track s) {
-        <option [value]="s">{{ s ? statusLabel(s) : ('admin.submissionsList.allOption' | translate) }}</option>
+        <option [value]="s">
+          {{ s ? statusLabel(s) : ('admin.submissionsList.allOption' | translate) }}
+        </option>
       }
     </select>
   </div>
 
   @if (actionError) {
-    <div class="error-box" role="alert"><p style="margin:0">{{ actionError }}</p></div>
+    <div class="error-box" role="alert">
+      <p class="pr-error-text">{{ actionError }}</p>
+    </div>
   }
 
   @if (loading) {
     <app-section-loader variant="rows" [count]="5" />
   } @else if (error) {
-    <div class="error-box" role="alert"><p style="margin:0">{{ error }}</p><button type="button" class="btn btn-secondary btn-sm" style="margin-top:0.5rem" (click)="load()">{{ 'common.retry' | translate }}</button></div>
+    <div class="error-box" role="alert">
+      <p class="pr-error-text">{{ error }}</p>
+      <button type="button" class="btn btn-secondary btn-sm pr-retry" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
+    </div>
   } @else {
     <div class="data-table-wrap">
       <table class="data-table data-table-cards">
+        <caption class="sr-only">
+          {{
+            'admin.propertyRequests.title' | translate
+          }}
+        </caption>
         <thead>
           <tr>
-            <th>{{ 'admin.propertyRequests.tableHeaders.reference' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.member' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.action' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.property' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.status' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.date' | translate }}</th>
-            <th>{{ 'admin.propertyRequests.tableHeaders.actions' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.reference' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.member' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.action' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.property' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.status' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.date' | translate }}</th>
+            <th scope="col">{{ 'admin.propertyRequests.tableHeaders.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -56,32 +74,51 @@
               <td [attr.data-label]="'admin.propertyRequests.tableHeaders.reference' | translate">
                 <button type="button" class="pr-reference-btn" (click)="toggleExpanded(r.id)">
                   {{ referenceFor(r) }}
-                  <app-icon [name]="isExpanded(r.id) ? 'chevron-down' : 'chevron-right'" [size]="14" />
+                  <app-icon
+                    [name]="isExpanded(r.id) ? 'chevron-down' : 'chevron-right'"
+                    [size]="14"
+                  />
                 </button>
               </td>
               <td [attr.data-label]="'admin.propertyRequests.tableHeaders.member' | translate">
-                {{ r.memberName }}@if (r.memberCode) {<span class="pr-member-code"> ({{ r.memberCode }})</span>}
+                {{ r.memberName }}
+                @if (r.memberCode) {
+                  <span class="pr-member-code"> ({{ r.memberCode }})</span>
+                }
               </td>
-              <td [attr.data-label]="'admin.propertyRequests.tableHeaders.action' | translate">{{ actionLabel(r.action) }}</td>
-              <td [attr.data-label]="'admin.propertyRequests.tableHeaders.property' | translate">{{ propertySummary(r) || '—' }}</td>
+              <td [attr.data-label]="'admin.propertyRequests.tableHeaders.action' | translate">
+                {{ actionLabel(r.action) }}
+              </td>
+              <td [attr.data-label]="'admin.propertyRequests.tableHeaders.property' | translate">
+                {{ propertySummary(r) || '—' }}
+              </td>
               <td [attr.data-label]="'admin.propertyRequests.tableHeaders.status' | translate">
-                <span
-                  class="status-badge"
-                  [class.status-pending]="r.status === 'pending'"
-                  [class.status-approved]="r.status === 'approved'"
-                  [class.status-cancelled]="r.status === 'cancelled'"
-                >
-                  {{ statusLabel(r.status) }}
-                </span>
+                <app-status-pill
+                  [labelKey]="'admin.propertyRequests.statusLabels.' + r.status"
+                  [tone]="pillTone(r.status)"
+                />
               </td>
-              <td [attr.data-label]="'admin.propertyRequests.tableHeaders.date' | translate">{{ r.createdAt | date: 'yyyy-MM-dd' }}</td>
+              <td
+                class="pr-num"
+                [attr.data-label]="'admin.propertyRequests.tableHeaders.date' | translate"
+              >
+                {{ r.createdAt | date: 'yyyy-MM-dd' }}
+              </td>
               <td [attr.data-label]="'admin.propertyRequests.tableHeaders.actions' | translate">
                 @if (r.status === 'pending') {
                   <div class="pr-action-buttons">
-                    <button type="button" class="btn btn-primary btn-sm" (click)="openApproveModal(r)">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="openApproveModal(r)"
+                    >
                       {{ 'admin.propertyRequests.approveButton' | translate }}
                     </button>
-                    <button type="button" class="btn btn-danger btn-sm" (click)="openCancelModal(r)">
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      (click)="openCancelModal(r)"
+                    >
                       {{ 'admin.propertyRequests.cancelButton' | translate }}
                     </button>
                   </div>
@@ -96,12 +133,16 @@
                   <div class="pr-detail">
                     @if (r.cancelReason) {
                       <p class="pr-cancel-reason">
-                        <strong>{{ 'admin.propertyRequests.cancelReasonLabel' | translate }}:</strong>
+                        <strong
+                          >{{ 'admin.propertyRequests.cancelReasonLabel' | translate }}:</strong
+                        >
                         {{ r.cancelReason }}
                       </p>
                     }
                     @if (r.action === 'delete') {
-                      <p class="pr-detail-note">{{ 'admin.propertyRequests.deleteRequestNote' | translate }}</p>
+                      <p class="pr-detail-note">
+                        {{ 'admin.propertyRequests.deleteRequestNote' | translate }}
+                      </p>
                     }
                     <dl class="pr-payload-rows">
                       @for (row of payloadRows(r); track row.label) {
@@ -117,7 +158,12 @@
                           <span class="pr-doc-entry">
                             {{ doc.docType }}
                             @if (doc.keepPath) {
-                              <a class="pr-doc-link" [href]="docUrl(r, doc)" target="_blank" rel="noopener">
+                              <a
+                                class="pr-doc-link"
+                                [href]="docUrl(r, doc)"
+                                target="_blank"
+                                rel="noopener"
+                              >
                                 {{ 'member.profile.viewFile' | translate }}
                               </a>
                             }
@@ -130,7 +176,11 @@
               </tr>
             }
           } @empty {
-            <tr><td colspan="7" class="empty-state"><app-empty-state icon="doc" titleKey="admin.propertyRequests.noRequests" /></td></tr>
+            <tr>
+              <td colspan="7" class="empty-state">
+                <app-empty-state icon="doc" titleKey="admin.propertyRequests.noRequests" />
+              </td>
+            </tr>
           }
         </tbody>
       </table>
@@ -175,13 +225,17 @@
     (cancel)="showCancelModal = false"
   >
     @if (consoleOn) {
-      <app-reason-picker [category]="reasonCategory" [value]="cancelReason" (valueChange)="cancelReason = $event" />
+      <app-reason-picker
+        [category]="reasonCategory"
+        [value]="cancelReason"
+        (valueChange)="cancelReason = $event"
+      />
     } @else {
-    <textarea
-      rows="3"
-      [(ngModel)]="cancelReason"
-      [placeholder]="'admin.propertyRequests.cancelModal.placeholder' | translate"
-    ></textarea>
+      <textarea
+        rows="3"
+        [(ngModel)]="cancelReason"
+        [placeholder]="'admin.propertyRequests.cancelModal.placeholder' | translate"
+      ></textarea>
     }
   </app-confirm-modal>
 </div>

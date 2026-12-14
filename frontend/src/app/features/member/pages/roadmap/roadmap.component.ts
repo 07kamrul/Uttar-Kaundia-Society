@@ -1,5 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { LanguageService } from '../../../../core/services/language.service';
 import {
@@ -14,7 +26,10 @@ import {
   type RoadmapStatus,
   type RoadmapTimeframe,
 } from '../../../../core/services/roadmap.service';
-import { RegistersService, type WelfareActivity } from '../../../../core/services/registers.service';
+import {
+  RegistersService,
+  type WelfareActivity,
+} from '../../../../core/services/registers.service';
 import { RoadmapSlidesComponent } from './roadmap-slides.component';
 import { renderRoadmapShareImage } from './roadmap-share-image';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
@@ -38,7 +53,14 @@ function saveBlob(blob: Blob, filename: string): void {
   selector: 'app-roadmap',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionLoaderComponent, TranslatePipe, IconComponent, RoadmapSlidesComponent],
+  imports: [
+    SectionLoaderComponent,
+    TranslatePipe,
+    IconComponent,
+    RoadmapSlidesComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './roadmap.component.html',
   styleUrl: './roadmap.component.scss',
 })
@@ -64,9 +86,13 @@ export class RoadmapComponent implements OnInit {
     const data = this.roadmap();
     return data ? currentTimeframeIndex(data) : 0;
   });
-  readonly currentTimeframe = computed(() => this.roadmap()?.timeframes[this.currentIndex()] ?? null);
+  readonly currentTimeframe = computed(
+    () => this.roadmap()?.timeframes[this.currentIndex()] ?? null,
+  );
   readonly inProgressItems = computed(() =>
-    (this.roadmap()?.timeframes ?? []).flatMap((tf) => tf.items.filter((i) => i.status === 'in_progress')),
+    (this.roadmap()?.timeframes ?? []).flatMap((tf) =>
+      tf.items.filter((i) => i.status === 'in_progress'),
+    ),
   );
 
   ngOnInit(): void {
@@ -101,6 +127,12 @@ export class RoadmapComponent implements OnInit {
   }
 
   // ----- view helpers -----
+
+  statusTone(status: RoadmapStatus): PillTone {
+    if (status === 'done') return 'success';
+    if (status === 'in_progress') return 'warning';
+    return 'neutral';
+  }
 
   digits(value: number | string): string {
     return localizeDigits(value, this.lang());

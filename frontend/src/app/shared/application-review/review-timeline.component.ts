@@ -51,7 +51,7 @@ import {
   styles: [
     `
       .rt-empty {
-        color: var(--gray-600);
+        color: var(--color-on-surface-variant);
         margin: 0;
       }
       .rt-list {
@@ -72,7 +72,7 @@ import {
         top: 16px;
         bottom: 0;
         width: 2px;
-        background: var(--gray-200);
+        background: var(--color-outline);
       }
       .rt-dot {
         flex: none;
@@ -80,12 +80,12 @@ import {
         height: 14px;
         margin-top: 4px;
         border-radius: 50%;
-        background: var(--red-600);
-        box-shadow: 0 0 0 3px var(--red-50);
+        background: var(--color-error);
+        box-shadow: 0 0 0 3px var(--color-error-container);
       }
       .rt-item--ok .rt-dot {
-        background: var(--emerald-600);
-        box-shadow: 0 0 0 3px var(--emerald-50);
+        background: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-primary-container);
       }
       .rt-body {
         min-width: 0;
@@ -98,7 +98,7 @@ import {
         gap: 0.5rem;
       }
       .rt-time {
-        color: var(--gray-600);
+        color: var(--color-on-surface-variant);
         font-size: 0.8rem;
       }
       .rt-reason {
@@ -118,8 +118,8 @@ import {
         font-size: 0.8rem;
         padding: 0.15rem 0.6rem;
         border-radius: 999px;
-        background: var(--amber-50);
-        color: var(--gray-800);
+        background: var(--color-warning-container);
+        color: var(--color-on-surface);
       }
     `,
   ],

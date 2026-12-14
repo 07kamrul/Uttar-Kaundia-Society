@@ -1,25 +1,29 @@
-<div>
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.installments.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.installments.subtitle' | translate }}</p>
-    </div>
-  </div>
+<div class="im-page">
+  <app-page-header titleKey="admin.installments.title" subtitleKey="admin.installments.subtitle" />
 
   @if (error) {
-    <div class="error-box"><p style="margin:0">{{ error }}</p></div>
+    <div class="error-box">
+      <p class="im-error-text">{{ error }}</p>
+    </div>
   }
 
   @if (loadingMembers) {
     <app-section-loader variant="rows" [count]="5" />
   } @else {
     <div class="installments-master-detail">
-      <div class="card installments-member-list">
+      <div
+        class="card installments-member-list"
+        [attr.aria-label]="'admin.installments.title' | translate"
+        role="group"
+      >
         @for (m of members; track m.id) {
           <div
             class="installments-member-item"
             [class.active]="m.id === selectedMemberId"
-            role="button" tabindex="0" (click)="selectMember(m.id)" (keydown.enter)="selectMember(m.id)"
+            role="button"
+            tabindex="0"
+            (click)="selectMember(m.id)"
+            (keydown.enter)="selectMember(m.id)"
           >
             <div class="installments-member-name">{{ m.fullName }}</div>
             <div class="installments-member-id">{{ m.memberId }}</div>
@@ -33,10 +37,10 @@
         @if (!selectedMember) {
           <app-empty-state icon="user" titleKey="admin.installments.selectMember" />
         } @else {
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+          <div class="im-detail-head">
             <div>
-              <strong>{{ selectedMember.fullName }}</strong>
-              <div style="font-size:0.8rem;color:var(--gray-600)">{{ selectedMember.memberId }}</div>
+              <h2 class="im-detail-name">{{ selectedMember.fullName }}</h2>
+              <div class="im-detail-id">{{ selectedMember.memberId }}</div>
             </div>
           </div>
 
@@ -46,23 +50,20 @@
             <div class="month-badge-strip">
               @for (i of installments; track i.id) {
                 <div class="card installments-month-card">
-                  <div style="font-weight:600;font-size:0.88rem;margin-bottom:0.35rem">
-                    {{ monthName(i.month) }} {{ i.year }}
-                  </div>
-                  <div style="font-size:0.8rem;color:var(--gray-600);margin-bottom:0.55rem">
-                    ৳ {{ i.amount }}
-                  </div>
+                  <div class="im-month-label">{{ monthName(i.month) }} {{ i.year }}</div>
+                  <div class="im-month-amount">৳ {{ i.amount }}</div>
                   @if (i.status === 'paid') {
-                    <span class="status-badge status-paid">
-                      <app-icon name="check" [size]="14" /> {{ 'admin.installments.paid' | translate }}
-                    </span>
+                    <app-status-pill labelKey="admin.installments.paid" tone="success" />
                   } @else {
                     <button
                       type="button"
-                      class="btn btn-primary"
-                      style="width:100%"
+                      class="btn btn-primary im-mark-btn"
                       [disabled]="!auth.hasPermission('member.manage') || markingId === i.id"
-                      [title]="auth.hasPermission('member.manage') ? '' : ('admin.installments.permissionRequired' | translate)"
+                      [title]="
+                        auth.hasPermission('member.manage')
+                          ? ''
+                          : ('admin.installments.permissionRequired' | translate)
+                      "
                       (click)="markPaid(i)"
                     >
                       {{ 'admin.installments.markPaidButton' | translate }}

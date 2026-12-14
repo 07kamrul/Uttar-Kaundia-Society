@@ -150,7 +150,7 @@ export interface LayersAnchor {
     .sheet-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.35);
+      background: color-mix(in srgb, var(--color-inverse-surface) 40%, transparent);
       pointer-events: auto;
     }
 
@@ -267,12 +267,11 @@ export interface LayersAnchor {
       color: var(--color-on-surface-variant);
     }
 
+    /* v3: two side-by-side choice cards rather than a pill track. */
     .segmented {
-      display: flex;
-      padding: 0.2rem;
-      gap: 0.2rem;
-      background: var(--color-background);
-      border-radius: var(--radius-md);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
     }
 
     .segment {
@@ -282,14 +281,15 @@ export interface LayersAnchor {
       font: var(--text-label-lg);
       text-align: center;
       color: var(--color-on-surface-variant);
-      background: transparent;
-      border: none;
-      border-radius: calc(var(--radius-md) - 0.15rem);
+      background: var(--color-surface-container-low);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--radius-md);
       cursor: pointer;
       transition: background var(--motion-state);
     }
 
     .segment[aria-checked='true'] {
+      border-color: var(--color-primary);
       background: var(--color-primary);
       color: var(--color-on-primary);
     }
@@ -304,7 +304,7 @@ export interface LayersAnchor {
     .rows {
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: var(--space-sm);
     }
 
     .row {
@@ -314,11 +314,11 @@ export interface LayersAnchor {
       gap: 0.75rem;
       width: 100%;
       min-height: 48px;
-      padding: 0.5rem 0.75rem;
-      font: var(--text-body-md);
+      padding: var(--space-sm) 0.875rem;
+      font: var(--text-label-lg);
       text-align: start;
       color: inherit;
-      background: var(--color-background);
+      background: var(--color-surface);
       border: 1px solid var(--color-outline);
       border-radius: var(--radius-md);
       cursor: pointer;

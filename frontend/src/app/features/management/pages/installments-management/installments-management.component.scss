@@ -1,0 +1,73 @@
+// stitch v3 (admin_subscriptions): replaces former inline styles.
+.im-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.im-error-text {
+  margin: 0;
+}
+
+.installments-member-item {
+  min-height: 44px;
+}
+
+.installments-member-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.installments-member-id,
+.im-detail-id,
+.im-month-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.im-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.im-detail-name {
+  margin: 0;
+  font: var(--text-title-lg);
+  color: var(--color-on-surface);
+}
+
+.im-detail-id {
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+}
+
+.installments-month-card {
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.im-month-label {
+  font: var(--text-label-lg);
+  margin-bottom: var(--space-xs);
+}
+
+.im-month-amount {
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+  margin-bottom: var(--space-sm);
+}
+
+.im-mark-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
+.im-page > app-page-header ::ng-deep .page-header {
+  margin-bottom: 0;
+}

@@ -541,3 +541,27 @@
     flex-direction: column;
   }
 }
+
+// stitch v3 (admin_roles_permissions): each permission group reads as a card.
+.rm-group {
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.rm-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-radius: 0;
+  background: var(--color-surface-container-low);
+}
+
+.rm-group-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.rm-perms > li + li {
+  border-top: 1px solid var(--color-outline);
+}

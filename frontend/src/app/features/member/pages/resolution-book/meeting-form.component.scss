@@ -9,12 +9,12 @@
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: var(--gray-600, #5b6b5f);
+  color: var(--gray-600, var(--color-on-surface-variant));
   text-decoration: none;
   margin-bottom: 0.35rem;
 
   &:hover {
-    color: var(--emerald-600, #2e5138);
+    color: var(--emerald-600, var(--color-primary));
   }
 }
 
@@ -34,7 +34,7 @@
 .rb-section-title {
   font-size: 1rem;
   font-weight: 700;
-  color: var(--emerald-800, #1f3d2a);
+  color: var(--emerald-800, var(--color-primary));
   margin: 0;
 }
 
@@ -68,22 +68,22 @@
 .rb-label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--gray-700, #47564a);
+  color: var(--gray-700, var(--color-on-surface-variant));
 }
 
 .rb-input,
 .rb-textarea,
 .rb-select {
-  border: 1px solid var(--border, #ddd);
-  border-radius: var(--radius-md, 10px);
-  background: var(--surface, #fff);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: inherit;
   font-size: 0.92rem;
   padding: 0.55rem 0.7rem;
   min-height: 44px;
 
   &:focus-visible {
-    outline: 2px solid var(--gold, #a9791e);
+    outline: 2px solid var(--gold, var(--color-gold));
     outline-offset: 1px;
   }
 }
@@ -95,12 +95,12 @@
 .rb-char-count {
   align-self: flex-end;
   font-size: 0.75rem;
-  color: var(--gray-500, #75846f);
+  color: var(--gray-500, var(--color-on-surface-variant));
 }
 
 .rb-hint {
   font-size: 0.78rem;
-  color: var(--gray-500, #75846f);
+  color: var(--gray-500, var(--color-on-surface-variant));
 }
 
 .rb-meeting-no-row {
@@ -116,11 +116,11 @@
 /* Type / present-absent toggle */
 .rb-toggle {
   display: inline-flex;
-  border: 1px solid var(--border, #ddd);
-  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
   overflow: hidden;
   width: fit-content;
-  background: var(--surface, #fff);
+  background: var(--color-surface);
 }
 
 .rb-toggle-btn {
@@ -130,12 +130,12 @@
   padding: 0.55rem 1.1rem;
   min-height: 44px;
   font-size: 0.9rem;
-  color: var(--gray-600, #5b6b5f);
+  color: var(--gray-600, var(--color-on-surface-variant));
   cursor: pointer;
 
   &.rb-toggle-active {
-    background: var(--emerald-600, #2e5138);
-    color: var(--surface, #fff);
+    background: var(--emerald-600, var(--color-primary));
+    color: var(--color-surface);
     font-weight: 600;
   }
 }
@@ -161,8 +161,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.6rem;
-  border-radius: var(--radius-md, 10px);
-  background: var(--surface-2, #f3efe3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2, var(--color-surface-container-low));
 }
 
 .rb-attendance-name {
@@ -174,8 +174,8 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.9rem;
-  border: 1px solid var(--border, #ddd);
-  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
 }
 
 .rb-resolution-editor-head {
@@ -196,15 +196,15 @@
   align-items: center;
   gap: 0.35rem;
   padding: 1.5rem;
-  border: 2px dashed var(--border, #ccc);
+  border: 2px dashed var(--color-outline);
   border-radius: var(--radius-md, 12px);
-  color: var(--gray-600, #5b6b5f);
+  color: var(--gray-600, var(--color-on-surface-variant));
   cursor: pointer;
   text-align: center;
   position: relative;
 
   &:hover {
-    border-color: var(--gold, #a9791e);
+    border-color: var(--gold, var(--color-gold));
   }
 }
 
@@ -230,8 +230,8 @@
   gap: 0.75rem;
   justify-content: space-between;
   padding: 0.45rem 0.7rem;
-  border: 1px solid var(--border, #ddd);
-  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
 }
 
 .rb-recording-name {
@@ -240,10 +240,10 @@
 }
 
 .rb-warn-box {
-  border: 1px solid var(--gold, #a9791e);
+  border: 1px solid var(--gold, var(--color-gold));
   background: rgba(169, 121, 30, 0.1);
-  color: var(--gray-700, #47564a);
-  border-radius: var(--radius-md, 10px);
+  color: var(--gray-700, var(--color-on-surface-variant));
+  border-radius: var(--radius-md);
   padding: 0.6rem 0.8rem;
   font-size: 0.88rem;
 }
@@ -261,7 +261,7 @@
   align-items: center;
   gap: 0.45rem;
   font-size: 0.88rem;
-  color: var(--gray-700, #47564a);
+  color: var(--gray-700, var(--color-on-surface-variant));
   cursor: pointer;
 }
 

@@ -96,7 +96,8 @@
   color: var(--gold-strong);
 }
 
-.no-version-badge {
+.no-version-badge,
+.inactive-badge {
   margin-left: 0.5rem;
 }
 
@@ -310,5 +311,98 @@
   .fee-switch-slider,
   .fee-switch-slider::before {
     transition: none;
+  }
+}
+
+/* ---- Stitch v3 admin layout (presentation only) ---- */
+.fee-settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg, 1.5rem);
+
+  .page-header-actions .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md, 1rem);
+  }
+  .kpi-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card,
+  .section-card,
+  .filters-card,
+  .filter-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+  .filters-card {
+    padding: 1.25rem;
+  }
+  .data-table thead th {
+    background: var(--color-surface-container-low);
+    color: var(--color-on-surface-variant);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .amount-cell,
+  .amount-col,
+  .amount-income,
+  .amount-expense,
+  .row-identity,
+  .calc-result {
+    font-variant-numeric: tabular-nums;
+  }
+  .btn,
+  .tab,
+  .chip,
+  .filter-chip,
+  select,
+  input:not([type='checkbox']):not([type='radio']) {
+    min-height: var(--touch-target-dense);
+  }
+  .row-actions .btn,
+  .data-table td .btn {
+    min-height: var(--touch-target-dense);
+  }
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
+  :is(a, button, select, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1023px) {
+    .kpi-grid,
+    .kpi-grid--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 767px) {
+    gap: var(--space-md, 1rem);
+    .kpi-grid,
+    .kpi-grid--3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .page-header-actions,
+    .page-header-actions .header-actions {
+      width: 100%;
+    }
+    .page-header-actions .btn {
+      flex: 1 1 auto;
+    }
   }
 }
