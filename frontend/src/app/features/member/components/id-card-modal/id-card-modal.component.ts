@@ -23,15 +23,15 @@ import { formatPhone } from '../../../../shared/phone/phone-format';
 const CARD = {
   width: 1010,
   height: 640,
-  green900: '#122718',
-  green700: '#1f3d2a',
-  gold: '#a9791e',
+  green900: '#001f11',
+  green700: '#00331e',
+  gold: '#8a6d2b',
   goldLight: '#e6cf94',
-  cream: '#f7f3e8',
+  cream: '#f3f4f0',
   white: '#ffffff',
-  ink: '#1f2937',
-  inkSoft: '#4b5563',
-  line: '#d8d2c2',
+  ink: '#191c1a',
+  inkSoft: '#414943',
+  line: '#c0c9c1',
 };
 
 const FONT = '"Hind Siliguri", "Noto Sans Bengali", sans-serif';
@@ -103,16 +103,16 @@ export class IdCardModalComponent implements OnInit {
       .getProfile()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-      next: (profile) => {
-        this.profile.set(profile);
-        this.loading.set(false);
-        void this.previewQr(profile);
-      },
-      error: () => {
-        this.loadError.set(true);
-        this.loading.set(false);
-      },
-    });
+        next: (profile) => {
+          this.profile.set(profile);
+          this.loading.set(false);
+          void this.previewQr(profile);
+        },
+        error: () => {
+          this.loadError.set(true);
+          this.loading.set(false);
+        },
+      });
   }
 
   showSide(side: IdCardSide): void {

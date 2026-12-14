@@ -1,32 +1,79 @@
 <div class="page-container">
-  <header class="gov-hero">
-    <span class="gov-hero-icon"><app-icon name="shield" [size]="22" /></span>
-    <div class="gov-hero-text">
-      <h1 class="gov-hero-title">{{ 'membershipGovernance.title' | translate }}</h1>
-      <p class="gov-hero-sub">{{ 'membershipGovernance.subtitle' | translate }}</p>
-    </div>
-  </header>
+  <app-page-header
+    class="gov-header"
+    titleKey="membershipGovernance.title"
+    subtitleKey="membershipGovernance.subtitle"
+  />
 
-  <nav class="ds-tab-bar" role="tablist" aria-label="{{ 'membershipGovernance.title' | translate }}">
-    <button type="button" role="tab" class="ds-tab" [class.is-active]="tab() === 'waivers'" [attr.aria-selected]="tab() === 'waivers'" (click)="selectTab('waivers')">
+  <nav
+    class="ds-tab-bar"
+    role="tablist"
+    aria-label="{{ 'membershipGovernance.title' | translate }}"
+  >
+    <button
+      type="button"
+      role="tab"
+      class="ds-tab"
+      [class.is-active]="tab() === 'waivers'"
+      [attr.aria-selected]="tab() === 'waivers'"
+      (click)="selectTab('waivers')"
+    >
       <app-icon name="coin" [size]="16" /> {{ 'membershipGovernance.tabs.waivers' | translate }}
-      @if (ready('waivers')) { <span class="ds-tab-count">{{ waivers().length }}</span> }
+      @if (ready('waivers')) {
+        <span class="ds-tab-count">{{ waivers().length }}</span>
+      }
     </button>
-    <button type="button" role="tab" class="ds-tab" [class.is-active]="tab() === 'actions'" [attr.aria-selected]="tab() === 'actions'" (click)="selectTab('actions')">
+    <button
+      type="button"
+      role="tab"
+      class="ds-tab"
+      [class.is-active]="tab() === 'actions'"
+      [attr.aria-selected]="tab() === 'actions'"
+      (click)="selectTab('actions')"
+    >
       <app-icon name="alert" [size]="16" /> {{ 'membershipGovernance.tabs.actions' | translate }}
-      @if (ready('actions')) { <span class="ds-tab-count">{{ actions().length }}</span> }
+      @if (ready('actions')) {
+        <span class="ds-tab-count">{{ actions().length }}</span>
+      }
     </button>
-    <button type="button" role="tab" class="ds-tab" [class.is-active]="tab() === 'appeals'" [attr.aria-selected]="tab() === 'appeals'" (click)="selectTab('appeals')">
+    <button
+      type="button"
+      role="tab"
+      class="ds-tab"
+      [class.is-active]="tab() === 'appeals'"
+      [attr.aria-selected]="tab() === 'appeals'"
+      (click)="selectTab('appeals')"
+    >
       <app-icon name="id-card" [size]="16" /> {{ 'membershipGovernance.tabs.appeals' | translate }}
-      @if (ready('appeals')) { <span class="ds-tab-count">{{ appeals().length }}</span> }
+      @if (ready('appeals')) {
+        <span class="ds-tab-count">{{ appeals().length }}</span>
+      }
     </button>
-    <button type="button" role="tab" class="ds-tab" [class.is-active]="tab() === 'corrections'" [attr.aria-selected]="tab() === 'corrections'" (click)="selectTab('corrections')">
+    <button
+      type="button"
+      role="tab"
+      class="ds-tab"
+      [class.is-active]="tab() === 'corrections'"
+      [attr.aria-selected]="tab() === 'corrections'"
+      (click)="selectTab('corrections')"
+    >
       <app-icon name="edit" [size]="16" /> {{ 'membershipGovernance.tabs.corrections' | translate }}
-      @if (ready('corrections')) { <span class="ds-tab-count">{{ corrections().length }}</span> }
+      @if (ready('corrections')) {
+        <span class="ds-tab-count">{{ corrections().length }}</span>
+      }
     </button>
-    <button type="button" role="tab" class="ds-tab" [class.is-active]="tab() === 'arrears'" [attr.aria-selected]="tab() === 'arrears'" (click)="selectTab('arrears')">
+    <button
+      type="button"
+      role="tab"
+      class="ds-tab"
+      [class.is-active]="tab() === 'arrears'"
+      [attr.aria-selected]="tab() === 'arrears'"
+      (click)="selectTab('arrears')"
+    >
       <app-icon name="chart" [size]="16" /> {{ 'membershipGovernance.tabs.arrears' | translate }}
-      @if (ready('arrears')) { <span class="ds-tab-count">{{ arrears().length }}</span> }
+      @if (ready('arrears')) {
+        <span class="ds-tab-count">{{ arrears().length }}</span>
+      }
     </button>
   </nav>
 
@@ -47,7 +94,9 @@
           <div class="gov-empty">
             <span class="gov-empty-icon"><app-icon name="alert" [size]="22" /></span>
             <p class="field-error">{{ 'common.loadFailed' | translate }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('waivers')">{{ 'common.retry' | translate }}</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('waivers')">
+              {{ 'common.retry' | translate }}
+            </button>
           </div>
         } @else {
           @if (waivers().length === 0) {
@@ -77,24 +126,52 @@
                         </span>
                       </td>
                       <td [attr.data-label]="'membershipGov.waivers.type' | translate">
-                        <span class="ds-tag">{{ 'membershipGov.waivers.type' + waiver.type | translate }}</span>
+                        <span class="ds-tag">{{
+                          'membershipGov.waivers.type' + waiver.type | translate
+                        }}</span>
                         @if (waiver.type === 'installment' && waiver.months) {
-                          <span class="ds-mono months-note">{{ waiver.months }} {{ 'membershipGovernance.waivers.monthsShort' | translate }}</span>
+                          <span class="ds-mono months-note"
+                            >{{ waiver.months }}
+                            {{ 'membershipGovernance.waivers.monthsShort' | translate }}</span
+                          >
                         }
                       </td>
-                      <td [attr.data-label]="'membershipGov.waivers.reason' | translate" class="reason-cell">{{ waiver.reason }}</td>
+                      <td
+                        [attr.data-label]="'membershipGov.waivers.reason' | translate"
+                        class="reason-cell"
+                      >
+                        {{ waiver.reason }}
+                      </td>
                       <td [attr.data-label]="'membershipGov.status' | translate">
-                        <span class="ds-tag" [attr.data-tone]="statusTone(waiver.status)">{{ 'membershipGov.waiverStatuses.' + waiver.status | translate }}</span>
+                        <span class="ds-tag" [attr.data-tone]="statusTone(waiver.status)">{{
+                          'membershipGov.waiverStatuses.' + waiver.status | translate
+                        }}</span>
                       </td>
                       @if (waiver.status === 'pending') {
                         <td [attr.data-label]="'common.actions' | translate">
                           <div class="row-actions">
-                            <button type="button" class="btn btn-primary btn-sm" (click)="decideWaiver(waiver.id, 'approved')">{{ 'membershipGovernance.approve' | translate }}</button>
-                            <button type="button" class="btn btn-danger btn-sm" (click)="decideWaiver(waiver.id, 'rejected')">{{ 'membershipGovernance.reject' | translate }}</button>
+                            <button
+                              type="button"
+                              class="btn btn-primary btn-sm"
+                              (click)="decideWaiver(waiver.id, 'approved')"
+                            >
+                              {{ 'membershipGovernance.approve' | translate }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-danger btn-sm"
+                              (click)="decideWaiver(waiver.id, 'rejected')"
+                            >
+                              {{ 'membershipGovernance.reject' | translate }}
+                            </button>
                           </div>
                         </td>
                       } @else {
-                        <td [attr.data-label]="'common.actions' | translate"><span class="ds-mono row-date">{{ waiver.decided_at ? (waiver.decided_at | date: 'yyyy-MM-dd') : '—' }}</span></td>
+                        <td [attr.data-label]="'common.actions' | translate">
+                          <span class="ds-mono row-date">{{
+                            waiver.decided_at ? (waiver.decided_at | date: 'yyyy-MM-dd') : '—'
+                          }}</span>
+                        </td>
                       }
                     </tr>
                   }
@@ -113,7 +190,9 @@
       <div class="ds-card-header">
         <span class="ds-card-icon"><app-icon name="mail" [size]="18" /></span>
         <div class="ds-card-heading">
-          <h2 class="ds-card-title">{{ 'membershipGovernance.actions.issueNotice' | translate }}</h2>
+          <h2 class="ds-card-title">
+            {{ 'membershipGovernance.actions.issueNotice' | translate }}
+          </h2>
           <p class="ds-card-sub">{{ 'membershipGovernance.actions.noticeSub' | translate }}</p>
         </div>
       </div>
@@ -122,18 +201,38 @@
           <div class="field-row">
             <div class="field">
               <label for="noticeMemberId">{{ 'membershipGovernance.memberId' | translate }}</label>
-              <input id="noticeMemberId" class="field-control" type="number" name="memberId" [(ngModel)]="noticeMemberId" required />
+              <input
+                id="noticeMemberId"
+                class="field-control"
+                type="number"
+                name="memberId"
+                [(ngModel)]="noticeMemberId"
+                required
+              />
             </div>
             <div class="field">
-              <label for="noticeReason">{{ 'membershipGovernance.actions.reason' | translate }}</label>
-              <input id="noticeReason" class="field-control" name="reason" [(ngModel)]="noticeReason" required />
+              <label for="noticeReason">{{
+                'membershipGovernance.actions.reason' | translate
+              }}</label>
+              <input
+                id="noticeReason"
+                class="field-control"
+                name="reason"
+                [(ngModel)]="noticeReason"
+                required
+              />
             </div>
           </div>
           @if (noticeSuccess()) {
-            <p class="gov-success"><app-icon name="check-circle" [size]="16" /> {{ 'membershipGovernance.actions.noticeSuccess' | translate }}</p>
+            <p class="gov-success">
+              <app-icon name="check-circle" [size]="16" />
+              {{ 'membershipGovernance.actions.noticeSuccess' | translate }}
+            </p>
           }
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit" [disabled]="noticeForm.invalid">{{ 'membershipGovernance.actions.sendNotice' | translate }}</button>
+            <button class="btn btn-primary" type="submit" [disabled]="noticeForm.invalid">
+              {{ 'membershipGovernance.actions.sendNotice' | translate }}
+            </button>
           </div>
         </form>
       </div>
@@ -153,7 +252,9 @@
           <div class="gov-empty">
             <span class="gov-empty-icon"><app-icon name="alert" [size]="22" /></span>
             <p class="field-error">{{ 'common.loadFailed' | translate }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('actions')">{{ 'common.retry' | translate }}</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('actions')">
+              {{ 'common.retry' | translate }}
+            </button>
           </div>
         } @else {
           @if (actions().length === 0) {
@@ -184,22 +285,63 @@
                         </span>
                       </td>
                       <td [attr.data-label]="'membershipGov.notices.type' | translate">
-                        <span class="ds-tag" [attr.data-tone]="typeTone(action.type)">{{ 'membershipGov.notices.type' + action.type | translate }}</span>
+                        <span class="ds-tag" [attr.data-tone]="typeTone(action.type)">{{
+                          'membershipGov.notices.type' + action.type | translate
+                        }}</span>
                       </td>
-                      <td [attr.data-label]="'membershipGov.notices.reason' | translate" class="reason-cell">{{ action.reason }}</td>
-                      <td [attr.data-label]="'membershipGov.notices.deadline' | translate"><span class="ds-mono">{{ action.response_deadline ? (action.response_deadline | date: 'yyyy-MM-dd') : '—' }}</span></td>
+                      <td
+                        [attr.data-label]="'membershipGov.notices.reason' | translate"
+                        class="reason-cell"
+                      >
+                        {{ action.reason }}
+                      </td>
+                      <td [attr.data-label]="'membershipGov.notices.deadline' | translate">
+                        <span class="ds-mono">{{
+                          action.response_deadline
+                            ? (action.response_deadline | date: 'yyyy-MM-dd')
+                            : '—'
+                        }}</span>
+                      </td>
                       <td [attr.data-label]="'membershipGov.status' | translate">
-                        <span class="ds-tag" [attr.data-tone]="statusTone(action.status)">{{ 'membershipGov.actionStatuses.' + action.status | translate }}</span>
+                        <span class="ds-tag" [attr.data-tone]="statusTone(action.status)">{{
+                          'membershipGov.actionStatuses.' + action.status | translate
+                        }}</span>
                       </td>
                       <td [attr.data-label]="'common.actions' | translate">
                         <div class="row-actions">
-                          @if (action.status === 'noticed' || action.status === 'awaiting_response') {
-                            <button type="button" class="btn btn-danger btn-sm" (click)="askSuspend(action)">{{ 'membershipGovernance.actions.confirmSuspend' | translate }}</button>
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="decide(action.id, false)">{{ 'membershipGovernance.actions.drop' | translate }}</button>
+                          @if (
+                            action.status === 'noticed' || action.status === 'awaiting_response'
+                          ) {
+                            <button
+                              type="button"
+                              class="btn btn-danger btn-sm"
+                              (click)="askSuspend(action)"
+                            >
+                              {{ 'membershipGovernance.actions.confirmSuspend' | translate }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              (click)="decide(action.id, false)"
+                            >
+                              {{ 'membershipGovernance.actions.drop' | translate }}
+                            </button>
                           }
                           @if (action.status === 'draft') {
-                            <button type="button" class="btn btn-primary btn-sm" (click)="notice(action.id)">{{ 'membershipGovernance.actions.markNoticed' | translate }}</button>
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="cancel(action.id)">{{ 'membershipGovernance.actions.cancel' | translate }}</button>
+                            <button
+                              type="button"
+                              class="btn btn-primary btn-sm"
+                              (click)="notice(action.id)"
+                            >
+                              {{ 'membershipGovernance.actions.markNoticed' | translate }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              (click)="cancel(action.id)"
+                            >
+                              {{ 'membershipGovernance.actions.cancel' | translate }}
+                            </button>
                           }
                         </div>
                       </td>
@@ -225,14 +367,19 @@
         </div>
       </div>
       <div class="ds-card-body">
-        <div class="gov-notice"><app-icon name="alert" [size]="18" /><p>{{ 'membershipGovernance.appeals.reviewerRule' | translate }}</p></div>
+        <div class="gov-notice">
+          <app-icon name="alert" [size]="18" />
+          <p>{{ 'membershipGovernance.appeals.reviewerRule' | translate }}</p>
+        </div>
         @if (pending().appeals) {
           <app-section-loader variant="rows" [count]="3" />
         } @else if (failed().appeals) {
           <div class="gov-empty">
             <span class="gov-empty-icon"><app-icon name="alert" [size]="22" /></span>
             <p class="field-error">{{ 'common.loadFailed' | translate }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('appeals')">{{ 'common.retry' | translate }}</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('appeals')">
+              {{ 'common.retry' | translate }}
+            </button>
           </div>
         } @else {
           @if (appeals().length === 0) {
@@ -256,18 +403,45 @@
                 <tbody>
                   @for (appeal of appeals(); track appeal.id) {
                     <tr>
-                      <td [attr.data-label]="'common.id' | translate"><span class="ds-mono">#{{ appeal.id }}</span></td>
-                      <td [attr.data-label]="'membershipGov.appeals.grounds' | translate" class="reason-cell">{{ appeal.grounds }}</td>
-                      <td [attr.data-label]="'membershipGovernance.appeals.filedAt' | translate"><span class="ds-mono">{{ appeal.filed_at | date: 'yyyy-MM-dd' }}</span></td>
-                      <td [attr.data-label]="'membershipGov.appeals.reviewer' | translate">{{ appeal.reviewer_name || '—' }}</td>
+                      <td [attr.data-label]="'common.id' | translate">
+                        <span class="ds-mono">#{{ appeal.id }}</span>
+                      </td>
+                      <td
+                        [attr.data-label]="'membershipGov.appeals.grounds' | translate"
+                        class="reason-cell"
+                      >
+                        {{ appeal.grounds }}
+                      </td>
+                      <td [attr.data-label]="'membershipGovernance.appeals.filedAt' | translate">
+                        <span class="ds-mono">{{ appeal.filed_at | date: 'yyyy-MM-dd' }}</span>
+                      </td>
+                      <td [attr.data-label]="'membershipGov.appeals.reviewer' | translate">
+                        {{ appeal.reviewer_name || '—' }}
+                      </td>
                       <td [attr.data-label]="'membershipGov.status' | translate">
-                        <span class="ds-tag" [attr.data-tone]="statusTone(appeal.status)">{{ 'membershipGov.appealStatuses.' + appeal.status | translate }}</span>
+                        <span class="ds-tag" [attr.data-tone]="statusTone(appeal.status)">{{
+                          'membershipGov.appealStatuses.' + appeal.status | translate
+                        }}</span>
                       </td>
                       <td [attr.data-label]="'common.actions' | translate">
                         @if (appeal.status === 'submitted' || appeal.status === 'under_review') {
                           <div class="row-actions assign-cell">
-                            <input class="field-control assign-input" type="number" [placeholder]="'membershipGovernance.appeals.reviewerId' | translate" [(ngModel)]="reviewerIds[appeal.id]" [attr.aria-label]="'membershipGovernance.appeals.reviewerId' | translate" />
-                            <button type="button" class="btn btn-secondary btn-sm" (click)="assign(appeal.id)">{{ 'membershipGovernance.appeals.assign' | translate }}</button>
+                            <input
+                              class="field-control assign-input"
+                              type="number"
+                              [placeholder]="'membershipGovernance.appeals.reviewerId' | translate"
+                              [(ngModel)]="reviewerIds[appeal.id]"
+                              [attr.aria-label]="
+                                'membershipGovernance.appeals.reviewerId' | translate
+                              "
+                            />
+                            <button
+                              type="button"
+                              class="btn btn-secondary btn-sm"
+                              (click)="assign(appeal.id)"
+                            >
+                              {{ 'membershipGovernance.appeals.assign' | translate }}
+                            </button>
                           </div>
                         }
                       </td>
@@ -299,7 +473,9 @@
           <div class="gov-empty">
             <span class="gov-empty-icon"><app-icon name="alert" [size]="22" /></span>
             <p class="field-error">{{ 'common.loadFailed' | translate }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('corrections')">{{ 'common.retry' | translate }}</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('corrections')">
+              {{ 'common.retry' | translate }}
+            </button>
           </div>
         } @else {
           @if (corrections().length === 0) {
@@ -335,19 +511,42 @@
                           <span class="ds-mono change-value">{{ request.requested_value }}</span>
                         </span>
                       </td>
-                      <td [attr.data-label]="'membershipGov.waivers.reason' | translate" class="reason-cell">{{ request.reason }}</td>
+                      <td
+                        [attr.data-label]="'membershipGov.waivers.reason' | translate"
+                        class="reason-cell"
+                      >
+                        {{ request.reason }}
+                      </td>
                       <td [attr.data-label]="'membershipGov.status' | translate">
-                        <span class="ds-tag" [attr.data-tone]="statusTone(request.status)">{{ 'membershipGovernance.corrections.' + request.status | translate }}</span>
+                        <span class="ds-tag" [attr.data-tone]="statusTone(request.status)">{{
+                          'membershipGovernance.corrections.' + request.status | translate
+                        }}</span>
                       </td>
                       @if (request.status === 'pending') {
                         <td [attr.data-label]="'common.actions' | translate">
                           <div class="row-actions">
-                            <button type="button" class="btn btn-primary btn-sm" (click)="decideCorrection(request.id, 'applied')">{{ 'membershipGovernance.corrections.apply' | translate }}</button>
-                            <button type="button" class="btn btn-danger btn-sm" (click)="decideCorrection(request.id, 'rejected')">{{ 'membershipGovernance.reject' | translate }}</button>
+                            <button
+                              type="button"
+                              class="btn btn-primary btn-sm"
+                              (click)="decideCorrection(request.id, 'applied')"
+                            >
+                              {{ 'membershipGovernance.corrections.apply' | translate }}
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-danger btn-sm"
+                              (click)="decideCorrection(request.id, 'rejected')"
+                            >
+                              {{ 'membershipGovernance.reject' | translate }}
+                            </button>
                           </div>
                         </td>
                       } @else {
-                        <td [attr.data-label]="'common.actions' | translate"><span class="ds-mono row-date">{{ request.handled_at ? (request.handled_at | date: 'yyyy-MM-dd') : '—' }}</span></td>
+                        <td [attr.data-label]="'common.actions' | translate">
+                          <span class="ds-mono row-date">{{
+                            request.handled_at ? (request.handled_at | date: 'yyyy-MM-dd') : '—'
+                          }}</span>
+                        </td>
                       }
                     </tr>
                   }
@@ -377,7 +576,9 @@
           <div class="gov-empty">
             <span class="gov-empty-icon"><app-icon name="alert" [size]="22" /></span>
             <p class="field-error">{{ 'common.loadFailed' | translate }}</p>
-            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('arrears')">{{ 'common.retry' | translate }}</button>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="loadTab('arrears')">
+              {{ 'common.retry' | translate }}
+            </button>
           </div>
         } @else {
           @if (arrears().length === 0) {
@@ -387,18 +588,24 @@
             </div>
           } @else {
             <div class="totals-grid">
-              <div class="totals-tile">
-                <span class="totals-label">{{ 'membershipGovernance.arrears.totalExpected' | translate }}</span>
-                <span class="ds-mono totals-value">{{ taka(arrearsTotals().expected) }}</span>
-              </div>
-              <div class="totals-tile">
-                <span class="totals-label">{{ 'membershipGovernance.arrears.totalPaid' | translate }}</span>
-                <span class="ds-mono totals-value is-good">{{ taka(arrearsTotals().paid) }}</span>
-              </div>
-              <div class="totals-tile" [class.is-due]="arrearsTotals().due > 0">
-                <span class="totals-label">{{ 'membershipGovernance.arrears.totalDue' | translate }}</span>
-                <span class="ds-mono totals-value" [class.is-bad]="arrearsTotals().due > 0">{{ taka(arrearsTotals().due) }}</span>
-              </div>
+              <app-stat-tile
+                class="totals-tile"
+                labelKey="membershipGovernance.arrears.totalExpected"
+                [value]="taka(arrearsTotals().expected)"
+              />
+              <app-stat-tile
+                class="totals-tile"
+                labelKey="membershipGovernance.arrears.totalPaid"
+                [value]="taka(arrearsTotals().paid)"
+                tone="success"
+              />
+              <app-stat-tile
+                class="totals-tile"
+                [class.is-due]="arrearsTotals().due > 0"
+                labelKey="membershipGovernance.arrears.totalDue"
+                [value]="taka(arrearsTotals().due)"
+                [tone]="arrearsTotals().due > 0 ? 'error' : 'neutral'"
+              />
             </div>
             <div class="data-table data-table-cards">
               <table>
@@ -420,12 +627,20 @@
                           <span class="ds-mono member-id">#{{ item.member_id }}</span>
                         </span>
                       </td>
-                      <td [attr.data-label]="'membershipGovernance.arrears.months' | translate"><span class="ds-mono">{{ item.months_expected }}</span></td>
-                      <td [attr.data-label]="'membershipGovernance.arrears.expected' | translate"><span class="ds-mono">{{ taka(item.expected_amount) }}</span></td>
-                      <td [attr.data-label]="'membershipGovernance.arrears.paid' | translate"><span class="ds-mono">{{ taka(item.paid_amount) }}</span></td>
+                      <td [attr.data-label]="'membershipGovernance.arrears.months' | translate">
+                        <span class="ds-mono">{{ item.months_expected }}</span>
+                      </td>
+                      <td [attr.data-label]="'membershipGovernance.arrears.expected' | translate">
+                        <span class="ds-mono">{{ taka(item.expected_amount) }}</span>
+                      </td>
+                      <td [attr.data-label]="'membershipGovernance.arrears.paid' | translate">
+                        <span class="ds-mono">{{ taka(item.paid_amount) }}</span>
+                      </td>
                       <td [attr.data-label]="'membershipGovernance.arrears.due' | translate">
                         @if (item.in_arrears) {
-                          <span class="ds-badge" data-tone="bad"><span class="ds-mono">{{ taka(item.arrears_amount) }}</span></span>
+                          <span class="ds-badge" data-tone="bad"
+                            ><span class="ds-mono">{{ taka(item.arrears_amount) }}</span></span
+                          >
                         } @else {
                           <span class="ds-badge" data-tone="good">0</span>
                         }

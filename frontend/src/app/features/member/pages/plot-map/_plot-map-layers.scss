@@ -1,0 +1,284 @@
+// Responsive placement, RS reference layer and the layer switcher.
+/* Tablet: the details sheet becomes a floating card anchored to the clicked
+   plot; the draw panel docks top-left. The clamp keeps the card inside the map
+   and its max-height tracks the clamped top so it never runs past the edge. */
+@media (min-width: 768px) {
+  .details-sheet {
+    inset-inline: unset;
+    left: clamp(0.5rem, var(--sheet-x, 0.75rem), calc(100% - 25.5rem));
+    right: auto;
+    top: clamp(0.5rem, var(--sheet-y, 0.75rem), calc(100% - 8rem));
+    bottom: auto;
+    width: 380px;
+    max-height: calc(100% - clamp(0.5rem, var(--sheet-y, 0.75rem), calc(100% - 8rem)) - 0.75rem);
+    padding-top: var(--space-lg);
+    border-bottom: 1px solid var(--color-outline);
+    border-radius: var(--radius-lg);
+
+    .sheet-grip {
+      display: none;
+    }
+  }
+
+  .details-sheet.draw-panel {
+    left: 0.75rem;
+    right: auto;
+    top: 8rem;
+    bottom: auto;
+    max-height: calc(100% - 9rem);
+  }
+
+  .fact-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Desktop: plot details and the draw wizard dock as a 360px left panel and
+   the floating top bar moves right of it. */
+@media (min-width: 1024px) {
+  .details-sheet,
+  .details-sheet.draw-panel {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 360px;
+    max-height: none;
+    border: none;
+    border-inline-end: 1px solid var(--color-outline);
+    border-radius: 0;
+  }
+
+  .plot-map-page:has(.details-sheet) .map-topbar {
+    inset-inline-start: calc(360px + var(--space-md));
+    max-width: calc(100% - 360px - 2 * var(--space-md));
+  }
+}
+
+@media (min-width: 1280px) {
+  .plot-map-page {
+    height: calc(100vh - 72px - var(--shell-bottom-bar-h, 0px));
+    height: calc(100dvh - 72px - var(--shell-bottom-bar-h, 0px));
+  }
+}
+
+/* Below desktop the bar wraps: back · search · layers on the first row,
+   locate / draw / help (with their labels) on the second. */
+@media (max-width: 1023px) {
+  .toolbar-row {
+    flex-wrap: wrap;
+    row-gap: var(--space-xs);
+
+    &::after {
+      content: '';
+      order: 1;
+      flex-basis: 100%;
+      height: 0;
+    }
+
+    > .locate-btn,
+    > .draw-btn,
+    > .help-wrap {
+      order: 2;
+    }
+
+    > .dag-search {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .map-topbar {
+    max-width: min(36rem, calc(100% - 2 * var(--space-md)));
+  }
+}
+
+@media (max-width: 639px) {
+  .map-topbar {
+    top: var(--space-sm);
+    inset-inline: var(--space-sm);
+    width: auto;
+    max-width: none;
+  }
+
+  .toolbar-row {
+    gap: var(--space-xs);
+
+    > .locate-btn,
+    > .draw-btn {
+      flex: 1 1 auto;
+      padding: 0 var(--space-sm);
+      font: var(--text-label-sm);
+    }
+  }
+
+  // Bottom notices stay clear of the zoom buttons on the right.
+  .disclaimer-banner,
+  .short-notice {
+    left: var(--space-sm);
+    right: calc(var(--touch-target) + 2 * var(--space-sm) + 4px);
+    width: auto;
+    transform: none;
+    bottom: var(--space-sm);
+  }
+
+  .map-notices {
+    bottom: 5.5rem;
+    width: calc(100% - 1.5rem);
+  }
+
+  .details-sheet {
+    max-height: 68%;
+  }
+
+  // Contact actions fill the narrow sheet so both hit areas stay 48px tall.
+  .contact-row .contact-link {
+    flex: 1 1 100%;
+  }
+}
+
+/* Reduced motion: no sheet slide, no pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .details-sheet {
+    animation: none;
+  }
+
+  :host ::ng-deep .dag-search-hit {
+    animation: none;
+  }
+}
+
+/* ---- RS দাগ reference layer -------------------------------------------- */
+
+:host ::ng-deep .rs-dag-label {
+  background: none;
+  border: none;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7a3a06;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 3px #fff;
+  pointer-events: none;
+}
+
+:host ::ng-deep .rajuk-popup .rs-popup-note {
+  font-size: 0.75rem;
+  color: var(--color-on-surface-variant);
+  font-style: italic;
+}
+
+/* While drawing, RS parcels must not swallow clicks (or open popups); Geoman
+   snaps to their geometry, not to DOM events, so snapping is unaffected. */
+:host ::ng-deep .rs-drawing .leaflet-rsPane-pane path {
+  pointer-events: none;
+}
+
+.map-mode-tab.rs-toggle.active {
+  background: #b5530a;
+  color: #fff;
+}
+
+.snap-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.snap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  // Comfortable touch target.
+  min-height: 36px;
+
+  input {
+    width: 18px;
+    height: 18px;
+  }
+
+  &.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.snap-badge {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-warning-container);
+  color: var(--color-on-warning-container);
+  border: 1px solid var(--color-warning);
+  font: var(--text-label-sm);
+}
+
+.rs-match {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  font: var(--text-label-sm);
+  background: var(--color-success-container);
+  color: var(--color-on-success-container);
+
+  &.diverges {
+    background: var(--color-warning-container);
+    color: var(--color-on-warning-container);
+  }
+}
+
+/* Layer switcher: on phones it collapses behind a "Layers" button. */
+.map-layers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+
+  .layers-toggle {
+    display: none;
+  }
+}
+
+/* Same phone breakpoint as the toolbar label rules above (639px), so the
+   layer tabs and the buttons collapse together. */
+@media (max-width: 639px) {
+  .map-layers {
+    .layers-toggle {
+      display: inline-flex;
+    }
+
+    &:not(.open) .map-modes {
+      display: none;
+    }
+  }
+}
+
+/* Pulsing dot marking the member's live position (Leaflet divIcon). */
+:host ::ng-deep .my-location-dot {
+  background: none;
+  border: none;
+
+  .my-location-dot-inner {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #1a73e8;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.35);
+    box-sizing: border-box;
+  }
+}

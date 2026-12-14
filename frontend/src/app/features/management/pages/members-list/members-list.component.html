@@ -1,16 +1,16 @@
 <div class="members-page">
-  <header class="ml-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.membersList.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.membersList.subtitle' | translate }}</p>
-    </div>
+  <app-page-header
+    class="ml-header"
+    titleKey="admin.membersList.title"
+    subtitleKey="admin.membersList.subtitle"
+  >
     @if (!loading() && !loadFailed()) {
-      <p class="ml-total" data-testid="members-total">
+      <p actions class="ml-total" data-testid="members-total">
         <app-icon name="users" [size]="18" />
         {{ 'admin.membersList.total' | translate: { count: (members().length | bnNumber) } }}
       </p>
     }
-  </header>
+  </app-page-header>
 
   <div class="ml-toolbar">
     @if (searchOn) {
@@ -74,6 +74,11 @@
     }
     <div class="data-table-wrap ml-table-wrap">
       <table class="data-table data-table-cards data-table-cards-lg list-table ml-table">
+        <caption class="sr-only">
+          {{
+            'admin.membersList.title' | translate
+          }}
+        </caption>
         <thead>
           <tr>
             <th scope="col">{{ 'admin.membersList.tableHeaders.memberId' | translate }}</th>
@@ -139,14 +144,10 @@
                 class="cell-nowrap"
                 [attr.data-label]="'admin.membersList.tableHeaders.status' | translate"
               >
-                <span
-                  class="status-badge"
-                  [class.status-pending]="m.status === 'pending'"
-                  [class.status-approved]="m.status === 'approved'"
-                  [class.status-rejected]="m.status === 'rejected'"
-                >
-                  {{ statusLabel(m.status) }}
-                </span>
+                <app-status-pill
+                  [labelKey]="'admin.statusLabels.' + m.status"
+                  [tone]="pillTone(m.status)"
+                />
               </td>
               <td
                 class="cell-actions"

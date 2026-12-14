@@ -19,12 +19,12 @@
 }
 
 .filter-chip {
-  height: 40px;
+  height: var(--touch-target);
   padding: 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--gray-200);
-  background: var(--surface);
-  color: var(--gray-700);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-outline);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
   font-weight: 600;
   font-size: 0.875rem;
   cursor: pointer;
@@ -35,13 +35,13 @@
 }
 
 .filter-chip:hover {
-  border-color: var(--emerald-800);
+  border-color: var(--color-primary);
 }
 
 .filter-chip-active {
-  background: var(--emerald-50);
-  border-color: var(--emerald-800);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .filter-chip:disabled {
@@ -70,7 +70,7 @@
   justify-content: space-between;
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .card-header-title {
@@ -141,7 +141,7 @@
 }
 
 .filter-chip:focus-visible {
-  outline: 2px solid var(--emerald-600);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -156,7 +156,12 @@
 .skeleton-row {
   height: 2.5rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 37%, var(--gray-100) 63%);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-container) 25%,
+    var(--color-outline) 37%,
+    var(--color-surface-container) 63%
+  );
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
 }
@@ -177,7 +182,7 @@
 
 .stacked-card {
   padding: 1rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .stacked-card:last-child {
@@ -202,7 +207,7 @@
 }
 
 .stacked-card-label {
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
 }
 
 .stacked-card-actions .btn {
@@ -218,13 +223,12 @@
 }
 
 @include r.down(md) {
-  .page-header {
-    flex-direction: column;
-    align-items: stretch;
+  app-page-header .btn {
+    width: 100%;
   }
 
-  .page-header .btn {
-    width: 100%;
+  .events-page {
+    gap: var(--space-md, 16px);
   }
 
   .card {
@@ -268,4 +272,48 @@
 
 .stacked-members-only {
   margin-left: 0;
+}
+
+/* Stitch v3: card surface for the list, tabular dates. */
+.data-table-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+}
+
+.data-table td:nth-child(n + 2) {
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions .btn {
+  min-height: var(--touch-target);
+}
+
+/* stitch v3 layout (event_management): header -> filter row -> form card -> table card */
+.events-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg, 24px);
+}
+
+.events-page > * {
+  margin-bottom: 0;
+}
+
+app-page-header .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.row-actions {
+  justify-content: flex-end;
+}
+
+.row-actions .btn {
+  min-height: var(--touch-target-dense);
+}
+
+.event-status + .status-members-only {
+  margin-left: 0.35rem;
 }

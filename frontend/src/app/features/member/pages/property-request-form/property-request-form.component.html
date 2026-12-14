@@ -1,38 +1,46 @@
 <div class="property-request-form">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">
-        {{ (mode === 'edit' ? 'member.propertyRequests.editTitle' : 'member.propertyRequests.addTitle') | translate }}
-      </h1>
-      <p class="page-subtitle">{{ 'member.propertyRequests.formSubtitle' | translate }}</p>
-    </div>
-    <button type="button" class="btn btn-secondary" (click)="backToProfile()">
+  <app-page-header
+    [titleKey]="
+      mode === 'edit' ? 'member.propertyRequests.editTitle' : 'member.propertyRequests.addTitle'
+    "
+    subtitleKey="member.propertyRequests.formSubtitle"
+  >
+    <button actions type="button" class="btn btn-secondary" (click)="backToProfile()">
       <app-icon name="arrowleft" [size]="16" />
       {{ 'member.propertyRequests.backButton' | translate }}
     </button>
-  </div>
+  </app-page-header>
 
   @if (loading) {
     <app-section-loader variant="form" [count]="4" />
   } @else if (error) {
-    <div class="error-box"><p style="margin:0">{{ error }}</p></div>
+    <div class="error-box">
+      <p style="margin: 0">{{ error }}</p>
+    </div>
   } @else if (submitted) {
     <div class="success-box" role="status">
-      <p style="margin:0">{{ 'member.propertyRequests.successSent' | translate }}</p>
+      <p style="margin: 0">{{ 'member.propertyRequests.successSent' | translate }}</p>
     </div>
   } @else {
     @if (submitError) {
-      <div class="error-box" role="alert"><p style="margin:0">{{ submitError }}</p></div>
+      <div class="error-box" role="alert">
+        <p style="margin: 0">{{ submitError }}</p>
+      </div>
     }
 
     <section class="card pr-card">
       <div class="pr-card-head">
         <span class="pr-card-icon"><app-icon name="pin" [size]="17" /></span>
-        <h2 class="pr-card-title">{{ 'member.propertyRequests.propertySectionTitle' | translate }}</h2>
+        <h2 class="pr-card-title">
+          {{ 'member.propertyRequests.propertySectionTitle' | translate }}
+        </h2>
       </div>
 
       <div class="field">
-        <label>{{ 'registration.property.typeLabel' | translate }} <span class="required">*</span></label>
+        <label
+          >{{ 'registration.property.typeLabel' | translate }}
+          <span class="required">*</span></label
+        >
         <div class="checkbox-row">
           @for (t of propertyTypes; track t) {
             <label class="checkbox-item">
@@ -56,35 +64,49 @@
 
       <div class="pr-grid pr-grid-2">
         <div class="field">
-          <label for="pr-khatianNo">{{ 'registration.property.khatianNoLabel' | translate }} <span class="required">*</span></label>
+          <label for="pr-khatianNo"
+            >{{ 'registration.property.khatianNoLabel' | translate }}
+            <span class="required">*</span></label
+          >
           <input id="pr-khatianNo" type="text" [(ngModel)]="khatianNo" />
           @if (showKhatianNoError()) {
             <p class="field-error">{{ 'registration.property.khatianNoRequired' | translate }}</p>
           }
         </div>
         <div class="field">
-          <label for="pr-holdingNumber">{{ 'registration.property.holdingNumberLabel' | translate }}</label>
+          <label for="pr-holdingNumber">{{
+            'registration.property.holdingNumberLabel' | translate
+          }}</label>
           <input id="pr-holdingNumber" type="text" [(ngModel)]="holdingNumber" />
         </div>
       </div>
 
       <div class="pr-grid pr-grid-4">
         <div class="field">
-          <label for="pr-dagNoCs">{{ 'registration.property.dagCsLabel' | translate }} <span class="required">*</span></label>
+          <label for="pr-dagNoCs"
+            >{{ 'registration.property.dagCsLabel' | translate }}
+            <span class="required">*</span></label
+          >
           <input id="pr-dagNoCs" type="text" [(ngModel)]="dagNoCs" />
           @if (showDagNoError('cs')) {
             <p class="field-error">{{ 'registration.property.dagNoCsRequired' | translate }}</p>
           }
         </div>
         <div class="field">
-          <label for="pr-dagNoRs">{{ 'registration.property.dagRsLabel' | translate }} <span class="required">*</span></label>
+          <label for="pr-dagNoRs"
+            >{{ 'registration.property.dagRsLabel' | translate }}
+            <span class="required">*</span></label
+          >
           <input id="pr-dagNoRs" type="text" [(ngModel)]="dagNoRs" />
           @if (showDagNoError('rs')) {
             <p class="field-error">{{ 'registration.property.dagNoRsRequired' | translate }}</p>
           }
         </div>
         <div class="field">
-          <label for="pr-landQuantity">{{ 'registration.property.landQuantityLabel' | translate }} <span class="required">*</span></label>
+          <label for="pr-landQuantity"
+            >{{ 'registration.property.landQuantityLabel' | translate }}
+            <span class="required">*</span></label
+          >
           <input
             id="pr-landQuantity"
             type="text"
@@ -93,14 +115,19 @@
             [placeholder]="'registration.property.landQuantityPlaceholder' | translate"
           />
           @if (showLandQuantityError()) {
-            <p class="field-error">{{ 'registration.property.landQuantityRequired' | translate }}</p>
+            <p class="field-error">
+              {{ 'registration.property.landQuantityRequired' | translate }}
+            </p>
           }
           @if (showLandQuantityInvalidError()) {
             <p class="field-error">{{ 'registration.property.landQuantityInvalid' | translate }}</p>
           }
         </div>
         <div class="field">
-          <label for="pr-myShareQuantity">{{ 'registration.property.myShareQuantityLabel' | translate }} <span class="required">*</span></label>
+          <label for="pr-myShareQuantity"
+            >{{ 'registration.property.myShareQuantityLabel' | translate }}
+            <span class="required">*</span></label
+          >
           <input
             id="pr-myShareQuantity"
             type="text"
@@ -109,16 +136,23 @@
             [placeholder]="'registration.property.myShareQuantityPlaceholder' | translate"
           />
           @if (showMyShareQuantityError()) {
-            <p class="field-error">{{ 'registration.property.myShareQuantityRequired' | translate }}</p>
+            <p class="field-error">
+              {{ 'registration.property.myShareQuantityRequired' | translate }}
+            </p>
           }
           @if (showMyShareQuantityInvalidError()) {
-            <p class="field-error">{{ 'registration.property.myShareQuantityInvalid' | translate }}</p>
+            <p class="field-error">
+              {{ 'registration.property.myShareQuantityInvalid' | translate }}
+            </p>
           }
         </div>
       </div>
 
       <div class="field pr-ownership-field">
-        <label>{{ 'registration.property.ownershipLabel' | translate }} <span class="required">*</span></label>
+        <label
+          >{{ 'registration.property.ownershipLabel' | translate }}
+          <span class="required">*</span></label
+        >
         <div class="radio-group">
           @for (t of ownershipTypes; track t) {
             <label class="radio-item">
@@ -133,8 +167,11 @@
 
         @if (isJoint()) {
           <div class="pr-co-owners">
-            <div class="field" style="margin-top:0.5rem;margin-bottom:0">
-              <label for="pr-jointOwnerCount">{{ 'registration.property.jointOwnerCountLabel' | translate }} <span class="required">*</span></label>
+            <div class="field" style="margin-top: 0.5rem; margin-bottom: 0">
+              <label for="pr-jointOwnerCount"
+                >{{ 'registration.property.jointOwnerCountLabel' | translate }}
+                <span class="required">*</span></label
+              >
               <input
                 id="pr-jointOwnerCount"
                 type="number"
@@ -145,7 +182,9 @@
                 style="max-width: 8rem; width: 100%"
               />
               @if (showJointOwnerCountError()) {
-                <p class="field-error">{{ 'registration.property.jointOwnerCountRequired' | translate }}</p>
+                <p class="field-error">
+                  {{ 'registration.property.jointOwnerCountRequired' | translate }}
+                </p>
               }
             </div>
           </div>
@@ -156,9 +195,13 @@
     <section class="card pr-card">
       <div class="pr-card-head">
         <span class="pr-card-icon"><app-icon name="doc" [size]="17" /></span>
-        <h2 class="pr-card-title">{{ 'member.propertyRequests.documentsSectionTitle' | translate }}</h2>
+        <h2 class="pr-card-title">
+          {{ 'member.propertyRequests.documentsSectionTitle' | translate }}
+        </h2>
       </div>
-      <p class="field-hint pr-docs-hint">{{ 'registration.property.maxFileSizeNote' | translate: { maxMb: maxDocFileMb } }}</p>
+      <p class="field-hint pr-docs-hint">
+        {{ 'registration.property.maxFileSizeNote' | translate: { maxMb: maxDocFileMb } }}
+      </p>
 
       @if (mode === 'edit') {
         <h3 class="pr-subhead">{{ 'member.propertyRequests.existingDocsLabel' | translate }}</h3>
@@ -174,7 +217,11 @@
                 </label>
                 @if (doc.filePath) {
                   <span class="pr-doc-pill" [class.pr-doc-dropped]="!doc.keep">
-                    {{ doc.keep ? ('member.propertyRequests.docKept' | translate) : ('member.propertyRequests.docDropped' | translate) }}
+                    {{
+                      doc.keep
+                        ? ('member.propertyRequests.docKept' | translate)
+                        : ('member.propertyRequests.docDropped' | translate)
+                    }}
                   </span>
                 }
               </div>
@@ -188,7 +235,10 @@
         <div class="pr-new-doc-item">
           <div class="pr-new-doc-row">
             <div class="field pr-doc-type-field">
-              <select [(ngModel)]="doc.docType" [class.is-invalid]="submitAttempted && (!doc.docType || !!doc.error)">
+              <select
+                [(ngModel)]="doc.docType"
+                [class.is-invalid]="submitAttempted && (!doc.docType || !!doc.error)"
+              >
                 <option [ngValue]="''" disabled>{{ 'common.select' | translate }}</option>
                 @for (option of documentOptions; track option) {
                   <option [ngValue]="option">{{ option }}</option>
@@ -198,9 +248,16 @@
             <label class="pr-file-button">
               📎
               <span class="pr-file-name">
-                {{ doc.file ? doc.file.name : ('registration.property.attachFileButton' | translate) }}
+                {{
+                  doc.file ? doc.file.name : ('registration.property.attachFileButton' | translate)
+                }}
               </span>
-              <input type="file" accept="image/jpeg,image/png,application/pdf" (change)="onNewDocFileChange(i, $event)" style="display:none" />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,application/pdf"
+                (change)="onNewDocFileChange(i, $event)"
+                style="display: none"
+              />
             </label>
             <button
               type="button"
@@ -215,7 +272,9 @@
             <p class="field-error pr-row-error">{{ doc.error }}</p>
           }
           @if (!doc.error && submitAttempted && (!doc.docType || !doc.file)) {
-            <p class="field-error pr-row-error">{{ 'member.propertyRequests.docIncomplete' | translate }}</p>
+            <p class="field-error pr-row-error">
+              {{ 'member.propertyRequests.docIncomplete' | translate }}
+            </p>
           }
         </div>
       }

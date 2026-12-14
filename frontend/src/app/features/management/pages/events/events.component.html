@@ -1,13 +1,10 @@
-<div>
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.events.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.events.subtitle' | translate }}</p>
-    </div>
-    <button type="button" class="btn btn-primary" (click)="openCreate()">
+<div class="events-page">
+  <app-page-header titleKey="admin.events.title" subtitleKey="admin.events.subtitle">
+    <button actions type="button" class="btn btn-primary" (click)="openCreate()">
+      <app-icon name="plus" [size]="18" />
       {{ 'admin.events.create' | translate }}
     </button>
-  </div>
+  </app-page-header>
 
   @if (error) {
     <div class="error-box" role="alert">
@@ -210,22 +207,19 @@
               <td>{{ row.location ?? '—' }}</td>
               <td>{{ categoryLabel(row.categoryId) }}</td>
               <td>
-                <span
-                  class="status-badge"
-                  [class.status-approved]="row.isPublished"
-                  [class.status-inactive]="!row.isPublished"
-                >
-                  {{
-                    (row.isPublished
-                      ? 'admin.events.status.published'
-                      : 'admin.events.status.draft'
-                    ) | translate
-                  }}
-                </span>
+                <app-status-pill
+                  class="event-status"
+                  [labelKey]="
+                    row.isPublished ? 'admin.events.status.published' : 'admin.events.status.draft'
+                  "
+                  [tone]="row.isPublished ? 'success' : 'neutral'"
+                />
                 @if (row.isMembersOnly) {
-                  <span class="status-badge status-members-only">
-                    {{ 'admin.events.membersOnlyBadge' | translate }}
-                  </span>
+                  <app-status-pill
+                    class="status-members-only"
+                    labelKey="admin.events.membersOnlyBadge"
+                    tone="info"
+                  />
                 }
               </td>
               <td class="row-actions">
@@ -274,22 +268,21 @@
           <div class="stacked-card">
             <div class="stacked-card-row stacked-card-title">
               <span>{{ row.title }}</span>
-              <span
-                class="status-badge"
-                [class.status-approved]="row.isPublished"
-                [class.status-inactive]="!row.isPublished"
-              >
-                {{
-                  (row.isPublished ? 'admin.events.status.published' : 'admin.events.status.draft')
-                    | translate
-                }}
-              </span>
+              <app-status-pill
+                class="event-status"
+                [labelKey]="
+                  row.isPublished ? 'admin.events.status.published' : 'admin.events.status.draft'
+                "
+                [tone]="row.isPublished ? 'success' : 'neutral'"
+              />
             </div>
             @if (row.isMembersOnly) {
               <div class="stacked-card-row">
-                <span class="status-badge status-members-only stacked-members-only">
-                  {{ 'admin.events.membersOnlyBadge' | translate }}
-                </span>
+                <app-status-pill
+                  class="status-members-only stacked-members-only"
+                  labelKey="admin.events.membersOnlyBadge"
+                  tone="info"
+                />
               </div>
             }
             <div class="stacked-card-row">
@@ -298,15 +291,19 @@
                 >{{ row.startAt | date: 'MMM d, y, HH:mm' }}
                 @if (row.endAt) {
                   – {{ row.endAt | date: 'HH:mm' }}
-                }</span
-              >
+                }
+              </span>
             </div>
             <div class="stacked-card-row">
-              <span class="stacked-card-label">{{ 'admin.events.table.location' | translate }}</span>
+              <span class="stacked-card-label">{{
+                'admin.events.table.location' | translate
+              }}</span>
               <span>{{ row.location ?? '—' }}</span>
             </div>
             <div class="stacked-card-row">
-              <span class="stacked-card-label">{{ 'admin.events.table.category' | translate }}</span>
+              <span class="stacked-card-label">{{
+                'admin.events.table.category' | translate
+              }}</span>
               <span>{{ categoryLabel(row.categoryId) }}</span>
             </div>
             <div class="stacked-card-actions">

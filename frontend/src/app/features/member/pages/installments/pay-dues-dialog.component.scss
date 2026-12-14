@@ -30,16 +30,16 @@
     align-items: center;
     gap: 0.4rem;
     padding-bottom: 0.5rem;
-    border-bottom: 3px solid var(--gray-200);
-    color: var(--gray-500);
+    border-bottom: 3px solid var(--color-outline);
+    color: var(--color-outline-strong);
     font-size: 0.8rem;
     font-weight: 600;
   }
 
   li.active,
   li.done {
-    border-color: var(--emerald-800);
-    color: var(--gray-900);
+    border-color: var(--color-primary);
+    color: var(--color-on-surface);
   }
 }
 
@@ -49,14 +49,14 @@
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 50%;
-  background: var(--gray-100);
+  background: var(--color-surface-container);
   font-size: 0.75rem;
 }
 
 .active .pay-step-dot,
 .done .pay-step-dot {
-  background: var(--emerald-800);
-  color: var(--surface);
+  background: var(--color-primary);
+  color: var(--color-surface);
 }
 
 .pay-body {
@@ -91,7 +91,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.85rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: 0.6rem;
   cursor: pointer;
   transition:
@@ -103,14 +103,14 @@
   }
 
   &.selected {
-    border-color: var(--emerald-800);
-    background: var(--emerald-50);
+    border-color: var(--color-primary);
+    background: var(--color-primary-container);
   }
 
   input {
     width: 1.05rem;
     height: 1.05rem;
-    accent-color: var(--emerald-800);
+    accent-color: var(--color-primary);
   }
 }
 
@@ -123,8 +123,8 @@
   margin-left: 0.4rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  background: var(--red-50);
-  color: var(--red-700);
+  background: var(--color-error-container);
+  color: var(--color-error);
   font-size: 0.7rem;
 }
 
@@ -142,22 +142,22 @@
 
 .pay-method {
   padding: 0.5rem 1.1rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: 0.6rem;
-  background: var(--surface);
-  color: var(--gray-800);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
   font-weight: 600;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--emerald-800);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
   &.active {
-    border-color: var(--emerald-800);
-    background: var(--emerald-50);
-    color: var(--emerald-800);
+    border-color: var(--color-primary);
+    background: var(--color-primary-container);
+    color: var(--color-primary);
   }
 }
 
@@ -165,7 +165,7 @@
   display: grid;
   gap: 0.6rem;
   padding: 0.9rem;
-  border: 1px dashed var(--gray-300);
+  border: 1px dashed var(--color-outline);
   border-radius: 0.75rem;
 }
 
@@ -178,7 +178,7 @@
 
 .pay-instruction-label {
   min-width: 6rem;
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -193,7 +193,7 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0;
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
   font-size: 0.8rem;
 }
 
@@ -207,7 +207,7 @@
 
 .pay-footer {
   padding-top: 0.75rem;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--color-outline);
 }
 
 .pay-total {
@@ -224,8 +224,8 @@
 .pay-review {
   padding: 0.65rem 0.85rem;
   border-radius: 0.6rem;
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
 }
 
 @media (max-width: 639.98px) {
@@ -238,14 +238,29 @@
   }
 }
 
-.pay-dialog { padding-bottom: env(safe-area-inset-bottom); overscroll-behavior: contain; }
-.pay-footer { position: sticky; bottom: 0; padding-bottom: max(0.25rem, env(safe-area-inset-bottom)); background: var(--surface); }
+.pay-dialog {
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+.pay-footer {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  background: var(--color-surface);
+}
 
 @media (max-width: 639.98px) {
-  .pay-dialog { max-height: 100dvh; }
-  .pay-footer .btn { min-height: 48px; }
+  .pay-dialog {
+    max-height: 100dvh;
+  }
+  .pay-footer .btn {
+    min-height: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pay-dialog * { transition: none !important; animation: none !important; }
+  .pay-dialog * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

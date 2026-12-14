@@ -20,11 +20,23 @@ const CATEGORIES = [
 
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
+
 @Component({
   selector: 'app-config-lists',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, FormsModule, TranslatePipe, IconComponent, SectionLoaderComponent, HelplineCardComponent],
+  imports: [
+    EmptyStateComponent,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    SectionLoaderComponent,
+    HelplineCardComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './config-lists.component.html',
   styleUrl: './config-lists.component.scss',
 })

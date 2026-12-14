@@ -11,3 +11,6 @@ scripts/ingest_land_data/.venv/
 .DS_Store
 **/.DS_Store
 ._*
+
+# Stitch v3 export: visual reference only (docs/design/stitch-v3/README.md, D4)
+stitch_design/

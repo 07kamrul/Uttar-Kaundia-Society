@@ -1,10 +1,9 @@
 <div class="finance-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.financeManagement.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.financeManagement.subtitle' | translate }}</p>
-    </div>
-    <div class="header-actions">
+  <app-page-header
+    titleKey="admin.financeManagement.title"
+    subtitleKey="admin.financeManagement.subtitle"
+  >
+    <div actions class="header-actions">
       <div class="notice-actions">
         <select
           [(ngModel)]="noticePeriod"
@@ -35,7 +34,7 @@
         <app-icon name="plus" [size]="16" /> {{ 'admin.financeManagement.create' | translate }}
       </button>
     </div>
-  </div>
+  </app-page-header>
 
   <!-- Committee overview: month KPIs, pending, recent, highest dues -->
   @if (overviewLoading) {
@@ -203,9 +202,11 @@
                 </span>
               </td>
               <td [attr.data-label]="'admin.financeManagement.ledger.status' | translate">
-                <span class="status-badge" [class]="statusClass(txn.status)">
-                  {{ 'admin.financeManagement.status.' + txn.status | translate }}
-                </span>
+                <app-status-pill
+                  [class]="statusClass(txn.status)"
+                  [labelKey]="'admin.financeManagement.status.' + txn.status"
+                  [tone]="statusTone(txn.status)"
+                />
               </td>
               <td [attr.data-label]="'admin.financeManagement.ledger.reference' | translate">
                 {{ txn.referenceNo || '—' }}

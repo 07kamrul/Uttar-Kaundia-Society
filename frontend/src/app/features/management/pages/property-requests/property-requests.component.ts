@@ -1,11 +1,14 @@
-import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import {
-  AdminService,
-  toFileUrl,
-} from '../../../../core/services/admin.service';
+import { AdminService, toFileUrl } from '../../../../core/services/admin.service';
 import {
   type MemberPropertyRequest,
   type PropertyRequestStatus,
@@ -20,11 +23,26 @@ import { formatPhone } from '../../../../shared/phone/phone-format';
 
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import { PROPERTY_REQUEST_TONES } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-property-requests',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, FormsModule, ConfirmModalComponent, IconComponent, DatePipe, TranslatePipe, SectionLoaderComponent, ReasonPickerComponent],
+  imports: [
+    StatusPillComponent,
+    EmptyStateComponent,
+    FormsModule,
+    ConfirmModalComponent,
+    IconComponent,
+    DatePipe,
+    TranslatePipe,
+    SectionLoaderComponent,
+    ReasonPickerComponent,
+  ],
   templateUrl: './property-requests.component.html',
   styleUrl: './property-requests.component.scss',
 })
@@ -87,10 +105,13 @@ export class PropertyRequestsComponent implements OnInit {
     return `PR-${year}-${String(request.id).padStart(4, '0')}`;
   }
 
+  /** Presentation only: status → stitch v3 pill tone. */
+  pillTone(status: PropertyRequestStatus): PillTone {
+    return PROPERTY_REQUEST_TONES[status];
+  }
+
   statusLabel(status: PropertyRequestStatus | ''): string {
-    return this.translate.instant(
-      `admin.propertyRequests.statusLabels.${status || 'all'}`,
-    );
+    return this.translate.instant(`admin.propertyRequests.statusLabels.${status || 'all'}`);
   }
 
   actionLabel(action: MemberPropertyRequest['action']): string {
@@ -141,20 +162,23 @@ export class PropertyRequestsComponent implements OnInit {
       add(
         'member.profile.coOwnerLabel',
         p.coOwners
-          .map((c) => `${c.ownerName} (${formatPhone(c.ownerPhone, this.translate.currentLang() === 'en' ? 'en' : 'bn')})`)
+          .map(
+            (c) =>
+              `${c.ownerName} (${formatPhone(c.ownerPhone, this.translate.currentLang() === 'en' ? 'en' : 'bn')})`,
+          )
           .join(', '),
       );
     }
     if (p.docs.length) {
-      add(
-        'member.profile.documentLabel',
-        p.docs.map((d) => d.docType).join(', '),
-      );
+      add('member.profile.documentLabel', p.docs.map((d) => d.docType).join(', '));
     }
     return rows;
   }
 
-  docUrl(request: MemberPropertyRequest, doc: { docType: string; keepPath: string | null }): string | undefined {
+  docUrl(
+    request: MemberPropertyRequest,
+    doc: { docType: string; keepPath: string | null },
+  ): string | undefined {
     return toFileUrl(doc.keepPath);
   }
 

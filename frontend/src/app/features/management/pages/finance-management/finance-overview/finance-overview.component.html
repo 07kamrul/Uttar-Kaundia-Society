@@ -1,15 +1,13 @@
 <section class="fo-kpis" [attr.aria-label]="'admin.financeManagement.overview.title' | translate">
   @for (k of kpis(); track k.key) {
     <div class="fo-kpi" [attr.data-kpi]="k.key" [class.is-negative]="k.isNegative">
-      <span class="fo-kpi-icon" aria-hidden="true"><app-icon [name]="k.icon" [size]="20" /></span>
-      <p class="fo-kpi-label">{{ k.labelKey | translate }}</p>
-      <p class="fo-kpi-value">{{ k.value | taka }}</p>
-      @if (k.isNegative) {
-        <p class="fo-kpi-note">
-          <app-icon name="alert" [size]="14" />
-          {{ 'admin.financeManagement.overview.deficit' | translate }}
-        </p>
-      }
+      <app-stat-tile
+        [labelKey]="k.labelKey"
+        [value]="k.value | taka"
+        [tone]="k.tone"
+        [icon]="k.isNegative ? 'alert' : k.icon"
+        [hintKey]="k.isNegative ? 'admin.financeManagement.overview.deficit' : null"
+      />
     </div>
   }
 </section>

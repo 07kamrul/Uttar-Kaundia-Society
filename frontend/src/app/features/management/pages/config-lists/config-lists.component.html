@@ -1,15 +1,12 @@
-<div>
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.configLists.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.configLists.subtitle' | translate }}</p>
-    </div>
-  </div>
+<div class="cfg-page">
+  <app-page-header titleKey="admin.configLists.title" subtitleKey="admin.configLists.subtitle" />
 
   <app-helpline-card />
 
   @if (error) {
-    <div class="error-box" role="alert"><p class="cfg-flush">{{ error }}</p></div>
+    <div class="error-box" role="alert">
+      <p class="cfg-flush">{{ error }}</p>
+    </div>
   }
 
   <!-- Category tabs: horizontally scrollable on mobile -->
@@ -77,7 +74,9 @@
     <div class="card"><app-section-loader variant="rows" [count]="5" /></div>
   } @else if (loadFailed) {
     <div class="card card-pad">
-      <button type="button" class="btn btn-secondary" (click)="load()">{{ 'common.retry' | translate }}</button>
+      <button type="button" class="btn btn-secondary" (click)="load()">
+        {{ 'common.retry' | translate }}
+      </button>
     </div>
   } @else {
     <div class="data-table-wrap table-scroll">
@@ -93,7 +92,9 @@
         <tbody>
           @for (item of items; track item.id; let i = $index) {
             <tr>
-              <td [attr.data-label]="'admin.configLists.table.value' | translate">{{ item.value }}</td>
+              <td [attr.data-label]="'admin.configLists.table.value' | translate">
+                {{ item.value }}
+              </td>
               <td [attr.data-label]="'admin.configLists.table.label' | translate">
                 @if (editingId === item.id) {
                   <div class="inline-edit">
@@ -112,11 +113,15 @@
                         (click)="saveLabel(item)"
                       >
                         <app-icon name="check" [size]="16" />
-                        <span class="sr-only">{{ 'admin.configLists.actions.save' | translate }}</span>
+                        <span class="sr-only">{{
+                          'admin.configLists.actions.save' | translate
+                        }}</span>
                       </button>
                       <button type="button" class="btn btn-ghost btn-sm" (click)="cancelEdit()">
                         <app-icon name="x" [size]="16" />
-                        <span class="sr-only">{{ 'admin.configLists.actions.cancel' | translate }}</span>
+                        <span class="sr-only">{{
+                          'admin.configLists.actions.cancel' | translate
+                        }}</span>
                       </button>
                     </span>
                   </div>
@@ -134,13 +139,13 @@
                 }
               </td>
               <td [attr.data-label]="'admin.configLists.table.status' | translate">
-                <span
-                  class="status-badge"
-                  [class.status-active]="item.isActive"
-                  [class.status-inactive]="!item.isActive"
-                >
-                  {{ item.isActive ? ('admin.configLists.active' | translate) : ('admin.configLists.inactive' | translate) }}
-                </span>
+                <app-status-pill
+                  class="cfg-status"
+                  [labelKey]="
+                    item.isActive ? 'admin.configLists.active' : 'admin.configLists.inactive'
+                  "
+                  [tone]="item.isActive ? 'success' : 'neutral'"
+                />
               </td>
               <td [attr.data-label]="'admin.configLists.table.actions' | translate">
                 <div class="row-actions">
@@ -148,34 +153,56 @@
                   <button
                     type="button"
                     class="btn btn-ghost btn-sm"
-                    [disabled]="!auth.hasPermission('manage_system_config') || togglingId === item.id || i === 0"
+                    [disabled]="
+                      !auth.hasPermission('manage_system_config') ||
+                      togglingId === item.id ||
+                      i === 0
+                    "
                     [attr.title]="'admin.configLists.actions.moveUp' | translate"
                     (click)="moveItem(i, -1)"
                   >
                     <app-icon name="chevron-left" [size]="16" [style.transform]="'rotate(90deg)'" />
-                    <span class="sr-only">{{ 'admin.configLists.actions.moveUp' | translate }}</span>
+                    <span class="sr-only">{{
+                      'admin.configLists.actions.moveUp' | translate
+                    }}</span>
                   </button>
                   <button
                     type="button"
                     class="btn btn-ghost btn-sm"
-                    [disabled]="!auth.hasPermission('manage_system_config') || togglingId === item.id || i === items.length - 1"
+                    [disabled]="
+                      !auth.hasPermission('manage_system_config') ||
+                      togglingId === item.id ||
+                      i === items.length - 1
+                    "
                     [attr.title]="'admin.configLists.actions.moveDown' | translate"
                     (click)="moveItem(i, 1)"
                   >
-                    <app-icon name="chevron-left" [size]="16" [style.transform]="'rotate(-90deg)'" />
-                    <span class="sr-only">{{ 'admin.configLists.actions.moveDown' | translate }}</span>
+                    <app-icon
+                      name="chevron-left"
+                      [size]="16"
+                      [style.transform]="'rotate(-90deg)'"
+                    />
+                    <span class="sr-only">{{
+                      'admin.configLists.actions.moveDown' | translate
+                    }}</span>
                   </button>
                   <!-- Active toggle -->
                   <label class="toggle-switch touch">
                     <input
                       type="checkbox"
                       [checked]="item.isActive"
-                      [disabled]="!auth.hasPermission('manage_system_config') || togglingId === item.id"
+                      [disabled]="
+                        !auth.hasPermission('manage_system_config') || togglingId === item.id
+                      "
                       (change)="toggleActive(item)"
                     />
                     <span class="toggle-switch-track"></span>
                     <span class="sr-only">
-                      {{ item.isActive ? ('admin.configLists.deactivate' | translate) : ('admin.configLists.activate' | translate) }}
+                      {{
+                        item.isActive
+                          ? ('admin.configLists.deactivate' | translate)
+                          : ('admin.configLists.activate' | translate)
+                      }}
                     </span>
                   </label>
                 </div>

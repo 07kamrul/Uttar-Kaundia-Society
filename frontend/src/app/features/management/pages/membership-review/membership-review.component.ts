@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,11 +34,26 @@ function saveBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import { legacyToneToPill } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-membership-review',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, DatePipe, FormsModule, IconComponent, SectionLoaderComponent, PhoneLinkComponent, QueueSearchComponent, ReasonPickerComponent],
+  imports: [
+    StatusPillComponent,
+    TranslatePipe,
+    DatePipe,
+    FormsModule,
+    IconComponent,
+    SectionLoaderComponent,
+    PhoneLinkComponent,
+    QueueSearchComponent,
+    ReasonPickerComponent,
+  ],
   template: `
     <div class="page-container">
       <header class="page-header">
@@ -42,9 +64,16 @@ function saveBlob(blob: Blob, filename: string): void {
         <app-queue-search (search)="onSearch($event)" />
       }
 
-      <div class="filters">
+      <div class="filters mr-filters">
         @for (option of statusFilters; track option) {
-          <button type="button" class="tab" [class.active]="filter() === option" [disabled]="loading()" (click)="filter.set(option); load()">
+          <button
+            type="button"
+            class="tab mr-chip"
+            [class.active]="filter() === option"
+            [attr.aria-pressed]="filter() === option"
+            [disabled]="loading()"
+            (click)="filter.set(option); load()"
+          >
             {{ 'membershipReview.filters.' + option | translate }}
           </button>
         }
@@ -53,10 +82,17 @@ function saveBlob(blob: Blob, filename: string): void {
       @if (loading()) {
         <div class="card"><app-section-loader [count]="4" /></div>
       } @else if (applications().length === 0) {
-        <div class="card"><div class="ds-empty">{{ 'membershipReview.empty' | translate }}</div></div>
+        <div class="card">
+          <div class="ds-empty">{{ 'membershipReview.empty' | translate }}</div>
+        </div>
       } @else {
         <div class="data-table data-table-cards">
           <table>
+            <caption class="sr-only">
+              {{
+                'membershipReview.title' | translate
+              }}
+            </caption>
             <thead>
               <tr>
                 <th>{{ 'membershipReview.no' | translate }}</th>
@@ -68,51 +104,118 @@ function saveBlob(blob: Blob, filename: string): void {
             </thead>
             <tbody>
               @for (app of applications(); track app.id) {
-                <tr [class.overdue]="app.sla.state === 'overdue' && app.status !== 'approved' && app.status !== 'rejected'">
-                  <td [attr.data-label]="'membershipReview.no' | translate">{{ app.application_no }}</td>
-                  <td [attr.data-label]="'membershipReview.applicant' | translate">{{ app.full_name }}<br /><span class="muted"><app-phone-link [value]="app.mobile" /></span></td>
+                <tr
+                  [class.overdue]="
+                    app.sla.state === 'overdue' &&
+                    app.status !== 'approved' &&
+                    app.status !== 'rejected'
+                  "
+                >
+                  <td class="mr-num" [attr.data-label]="'membershipReview.no' | translate">
+                    {{ app.application_no }}
+                  </td>
+                  <td [attr.data-label]="'membershipReview.applicant' | translate">
+                    {{ app.full_name }}<br /><span class="muted"
+                      ><app-phone-link [value]="app.mobile"
+                    /></span>
+                  </td>
                   <td [attr.data-label]="'membershipReview.status' | translate">
-                    <span class="ds-tag" [attr.data-tone]="statusTone(app.status)">{{ 'membershipGov.statuses.' + app.status | translate }}</span>
+                    <app-status-pill
+                      [labelKey]="'membershipGov.statuses.' + app.status"
+                      [tone]="pillTone(app.status)"
+                    />
                   </td>
                   <td [attr.data-label]="'membershipReview.sla' | translate">
-                    <span class="ds-badge" [attr.data-tone]="slaTone(app.sla)">{{ ('complaintsAdmin.sla.' + app.sla.state | translate) + ' (' + app.sla.days_remaining + ')' }}</span>
+                    <span class="ds-badge" [attr.data-tone]="slaTone(app.sla)">{{
+                      ('complaintsAdmin.sla.' + app.sla.state | translate) +
+                        ' (' +
+                        app.sla.days_remaining +
+                        ')'
+                    }}</span>
                   </td>
                   <td [attr.data-label]="'common.actions' | translate">
-                    <button type="button" class="btn-secondary" (click)="toggleDetail(app.id)">{{ 'membershipReview.details' | translate }}</button>
+                    <button type="button" class="btn-secondary" (click)="toggleDetail(app.id)">
+                      {{ 'membershipReview.details' | translate }}
+                    </button>
                   </td>
                 </tr>
                 @if (openId() === app.id) {
                   <tr class="detail-row">
                     <td colspan="5">
-                      <p><strong>{{ 'membershipReview.father' | translate }}:</strong> {{ app.father_name }} · <strong>{{ 'membershipReview.mother' | translate }}:</strong> {{ app.mother_name }}</p>
-                      <p><strong>{{ 'membershipReview.email' | translate }}:</strong> {{ app.email }} · <strong>{{ 'membershipReview.ownership' | translate }}:</strong> {{ app.ownership_type }}</p>
-                      <p>{{ app.address_house }} {{ app.address_post_office }} {{ app.address_upazila }} {{ app.address_district }} {{ app.address_division }}</p>
+                      <p>
+                        <strong>{{ 'membershipReview.father' | translate }}:</strong>
+                        {{ app.father_name }} ·
+                        <strong>{{ 'membershipReview.mother' | translate }}:</strong>
+                        {{ app.mother_name }}
+                      </p>
+                      <p>
+                        <strong>{{ 'membershipReview.email' | translate }}:</strong>
+                        {{ app.email }} ·
+                        <strong>{{ 'membershipReview.ownership' | translate }}:</strong>
+                        {{ app.ownership_type }}
+                      </p>
+                      <p>
+                        {{ app.address_house }} {{ app.address_post_office }}
+                        {{ app.address_upazila }} {{ app.address_district }}
+                        {{ app.address_division }}
+                      </p>
                       <ol class="timeline">
                         @for (event of app.timeline; track $index) {
-                          <li><strong>{{ 'membershipGov.events.' + event.event | translate }}</strong> — {{ event.at | date: 'yyyy-MM-dd' }} @if (event.actor) { ({{ event.actor }}) }</li>
+                          <li>
+                            <strong>{{ 'membershipGov.events.' + event.event | translate }}</strong>
+                            — {{ event.at | date: 'yyyy-MM-dd' }}
+                            @if (event.actor) {
+                              ({{ event.actor }})
+                            }
+                          </li>
                         }
                       </ol>
                       <div class="action-row">
                         @if (app.status === 'received') {
-                          <button type="button" class="btn-secondary" (click)="startReview(app)">{{ 'membershipReview.startReview' | translate }}</button>
+                          <button type="button" class="btn-secondary" (click)="startReview(app)">
+                            {{ 'membershipReview.startReview' | translate }}
+                          </button>
                         }
                         @if (app.status === 'under_review') {
-                          <button type="button" class="btn-primary" (click)="approve(app)">{{ 'membershipReview.approve' | translate }}</button>
+                          <button type="button" class="btn-primary" (click)="approve(app)">
+                            {{ 'membershipReview.approve' | translate }}
+                          </button>
                         }
                         @if (app.status === 'received' || app.status === 'under_review') {
-                          <button type="button" class="btn-danger" (click)="rejectingId.set(app.id)">{{ 'membershipReview.reject' | translate }}</button>
+                          <button
+                            type="button"
+                            class="btn-danger"
+                            (click)="rejectingId.set(app.id)"
+                          >
+                            {{ 'membershipReview.reject' | translate }}
+                          </button>
                         }
-                        <button type="button" class="btn-secondary" (click)="downloadLetter(app)">{{ 'membershipReview.pdf' | translate }}</button>
+                        <button type="button" class="btn-secondary" (click)="downloadLetter(app)">
+                          {{ 'membershipReview.pdf' | translate }}
+                        </button>
                       </div>
                       @if (rejectingId() === app.id) {
                         <div class="field">
-                          <label for="reject-reason-{{ app.id }}">{{ 'membershipReview.rejectReason' | translate }}</label>
+                          <label for="reject-reason-{{ app.id }}">{{
+                            'membershipReview.rejectReason' | translate
+                          }}</label>
                           @if (consoleOn) {
-                            <app-reason-picker [category]="reasonCategory" [inputId]="'reject-reason-' + app.id" [value]="rejectReason" (valueChange)="rejectReason = $event" />
+                            <app-reason-picker
+                              [category]="reasonCategory"
+                              [inputId]="'reject-reason-' + app.id"
+                              [value]="rejectReason"
+                              (valueChange)="rejectReason = $event"
+                            />
                           } @else {
-                            <textarea id="reject-reason-{{ app.id }}" rows="2" [(ngModel)]="rejectReason"></textarea>
+                            <textarea
+                              id="reject-reason-{{ app.id }}"
+                              rows="2"
+                              [(ngModel)]="rejectReason"
+                            ></textarea>
                           }
-                          <button type="button" class="btn-danger" (click)="reject(app)">{{ 'membershipReview.confirmReject' | translate }}</button>
+                          <button type="button" class="btn-danger" (click)="reject(app)">
+                            {{ 'membershipReview.confirmReject' | translate }}
+                          </button>
                         </div>
                       }
                     </td>
@@ -127,13 +230,64 @@ function saveBlob(blob: Blob, filename: string): void {
   `,
   styles: [
     `
-      .page-container { display: grid; gap: 1rem; }
-      .page-header h1 { display: flex; align-items: center; gap: 0.5rem; }
-      .muted { color: var(--gray-600, #667); }
-      .detail-row td { background: var(--surface-2, #f3efe3); }
-      .action-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
-      .timeline { margin-left: 1.1rem; }
-      tr.overdue td { border-inline-start: 4px solid var(--red-600, #9c3a2c); }
+      .page-container {
+        display: grid;
+        gap: var(--space-md);
+      }
+      .page-header h1 {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+      .muted {
+        color: var(--color-on-surface-variant);
+      }
+      .mr-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+      }
+      .mr-chip {
+        min-height: var(--touch-target-dense);
+        padding: 0 var(--space-md);
+        border: 1px solid var(--color-outline);
+        border-radius: var(--radius-full);
+        background: var(--color-surface);
+        color: var(--color-on-surface);
+        font: var(--text-label-lg);
+        cursor: pointer;
+      }
+      .mr-chip.active {
+        background: var(--color-secondary-container);
+        border-color: var(--color-secondary-container);
+        color: var(--color-on-secondary-container);
+      }
+      .mr-chip:focus-visible {
+        outline: 3px solid var(--color-primary);
+        outline-offset: 2px;
+      }
+      .mr-num {
+        font-variant-numeric: tabular-nums;
+        font-family: var(--font-mono);
+      }
+      .detail-row td {
+        background: var(--color-surface-container-low);
+      }
+      .action-row {
+        display: flex;
+        gap: var(--space-sm);
+        flex-wrap: wrap;
+        margin-top: var(--space-sm);
+      }
+      .action-row button {
+        min-height: var(--touch-target-dense);
+      }
+      .timeline {
+        margin-left: 1.1rem;
+      }
+      tr.overdue td {
+        border-inline-start: 4px solid var(--color-error);
+      }
     `,
   ],
 })
@@ -159,13 +313,18 @@ export class MembershipReviewComponent implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.admin.listApplications(this.filter() === 'all' ? undefined : this.filter(), this.searchTerm || undefined).subscribe({
-      next: (rows) => {
-        this.applications.set(rows);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    this.admin
+      .listApplications(
+        this.filter() === 'all' ? undefined : this.filter(),
+        this.searchTerm || undefined,
+      )
+      .subscribe({
+        next: (rows) => {
+          this.applications.set(rows);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false),
+      });
   }
 
   onSearch(term: string): void {
@@ -198,7 +357,9 @@ export class MembershipReviewComponent implements OnInit {
   }
 
   downloadLetter(app: MembershipApplication): void {
-    this.governance.applicationLetter(app.id).subscribe((blob) => saveBlob(blob, `${app.application_no}.pdf`));
+    this.governance
+      .applicationLetter(app.id)
+      .subscribe((blob) => saveBlob(blob, `${app.application_no}.pdf`));
   }
 
   statusTone(status: string): string {
@@ -206,6 +367,11 @@ export class MembershipReviewComponent implements OnInit {
     if (status === 'rejected') return 'bad';
     if (status === 'under_review') return 'warn';
     return 'neutral';
+  }
+
+  /** Maps the legacy tone to the stitch v3 status-pill tone (presentation only). */
+  pillTone(status: string): PillTone {
+    return legacyToneToPill(this.statusTone(status));
   }
 
   slaTone(sla: SlaInfo): string {

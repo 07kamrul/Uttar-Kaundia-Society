@@ -107,7 +107,6 @@
 
 /* Shared panel (card) */
 .fund-panel,
-.summary-card,
 .balance-strip {
   background: var(--color-surface);
   border: 1px solid var(--color-outline);
@@ -156,32 +155,17 @@
   gap: var(--space-md);
 }
 
+/* Each summary figure is an app-stat-tile; the wrapper keeps the spec hook and
+   carries the period-over-period delta pill under the tile. */
 .summary-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-lg);
+  gap: var(--space-sm);
   min-width: 0;
 
-  &.is-net {
-    background: var(--color-primary-container);
-    color: var(--color-on-primary-container);
+  app-stat-tile {
+    flex: 1;
   }
-}
-
-.summary-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font: var(--text-label-lg);
-  color: var(--color-on-surface-variant);
-}
-
-.summary-value {
-  margin: 0;
-  font: var(--text-kpi-lg);
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 .is-income {

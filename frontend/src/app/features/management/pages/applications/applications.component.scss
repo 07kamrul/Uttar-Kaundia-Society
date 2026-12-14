@@ -3,9 +3,15 @@
 }
 
 .applications-page {
+  max-width: 64rem;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+.applications-header ::ng-deep .page-header {
+  margin-bottom: 0;
 }
 
 .applications-title {

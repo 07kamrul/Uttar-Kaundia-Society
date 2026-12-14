@@ -1,7 +1,19 @@
-import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { LanguageService } from '../../../../core/services/language.service';
 import {
@@ -12,36 +24,51 @@ import {
 import { formatTaka } from '../../../../core/services/finance.service';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { ASSET_CONDITION_TONES } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-asset-register',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslatePipe, IconComponent, DatePickerComponent, SectionLoaderComponent],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    DatePickerComponent,
+    SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   template: `
     <div class="page-container">
-      <div class="page-header">
-        <div>
-          <h1 class="page-title"><app-icon name="inbox" [size]="22" /> {{ 'assetRegister.title' | translate }}</h1>
-          <p class="page-subtitle">{{ 'assetRegister.subtitle' | translate }}</p>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="btn btn-secondary" (click)="downloadPdf()" [disabled]="pdfBusy">
-            {{ 'assetRegister.downloadPdf' | translate }}
+      <app-page-header titleKey="assetRegister.title" subtitleKey="assetRegister.subtitle">
+        <div actions class="header-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="downloadPdf()"
+            [disabled]="pdfBusy"
+          >
+            <app-icon name="download" [size]="16" /> {{ 'assetRegister.downloadPdf' | translate }}
           </button>
           <button type="button" class="btn btn-primary" (click)="openForm()">
             <app-icon name="plus" [size]="16" /> {{ 'assetRegister.add' | translate }}
           </button>
         </div>
-      </div>
+      </app-page-header>
 
       @if (error()) {
         <div class="card card-pad error-box" role="alert">{{ error() }}</div>
       }
 
-      <div class="am-toolbar">
-        <input class="field-control" type="search" [placeholder]="'assetRegister.search' | translate"
-               [(ngModel)]="search" (ngModelChange)="load()" />
+      <div class="am-toolbar card card-pad">
+        <input
+          class="field-control"
+          type="search"
+          [placeholder]="'assetRegister.search' | translate"
+          [(ngModel)]="search"
+          (ngModelChange)="load()"
+        />
         <label class="checkbox-row">
           <input type="checkbox" [(ngModel)]="includeInactive" (ngModelChange)="load()" />
           {{ 'assetRegister.includeInactive' | translate }}
@@ -70,33 +97,51 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
               <tbody>
                 @for (asset of assets(); track asset.id) {
                   <tr>
-                    <td [attr.data-label]="'assetRegister.code' | translate">{{ asset.assetCode }}</td>
+                    <td [attr.data-label]="'assetRegister.code' | translate">
+                      {{ asset.assetCode }}
+                    </td>
                     <td [attr.data-label]="'assetRegister.name' | translate">
                       {{ asset.name }}
                       @if (asset.location) {
                         <span class="muted">· {{ asset.location }}</span>
                       }
                       @if (!asset.isActive) {
-                        <span class="ds-tag ds-tag-amber">{{ 'assetRegister.inactive' | translate }}</span>
+                        <app-status-pill labelKey="assetRegister.inactive" tone="warning" />
                       }
                     </td>
-                    <td [attr.data-label]="'assetRegister.category' | translate">{{ asset.category }}</td>
-                    <td [attr.data-label]="'assetRegister.acquired' | translate">{{ asset.acquisitionDate }}</td>
-                    <td [attr.data-label]="'assetRegister.value' | translate">{{ taka(asset.value) }}</td>
-                    <td [attr.data-label]="'assetRegister.condition' | translate">
-                      <span class="ds-tag" [class.ds-tag-green]="asset.condition === 'good'"
-                            [class.ds-tag-blue]="asset.condition === 'fair'"
-                            [class.ds-tag-amber]="asset.condition === 'poor'"
-                            [class.ds-tag-gold]="asset.condition === 'lost'">
-                        {{ 'assetRegister.conditions.' + asset.condition | translate }}
-                      </span>
+                    <td [attr.data-label]="'assetRegister.category' | translate">
+                      {{ asset.category }}
                     </td>
-                    <td [attr.data-label]="'common.actions' | translate" class="row-actions" (click)="$event.stopPropagation()">
-                      <button type="button" class="btn btn-secondary btn-sm" (click)="openForm(asset)">
+                    <td [attr.data-label]="'assetRegister.acquired' | translate">
+                      {{ asset.acquisitionDate }}
+                    </td>
+                    <td [attr.data-label]="'assetRegister.value' | translate">
+                      {{ taka(asset.value) }}
+                    </td>
+                    <td [attr.data-label]="'assetRegister.condition' | translate">
+                      <app-status-pill
+                        [labelKey]="'assetRegister.conditions.' + asset.condition"
+                        [tone]="conditionTone(asset.condition)"
+                      />
+                    </td>
+                    <td
+                      [attr.data-label]="'common.actions' | translate"
+                      class="row-actions"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                        (click)="openForm(asset)"
+                      >
                         {{ 'common.edit' | translate }}
                       </button>
                       @if (asset.isActive) {
-                        <button type="button" class="btn btn-danger btn-sm" (click)="deactivate(asset)">
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm"
+                          (click)="deactivate(asset)"
+                        >
                           {{ 'common.delete' | translate }}
                         </button>
                       }
@@ -111,20 +156,33 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
 
       @if (formOpen) {
         <div class="modal-backdrop ar-backdrop" (click)="closeForm()">
-          <div class="ar-modal" role="dialog" aria-modal="true" aria-labelledby="ar-modal-title"
-               (click)="$event.stopPropagation()">
+          <div
+            class="ar-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ar-modal-title"
+            (click)="$event.stopPropagation()"
+          >
             <header class="ar-modal-head">
               <div class="ar-modal-icon" aria-hidden="true">
                 <app-icon name="inbox" [size]="20" />
               </div>
               <div class="ar-modal-heading">
                 <h3 id="ar-modal-title">
-                  {{ editing ? ('assetRegister.editTitle' | translate) : ('assetRegister.addTitle' | translate) }}
+                  {{
+                    editing
+                      ? ('assetRegister.editTitle' | translate)
+                      : ('assetRegister.addTitle' | translate)
+                  }}
                 </h3>
                 <p>{{ 'assetRegister.formSubtitle' | translate }}</p>
               </div>
-              <button type="button" class="ar-modal-close" (click)="closeForm()"
-                      [attr.aria-label]="'common.close' | translate">
+              <button
+                type="button"
+                class="ar-modal-close"
+                (click)="closeForm()"
+                [attr.aria-label]="'common.close' | translate"
+              >
                 <app-icon name="close" [size]="18" />
               </button>
             </header>
@@ -132,25 +190,50 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
             <form (ngSubmit)="save()" class="ar-modal-body">
               <div class="ar-grid">
                 <div class="field ar-span-2">
-                  <label for="ar-name">{{ 'assetRegister.name' | translate }}<span class="required" aria-hidden="true">*</span></label>
-                  <input id="ar-name" class="field-control" name="name" [(ngModel)]="formName" required autofocus
-                         [placeholder]="'assetRegister.namePh' | translate" />
+                  <label for="ar-name"
+                    >{{ 'assetRegister.name' | translate
+                    }}<span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    id="ar-name"
+                    class="field-control"
+                    name="name"
+                    [(ngModel)]="formName"
+                    required
+                    autofocus
+                    [placeholder]="'assetRegister.namePh' | translate"
+                  />
                 </div>
 
                 <div class="field">
-                  <label for="ar-category">{{ 'assetRegister.category' | translate }}<span class="required" aria-hidden="true">*</span></label>
-                  <input id="ar-category" class="field-control" name="category" [(ngModel)]="formCategory" required
-                         [placeholder]="'assetRegister.categoryPh' | translate" />
+                  <label for="ar-category"
+                    >{{ 'assetRegister.category' | translate
+                    }}<span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    id="ar-category"
+                    class="field-control"
+                    name="category"
+                    [(ngModel)]="formCategory"
+                    required
+                    [placeholder]="'assetRegister.categoryPh' | translate"
+                  />
                 </div>
 
                 <div class="field">
-                  <span class="ar-group-label" id="ar-condition-label">{{ 'assetRegister.condition' | translate }}</span>
+                  <span class="ar-group-label" id="ar-condition-label">{{
+                    'assetRegister.condition' | translate
+                  }}</span>
                   <div class="ar-conditions" role="radiogroup" aria-labelledby="ar-condition-label">
                     @for (condition of conditions; track condition) {
-                      <button type="button" class="ar-condition" role="radio"
-                              [class.active]="formCondition === condition"
-                              [attr.aria-checked]="formCondition === condition"
-                              (click)="formCondition = condition">
+                      <button
+                        type="button"
+                        class="ar-condition"
+                        role="radio"
+                        [class.active]="formCondition === condition"
+                        [attr.aria-checked]="formCondition === condition"
+                        (click)="formCondition = condition"
+                      >
                         {{ 'assetRegister.conditions.' + condition | translate }}
                       </button>
                     }
@@ -159,28 +242,54 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
 
                 <div class="field">
                   <label for="ar-date">{{ 'assetRegister.acquired' | translate }}</label>
-                  <app-date-picker inputId="ar-date" name="acquisitionDate" [(ngModel)]="formDate"></app-date-picker>
+                  <app-date-picker
+                    inputId="ar-date"
+                    name="acquisitionDate"
+                    [(ngModel)]="formDate"
+                  ></app-date-picker>
                 </div>
 
                 <div class="field">
-                  <label for="ar-value">{{ 'assetRegister.value' | translate }}<span class="required" aria-hidden="true">*</span></label>
+                  <label for="ar-value"
+                    >{{ 'assetRegister.value' | translate
+                    }}<span class="required" aria-hidden="true">*</span></label
+                  >
                   <div class="ar-amount">
                     <span class="ar-amount-currency" aria-hidden="true">৳</span>
-                    <input id="ar-value" type="number" min="0" step="0.01" inputmode="decimal" name="value"
-                           [(ngModel)]="formValue" required />
+                    <input
+                      id="ar-value"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      inputmode="decimal"
+                      name="value"
+                      [(ngModel)]="formValue"
+                      required
+                    />
                   </div>
                 </div>
 
                 <div class="field ar-span-2">
                   <label for="ar-location">{{ 'assetRegister.location' | translate }}</label>
-                  <input id="ar-location" class="field-control" name="location" [(ngModel)]="formLocation"
-                         [placeholder]="'assetRegister.locationPh' | translate" />
+                  <input
+                    id="ar-location"
+                    class="field-control"
+                    name="location"
+                    [(ngModel)]="formLocation"
+                    [placeholder]="'assetRegister.locationPh' | translate"
+                  />
                 </div>
 
                 <div class="field ar-span-2">
                   <label for="ar-description">{{ 'assetRegister.description' | translate }}</label>
-                  <textarea id="ar-description" class="field-control" rows="3" name="description" [(ngModel)]="formDescription"
-                            [placeholder]="'assetRegister.descriptionPh' | translate"></textarea>
+                  <textarea
+                    id="ar-description"
+                    class="field-control"
+                    rows="3"
+                    name="description"
+                    [(ngModel)]="formDescription"
+                    [placeholder]="'assetRegister.descriptionPh' | translate"
+                  ></textarea>
                 </div>
               </div>
 
@@ -213,17 +322,51 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
   `,
   styles: [
     `
-      .page-container { display: grid; gap: 1rem; }
-      .page-title { display: flex; align-items: center; gap: 0.5rem; }
-      .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-      .am-toolbar { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-      .am-toolbar .field-control { max-width: 280px; }
-      .row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-      .header-actions .btn { min-height: 40px; }
-      .error-box { color: var(--red-600, #9c3a2c); }
+      .page-container {
+        display: grid;
+        gap: var(--space-lg, 24px);
+      }
+      .row-actions .btn-sm {
+        min-height: var(--touch-target-dense);
+      }
+      .am-toolbar .field-control {
+        flex: 1 1 280px;
+      }
+      .page-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .header-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .am-toolbar {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .am-toolbar .field-control {
+        max-width: 280px;
+      }
+      .row-actions {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .header-actions .btn {
+        min-height: 40px;
+      }
+      .error-box {
+        color: var(--red-600, #9c3a2c);
+      }
 
       /* ---------- Add/Edit asset modal ---------- */
-      .ar-backdrop { z-index: 60; }
+      .ar-backdrop {
+        z-index: 60;
+      }
       .ar-modal {
         background: var(--modal-surface, var(--surface, #fff));
         border-radius: 1rem;
@@ -253,9 +396,20 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         background: var(--emerald-50);
         color: var(--emerald-800);
       }
-      .ar-modal-heading { flex: 1; min-width: 0; }
-      .ar-modal-heading h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-      .ar-modal-heading p { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--gray-600); }
+      .ar-modal-heading {
+        flex: 1;
+        min-width: 0;
+      }
+      .ar-modal-heading h3 {
+        margin: 0;
+        font-size: 1.15rem;
+        line-height: 1.3;
+      }
+      .ar-modal-heading p {
+        margin: 0.15rem 0 0;
+        font-size: 0.85rem;
+        color: var(--gray-600);
+      }
       .ar-modal-close {
         flex: none;
         display: grid;
@@ -268,18 +422,32 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         color: var(--gray-600);
         cursor: pointer;
       }
-      .ar-modal-close:hover { background: var(--gray-100); color: var(--gray-800); }
+      .ar-modal-close:hover {
+        background: var(--gray-100);
+        color: var(--gray-800);
+      }
 
-      .ar-modal-body { padding: 1.1rem 1.25rem 1.25rem; overflow-y: auto; }
+      .ar-modal-body {
+        padding: 1.1rem 1.25rem 1.25rem;
+        overflow-y: auto;
+      }
       .ar-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.9rem 1rem;
         align-items: start;
       }
-      .ar-span-2 { grid-column: span 2; }
-      .ar-grid .field { margin-bottom: 0; }
-      .ar-group-label { font-size: 0.875rem; font-weight: 500; color: var(--gray-700); }
+      .ar-span-2 {
+        grid-column: span 2;
+      }
+      .ar-grid .field {
+        margin-bottom: 0;
+      }
+      .ar-group-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-700);
+      }
 
       /* Condition: touch-friendly segmented picker instead of a select */
       .ar-conditions {
@@ -299,9 +467,15 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         border: 1px solid var(--gray-200);
         border-radius: 0.55rem;
         cursor: pointer;
-        transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+        transition:
+          border-color 0.15s,
+          background 0.15s,
+          color 0.15s,
+          box-shadow 0.15s;
       }
-      .ar-condition:hover { border-color: var(--emerald-600); }
+      .ar-condition:hover {
+        border-color: var(--emerald-600);
+      }
       .ar-condition.active {
         background: var(--emerald-50);
         border-color: var(--emerald-700);
@@ -317,7 +491,9 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         border-radius: var(--field-radius, 0.5rem);
         background: var(--field-bg, #fff);
         overflow: hidden;
-        transition: border-color 0.15s, box-shadow 0.15s;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
       }
       .ar-amount:focus-within {
         border-color: var(--field-border-focus, var(--emerald-700));
@@ -340,12 +516,23 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         background: transparent;
         box-shadow: none;
       }
-      .ar-amount input[type='number']:focus { outline: none; box-shadow: none; }
+      .ar-amount input[type='number']:focus {
+        outline: none;
+        box-shadow: none;
+      }
       .ar-amount input[type='number']::-webkit-outer-spin-button,
-      .ar-amount input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-      .ar-amount input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+      .ar-amount input[type='number']::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .ar-amount input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
 
-      .ar-required-hint { margin: 0.9rem 0 0; }
+      .ar-required-hint {
+        margin: 0.9rem 0 0;
+      }
       .ar-form-error {
         display: flex;
         align-items: center;
@@ -370,29 +557,83 @@ import { localizeDigits } from '../../../../core/services/resolution-book.servic
         border-top: 1px solid var(--gray-200);
         background: var(--modal-surface, var(--surface, #fff));
       }
-      .ar-modal-foot .btn { min-height: 2.5rem; }
+      .ar-modal-foot .btn {
+        min-height: 2.5rem;
+      }
 
       @media (max-width: 640px) {
-        .am-toolbar .field-control { max-width: none; width: 100%; }
-        .header-actions, .header-actions .btn { width: 100%; justify-content: center; }
+        .am-toolbar .field-control {
+          max-width: none;
+          width: 100%;
+        }
+        .header-actions,
+        .header-actions .btn {
+          width: 100%;
+          justify-content: center;
+        }
       }
       @media (max-width: 560px) {
-        .ar-grid { grid-template-columns: 1fr; }
-        .ar-span-2 { grid-column: auto; }
-        .ar-modal-foot { flex-direction: row-reverse; }
-        .ar-modal-foot .btn { flex: 1; }
+        .ar-grid {
+          grid-template-columns: 1fr;
+        }
+        .ar-span-2 {
+          grid-column: auto;
+        }
+        .ar-modal-foot {
+          flex-direction: row-reverse;
+        }
+        .ar-modal-foot .btn {
+          flex: 1;
+        }
       }
       /* Bottom-sheet feel on phones */
       @media (max-width: 480px) {
-        .ar-backdrop { align-items: flex-end; padding: 0; }
+        .ar-backdrop {
+          align-items: flex-end;
+          padding: 0;
+        }
         .ar-modal {
           width: 100%;
           max-height: 92vh;
           max-height: 92dvh;
           border-radius: 1.125rem 1.125rem 0 0;
         }
-        .ar-modal-head { padding: 1rem; }
-        .ar-modal-body { padding: 1rem; }
+        .ar-modal-head {
+          padding: 1rem;
+        }
+        .ar-modal-body {
+          padding: 1rem;
+        }
+      }
+      /* Stitch v3 admin skin */
+      :host {
+        display: block;
+      }
+      .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-outline);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .page-title,
+      .gov-hero-title {
+        color: var(--color-primary);
+      }
+      .data-table td {
+        font-variant-numeric: tabular-nums;
+      }
+      .data-table thead th {
+        background: var(--color-surface-container-low);
+        color: var(--color-on-surface-variant);
+      }
+      .btn {
+        min-height: var(--touch-target, 44px);
+      }
+      .btn:focus-visible,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
       }
     `,
   ],
@@ -425,6 +666,11 @@ export class AssetRegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  /** Presentation only: condition -> pill tone (label always shown, never colour-only). */
+  conditionTone(condition: AssetCondition): PillTone {
+    return ASSET_CONDITION_TONES[condition];
   }
 
   taka(value: number): string {

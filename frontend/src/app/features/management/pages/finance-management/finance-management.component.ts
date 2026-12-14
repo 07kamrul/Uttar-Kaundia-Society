@@ -58,12 +58,20 @@ const PAYMENT_SOURCE_LABELS: Record<PaymentSourceType, string> = {
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import { FINANCE_STATUS_TONES } from '../../../../shared/status-pill/status-tones';
 
 @Component({
   selector: 'app-finance-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
+    StatusPillComponent,
     FinanceOverviewComponent,
     LoadErrorComponent,
     DialogDirective,
@@ -323,6 +331,10 @@ export class FinanceManagementComponent implements OnInit, OnDestroy {
   toggleExpanded(id: number): void {
     this.expandedId = this.expandedId === id ? null : id;
     this.cdr.markForCheck();
+  }
+
+  statusTone(status: FinanceStatus): PillTone {
+    return FINANCE_STATUS_TONES[status];
   }
 
   statusClass(status: FinanceStatus): string {

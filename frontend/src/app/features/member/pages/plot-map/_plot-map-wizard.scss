@@ -1,0 +1,159 @@
+// map_wizard: data-saver gate, help menu, short notice, step wizard.
+// ---- map_wizard (data-saver start, short notice, step wizard) ----
+
+.map-canvas.map-plain {
+  background: var(--color-background);
+}
+
+// Data-saver start: "মানচিত্র দেখুন" card centred on the plain map.
+.tile-gate {
+  position: absolute;
+  z-index: 870;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: min(15rem, calc(100% - 2rem));
+  min-height: var(--touch-target);
+  padding: var(--space-lg);
+  text-align: center;
+  font: inherit;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: background var(--motion-state);
+
+  &:hover {
+    background: var(--color-primary-container);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.tile-gate-icon {
+  color: var(--color-primary);
+}
+
+.tile-gate-title {
+  font: var(--text-headline-sm);
+}
+
+.tile-gate-sub {
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+}
+
+.help-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.help-btn {
+  width: var(--toolbar-control-h, 2.75rem);
+  padding: 0;
+  font-weight: 700;
+}
+
+.help-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  z-index: 1;
+  min-width: 12rem;
+  padding: 0.35rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.help-item {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--color-background);
+  }
+}
+
+.wizard-btn,
+.notice-more {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.short-notice {
+  position: absolute;
+  z-index: 880;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  width: min(calc(100% - 2 * var(--space-md) - 64px), 560px);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-md);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+
+  app-icon {
+    flex-shrink: 0;
+    color: var(--color-gold-strong);
+  }
+}
+
+.short-notice-text {
+  flex: 1;
+}
+
+.short-notice-full {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.notice-more {
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  color: var(--color-primary);
+  background: transparent;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.adjust-modes,
+.history-row,
+.other-dag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.wizard-summary {
+  margin: 0.5rem 0;
+}

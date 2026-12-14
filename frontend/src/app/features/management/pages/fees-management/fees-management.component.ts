@@ -3,9 +3,10 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
+  LOCALE_ID,
   OnInit,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, formatNumber } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -33,13 +34,24 @@ interface FeeTypeOption {
 
 type AdminFeeTypeOption = Pick<AdminFeeType, 'key' | 'labelBn' | 'labelEn'>;
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatTileComponent } from '../../../../shared/stat-tile/stat-tile.component';
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-fees-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, DecimalPipe, FormsModule, TranslatePipe, DatePickerComponent, SectionLoaderComponent],
+  imports: [
+    EmptyStateComponent,
+    PageHeaderComponent,
+    StatTileComponent,
+    DecimalPipe,
+    FormsModule,
+    TranslatePipe,
+    DatePickerComponent,
+    SectionLoaderComponent,
+  ],
   templateUrl: './fees-management.component.html',
   styleUrl: './fees-management.component.scss',
 })
@@ -52,6 +64,12 @@ export class FeesManagementComponent implements OnInit {
 
   payments: AdminFeePayment[] = [];
   totalCollected = 0;
+  private readonly locale = inject(LOCALE_ID);
+
+  /** Formatted total for the stat tile (same format as the former `number: '1.2-2'` pipe). */
+  get totalCollectedLabel(): string {
+    return `৳ ${formatNumber(this.totalCollected, this.locale, '1.2-2')}`;
+  }
   count = 0;
   loading = true;
   error = '';

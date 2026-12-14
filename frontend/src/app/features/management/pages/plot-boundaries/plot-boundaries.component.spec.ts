@@ -5,14 +5,8 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { LanguageService } from '../../../../core/services/language.service';
 import { PlotMapService } from '../../../../core/services/plot-map.service';
-import {
-  toAdminBoundary,
-  toBoundaryDispute,
-} from '../../../../core/models/plot-boundary.model';
-import {
-  PlotBoundariesComponent,
-  reviewErrorKey,
-} from './plot-boundaries.component';
+import { toAdminBoundary, toBoundaryDispute } from '../../../../core/models/plot-boundary.model';
+import { PlotBoundariesComponent, reviewErrorKey } from './plot-boundaries.component';
 
 // The preview mini-map never runs in tests - stub Leaflet out entirely.
 const L = vi.hoisted(() => {

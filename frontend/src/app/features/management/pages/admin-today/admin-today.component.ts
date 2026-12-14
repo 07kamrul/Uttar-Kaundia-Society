@@ -173,11 +173,13 @@ export function sortTodayCards(cards: readonly TodayCard[]): TodayCard[] {
 type LoadState = 'loading' | 'error' | 'ready';
 
 /** "আজকের কাজ": what is waiting for this admin today (admin_console). */
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 @Component({
   selector: 'app-admin-today',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
     NgTemplateOutlet,
     RouterLink,
     TranslatePipe,

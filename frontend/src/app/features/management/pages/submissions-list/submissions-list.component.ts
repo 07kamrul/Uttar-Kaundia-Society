@@ -45,11 +45,15 @@ export function sortSubmissions(
   );
 }
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 @Component({
   selector: 'app-submissions-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusPillComponent,
+    PageHeaderComponent,
     EmptyStateComponent,
     LoadErrorComponent,
     RouterLink,

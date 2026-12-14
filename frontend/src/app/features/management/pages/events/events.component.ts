@@ -11,6 +11,8 @@ import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.
 import { TimePickerComponent } from '../../../../shared/time-picker/time-picker.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 
 const MANAGE_NOTICES = 'manage_notices';
 
@@ -29,6 +31,8 @@ export type EventStatusFilter = 'all' | 'published' | 'draft';
     TimePickerComponent,
     IconComponent,
     SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
   ],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',

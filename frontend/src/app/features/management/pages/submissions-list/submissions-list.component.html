@@ -1,11 +1,9 @@
 <div class="queue">
   @if (!embedded()) {
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">{{ 'admin.submissionsList.title' | translate }}</h1>
-        <p class="page-subtitle">{{ 'admin.submissionsList.subtitle' | translate }}</p>
-      </div>
-    </div>
+    <app-page-header
+      titleKey="admin.submissionsList.title"
+      subtitleKey="admin.submissionsList.subtitle"
+    />
   }
 
   <div class="queue-toolbar">
@@ -118,14 +116,16 @@
                 class="cell-nowrap"
                 [attr.data-label]="'admin.submissionsList.tableHeaders.status' | translate"
               >
-                <span
-                  class="status-badge"
-                  [class.status-pending]="s.status === 'pending'"
-                  [class.status-approved]="s.status === 'approved'"
-                  [class.status-rejected]="s.status === 'rejected'"
-                >
-                  {{ 'admin.submissionsList.chips.' + s.status | translate }}
-                </span>
+                <app-status-pill
+                  [labelKey]="'admin.submissionsList.chips.' + s.status"
+                  [tone]="
+                    s.status === 'approved'
+                      ? 'success'
+                      : s.status === 'rejected'
+                        ? 'error'
+                        : 'warning'
+                  "
+                />
               </td>
               <td
                 class="cell-nowrap"

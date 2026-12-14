@@ -5,7 +5,6 @@ import { AdminService } from '../../../../core/services/admin.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import type { Installment, Member } from '../../../../core/models/admin.model';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
-import { IconComponent } from '../../../../shared/icon/icon.component';
 
 const MONTH_KEYS = [
   '',
@@ -23,14 +22,23 @@ const MONTH_KEYS = [
   'admin.installments.months.december',
 ];
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 @Component({
   selector: 'app-installments-management',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, IconComponent, TranslatePipe, SectionLoaderComponent],
+  imports: [
+    EmptyStateComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+    TranslatePipe,
+    SectionLoaderComponent,
+  ],
   templateUrl: './installments-management.component.html',
+  styleUrl: './installments-management.component.scss',
 })
 export class InstallmentsManagementComponent implements OnInit {
   members: Member[] = [];

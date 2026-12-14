@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { IconComponent } from '../../../../shared/icon/icon.component';
+import { StatTileComponent } from '../../../../shared/stat-tile/stat-tile.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 import { DonutChartComponent } from '../../../../shared/charts/donut-chart.component';
 import { TrendChartComponent } from '../../../../shared/charts/trend-chart.component';
@@ -63,6 +64,7 @@ import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
     TranslatePipe,
     IconComponent,
     DatePickerComponent,
+    StatTileComponent,
     DonutChartComponent,
     TrendChartComponent,
   ],

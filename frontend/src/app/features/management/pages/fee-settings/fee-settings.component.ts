@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  computed,
+  inject,
+} from '@angular/core';
 import { KeyValuePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -16,14 +23,13 @@ import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatTileComponent } from '../../../../shared/stat-tile/stat-tile.component';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 
 /** Fees seeded with the generic catalog whose display labels live in i18n;
  * committee-added fee types show their own bn/en labels instead. */
-const SEEDED_FEE_KEYS: readonly string[] = [
-  'monthly_subscription',
-  'admission_fee',
-  'picnic_fee',
-];
+const SEEDED_FEE_KEYS: readonly string[] = ['monthly_subscription', 'admission_fee', 'picnic_fee'];
 
 const UNIT_OPTIONS: readonly string[] = ['taka', 'percent'];
 
@@ -54,6 +60,9 @@ const EMPTY_DRAFT: FeeTypeDraft = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PageHeaderComponent,
+    StatTileComponent,
+    StatusPillComponent,
     KeyValuePipe,
     NgTemplateOutlet,
     FeeRateWizardComponent,
@@ -174,6 +183,14 @@ export class FeeSettingsComponent implements OnInit {
 
   get activeFeeTypes(): AdminFeeType[] {
     return this.feeTypes.filter((ft) => ft.isActive);
+  }
+
+  get inactiveFeeCount(): number {
+    return this.feeTypes.length - this.activeFeeTypes.length;
+  }
+
+  get missingVersionCount(): number {
+    return this.feeTypes.filter((ft) => this.missingVersion(ft)).length;
   }
 
   get filteredGroups(): { key: 'installment' | 'other'; fees: AdminFeeType[] }[] {

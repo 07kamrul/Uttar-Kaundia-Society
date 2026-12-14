@@ -11,10 +11,21 @@ import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.
 import { TimePickerComponent } from '../../../../shared/time-picker/time-picker.component';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 
 const MANAGE_NOTICES = 'manage_notices';
 
 export type NoticeStatus = 'draft' | 'scheduled' | 'published';
+const NOTICE_STATUS_TONE: Readonly<Record<NoticeStatus, PillTone>> = {
+  draft: 'neutral',
+  scheduled: 'warning',
+  published: 'success',
+};
+
 export type StatusFilter = 'all' | 'draft' | 'published';
 
 @Component({
@@ -30,6 +41,8 @@ export type StatusFilter = 'all' | 'draft' | 'published';
     TimePickerComponent,
     IconComponent,
     SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
   ],
   templateUrl: './notices.component.html',
   styleUrl: './notices.component.scss',
@@ -118,6 +131,11 @@ export class NoticesComponent implements OnInit {
     if (!notice.isPublished) return 'draft';
     if (notice.publishAt && new Date(notice.publishAt).getTime() > Date.now()) return 'scheduled';
     return 'published';
+  }
+
+  /** Presentation only: maps a notice status to its pill tone. */
+  statusTone(notice: Notice): PillTone {
+    return NOTICE_STATUS_TONE[this.statusOf(notice)];
   }
 
   categoryLabel(categoryId: string | null): string {

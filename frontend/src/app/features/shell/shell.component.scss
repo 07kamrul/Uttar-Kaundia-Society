@@ -208,12 +208,12 @@
 }
 
 .sidebar {
-  width: 17rem; /* 272px, per the Stitch admin shell */
+  width: var(--rail-width); /* 260px rail, per stitch v3 */
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-md);
   background: var(--color-surface);
   border-right: 1px solid var(--color-outline);
 }
@@ -281,7 +281,7 @@
   gap: 0.7rem;
   padding: 0.65rem 0.7rem;
   border-radius: var(--radius-md);
-  background: var(--color-background);
+  background: var(--color-surface-container-low);
   border: 1px solid var(--color-outline);
 }
 
@@ -412,7 +412,7 @@
   display: flex;
   flex-direction: column;
   padding-top: 0.45rem;
-  border-top: 1px solid var(--gray-200);
+  border-top: 1px solid var(--color-outline);
 }
 
 .sidebar-section:first-child {
@@ -492,23 +492,23 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.75rem;
   min-height: var(--touch-target-dense);
-  padding: var(--space-sm) var(--space-md);
+  padding: 0.625rem 0.75rem;
   border-radius: var(--radius-md);
   color: var(--color-on-surface-variant);
   text-decoration: none;
   font: var(--text-label-lg);
   line-height: 1.25;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--motion-state),
+    color var(--motion-state);
 }
 
 .sidebar-link app-icon {
   flex-shrink: 0;
-  color: var(--gray-500);
-  transition: color 0.15s;
+  color: var(--color-on-surface-variant);
+  transition: color var(--motion-state);
 }
 
 .sidebar-link-label {
@@ -522,14 +522,15 @@
 }
 
 .sidebar-link:hover:not(.active) {
-  background: var(--surface-2);
-  color: var(--emerald-800);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface);
 }
 
 .sidebar-link:hover:not(.active) app-icon {
-  color: var(--emerald-700);
+  color: var(--color-primary);
 }
 
+/* stitch v3: active item is a tonal secondary-container pill (no accent bar). */
 .sidebar-link.active {
   background: var(--color-primary-container);
   color: var(--color-on-primary-container);
@@ -538,18 +539,6 @@
 
 .sidebar-link.active app-icon {
   color: var(--color-primary);
-}
-
-/* Gold accent bar marks the current page. */
-.sidebar-link.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.45rem;
-  bottom: 0.45rem;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--gold);
 }
 
 /* Admin tools: neutral text, gold icon - distinct without shouting. */
@@ -569,21 +558,24 @@
 .sidebar-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(25, 28, 26, 0.45);
   z-index: 30;
 }
 
 .app-content {
   flex: 1;
   min-width: 0;
-  padding: 1.7rem 1.5rem;
+  width: 100%;
+  max-width: calc(var(--content-max) + 4rem);
+  margin-inline: auto;
+  padding: var(--space-lg) 1.5rem;
   padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
   padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
 }
 
 @media (max-width: 640px) {
   .app-content {
-    padding: 1.1rem 1rem;
+    padding: var(--space-lg) var(--space-md);
   }
 }
 
@@ -719,7 +711,7 @@
   }
 
   .app-content {
-    padding: 1.75rem 2rem;
+    padding: var(--space-lg) var(--space-xl) 2.5rem;
   }
 }
 
@@ -751,8 +743,8 @@
   display: flex;
   background: var(--color-surface);
   border-top: 1px solid var(--color-outline);
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding: 6px var(--space-sm) env(safe-area-inset-bottom, 0px);
+  gap: var(--space-xs);
 }
 
 .bottom-bar-link {
@@ -806,6 +798,11 @@
    bottom bar (see --shell-bottom-bar-h), so the page itself never scrolls. */
 :host ::ng-deep .app-body:has(app-plot-map) .app-content.has-bottom-bar {
   padding: 0;
+}
+
+/* Map pages are full-bleed: never cap their width. */
+:host ::ng-deep .app-body:has(app-plot-map) .app-content {
+  max-width: none;
 }
 
 .sidebar-badge {

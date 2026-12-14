@@ -1,43 +1,21 @@
-// Official-look dialog. Colours are component-scoped CSS variables so the
-// header/footer stay the portal's blue/grey in both themes while the body
-// surfaces follow light/dark.
+// Official-look dialog on the v3 palette: primary header, gold section accents,
+// surface body. Role tokens already switch for dark mode, so the component
+// variables just alias them.
 :host {
-  --dag-header-from: #1f4fa8;
-  --dag-header-to: #3b7ddd;
-  --dag-accent: #e8a33d;
-  --dag-surface: #ffffff;
-  --dag-text: #1c2833;
-  --dag-muted: #5b6875;
-  --dag-border: #c9d3de;
-  --dag-label-bg: #f4f7fa;
-  --dag-head-bg: #dfe6ee;
-  --dag-stripe: #f1f3f6;
-  --dag-notice-bg: #fdf6e7;
-  --dag-footer-bg: #f7f8fa;
-  --dag-close-bg: #6c757d;
-  --dag-close-hover: #565e64;
-}
-
-@mixin dark-tokens {
-  --dag-surface: #1b2230;
-  --dag-text: #e6ebf2;
-  --dag-muted: #9aa7b6;
-  --dag-border: #3a4556;
-  --dag-label-bg: #232c3b;
-  --dag-head-bg: #2c374a;
-  --dag-stripe: #232c3b;
-  --dag-notice-bg: #3a3322;
-  --dag-footer-bg: #1f2736;
-}
-
-:host-context(html[data-theme='dark']) {
-  @include dark-tokens;
-}
-
-@media (prefers-color-scheme: dark) {
-  :host-context(html:not([data-theme='light'])) {
-    @include dark-tokens;
-  }
+  --dag-header-from: var(--color-primary);
+  --dag-header-to: var(--color-primary);
+  --dag-accent: var(--color-gold);
+  --dag-surface: var(--color-surface);
+  --dag-text: var(--color-on-surface);
+  --dag-muted: var(--color-on-surface-variant);
+  --dag-border: var(--color-outline);
+  --dag-label-bg: var(--color-surface-container-low);
+  --dag-head-bg: var(--color-surface-container-high);
+  --dag-stripe: var(--color-surface-container-low);
+  --dag-notice-bg: var(--color-gold-container);
+  --dag-footer-bg: var(--color-surface-container-low);
+  --dag-close-bg: var(--color-primary);
+  --dag-close-hover: var(--color-primary-hover);
 }
 
 .dag-overlay {
@@ -48,7 +26,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(10, 14, 20, 0.55);
+  background: color-mix(in srgb, var(--color-inverse-surface) 55%, transparent);
 }
 
 .dag-dialog {
@@ -59,10 +37,11 @@
   max-height: 90vh;
   max-height: 90dvh;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--dag-border);
   background: var(--dag-surface);
   color: var(--dag-text);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-lg);
   outline: none;
 }
 
@@ -73,36 +52,35 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1.1rem;
+  padding: var(--space-md) var(--space-lg);
   background: linear-gradient(90deg, var(--dag-header-from), var(--dag-header-to));
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .dag-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #fff;
+  font: var(--text-title-lg);
+  color: var(--color-on-primary);
 }
 
 .dag-close-x {
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
+  width: var(--touch-target-dense);
+  height: var(--touch-target-dense);
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  background: #1a1a1f;
-  color: #fff;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
   font-size: 1.05rem;
   line-height: 1;
   cursor: pointer;
 
   &:hover {
-    background: #000;
+    background: var(--color-primary-container);
+    color: var(--color-on-primary-container);
   }
 }
 
@@ -238,9 +216,9 @@
   min-height: 2.75rem;
   padding: 0.55rem 1.4rem;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--dag-close-bg);
-  color: #fff;
+  color: var(--color-on-primary);
   font-weight: 600;
   cursor: pointer;
 
@@ -253,7 +231,7 @@
 .dag-close-btn:focus-visible,
 .dag-retry:focus-visible,
 .dag-body:focus-visible {
-  outline: 3px solid #f2b84b;
+  outline: 3px solid var(--color-secondary-container);
   outline-offset: 2px;
 }
 
