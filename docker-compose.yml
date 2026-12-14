@@ -58,7 +58,7 @@ services:
       ADMIN_NOTIFY_EMAILS: ${ADMIN_NOTIFY_EMAILS:-anshintech07@gmail.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-this-password}
       ADMIN_NAME: ${ADMIN_NAME:-Administrator}
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:2001}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://kaundiaui.anshintech.dpdns.org,http://localhost:2001}
     ports:
       - "2000:2000"
     volumes:
