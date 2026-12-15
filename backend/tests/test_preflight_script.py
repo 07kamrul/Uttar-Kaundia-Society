@@ -37,7 +37,11 @@ def run_preflight(**env_overrides: str) -> subprocess.CompletedProcess[str]:
     # Some interpreters (e.g. python.org 3.14 on macOS) ship `python3` but no
     # `python` alias; preflight.sh invokes plain `python`, so shim it.
     python_dir = Path(tempfile.mkdtemp(prefix="pf-python-"))
-    (python_dir / "python").symlink_to(sys.executable)
+    # A wrapper (not a symlink): a symlinked venv interpreter outside the venv
+    # can't find pyvenv.cfg and loses the venv's site-packages.
+    shim = python_dir / "python"
+    shim.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    shim.chmod(0o755)
     env = {
         **base_env,
         "PATH": str(python_dir) + os.pathsep + str(Path(sys.executable).parent) + os.pathsep + base_env.get("PATH", ""),
