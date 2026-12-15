@@ -15,7 +15,6 @@ import {
   type AttendanceStatus,
   type CastingVote,
   type CouncilType,
-  type MeetingDetail,
   type MeetingType,
   type ResolutionStatus,
   type VoteMode,
@@ -98,6 +97,8 @@ export class MeetingFormComponent implements OnInit {
   private readonly governance = inject(GovernanceService);
 
   readonly editId = signal<number | null>(null);
+  /** Set once createMeeting succeeds, so a retry after a failed upload never creates a duplicate. */
+  private readonly createdMeetingId = signal<number | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
@@ -452,6 +453,12 @@ export class MeetingFormComponent implements OnInit {
       return;
     }
 
+    const createdId = this.createdMeetingId();
+    if (createdId !== null) {
+      this.uploadQueuedFiles(createdId);
+      return;
+    }
+
     const attendance = this.attendanceIds().map((memberId) => ({
       memberId,
       status: this.attendanceStatus()[memberId] ?? 'absent',
@@ -488,24 +495,29 @@ export class MeetingFormComponent implements OnInit {
         notify: this.notify(),
       })
       .subscribe({
-        next: (meeting) => this.uploadQueuedFiles(meeting),
+        next: (meeting) => {
+          this.createdMeetingId.set(meeting.id);
+          this.uploadQueuedFiles(meeting.id);
+        },
         error: (err) => this.fail(err),
       });
   }
 
-  private uploadQueuedFiles(meeting: MeetingDetail): void {
+  private uploadQueuedFiles(meetingId: number): void {
     const queued = this.files();
     if (queued.length === 0) {
-      this.finishCreate(meeting.id);
+      this.finishCreate(meetingId);
       return;
     }
     let remaining = queued.length;
     let failed = false;
     for (const item of queued) {
-      this.service.uploadRecording(meeting.id, item.file).subscribe({
+      this.service.uploadRecording(meetingId, item.file).subscribe({
         next: () => {
+          // Drop uploaded files so a retry only re-sends the ones that failed.
+          this.files.update((list) => list.filter((f) => f !== item));
           remaining -= 1;
-          if (remaining === 0) this.finishCreate(meeting.id);
+          if (remaining === 0) this.finishCreate(meetingId);
         },
         error: () => {
           if (!failed) {

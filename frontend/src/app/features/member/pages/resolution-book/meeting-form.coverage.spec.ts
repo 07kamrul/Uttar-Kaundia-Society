@@ -104,7 +104,22 @@ function typeInto(el: Element | null, value: string, event = 'input'): void {
   el!.dispatchEvent(new Event(event));
 }
 
-beforeEach(() => localStorage.clear());
+function installMemoryStorage(): void {
+  const store = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear(),
+    key: (i: number) => Array.from(store.keys())[i] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true, writable: true });
+}
+
+beforeEach(() => installMemoryStorage());
 afterEach(() => {
   localStorage.clear();
   vi.restoreAllMocks();
@@ -376,6 +391,33 @@ describe('MeetingFormComponent submit (create)', () => {
     expect(component.error()).toBe('rb.recordings.uploadError');
     expect(component.saving()).toBe(false);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('retries only the failed upload without creating the meeting again', () => {
+    // Regression: a retry after a failed upload used to call createMeeting again (duplicate meeting).
+    const { component, service, navigate } = setup();
+    fillValid(component);
+    const fileA = new File(['a'], 'a');
+    const fileB = new File(['b'], 'b');
+    service.uploadRecording.mockImplementation((_id: number, file: File) =>
+      file === fileB ? throwError(() => new Error('x')) : of({}),
+    );
+    component.files.set([
+      { file: fileA, name: 'a', size: 1 },
+      { file: fileB, name: 'b', size: 1 },
+    ]);
+    component.submit();
+    expect(component.error()).toBe('rb.recordings.uploadError');
+    expect(component.files().map((f) => f.name)).toEqual(['b']);
+
+    service.uploadRecording.mockClear();
+    service.uploadRecording.mockImplementation(() => of({}));
+    component.submit();
+
+    expect(service.createMeeting).toHaveBeenCalledTimes(1);
+    expect(service.uploadRecording).toHaveBeenCalledTimes(1);
+    expect(service.uploadRecording.mock.calls[0][1]).toBe(fileB);
+    expect(navigate).toHaveBeenCalledTimes(1);
   });
 
   it.each([

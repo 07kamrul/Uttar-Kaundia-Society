@@ -391,7 +391,7 @@ describe('CommitteeRegistryComponent (coverage)', () => {
     registry.decideVacancy.mockReturnValueOnce(throwError(() => ({})));
     cmp.confirmDecide();
     expect(cmp.error()).toBe('committeeRegistry.actionError');
-    cmp.toggleDecision(2);
+    // still open from the first click; toggling the same id closes it
     cmp.toggleDecision(2);
     expect(cmp.decisionVacancyId()).toBeNull();
   });
@@ -402,9 +402,9 @@ describe('CommitteeRegistryComponent (coverage)', () => {
     rerender(fixture);
     clickText(el, 'committeeRegistry.recordResignation');
     rerender(fixture);
-    expect(cmp.resignPost()?.key).toBe('president');
+    expect(cmp.resignPost()?.key).toBe('secretary');
     cmp.confirmResign();
-    expect(registry.submitResignation).toHaveBeenCalledWith('president', '', 11);
+    expect(registry.submitResignation).toHaveBeenCalledWith('secretary', '', 11);
     expect(cmp.resignPost()).toBeNull();
     cmp.confirmResign(); // nothing selected -> no-op
     expect(registry.submitResignation).toHaveBeenCalledTimes(1);

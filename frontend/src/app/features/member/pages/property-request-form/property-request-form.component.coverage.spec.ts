@@ -231,7 +231,12 @@ describe('PropertyRequestFormComponent submit', () => {
     component.submit();
     rerender(fixture);
     const arg = memberService.createPropertyRequest.mock.calls[0] as unknown as [
-      { action: string; propertyId?: number; payload: Record<string, unknown>; newDocFiles: File[] },
+      {
+        action: string;
+        propertyId?: number;
+        payload: Record<string, unknown>;
+        newDocFiles: File[];
+      },
     ];
     expect(arg[0].action).toBe('add');
     expect(arg[0].propertyId).toBeUndefined();

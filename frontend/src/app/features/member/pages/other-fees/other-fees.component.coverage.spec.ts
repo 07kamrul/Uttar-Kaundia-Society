@@ -318,8 +318,20 @@ describe('OtherFeesComponent history', () => {
         of(
           page([
             payment(),
-            payment({ id: 2, feeType: 'picnic', additionalHeads: 2, receiptNo: null, paymentMethod: null }),
-            payment({ id: 3, feeType: 'other', note: 'memo', status: 'rejected', rejectionReason: 'no' }),
+            payment({
+              id: 2,
+              feeType: 'picnic',
+              additionalHeads: 2,
+              receiptNo: null,
+              paymentMethod: null,
+            }),
+            payment({
+              id: 3,
+              feeType: 'other',
+              note: 'memo',
+              status: 'rejected',
+              rejectionReason: 'no',
+            }),
             payment({ id: 4, feeType: 'other' }),
           ]),
         ),
@@ -344,7 +356,9 @@ describe('OtherFeesComponent history', () => {
   });
 
   it('paginates within bounds', () => {
-    const { el, component, service, fixture } = setup({ payments: () => of(page([payment()], 25)) });
+    const { el, component, service, fixture } = setup({
+      payments: () => of(page([payment()], 25)),
+    });
     expect(component.totalPages()).toBe(3);
     expect(el.querySelector('.of-pagination')).not.toBeNull();
     component.goToPage(0);

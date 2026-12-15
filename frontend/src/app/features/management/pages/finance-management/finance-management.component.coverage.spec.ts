@@ -140,14 +140,6 @@ function rerender(fixture: ComponentFixture<FinanceManagementComponent>) {
   fixture.detectChanges();
 }
 
-function btn(el: HTMLElement, text: string, root: ParentNode = el): HTMLButtonElement {
-  const b = Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((x) =>
-    x.textContent?.includes(text),
-  );
-  if (!b) throw new Error(`no button ${text}`);
-  return b;
-}
-
 describe('FinanceManagementComponent (coverage)', () => {
   afterEach(() => vi.useRealTimers());
 
@@ -157,9 +149,12 @@ describe('FinanceManagementComponent (coverage)', () => {
     const { el, cmp, fixture } = setup(['fund.approve_secondary']);
     rerender(fixture);
     expect(el.querySelectorAll('tr.ledger-row').length).toBe(6);
-    expect(el.textContent).toContain('admin.financeManagement.ledger.awaitingSecondary'.split('.').pop()!.length ? '' : '');
     expect(cmp.totalPages).toBe(3);
-    btn(el, '›').click?.();
+    el.querySelector<HTMLButtonElement>('[aria-label="common.nextPage"]')!.click();
+    expect(cmp.page).toBe(2);
+    rerender(fixture);
+    el.querySelector<HTMLButtonElement>('[aria-label="common.previousPage"]')!.click();
+    expect(cmp.page).toBe(1);
   });
 
   it('pages forward/backward within bounds', () => {
@@ -207,9 +202,7 @@ describe('FinanceManagementComponent (coverage)', () => {
     cmp.load();
     rerender(fixture);
     expect(cmp.error).toBe('admin.financeManagement.errors.loadFailed');
-    btn(el, 'common.retry' in {} ? '' : '').click; // noop guard
-    const retry = el.querySelector<HTMLButtonElement>('.error-box button, [role="alert"] button')
-      ?? Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.closest('div')?.textContent?.includes('loadFailed'))!;
+    const retry = el.querySelector<HTMLButtonElement>('.error-card button')!;
     retry.click();
     expect(finance.adminTransactions).toHaveBeenCalledTimes(3);
   });
@@ -235,7 +228,7 @@ describe('FinanceManagementComponent (coverage)', () => {
     expect(finance.adminTransactions).toHaveBeenLastCalledWith(
       expect.objectContaining({ status: 'pending', type: 'expense', categoryId: 3, search: 'x' }),
     );
-    btn(el, 'admin.financeManagement.filters.reset').click?.();
+    el.querySelector<HTMLButtonElement>('.filter-reset')!.click();
     cmp.resetFilters();
     rerender(fixture);
     expect(cmp.statusFilter).toBe('all');
@@ -308,7 +301,7 @@ describe('FinanceManagementComponent (coverage)', () => {
     rerender(fixture);
     cmp.categoryQuery = '';
     rerender(fixture);
-    (el.querySelectorAll<HTMLElement>('.cat-dropdown li, ul li')[0]).click();
+    el.querySelectorAll<HTMLElement>('.cat-list li')[0].click();
     rerender(fixture);
     expect(cmp.formCategoryId).toBe(1);
     expect(cmp.categoryLabelFor(1)).toBe('চাঁদা');
@@ -390,7 +383,7 @@ describe('FinanceManagementComponent (coverage)', () => {
     cmp.paymentLinkEnabled = true;
     cmp.selectedPayment = PAYMENT;
     rerender(fixture);
-    btn(el, 'admin.financeManagement.form.expense', el.querySelector('.dlg-backdrop')!).click();
+    el.querySelector<HTMLButtonElement>('.type-toggle-expense')!.click();
     rerender(fixture);
     expect(cmp.formType).toBe('expense');
     expect(cmp.paymentLinkEnabled).toBe(false);

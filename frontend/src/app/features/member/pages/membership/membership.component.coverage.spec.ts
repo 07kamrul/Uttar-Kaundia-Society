@@ -261,7 +261,11 @@ describe('MembershipComponent waivers', () => {
     component.waiverReason = 'sick';
     component.waiverMonths = 3;
     component.submitWaiver();
-    expect(governance.applyWaiver).toHaveBeenCalledWith({ type: 'waiver', reason: 'sick', months: 3 });
+    expect(governance.applyWaiver).toHaveBeenCalledWith({
+      type: 'waiver',
+      reason: 'sick',
+      months: 3,
+    });
     expect(component.waiverReason).toBe('');
     component.waiverReason = 'again';
     component.submitWaiver();
