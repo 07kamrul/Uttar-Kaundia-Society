@@ -26,7 +26,7 @@ from app.models.notice import Notice
 
 pytestmark = pytest.mark.asyncio
 
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()
 
 
 def _member_headers(member: Member) -> dict:

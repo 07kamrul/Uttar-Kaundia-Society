@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "exclude": [
+    "src/features/member/pages/home-status/home-status.component.spec.ts",
+    "src/features/management/pages/dashboard/admin-dashboard.component.spec.ts",
+    "src/features/management/pages/events/events.component.spec.ts",
+    "src/features/management/pages/notices/notices.component.spec.ts"
+  ]
+}

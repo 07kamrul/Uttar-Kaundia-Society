@@ -1,8 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -114,7 +111,9 @@ describe('ConfirmModalComponent', () => {
     fixture.componentRef.setInput('open', true);
     fixture.componentRef.setInput('loading', true);
     fixture.detectChanges();
-    const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('button'),
+    );
     expect(buttons.every((b) => b.disabled)).toBe(true);
   });
 
@@ -134,6 +133,106 @@ describe('ConfirmModalComponent', () => {
     const backdrop = fixture.nativeElement.querySelector('.modal-backdrop');
     backdrop.dispatchEvent(new MouseEvent('click'));
     expect(events).toEqual(['confirm', 'cancel']);
+  });
+
+  it('falls back to translated labels and honours explicit ones', () => {
+    const fixture = create();
+    const c = fixture.componentInstance;
+    const fallbackConfirm = c.resolvedConfirmLabel;
+    const fallbackCancel = c.resolvedCancelLabel;
+    expect(fallbackConfirm).toBeTruthy();
+    expect(fallbackCancel).toBeTruthy();
+    c.confirmLabel = 'হ্যাঁ';
+    c.cancelLabel = 'না';
+    expect(c.resolvedConfirmLabel).toBe('হ্যাঁ');
+    expect(c.resolvedCancelLabel).toBe('না');
+  });
+
+  it('Escape cancels unless loading, and the event does not reach layers underneath', () => {
+    const fixture = create();
+    const events: string[] = [];
+    fixture.componentInstance.cancel.subscribe(() => events.push('cancel'));
+    const stopped: string[] = [];
+    const escapeEvent = {
+      stopPropagation: () => stopped.push('esc'),
+    } as unknown as Event;
+
+    fixture.componentInstance.onEscape(escapeEvent);
+    expect(events).toEqual(['cancel']);
+    expect(stopped).toEqual(['esc']);
+
+    fixture.componentInstance.loading = true;
+    fixture.componentInstance.onEscape(escapeEvent);
+    expect(events).toEqual(['cancel']); // loading locks the dialog
+  });
+
+  it('keeps Tab focus cycling inside the dialog', () => {
+    const fixture = create();
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    const buttons: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.modal-actions button'),
+    ) as HTMLElement[];
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const prevent = vi.fn();
+
+    // Active on the last button: plain Tab wraps to the first.
+    last.focus();
+    c.onKeydown({
+      key: 'Tab',
+      shiftKey: false,
+      preventDefault: prevent,
+    } as unknown as KeyboardEvent);
+    expect(prevent).toHaveBeenCalled();
+    expect(document.activeElement).toBe(first);
+
+    // Active on the first button: Shift+Tab wraps to the last.
+    const prevent2 = vi.fn();
+    first.focus();
+    c.onKeydown({
+      key: 'Tab',
+      shiftKey: true,
+      preventDefault: prevent2,
+    } as unknown as KeyboardEvent);
+    expect(prevent2).toHaveBeenCalled();
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('restores focus to the trigger element when it closes', () => {
+    const fixture = create();
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    fixture.componentRef.setInput('open', false);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
+  it('gives each instance a unique title id', () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateService()] });
+    const a = TestBed.createComponent(ConfirmModalComponent);
+    const b = TestBed.createComponent(ConfirmModalComponent);
+    expect(a.componentInstance.titleId).not.toBe(b.componentInstance.titleId);
+  });
+
+  it('ignores a backdrop click that starts on the card', () => {
+    const fixture = create();
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const events: string[] = [];
+    fixture.componentInstance.cancel.subscribe(() => events.push('cancel'));
+    const backdrop = fixture.nativeElement.querySelector('.modal-backdrop') as HTMLElement;
+    const inside = fixture.nativeElement.querySelector('.modal-card') as HTMLElement;
+    const click = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(click, 'target', { value: inside });
+    Object.defineProperty(click, 'currentTarget', { value: backdrop });
+    fixture.componentInstance.onBackdropClick(click);
+    expect(events).toEqual([]);
   });
 });
 

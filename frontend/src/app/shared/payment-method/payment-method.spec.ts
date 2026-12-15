@@ -119,7 +119,10 @@ describe('payment-methods helpers', () => {
 });
 
 describe('PaymentMethodPickerComponent', () => {
-  function create(method = '', serverAccounts: readonly PaymentAccount[] = accounts): ComponentFixture<PaymentMethodPickerComponent> {
+  function create(
+    method = '',
+    serverAccounts: readonly PaymentAccount[] = accounts,
+  ): ComponentFixture<PaymentMethodPickerComponent> {
     TestBed.configureTestingModule({ providers: [provideTranslateService()] });
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('bn', bn);
@@ -133,17 +136,17 @@ describe('PaymentMethodPickerComponent', () => {
 
   it('offers cash, then bank and mfs only when the server has an account of that type', () => {
     const f = create();
-    const keys = [...f.nativeElement.querySelectorAll('.method-cards [data-testid^="method-"]')].map(
-      (el) => (el as HTMLElement).dataset['testid'],
-    );
+    const keys = [
+      ...f.nativeElement.querySelectorAll('.method-cards [data-testid^="method-"]'),
+    ].map((el) => (el as HTMLElement).dataset['testid']);
     expect(keys).toEqual(['method-cash', 'method-bank', 'method-mfs']);
   });
 
   it('with no active accounts only cash remains (no built-in fallback)', () => {
     const f = create('', []);
-    const keys = [...f.nativeElement.querySelectorAll('.method-cards [data-testid^="method-"]')].map(
-      (el) => (el as HTMLElement).dataset['testid'],
-    );
+    const keys = [
+      ...f.nativeElement.querySelectorAll('.method-cards [data-testid^="method-"]'),
+    ].map((el) => (el as HTMLElement).dataset['testid']);
     expect(keys).toEqual(['method-cash']);
     expect(f.nativeElement.querySelector('[data-testid="account-box"]')).toBeNull();
     expect(f.nativeElement.querySelector('[data-testid="provider-row"]')).toBeNull();
@@ -180,9 +183,9 @@ describe('PaymentMethodPickerComponent', () => {
     (f.nativeElement.querySelector('[data-testid="method-mfs"]') as HTMLElement).click();
     f.detectChanges();
     expect(emitted).toEqual([]); // nothing stored until a provider is picked
-    const providerKeys = [...f.nativeElement.querySelectorAll('button[data-testid^="provider-"]')].map(
-      (el) => (el as HTMLElement).dataset['testid'],
-    );
+    const providerKeys = [
+      ...f.nativeElement.querySelectorAll('button[data-testid^="provider-"]'),
+    ].map((el) => (el as HTMLElement).dataset['testid']);
     expect(providerKeys).toEqual(['provider-bkash', 'provider-nagad']);
     (f.nativeElement.querySelector('[data-testid="provider-nagad"]') as HTMLElement).click();
     expect(emitted).toEqual(['nagad']);
@@ -191,11 +194,15 @@ describe('PaymentMethodPickerComponent', () => {
   it('highlights the mfs card when a provider key is the selected method', () => {
     const f = create('nagad', [bkash, nagad, bank]);
     const mfsCard = f.nativeElement.querySelector('[data-testid="method-mfs"]') as HTMLElement;
-    const nagadCard = f.nativeElement.querySelector('[data-testid="provider-nagad"]') as HTMLElement;
+    const nagadCard = f.nativeElement.querySelector(
+      '[data-testid="provider-nagad"]',
+    ) as HTMLElement;
     expect(mfsCard.classList.contains('is-selected')).toBe(true);
     expect(nagadCard.classList.contains('is-selected')).toBe(true);
     expect(
-      (f.nativeElement.querySelector('[data-testid="method-bank"]') as HTMLElement).classList.contains('is-selected'),
+      (
+        f.nativeElement.querySelector('[data-testid="method-bank"]') as HTMLElement
+      ).classList.contains('is-selected'),
     ).toBe(false);
   });
 
@@ -222,15 +229,21 @@ describe('PaymentMethodPickerComponent', () => {
     const f = create('bank');
     f.componentRef.setInput('selectedAccountId', 9);
     f.detectChanges();
-    const radio = f.nativeElement.querySelector('.account-row input[type=radio]') as HTMLInputElement;
+    const radio = f.nativeElement.querySelector(
+      '.account-row input[type=radio]',
+    ) as HTMLInputElement;
     expect(radio.checked).toBe(true);
     expect(f.nativeElement.querySelector('.account-row.is-selected')).not.toBeNull();
   });
 
   it('summarises the bank account as number · routing', () => {
     const f = create('bank');
-    expect(f.nativeElement.querySelector('[data-testid="account-box"]')!.textContent).toContain('9988776655');
-    expect(f.nativeElement.querySelector('[data-testid="account-box"]')!.textContent).toContain('রাউটিং 060276537');
+    expect(f.nativeElement.querySelector('[data-testid="account-box"]')!.textContent).toContain(
+      '9988776655',
+    );
+    expect(f.nativeElement.querySelector('[data-testid="account-box"]')!.textContent).toContain(
+      'রাউটিং 060276537',
+    );
   });
 
   it('copies the account number and shows "কপি হয়েছে" without selecting the account', async () => {
@@ -240,7 +253,9 @@ describe('PaymentMethodPickerComponent', () => {
       const f = create('bkash');
       const emitted: number[] = [];
       f.componentInstance.accountChange.subscribe((id: number) => emitted.push(id));
-      const copy = f.nativeElement.querySelector('[data-testid="copy-account"]') as HTMLButtonElement;
+      const copy = f.nativeElement.querySelector(
+        '[data-testid="copy-account"]',
+      ) as HTMLButtonElement;
       copy.click();
       await new Promise((resolve) => setTimeout(resolve, 0));
       f.detectChanges();
@@ -267,7 +282,59 @@ describe('PaymentMethodPickerComponent', () => {
     expect(f.nativeElement.querySelector('[data-testid="picker-error"]')).not.toBeNull();
     const retried: boolean[] = [];
     f.componentInstance.retry.subscribe(() => retried.push(true));
-    (f.nativeElement.querySelector('[data-testid="picker-error"] button') as HTMLButtonElement).click();
+    (
+      f.nativeElement.querySelector('[data-testid="picker-error"] button') as HTMLButtonElement
+    ).click();
     expect(retried).toEqual([true]);
+  });
+
+  it('keeps the copy button unchanged when the clipboard refuses', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('blocked'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      const f = create('bkash');
+      f.componentInstance.copyNumber(bkash, { stopPropagation: () => {} } as unknown as Event);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(f.componentInstance.copiedId()).toBeNull();
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('resets the copied flag after two seconds', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    try {
+      const f = create('bkash');
+      void f.componentInstance.copyNumber(bkash, { stopPropagation: () => {} } as unknown as Event);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(f.componentInstance.copiedId()).toBe(7);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(f.componentInstance.copiedId()).toBeNull();
+    } finally {
+      Reflect.deleteProperty(navigator, 'clipboard');
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the QR image and instructions of an account when present', () => {
+    const withExtras: PaymentAccount = {
+      ...bkash,
+      qrImageUrl: '/qr/bkash.png',
+      instructions: 'চার্জ প্রযোজ্য',
+    };
+    const f = create('bkash', [withExtras]);
+    const box = f.nativeElement.querySelector('[data-testid="account-box"]')!;
+    expect((box.querySelector('img.account-qr') as HTMLImageElement).getAttribute('src')).toBe(
+      '/qr/bkash.png',
+    );
+    expect(box.querySelector('.account-instructions')!.textContent).toContain('চার্জ প্রযোজ্য');
+    expect(f.componentInstance.qrUrl({ ...bkash, qrImageUrl: null })).toBeNull();
+  });
+
+  it('summarises an MFS account as just its number', () => {
+    const f = create('bkash');
+    expect(f.componentInstance.accountSummary(bkash)).toBe('01711000000');
   });
 });

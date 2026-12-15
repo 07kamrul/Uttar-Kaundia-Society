@@ -1,7 +1,7 @@
 """Batch 2b: other-fee and picnic payment verification (flag pay_verify_other_fees)."""
 
 import importlib.util
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -28,7 +28,7 @@ FLAG = "pay_verify_other_fees"
 PAY = "/api/member/other-fees/payments"
 PICNIC = "/api/member/picnic-payments"
 ADMIN = "/api/admin/other-fee-payments"
-TODAY = date.today().isoformat()
+TODAY = datetime.now(timezone.utc).date().isoformat()
 
 
 def _fee(**extra) -> dict:

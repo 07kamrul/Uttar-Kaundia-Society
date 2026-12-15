@@ -79,7 +79,7 @@ async def admin_setup(db_session: AsyncSession):
 async def test_auto_number_and_ack_sla(
     client: AsyncClient, member_headers: dict[str, str]
 ) -> None:
-    year = date.today().year
+    year = datetime.now(timezone.utc).date().year
     first = await client.post(
         "/api/member/complaints",
         json={"category": "service", "subject": "প্রথম", "details": "বিবরণ"},
@@ -88,8 +88,8 @@ async def test_auto_number_and_ack_sla(
     assert first.status_code == 200, first.text
     body = first.json()
     assert body["complaint_no"] == f"KRMF-AB-{year}-0001"
-    assert body["sla_ack_due"] == add_working_days(date.today(), 3).isoformat()
-    assert body["sla_update_due"] == add_working_days(date.today(), 15).isoformat()
+    assert body["sla_ack_due"] == add_working_days(datetime.now(timezone.utc).date(), 3).isoformat()
+    assert body["sla_update_due"] == add_working_days(datetime.now(timezone.utc).date(), 15).isoformat()
     assert body["status"] == "submitted"
     assert body["sla_ack"]["state"] in ("on_track", "due_soon")
 

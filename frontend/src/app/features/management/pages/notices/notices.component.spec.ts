@@ -1,133 +1,237 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { provideTranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
-import { vi } from 'vitest';
-import { AdminService } from '../../../../core/services/admin.service';
-import { AuthService } from '../../../../core/services/auth.service';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import bn from '../../../../../../public/i18n/bn.json';
+import type { ConfigListItem } from '../../../../core/models/admin.model';
 import type { Notice } from '../../../../core/models/content.model';
+import { AdminService, type NoticeInput } from '../../../../core/services/admin.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { NoticesComponent } from './notices.component';
 
-const publishedNotice: Notice = {
-  id: '5',
-  title: 'Water supply off',
-  body: 'No water on Friday morning.',
-  categoryId: '2',
+const notice = (overrides: Partial<Notice> = {}): Notice => ({
+  id: 'n1',
+  title: 'বিজ্ঞপ্তি',
+  body: 'বিস্তারিত',
+  categoryId: 'cat1',
   isPublished: true,
   isMembersOnly: false,
   publishAt: null,
-  createdAt: '2026-09-01T06:00:00+00:00',
-  updatedAt: '2026-09-01T06:00:00+00:00',
-};
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  ...overrides,
+});
+
+const category = (overrides: Partial<ConfigListItem> = {}): ConfigListItem => ({
+  id: 'cat1',
+  category: 'notice_category',
+  value: 'general',
+  label: 'সাধারণ',
+  sortOrder: 1,
+  isActive: true,
+  ...overrides,
+});
+
+function render(permissions: string[] = ['manage_notices']) {
+  const listNotices = vi.fn(() => of([notice()]));
+  const listConfigListItems = vi.fn(() => of([category()]));
+  const createNotice = vi.fn((_payload: NoticeInput) => of(notice({ id: 'new' })));
+  const updateNotice = vi.fn(() => of(notice()));
+  const deleteNotice = vi.fn(() => of(undefined));
+  TestBed.configureTestingModule({
+    imports: [NoticesComponent],
+    providers: [
+      provideTranslateService(),
+      { provide: AuthService, useValue: { hasPermission: (k: string) => permissions.includes(k) } },
+      {
+        provide: AdminService,
+        useValue: { listNotices, listConfigListItems, createNotice, updateNotice, deleteNotice },
+      },
+    ],
+  });
+  const translate = TestBed.inject(TranslateService);
+  translate.setTranslation('bn', bn);
+  translate.use('bn');
+  const fixture = TestBed.createComponent(NoticesComponent);
+  fixture.detectChanges();
+  const el = fixture.nativeElement as HTMLElement;
+  return {
+    fixture,
+    el,
+    listNotices,
+    listConfigListItems,
+    createNotice,
+    updateNotice,
+    deleteNotice,
+  };
+}
 
 describe('NoticesComponent', () => {
-  function setup(options: { canManage?: boolean } = {}) {
-    const canManage = options.canManage ?? true;
-    const listNotices = vi.fn(() => of([publishedNotice]));
-    const listConfigListItems = vi.fn(() => of([]));
-    const createNotice = vi.fn(() => of(publishedNotice));
-    const updateNotice = vi.fn(() => of(publishedNotice));
+  it('loads notices and keeps only the active categories', () => {
+    const { fixture, el, listConfigListItems } = render();
+    expect(fixture.componentRef.instance.notices.map((n) => n.id)).toEqual(['n1']);
+    expect(fixture.componentRef.instance.loading).toBe(false);
+    expect(fixture.componentRef.instance.categories.map((c) => c.id)).toEqual(['cat1']);
+    expect(el.textContent).toContain('বিজ্ঞপ্তি');
+    expect(listConfigListItems).toHaveBeenCalledWith('notice_category');
+  });
 
+  it('shows the load error when the list fails', () => {
     TestBed.configureTestingModule({
       imports: [NoticesComponent],
       providers: [
-        provideRouter([]),
         provideTranslateService(),
+        { provide: AuthService, useValue: { hasPermission: () => true } },
         {
           provide: AdminService,
           useValue: {
-            listNotices,
-            listConfigListItems,
-            createNotice,
-            updateNotice,
-            deleteNotice: vi.fn(() => of(undefined)),
+            listNotices: () => throwError(() => new Error('x')),
+            listConfigListItems: () => throwError(() => new Error('x')),
           },
-        },
-        {
-          provide: AuthService,
-          useValue: { hasPermission: (key: string) => canManage && key === 'manage_notices' },
         },
       ],
     });
-
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('bn', bn);
+    translate.use('bn');
     const fixture = TestBed.createComponent(NoticesComponent);
     fixture.detectChanges();
-    return { fixture, listNotices, createNotice, updateNotice };
-  }
-
-  it('loads the list on init without any filter', () => {
-    const { fixture, listNotices } = setup();
-    expect(listNotices).toHaveBeenCalledWith({ published: undefined, categoryId: undefined });
-    expect(fixture.componentInstance.notices.length).toBe(1);
-  });
-
-  it('passes the draft/published and category filters to the API', () => {
-    const { fixture, listNotices } = setup();
-    listNotices.mockClear();
-
-    fixture.componentInstance.setStatusFilter('draft');
-    expect(listNotices).toHaveBeenLastCalledWith({ published: false, categoryId: undefined });
-
-    fixture.componentInstance.categoryFilter = '9';
-    fixture.componentInstance.onCategoryFilter();
-    expect(listNotices).toHaveBeenLastCalledWith({ published: false, categoryId: '9' });
-
-    fixture.componentInstance.setStatusFilter('published');
-    expect(listNotices).toHaveBeenLastCalledWith({ published: true, categoryId: '9' });
-  });
-
-  it('classifies a notice as draft, scheduled or published', () => {
-    const { fixture } = setup();
-    const statusOf = (notice: Notice) => fixture.componentInstance.statusOf(notice);
-
-    expect(statusOf({ ...publishedNotice, isPublished: false })).toBe('draft');
-    expect(statusOf({ ...publishedNotice, publishAt: '2999-01-01T00:00:00+00:00' })).toBe(
-      'scheduled',
+    expect(fixture.componentRef.instance.error).toBe(
+      bn['admin']['notices']['errors']['loadFailed'],
     );
-    expect(statusOf(publishedNotice)).toBe('published');
   });
 
-  it('does not open the create form without manage_notices', () => {
-    const { fixture } = setup({ canManage: false });
-    fixture.componentInstance.openCreate();
-    expect(fixture.componentInstance.formOpen).toBe(false);
-
-    fixture.componentInstance.edit(publishedNotice);
-    expect(fixture.componentInstance.formOpen).toBe(false);
+  it('classifies draft, scheduled and published notices', () => {
+    const { fixture } = render();
+    const c = fixture.componentRef.instance;
+    expect(c.statusOf(notice({ isPublished: false }))).toBe('draft');
+    expect(c.statusOf(notice({ publishAt: '2999-01-01T00:00:00Z' }))).toBe('scheduled');
+    expect(c.statusOf(notice({ publishAt: '2000-01-01T00:00:00Z' }))).toBe('published');
   });
 
-  it('creates a notice with the form values mapped to API fields', () => {
-    const { fixture, createNotice } = setup();
-    fixture.componentInstance.openCreate();
-    expect(fixture.componentInstance.formOpen).toBe(true);
-
-    fixture.componentInstance.formTitle = '  AGM notice  ';
-    fixture.componentInstance.formBody = '  The AGM is on 5 May.  ';
-    fixture.componentInstance.formPublished = true;
-    fixture.componentInstance.save();
-
-    expect(createNotice).toHaveBeenCalledWith({
-      title: 'AGM notice',
-      body: 'The AGM is on 5 May.',
-      categoryId: null,
-      isPublished: true,
-      isMembersOnly: false,
-      publishAt: null,
-    });
-    expect(fixture.componentInstance.formOpen).toBe(false);
+  it('labels a category or falls back to a dash', () => {
+    const { fixture } = render();
+    const c = fixture.componentRef.instance;
+    expect(c.categoryLabel('cat1')).toBe('সাধারণ');
+    expect(c.categoryLabel(null)).toBe('—');
+    expect(c.categoryLabel('nope')).toBe('—');
   });
 
-  it('toggles publication by sending the whole notice back', () => {
-    const { fixture, updateNotice } = setup();
-    fixture.componentInstance.togglePublished(publishedNotice);
+  it('opens a blank create form with the permission', () => {
+    const { fixture } = render();
+    fixture.componentRef.instance.openCreate();
+    expect(fixture.componentRef.instance.formOpen).toBe(true);
+    expect(fixture.componentRef.instance.isFormValid).toBe(false);
+  });
 
-    expect(updateNotice).toHaveBeenCalledWith('5', {
-      title: publishedNotice.title,
-      body: publishedNotice.body,
-      categoryId: publishedNotice.categoryId,
-      isPublished: false,
-      isMembersOnly: publishedNotice.isMembersOnly,
-      publishAt: publishedNotice.publishAt,
-    });
+  it('fills the form from the notice being edited', () => {
+    const { fixture } = render();
+    fixture.componentRef.instance.edit(notice({ publishAt: '2030-01-02T08:30:00Z' }));
+    const c = fixture.componentRef.instance;
+    expect(c.editingId).toBe('n1');
+    expect(c.formTitle).toBe('বিজ্ঞপ্তি');
+    expect(c.formPublishDate).not.toBe('');
+    expect(c.isFormValid).toBe(true);
+    // Past publish dates are tolerated while editing an existing notice.
+    c.formPublishDate = '2000-01-01';
+    expect(c.isPublishAtInPast).toBe(false);
+  });
+
+  it('rejects scheduling a new notice in the past', () => {
+    const { fixture } = render();
+    const c = fixture.componentRef.instance;
+    c.openCreate();
+    expect(c.isPublishAtInPast).toBe(false);
+    c.formPublishDate = '2000-01-01';
+    expect(c.isPublishAtInPast).toBe(true);
+    expect(c.isFormValid).toBe(false);
+    c.formPublishDate = '2999-01-01';
+    expect(c.isPublishAtInPast).toBe(false);
+  });
+
+  it('saves a new notice and closes the form', () => {
+    const { fixture, createNotice } = render();
+    const c = fixture.componentRef.instance;
+    c.openCreate();
+    c.formTitle = ' নতুন ঘোষণা ';
+    c.formBody = ' শরীর ';
+    c.formPublished = true;
+    c.formPublishDate = '2030-05-01';
+    c.save();
+    expect(createNotice).toHaveBeenCalledTimes(1);
+    const payload = createNotice.mock.calls[0]![0] as NoticeInput;
+    expect(payload.title).toBe('নতুন ঘোষণা');
+    expect(payload.body).toBe('শরীর');
+    // toIso converts the local datetime to UTC, so only assert a real ISO stamp.
+    expect(String(payload.publishAt)).toMatch(/^2030-0[45]-\d{2}T/);
+    expect(c.formOpen).toBe(false);
+  });
+
+  it('updates the notice being edited', () => {
+    const { fixture, updateNotice } = render();
+    fixture.componentRef.instance.edit(notice());
+    fixture.componentRef.instance.save();
+    expect(updateNotice).toHaveBeenCalledWith(
+      'n1',
+      expect.objectContaining({ title: 'বিজ্ঞপ্তি' }),
+    );
+  });
+
+  it('surfaces the backend detail message when saving fails', () => {
+    const { fixture, createNotice } = render();
+    createNotice.mockReturnValueOnce(throwError(() => ({ error: { detail: 'ভুল' } })) as never);
+    const c = fixture.componentRef.instance;
+    c.openCreate();
+    c.formTitle = 't';
+    c.formBody = 'b';
+    c.save();
+    expect(c.saveError).toBe('ভুল');
+    expect(c.saving).toBe(false);
+  });
+
+  it('flips the published flag of a notice', () => {
+    const { fixture, updateNotice } = render();
+    const draft = notice({ id: 'n2', isPublished: false });
+    fixture.componentRef.instance.notices = [draft];
+    fixture.componentRef.instance.togglePublished(draft);
+    expect(updateNotice).toHaveBeenCalledWith('n2', expect.objectContaining({ isPublished: true }));
+    expect(fixture.componentRef.instance.togglingId).toBeNull();
+  });
+
+  it('deletes the confirmed notice and removes it from the list', () => {
+    const { fixture, deleteNotice } = render();
+    const c = fixture.componentRef.instance;
+    c.askDelete(c.notices[0]!);
+    expect(c.deleteTarget?.id).toBe('n1');
+    c.confirmDelete();
+    expect(deleteNotice).toHaveBeenCalledWith('n1');
+    expect(c.notices).toEqual([]);
+    expect(c.deleteTarget).toBeNull();
+  });
+
+  it('does nothing without the permission', () => {
+    const { fixture, createNotice, deleteNotice } = render([]);
+    const c = fixture.componentRef.instance;
+    const row = notice();
+    c.openCreate();
+    c.save();
+    c.askDelete(row);
+    expect(createNotice).not.toHaveBeenCalled();
+    expect(c.formOpen).toBe(false);
+    expect(c.deleteTarget).toBeNull();
+    // confirmDelete honours an already-set target even without the permission.
+    c.deleteTarget = row;
+    c.confirmDelete();
+    expect(deleteNotice).toHaveBeenCalledWith('n1');
+    expect(c.deleteTarget).toBeNull();
+  });
+
+  it('reloads with the chosen status filter', () => {
+    const { fixture, listNotices } = render();
+    fixture.componentRef.instance.setStatusFilter('draft');
+    expect(listNotices).toHaveBeenLastCalledWith({ published: false, categoryId: undefined });
+    fixture.componentRef.instance.categoryFilter = 'cat1';
+    fixture.componentRef.instance.onCategoryFilter();
+    expect(listNotices).toHaveBeenLastCalledWith({ published: false, categoryId: 'cat1' });
   });
 });

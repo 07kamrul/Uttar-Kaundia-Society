@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { describe, expect, it, vi } from 'vitest';
 import { AttachmentService } from '../../../../core/services/attachment.service';
 import { MemberProfile, MemberService } from '../../../../core/services/member.service';
 import { IdCardModalComponent } from './id-card-modal.component';
@@ -129,5 +130,90 @@ describe('IdCardModalComponent front/back toggle', () => {
     const f = setup();
     expect(q(f, 'idcard-front')).not.toBeNull();
     expect(q(f, 'idcard-back')).not.toBeNull();
+  });
+});
+
+describe('IdCardModalComponent open/close behavior', () => {
+  /** An Observable that never emits — the profile request stays in flight. */
+  function pending(): ReturnType<MemberService['getProfile']> {
+    return new Subject<MemberProfile>().asObservable() as ReturnType<MemberService['getProfile']>;
+  }
+
+  function make(modules: { getProfile: () => ReturnType<MemberService['getProfile']> }) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideTranslateService({ fallbackLang: 'bn' }),
+        { provide: MemberService, useValue: modules },
+        {
+          provide: AttachmentService,
+          useValue: { load: () => Promise.reject(new Error('unused')) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(IdCardModalComponent);
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('emits closed on close and on a true backdrop click, not on inner clicks', () => {
+    const f = make({ getProfile: () => of(profile) });
+    const closed: boolean[] = [];
+    f.componentInstance.closed.subscribe(() => closed.push(true));
+    f.componentInstance.close();
+    expect(closed).toEqual([true]);
+    const backdrop = {} as unknown as MouseEvent;
+    f.componentInstance.onBackdropClick({
+      target: backdrop,
+      currentTarget: backdrop,
+    } as unknown as MouseEvent);
+    expect(closed.length).toBe(2);
+    // A click bubbling from inside the card must not close.
+    f.componentInstance.onBackdropClick({
+      target: f.componentInstance,
+      currentTarget: backdrop,
+    } as unknown as MouseEvent);
+    expect(closed.length).toBe(2);
+  });
+
+  it('does not close while a download is in flight', () => {
+    const f = make({ getProfile: () => of(profile) });
+    const closed: boolean[] = [];
+    f.componentInstance.closed.subscribe(() => closed.push(true));
+    f.componentInstance.downloading.set(true);
+    f.componentInstance.close();
+    expect(closed).toEqual([]);
+  });
+
+  it('shows the error state and stops retrying when the profile request fails', () => {
+    const getProfile = vi.fn(() => throwError(() => new Error('down')));
+    const f = make({ getProfile });
+    expect(f.componentInstance.loadError()).toBe(true);
+    expect(f.componentInstance.loading()).toBe(false);
+    // A failed load does not refetch on its own.
+    f.componentInstance.load();
+    f.componentInstance.load();
+    expect(getProfile).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps statuses to i18n keys with pending as the fallback', () => {
+    const f = make({ getProfile: () => of(profile) });
+    const c = f.componentInstance;
+    expect(c.statusKey({ ...profile, status: 'approved' })).toBe('idCard.status.approved');
+    expect(c.statusKey({ ...profile, status: 'applicant' })).toBe('idCard.status.applicant');
+    expect(c.statusKey({ ...profile, status: 'unknown-state' })).toBe('idCard.status.pending');
+  });
+
+  it('skips the download entirely without a profile', async () => {
+    const f = make({ getProfile: () => pending() });
+    await f.componentInstance.download();
+    expect(f.componentInstance.downloadError()).toBe(false);
+    expect(f.componentInstance.downloading()).toBe(false);
+  });
+
+  it('shows a placeholder while the profile is loading', () => {
+    const f = make({ getProfile: () => pending() });
+    expect(f.componentInstance.loading()).toBe(true);
+    expect(f.componentInstance.profile()).toBeNull();
   });
 });

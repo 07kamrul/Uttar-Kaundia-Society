@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -33,10 +34,13 @@ skip_without_sh = pytest.mark.skipif(SH is None, reason="POSIX sh not available"
 def run_preflight(**env_overrides: str) -> subprocess.CompletedProcess[str]:
     """Run preflight.sh with a controlled env; `python` resolves to this interpreter."""
     base_env = {k: v for k, v in os.environ.items() if k not in _CONTROLLED_KEYS}
-    python_dir = str(Path(sys.executable).parent)
+    # Some interpreters (e.g. python.org 3.14 on macOS) ship `python3` but no
+    # `python` alias; preflight.sh invokes plain `python`, so shim it.
+    python_dir = Path(tempfile.mkdtemp(prefix="pf-python-"))
+    (python_dir / "python").symlink_to(sys.executable)
     env = {
         **base_env,
-        "PATH": python_dir + os.pathsep + base_env.get("PATH", ""),
+        "PATH": str(python_dir) + os.pathsep + str(Path(sys.executable).parent) + os.pathsep + base_env.get("PATH", ""),
         # Explicit empties override any developer .env file.
         "SECRET_KEY": "",
         "JWT_SECRET_KEY": "",

@@ -2,7 +2,7 @@
 zero-vote posts, outcome-based notice wording, and IntegrityError-only
 double-vote handling."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from httpx import AsyncClient
@@ -21,7 +21,7 @@ from tests.test_committee_election import (
 
 pytestmark = pytest.mark.asyncio
 
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()
 
 
 def _c(member_id: int, votes: int) -> dict:

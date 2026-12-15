@@ -21,7 +21,7 @@ from app.services.governance import PETITION_RESPONSE_DAYS, add_working_days
 
 pytestmark = pytest.mark.asyncio
 
-TODAY = date.today()
+TODAY = datetime.now(timezone.utc).date()
 
 
 def _member_headers(member: Member) -> dict:

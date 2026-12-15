@@ -131,7 +131,7 @@ async def test_apply_sla_due_is_20_working_days(
     body = response.json()
     assert body["application_no"].startswith("KRMF-SD-")
     assert body["status"] == "received"
-    expected = add_working_days(date.today(), 20)
+    expected = add_working_days(datetime.now(timezone.utc).date(), 20)
     assert body["sla_due_at"] == expected.isoformat()
     assert body["sla"]["state"] in ("on_track", "due_soon")
 
@@ -250,7 +250,7 @@ async def test_approve_without_linked_member_creates_member(
         member_id=None,
         status="under_review",
         submitted_at=datetime.now(timezone.utc) - timedelta(days=1),
-        sla_due_at=add_working_days(date.today(), 20),
+        sla_due_at=add_working_days(datetime.now(timezone.utc).date(), 20),
     )
     db_session.add(application)
     await db_session.commit()
@@ -337,7 +337,7 @@ async def test_suspension_requires_prior_written_notice(
     assert noticed.status_code == 200, noticed.text
     body = noticed.json()
     assert body["status"] == "noticed"
-    expected_deadline = add_working_days(date.today(), 15)
+    expected_deadline = add_working_days(datetime.now(timezone.utc).date(), 15)
     assert body["response_deadline"] == expected_deadline.isoformat()
     assert body["notification_email_sent"] is True
 
@@ -383,7 +383,7 @@ def _appealable_application(db_session: AsyncSession, member: Member, admin_id: 
         member_id=member.id,
         status="rejected",
         submitted_at=datetime.now(timezone.utc) - timedelta(days=5),
-        sla_due_at=add_working_days(date.today(), 20),
+        sla_due_at=add_working_days(datetime.now(timezone.utc).date(), 20),
         reviewed_at=datetime.now(timezone.utc) - timedelta(days=2),
         reviewed_by_admin_id=admin_id,
         rejection_reason="test",
