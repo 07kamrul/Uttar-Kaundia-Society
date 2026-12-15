@@ -794,10 +794,39 @@
   padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* Full-bleed map page: no padding, and its height already leaves room for the
-   bottom bar (see --shell-bottom-bar-h), so the page itself never scrolls. */
-:host ::ng-deep .app-body:has(app-plot-map) .app-content.has-bottom-bar {
+/* Full-bleed map page: the shell is exactly one viewport tall and the map
+   fills whatever the header and footer leave, so the page never scrolls and
+   the sticky header can never cover the map's floating toolbar. */
+:host ::ng-deep .app-shell:has(app-plot-map) {
+  height: 100vh;
+  height: 100dvh;
+}
+
+:host ::ng-deep .app-body:has(app-plot-map) {
+  min-height: 0;
+}
+
+/* A long sidebar scrolls inside the space under the header (its own
+   overflow-y: auto) instead of pushing the locked map page into scrolling. */
+:host ::ng-deep .app-body:has(app-plot-map) .sidebar {
+  max-height: 100%;
+}
+
+:host ::ng-deep .app-body:has(app-plot-map) .app-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   padding: 0;
+}
+
+/* The fixed bottom bar overlays the content; keep the map above it. */
+:host ::ng-deep .app-body:has(app-plot-map) .app-content.has-bottom-bar {
+  padding: 0 0 var(--shell-bottom-bar-h);
+}
+
+:host ::ng-deep .app-body:has(app-plot-map) app-plot-map {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* Map pages are full-bleed: never cap their width. */

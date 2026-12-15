@@ -54,13 +54,6 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .plot-map-page {
-    height: calc(100vh - 72px - var(--shell-bottom-bar-h, 0px));
-    height: calc(100dvh - 72px - var(--shell-bottom-bar-h, 0px));
-  }
-}
-
 /* Below desktop the bar wraps: back · search · layers on the first row,
    locate / draw / help (with their labels) on the second. */
 @media (max-width: 1023px) {

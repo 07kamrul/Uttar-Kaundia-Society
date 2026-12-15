@@ -261,6 +261,12 @@ describe('PlotMapComponent with map_wizard off (unchanged)', () => {
     expect(L.rectangle).not.toHaveBeenCalled();
   });
 
+  it('opens on the BDS view and draws its dags right away', () => {
+    const { component } = setup();
+    expect(component.mapMode()).toBe('bds');
+    expect((component as unknown as { bdsLayer: unknown }).bdsLayer).not.toBeNull();
+  });
+
   it('shows the server disclaimer banner, not the short notice', () => {
     const { fixture } = setup();
     expect(q(fixture, '.disclaimer-banner')?.textContent).toContain('সার্ভারের বিস্তারিত নোটিশ');
@@ -312,11 +318,26 @@ describe('PlotMapComponent with map_wizard on: tiles and layers', () => {
     expect(tid(fixture, 'layers-sheet')).toBeNull();
     await click(fixture, 'layers-open');
     expect(tid(fixture, 'layers-sheet')).not.toBeNull();
-    await click(fixture, 'layer-mode-bds');
-    expect(component.mapMode()).toBe('bds');
-    expect(landData.dagsInBbox).toHaveBeenCalled();
     await click(fixture, 'layer-mode-mine');
     expect(component.mapMode()).toBe('boundaries');
+    await click(fixture, 'layer-mode-bds');
+    expect(component.mapMode()).toBe('bds');
+    // Picking BDS is an explicit request, so it downloads even before the tiles.
+    expect(landData.dagsInBbox).toHaveBeenCalled();
+  });
+
+  it('opens on the BDS view but waits for "মানচিত্র দেখুন" before downloading the dags', async () => {
+    const { fixture, component, landData } = setup({ flags: ['map_wizard'] });
+    expect(component.mapMode()).toBe('bds');
+    expect(landData.dagsInBbox).not.toHaveBeenCalled();
+    await click(fixture, 'tile-gate');
+    expect(landData.dagsInBbox).toHaveBeenCalledTimes(1);
+  });
+
+  it('downloads the default BDS dags on open when the session already allowed tiles', () => {
+    sessionStorage.setItem('krmf_map_tiles_ok', '1');
+    const { landData } = setup({ flags: ['map_wizard'] });
+    expect(landData.dagsInBbox).toHaveBeenCalledTimes(1);
   });
 
   it('keeps layers and help inside the single toolbar row', () => {

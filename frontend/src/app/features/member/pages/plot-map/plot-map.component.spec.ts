@@ -284,6 +284,8 @@ export function setup(options: SetupOptions = {}) {
   });
   const fixture = TestBed.createComponent(PlotMapComponent);
   const component = fixture.componentInstance;
+  // These tests exercise switching from the member-boundaries view.
+  component.mapMode.set('boundaries');
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   // The hoisted Leaflet map stub is shared by every component instance, so

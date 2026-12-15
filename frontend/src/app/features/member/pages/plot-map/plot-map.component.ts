@@ -236,9 +236,9 @@ export class PlotMapComponent implements AfterViewInit {
     () => this.properties().find((p) => p.id === this.selectedPropertyId()) ?? null,
   );
 
-  // Map view modes: member boundaries (default), official BDS mouza map,
-  // RAJUK DAP masterplan.
-  readonly mapMode = signal<PlotMapMode>('boundaries');
+  // Map view modes: official BDS mouza map (default) and member boundaries.
+  // Member plot boundaries are drawn on top in both.
+  readonly mapMode = signal<PlotMapMode>('bds');
   readonly externalLoading = signal(false);
   readonly rsLoading = signal(false);
   /** Spinner overlay while any official layer is still downloading. */
@@ -335,6 +335,7 @@ export class PlotMapComponent implements AfterViewInit {
     if (!this.wizardOn()) void this.ensureGeoman();
     this.loadProperties();
     this.loadFeatures();
+    this.loadDefaultBds();
     if (this.rsOverlayOn()) this.loadRsPlots();
     // Leaflet measures the container once at construction and never again;
     // the shell keeps settling afterwards (disclaimer text, fonts, legend,
@@ -522,6 +523,7 @@ export class PlotMapComponent implements AfterViewInit {
   /** "মানচিত্র দেখুন": adds the street layer and remembers the choice for this session. */
   requestTiles(): void {
     this.addBaseTiles();
+    this.loadDefaultBds();
     try {
       sessionStorage.setItem(TILES_OK_KEY, '1');
     } catch {
@@ -588,7 +590,7 @@ export class PlotMapComponent implements AfterViewInit {
     if (this.rsOverlayOn() || this.drawStep() === 'draw') this.loadRsPlots();
     this.updateRsLabels();
     if (this.mapMode() === 'bds') {
-      this.loadBdsMouza();
+      this.loadDefaultBds();
       this.updateBdsLabels();
     }
     // Member plot boundaries stay on top of every view (BDS / RS dag maps too).
@@ -825,6 +827,18 @@ export class PlotMapComponent implements AfterViewInit {
   /** Both official layers are requested for the whole society area. */
   private societyLayerBbox(): string {
     return parseSocietyBbox(environment.societyBbox).join(',');
+  }
+
+  /**
+   * Loads the BDS dags for the default BDS view. Data-saver (wizard) mode waits
+   * until the member asks for the map; picking BDS in the layers sheet calls
+   * loadBdsMouza() directly, since that is an explicit request.
+   */
+  private loadDefaultBds(): void {
+    if (this.mapMode() !== 'bds') return;
+    const isDataSaverWaiting = this.wizardOn() && !this.tilesOn() && !this.bdsCollection;
+    if (isDataSaverWaiting) return;
+    this.loadBdsMouza();
   }
 
   private loadBdsMouza(): void {

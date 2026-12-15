@@ -218,6 +218,8 @@ function dagCollection(properties: Record<string, unknown>): LandFeatureCollecti
 }
 
 interface SetupOptions {
+  /** Keep the component's real default view instead of starting on boundaries. */
+  keepDefaultMode?: boolean;
   owner$?: Observable<unknown>;
   listFeatures$?: Observable<unknown>;
   permissions?: string[];
@@ -300,6 +302,8 @@ function setup(options: SetupOptions = {}) {
   });
   const fixture = TestBed.createComponent(PlotMapComponent);
   const component = fixture.componentInstance;
+  // Most tests exercise the member-boundaries view; start there unless asked.
+  if (!options.keepDefaultMode) component.mapMode.set('boundaries');
   fixture.detectChanges();
   const el = fixture.nativeElement as HTMLElement;
   // The hoisted Leaflet map stub is shared by every component instance, so
@@ -401,7 +405,14 @@ describe('PlotMapComponent coverage: my boundaries and withdraw', () => {
     component.myBoundaries.set([
       boundary(),
       boundary({ id: 12, hasPending: false, reviewStatus: 'rejected', reviewNote: 'Overlaps' }),
-      boundary({ id: 13, hasPending: false, reviewStatus: 'approved', liveReviewStatus: 'approved', rsDag: null, csDag: null }),
+      boundary({
+        id: 13,
+        hasPending: false,
+        reviewStatus: 'approved',
+        liveReviewStatus: 'approved',
+        rsDag: null,
+        csDag: null,
+      }),
     ]);
     rerender(fixture);
     expect(el.querySelectorAll('.mine-item').length).toBe(3);
@@ -658,6 +669,13 @@ describe('PlotMapComponent coverage: RS layer', () => {
     component.toggleRsOverlay();
     expect(inner.rsLayer).toBeNull();
     expect(inner.map.removeLayer).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('PlotMapComponent coverage: default view', () => {
+  it('opens on the BDS dag map by default', () => {
+    const { component } = setup({ keepDefaultMode: true });
+    expect(component.mapMode()).toBe('bds');
   });
 });
 

@@ -3,15 +3,17 @@
    here, and Leaflet's dynamically-created panes never carry the _ngcontent
    attribute, so scoped rules don't match and the map renders broken. */
 
+/* The shell sizes the host to the space between its header and footer
+   (shell.component.scss), so the map never assumes a header height. */
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 .plot-map-page {
   position: relative;
-  height: calc(100vh - 64px - var(--shell-bottom-bar-h, 0px));
-  height: calc(100dvh - 64px - var(--shell-bottom-bar-h, 0px));
-  min-height: min(480px, calc(100dvh - 64px - var(--shell-bottom-bar-h, 0px)));
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* Full-bleed map: every control floats over it on solid cards. */
