@@ -115,11 +115,6 @@ async def test_version_create_rejects_unsupported_calculation_type(client, admin
     assert "Unsupported calculation type" in response.json()["detail"]
 
 
-@pytest.mark.xfail(
-    reason="BUG: list_fee_type_versions resets `current` instead of `current_unordered`, "
-    "so older versions repeat the newest values",
-    strict=True,
-)
 async def test_version_history_groups_each_start_date_with_its_own_values(client, admin_user, db_session) -> None:
     # Arrange
     db_session.add(FeeType(key="gate_fee", label_bn="x", label_en="x", calculation_type="fixed"))

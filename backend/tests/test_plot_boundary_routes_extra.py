@@ -272,3 +272,64 @@ async def test_admin_resolve_unknown_dispute_returns_404(client, db_session):
     # Assert
     assert response.status_code == 404
     assert response.json()["detail"] == "Dispute not found"
+
+
+MARKUP = '<a href="https://evil.example">verify</a>'
+ESCAPED = "&lt;a href=&quot;https://evil.example&quot;&gt;verify&lt;/a&gt;"
+
+
+def _capture_owner_emails(monkeypatch) -> list[str]:
+    from app.api.routes import plot_boundary_admin as routes
+
+    bodies: list[str] = []
+
+    async def fake_send_email(to: str, subject: str, html_body: str) -> bool:
+        bodies.append(html_body)
+        return True
+
+    monkeypatch.setattr(routes, "send_email", fake_send_email)
+    return bodies
+
+
+async def test_reject_email_escapes_admin_note(client, db_session, monkeypatch):
+    # Arrange
+    bodies = _capture_owner_emails(monkeypatch)
+    admin = await _make_admin(db_session)
+    drawer = await _member(db_session, "Escaped")
+    boundary_id = (await _draw(client, drawer)).json()["id"]
+    pending = await _pending_version(db_session, boundary_id)
+
+    # Act
+    response = await client.post(
+        f"/api/admin/plot-boundary-versions/{pending.id}/reject",
+        json={"note": MARKUP},
+        headers=_admin_headers(admin),
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert len(bodies) == 1
+    assert ESCAPED in bodies[0]
+    assert "<a href" not in bodies[0]
+
+
+async def test_delete_email_escapes_admin_reason(client, db_session, monkeypatch):
+    # Arrange
+    bodies = _capture_owner_emails(monkeypatch)
+    admin = await _make_admin(db_session)
+    drawer = await _member(db_session, "Removed")
+    boundary_id = (await _draw(client, drawer)).json()["id"]
+
+    # Act
+    response = await client.request(
+        "DELETE",
+        f"/api/admin/plot-boundaries/{boundary_id}",
+        json={"reason": MARKUP},
+        headers=_admin_headers(admin),
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert len(bodies) == 1
+    assert ESCAPED in bodies[0]
+    assert "<a href" not in bodies[0]

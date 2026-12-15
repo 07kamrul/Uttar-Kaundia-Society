@@ -8,6 +8,7 @@ waivers (FeeWaiver) and appeals (MembershipAppeal) with the constitutional
 30-day window and the reviewer != original decision-maker rule.
 """
 
+import html
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -568,7 +569,8 @@ async def _email_member(
 
 
 def _html_paragraphs(*paragraphs: str) -> str:
-    return "".join(f"<p>{p}</p>" for p in paragraphs)
+    # Paragraphs carry user-supplied text (names, reasons, decisions): escape it.
+    return "".join(f"<p>{html.escape(p)}</p>" for p in paragraphs)
 
 
 # ---------------------------------------------------------------------------

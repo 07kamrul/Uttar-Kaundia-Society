@@ -830,7 +830,6 @@ async def test_members_arrears_without_base_rate_reports_zero(
 
 
 @pytest.mark.unit
-@pytest.mark.xfail(strict=True, reason="BUG: _html_paragraphs interpolates user text (rejection/suspension reasons, appeal decisions) into email HTML without escaping")
 def test_html_paragraphs_escapes_markup() -> None:
     html = routes._html_paragraphs("<b>hi</b>", "two")
 

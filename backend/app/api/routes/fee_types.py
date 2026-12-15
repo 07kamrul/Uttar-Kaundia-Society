@@ -290,7 +290,7 @@ async def list_fee_type_versions(
             group_date = row.start_date
             group_end = row.end_date
             group_status = row.status
-            current = {}
+            current_unordered = {}
         current_unordered.setdefault(row.key, float(row.value))
     if current_unordered:
         versions.append(

@@ -6,6 +6,7 @@ row plus an immutable version row. Admin add/edit goes live immediately — the
 admin is the verifier; member submissions wait in the pending queue.
 """
 
+import html
 import logging
 from datetime import datetime, timezone
 
@@ -253,7 +254,7 @@ async def admin_delete_boundary(
     await _notify_owner(
         db, boundary,
         "জমির সীমানা মুছে ফেলা হয়েছে / Plot boundary removed",
-        f"<p>Your boundary #{boundary.id} was removed by the committee. Reason: {payload.reason}</p>",
+        f"<p>Your boundary #{boundary.id} was removed by the committee. Reason: {html.escape(payload.reason)}</p>",
     )
     return await _boundary_out_or_404(db, boundary_id)
 
@@ -301,7 +302,7 @@ async def reject_version(
         db,
         boundary,
         "জমির সীমানা বাতিল / Plot boundary rejected",
-        f"<p>Boundary #{boundary.id} (version {version.version}) was rejected. Reason: {payload.note}</p>",
+        f"<p>Boundary #{boundary.id} (version {version.version}) was rejected. Reason: {html.escape(payload.note)}</p>",
     )
     return await _boundary_out_or_404(db, boundary.id)
 

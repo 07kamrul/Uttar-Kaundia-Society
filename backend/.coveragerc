@@ -1,0 +1,5 @@
+# Async SQLAlchemy runs route/service code inside greenlets; without greenlet
+# tracing, coverage marks every line after a DB `await` as missed.
+[run]
+source = app
+concurrency = greenlet,thread

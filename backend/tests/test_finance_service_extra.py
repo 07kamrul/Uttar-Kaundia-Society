@@ -33,12 +33,8 @@ def _clear_summary_cache():
         (0, "0.00"),
         (999, "999.00"),
         (1250000, "12,50,000.00"),
-        pytest.param("123456789.5", "12,34,56,789.50", marks=pytest.mark.xfail(
-            reason="BUG: format_taka truncates paisa - int(cents) of a fractional divmod remainder is 0",
-            strict=True)),
-        pytest.param(Decimal("-4500.25"), "-4,500.25", marks=pytest.mark.xfail(
-            reason="BUG: format_taka truncates paisa - int(cents) of a fractional divmod remainder is 0",
-            strict=True)),
+        ("123456789.5", "12,34,56,789.50"),
+        (Decimal("-4500.25"), "-4,500.25"),
         (10000, "10,000.00"),
     ],
 )

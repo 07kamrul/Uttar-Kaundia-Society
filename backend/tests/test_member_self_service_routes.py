@@ -173,3 +173,32 @@ async def test_photo_upload_accepts_image_rejects_other_types(
 
     await db_session.refresh(member)
     assert member.member_photo_path.startswith(f"photos/member_{member.id}/")
+
+
+async def test_profile_requeue_email_escapes_member_name(
+    client: AsyncClient, db_session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    bodies: list[str] = []
+
+    async def fake_send_email(to: str, subject: str, html_body: str) -> bool:
+        bodies.append(html_body)
+        return True
+
+    from app.api.routes import member as member_routes
+    monkeypatch.setattr(member_routes, "send_email", fake_send_email)
+
+    member = await _approved_member(db_session)
+    member.full_name = "<b>Rahim</b>"
+    await db_session.commit()
+
+    # Act
+    response = await client.patch(
+        "/api/member/profile", json={"occupation": "Engineer"}, headers=_member_headers(member)
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert len(bodies) == 1
+    assert "Dear &lt;b&gt;Rahim&lt;/b&gt;," in bodies[0]
+    assert "<b>Rahim</b>" not in bodies[0]

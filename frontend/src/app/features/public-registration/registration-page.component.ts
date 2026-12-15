@@ -709,11 +709,13 @@ export class RegistrationPageComponent implements OnInit {
 
     const clientErrors = this.validate();
     if (clientErrors.length > 0) {
-      this.errors = clientErrors;
       const invalidStep = this.firstInvalidStep();
       if (invalidStep) {
+        // goToStep clears `errors` on a backward jump, so jump first.
         this.goToStep(invalidStep);
+        this.errors = clientErrors;
       } else {
+        this.errors = clientErrors;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;

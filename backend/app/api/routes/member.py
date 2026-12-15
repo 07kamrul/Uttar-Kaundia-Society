@@ -1,6 +1,7 @@
 from datetime import date
 from pathlib import Path
 
+import html
 import json
 
 from fastapi import (
@@ -250,7 +251,7 @@ async def update_my_profile(
             to=member.email,
             subject="Kaundia Member Registry - Profile Under Review",
             html_body=(
-                f"<p>Dear {member.full_name},</p>"
+                f"<p>Dear {html.escape(member.full_name)},</p>"
                 "<p>You updated core profile details, so your membership has been "
                 "placed back under review by the management committee. You will be "
                 "notified once it is re-approved.</p>"

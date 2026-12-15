@@ -61,7 +61,7 @@ def format_taka(value: Decimal | int | float | str) -> str:
         if head:
             groups.insert(0, head)
         digits = ",".join(groups + [tail])
-    return f"{sign}{digits}.{int(cents):02d}"
+    return f"{sign}{digits}.{int(cents * 100):02d}"
 
 
 def _month_label(year: int, month: int) -> str:
