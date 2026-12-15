@@ -1,102 +1,154 @@
 // Design tokens: light + dark theme custom properties.
-// Extracted verbatim from styles.scss; order of @use in styles.scss defines the cascade.
+// Source: stitch_design v3 ("Civic Portal" member + "Admin" design systems),
+// unified per docs/design/stitch-v3/README.md (decisions D1–D4).
+// Order of @use in styles.scss defines the cascade.
 
 /* Leaflet and Geoman CSS live in styles/map.scss, loaded only on the map routes (shared/map/load-map-styles.ts). */
 
-// Font is loaded via <link> tags in index.html (matches the prototype's
-// preconnect + stylesheet approach and avoids a render-blocking @import).
+// Font is loaded via <link> tags in index.html. One family (Hind Siliguri) per
+// batch7 decision B7-O1 — the v3 Latin display fonts carry no Bengali glyphs.
 
 :root {
-  /* One typeface (Hind Siliguri, loaded in index.html); headings use weight 600/700. */
   --font-body: 'Hind Siliguri', system-ui, sans-serif;
   --font-heading: 'Hind Siliguri', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  /* Prototype-derived dark-green + gold palette, kept under the existing
-     token names so every component that already references them repaints
-     automatically instead of needing a class-by-class rewrite. */
-  --emerald-50: #e5ede1;
-  --emerald-200: #c9a34c;
-  --emerald-600: #2e5138;
-  --emerald-700: #1f3d2a;
-  --emerald-800: #1f3d2a;
-  --emerald-900: #122718;
-  --gray-50: #faf8f1;
-  --gray-200: #e2dbc5;
-  --gray-300: #d8cfb2;
-  --gray-400: #9ba492;
-  --gray-500: #78826f;
-  --gray-600: #78826f;
-  --gray-700: #47564a;
-  --gray-800: #1a2a20;
-  --amber-50: #f1e4c3;
-  --amber-200: #c9a34c;
-  --gold: #a9791e;
-  --gold-strong: #8a611a;
-  --red-50: #f4e1da;
-  --red-200: #e3b7a8;
-  --red-600: #9c3a2c;
-  --red-700: #8a2f22;
-  --red-800: #6e251b;
-  --surface: #ffffff;
-  --surface-2: #f3efe3;
+  /* Legacy palette names, re-pointed at the v3 palette so every component that
+     already references them repaints without a class-by-class rewrite. */
+  --emerald-50: #cfe5d5; /* secondary-container */
+  --emerald-200: #c9a34c; /* light heritage gold accent (borders/rules) */
+  --emerald-600: #164a32; /* primary-container — hover */
+  --emerald-700: #00331e; /* primary */
+  --emerald-800: #00331e;
+  --emerald-900: #001f11;
+  --gray-50: #f9faf6; /* background / surface */
+  --gray-200: #c0c9c1; /* outline-variant */
+  --gray-300: #c0c9c1;
+  --gray-400: #8a938c;
+  --gray-500: #717972; /* outline */
+  --gray-600: #5c645e;
+  --gray-700: #414943; /* on-surface-variant */
+  --gray-800: #191c1a; /* on-surface */
+  --amber-50: #fef3c7; /* warning-container */
+  --amber-200: #e8c97a;
+  --gold: #8a6d2b; /* accent-gold */
+  --gold-strong: #765a0a; /* admin secondary */
+  --red-50: #ffdad6;
+  --red-200: #f2b8b2;
+  --red-600: #ba1a1a;
+  --red-700: #93000a;
+  --red-800: #690005;
+  --surface: #ffffff; /* surface-container-lowest — cards */
+  --surface-2: #f3f4f0; /* surface-container-low */
+  --surface-3: #edeeea; /* surface-container */
+  --surface-4: #e7e9e5; /* surface-container-high */
   --modal-surface: #ffffff;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --shadow-sm: 0 1px 2px rgba(26, 42, 32, 0.07);
-  --shadow-md: 0 4px 12px rgba(26, 42, 32, 0.1);
-  --shadow-lg: 0 12px 32px rgba(26, 42, 32, 0.18);
+  /* Legacy names that some components reference (often with hex fallbacks);
+     defined here so they follow the v3 palette in both themes. */
+  --gray-100: var(--surface-2);
+  --gray-900: var(--gray-800);
+  --emerald-500: var(--emerald-600);
+  --green-50: var(--color-success-container);
+  --green-100: var(--color-success-container);
+  --green-200: var(--color-success-container);
+  --green-800: var(--color-on-success-container);
+  --amber-100: var(--color-warning-container);
+  --amber-900: var(--color-on-warning-container);
+  --red-100: var(--color-error-container);
+  --red-500: var(--color-error);
+  --blue-50: var(--color-primary-container);
+  --blue-700: var(--color-primary);
+  --primary: var(--color-primary);
+  --border: var(--color-outline);
+  --text-muted: var(--color-on-surface-variant);
 
-  /* Civic Emerald role tokens (stitch/design_system.md). They alias the
-     palette above, so the dark theme only has to override the palette. */
+  /* Role tokens (Material-style, from the design system). */
   --color-background: var(--gray-50);
   --color-on-background: var(--gray-800);
   --color-surface: var(--surface);
+  --color-surface-container-low: var(--surface-2);
+  --color-surface-container: var(--surface-3);
+  --color-surface-container-high: var(--surface-4);
   --color-on-surface: var(--gray-800);
   --color-on-surface-variant: var(--gray-700);
   --color-outline: var(--gray-200);
+  --color-outline-strong: var(--gray-500);
   --color-placeholder: var(--gray-500);
   --color-primary: var(--emerald-700);
   --color-on-primary: #ffffff;
   --color-primary-hover: var(--emerald-600);
   --color-primary-container: var(--emerald-50);
-  --color-on-primary-container: var(--emerald-700);
+  --color-on-primary-container: #0b2e1c;
+  --color-secondary: var(--gold-strong);
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffd87f;
+  --color-on-secondary-container: #3f2e00;
   --color-gold: var(--gold);
   --color-gold-strong: var(--gold-strong);
   --color-on-gold-strong: #ffffff;
-  --color-gold-container: var(--amber-50);
-  --color-on-gold-container: #5c400d;
+  --color-gold-container: #f6e7bf;
+  --color-on-gold-container: #4a3700;
+  --color-success: #1d6b44;
+  --color-on-success: #ffffff;
+  --color-success-container: #d2f4df;
+  --color-on-success-container: #0b3d24;
+  --color-warning: #9a4a05;
+  --color-on-warning: #ffffff;
+  --color-warning-container: var(--amber-50);
+  --color-on-warning-container: #6b3100;
   --color-error: var(--red-600);
   --color-on-error: #ffffff;
   --color-error-container: var(--red-50);
-  --color-on-error-container: var(--red-600);
+  --color-on-error-container: var(--red-700);
+  --color-inverse-surface: #2e312f;
+  --color-inverse-on-surface: #f0f1ed;
 
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  --text-headline-lg: 700 2rem/2.5rem var(--font-heading);
-  --text-headline-md: 700 1.5rem/2rem var(--font-heading);
-  --text-headline-sm: 600 1.25rem/1.75rem var(--font-heading);
-  --text-kpi-lg: 700 2rem/2.375rem var(--font-heading);
-  --text-body-lg: 400 1.125rem/1.75rem var(--font-body);
-  --text-body-md: 400 1rem/1.5rem var(--font-body);
-  --text-label-lg: 600 0.9375rem/1.25rem var(--font-body);
+  /* Type scale (design system sizes; one family per D1). */
+  --text-display-lg: 700 2.25rem/2.75rem var(--font-heading);
+  --text-headline-lg: 700 1.75rem/2.25rem var(--font-heading);
+  --text-headline-md: 600 1.375rem/1.875rem var(--font-heading);
+  --text-headline-sm: 600 1.125rem/1.625rem var(--font-heading);
+  --text-title-lg: 600 1.125rem/1.625rem var(--font-body);
+  --text-title-md: 600 1rem/1.5rem var(--font-body);
+  --text-kpi-lg: 700 1.75rem/2.25rem var(--font-heading);
+  --text-body-lg: 400 1rem/1.5rem var(--font-body);
+  --text-body-md: 400 0.9375rem/1.4375rem var(--font-body);
+  --text-label-lg: 600 0.875rem/1.25rem var(--font-body);
   --text-label-sm: 600 0.8125rem/1.125rem var(--font-body);
   --text-mono-sm: 500 0.8125rem/1.125rem var(--font-mono);
 
+  /* 4/8 px grid. */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
-  --space-section: 48px;
+  --space-section: 32px;
+  --page-margin: 24px;
 
-  --radius-xl: 1.5rem;
+  /* Shapes. */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
-  --shadow-card: 0 2px 8px rgba(26, 42, 32, 0.05);
+
+  /* Tonal elevation: ultra-soft ambient shadows. */
+  --shadow-sm: 0 1px 2px rgba(25, 28, 26, 0.05);
+  --shadow-card: 0 1px 3px rgba(25, 28, 26, 0.04);
+  --shadow-md: 0 4px 12px rgba(25, 28, 26, 0.08);
+  --shadow-lg: 0 12px 32px rgba(25, 28, 26, 0.14);
+
+  /* Layout shell. */
+  --topbar-height: 64px;
+  --rail-width: 260px;
+  --content-max: 1280px;
+
   --touch-target: 48px;
   --touch-target-dense: 44px;
 
-  --motion-state: 100ms ease-out;
+  --motion-state: 120ms ease-out;
   --motion-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
   --motion-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
 }
@@ -109,82 +161,66 @@
   }
 }
 
+/* Dark palette — one mixin so the media query and the explicit toggle never drift. */
+@mixin dark-palette {
+  --emerald-50: #384b3f;
+  --emerald-200: #8a6e30;
+  --emerald-600: #b8e4c8;
+  --emerald-700: #9dd2b2;
+  --emerald-800: #b8e4c8;
+  --emerald-900: #e1e3df;
+  --gray-50: #111412;
+  --gray-200: #414943;
+  --gray-300: #414943;
+  --gray-400: #8a938c;
+  --gray-500: #8a938c;
+  --gray-600: #c0c9c1;
+  --gray-700: #c0c9c1;
+  --gray-800: #e1e3df;
+  --amber-50: #3d2a0c;
+  --amber-200: #8a6e30;
+  --gold: #e7c26b;
+  --gold-strong: #e7c26b;
+  --red-50: #93000a;
+  --red-200: #690005;
+  --red-600: #ffb4ab;
+  --red-700: #ffdad6;
+  --red-800: #ffdad6;
+  --surface: #191c1a;
+  --surface-2: #1d201e;
+  --surface-3: #282b28;
+  --surface-4: #333533;
+  --modal-surface: #1d201e;
+  --color-on-primary: #003822;
+  --color-primary-container: #164a32;
+  --color-on-primary-container: #d2e8d8;
+  --color-on-secondary: #3f2e00;
+  --color-secondary-container: #5a4300;
+  --color-on-secondary-container: #ffdf9a;
+  --color-on-gold-strong: #3f2e00;
+  --color-gold-container: #432c00;
+  --color-on-gold-container: #ffdead;
+  --color-success: #8fd8aa;
+  --color-on-success: #003822;
+  --color-success-container: #0b3d24;
+  --color-on-success-container: #d2f4df;
+  --color-warning: #ffb77a;
+  --color-on-warning: #4a2000;
+  --color-on-warning-container: #ffdcbf;
+  --color-on-error: #690005;
+  --color-on-error-container: #ffdad6;
+  --color-inverse-surface: #e1e3df;
+  --color-inverse-on-surface: #2e312f;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --emerald-50: #20301f;
-    --emerald-200: #8a6e30;
-    --emerald-600: #8fc397;
-    --emerald-700: #7fb889;
-    --emerald-800: #9fcfa6;
-    --emerald-900: #eef0e5;
-    --gray-50: #10140d;
-    --gray-200: #2c3324;
-    --gray-300: #2c3324;
-    --gray-400: #92a085;
-    --gray-500: #92a085;
-    --gray-600: #c2cab6;
-    --gray-700: #c2cab6;
-    --gray-800: #eef0e5;
-    --amber-50: #332a16;
-    --amber-200: #8a6e30;
-    --gold: #ddbb68;
-    --gold-strong: #ebcb82;
-    --red-50: #33231d;
-    --red-200: #6e4136;
-    --red-600: #e2917e;
-    --red-700: #e2917e;
-    --red-800: #f3c6ba;
-    --surface: #181d14;
-    --surface-2: #20261a;
-    --modal-surface: #181d14;
-    --color-on-primary: #10140d;
-    --color-primary-container: #1f3d2a;
-    --color-on-primary-container: #c8ebd0;
-    --color-on-gold-strong: #10140d;
-    --color-gold-container: #432c00;
-    --color-on-gold-container: #ffdead;
-    --color-on-error: #10140d;
-    --color-error-container: #4a262b;
-    --color-on-error-container: #ffdad6;
-    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+    @include dark-palette;
   }
 }
 
 :root[data-theme='dark'] {
-  --emerald-50: #20301f;
-  --emerald-200: #8a6e30;
-  --emerald-600: #8fc397;
-  --emerald-700: #7fb889;
-  --emerald-800: #9fcfa6;
-  --emerald-900: #eef0e5;
-  --gray-50: #10140d;
-  --gray-200: #2c3324;
-  --gray-300: #2c3324;
-  --gray-400: #92a085;
-  --gray-500: #92a085;
-  --gray-600: #c2cab6;
-  --gray-700: #c2cab6;
-  --gray-800: #eef0e5;
-  --amber-50: #332a16;
-  --amber-200: #8a6e30;
-  --gold: #ddbb68;
-  --gold-strong: #ebcb82;
-  --red-50: #33231d;
-  --red-200: #6e4136;
-  --red-600: #e2917e;
-  --red-700: #e2917e;
-  --red-800: #f3c6ba;
-  --surface: #181d14;
-  --surface-2: #20261a;
-  --modal-surface: #181d14;
-  --color-on-primary: #10140d;
-  --color-primary-container: #1f3d2a;
-  --color-on-primary-container: #c8ebd0;
-  --color-on-gold-strong: #10140d;
-  --color-gold-container: #432c00;
-  --color-on-gold-container: #ffdead;
-  --color-on-error: #10140d;
-  --color-error-container: #4a262b;
-  --color-on-error-container: #ffdad6;
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+  @include dark-palette;
 }

@@ -82,7 +82,7 @@ type ResendState = 'idle' | 'sending' | 'sent' | 'failed';
       .ahp {
         margin: 1rem 0;
         padding: 1rem;
-        border: 1px solid var(--gray-200);
+        border: 1px solid var(--color-outline);
         border-radius: var(--radius-md);
         background: var(--surface);
       }
@@ -107,7 +107,7 @@ type ResendState = 'idle' | 'sending' | 'sent' | 'failed';
         min-height: 44px;
       }
       .ahp-ok {
-        color: var(--emerald-600);
+        color: var(--color-primary);
         font-weight: 600;
       }
       .ahp-hint {

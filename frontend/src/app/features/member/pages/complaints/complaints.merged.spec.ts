@@ -15,7 +15,10 @@ function create(merged: boolean) {
     providers: [
       provideTranslateService(),
       provideRouter([]),
-      { provide: FeatureFlagService, useValue: { isEnabled: (k: string) => merged && k === 'nav_merged_entries' } },
+      {
+        provide: FeatureFlagService,
+        useValue: { isEnabled: (k: string) => merged && k === 'nav_merged_entries' },
+      },
       { provide: LanguageService, useValue: { lang: signal('bn') } },
       {
         provide: GovernanceService,

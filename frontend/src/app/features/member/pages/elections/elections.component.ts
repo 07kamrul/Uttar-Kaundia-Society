@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { StatusPillComponent } from '../../../../shared/status-pill/status-pill.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
 import { LanguageService } from '../../../../core/services/language.service';
@@ -33,12 +34,26 @@ interface ResultBucket {
   selector: 'app-member-elections',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionLoaderComponent, TranslatePipe, FormsModule, IconComponent, ConfirmModalComponent],
+  imports: [
+    SectionLoaderComponent,
+    TranslatePipe,
+    FormsModule,
+    IconComponent,
+    ConfirmModalComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './elections.component.html',
   styles: [
     `
-      .page-container { display: grid; gap: 1rem; }
-      .me-election-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+      .page-container {
+        display: grid;
+        gap: 1rem;
+      }
+      .me-election-row {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
       /* Eligibility banner: green when eligible, amber otherwise. */
       .me-banner {
         display: flex;
@@ -55,12 +70,36 @@ interface ResultBucket {
         border-inline-start-color: var(--gold);
         background: color-mix(in srgb, var(--amber-50) 55%, var(--surface));
       }
-      .me-banner-icon { color: var(--emerald-700); flex-shrink: 0; margin-top: 0.15rem; }
-      .me-banner-warn .me-banner-icon { color: var(--gold-strong); }
-      .me-banner-body { flex: 1; min-width: 0; }
-      .me-banner-title { margin: 0 0 0.2rem; font-size: 1rem; font-weight: 700; color: var(--gray-800); }
-      .me-banner-text { margin: 0 0 0.55rem; font-size: 0.9rem; font-weight: 600; color: var(--gray-700); line-height: 1.6; }
-      .me-window-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .me-banner-icon {
+        color: var(--emerald-700);
+        flex-shrink: 0;
+        margin-top: 0.15rem;
+      }
+      .me-banner-warn .me-banner-icon {
+        color: var(--gold-strong);
+      }
+      .me-banner-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .me-banner-title {
+        margin: 0 0 0.2rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--gray-800);
+      }
+      .me-banner-text {
+        margin: 0 0 0.55rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        line-height: 1.6;
+      }
+      .me-window-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
       .me-window {
         display: inline-flex;
         flex-direction: column;
@@ -72,19 +111,49 @@ interface ResultBucket {
         font-size: 0.78rem;
         color: var(--gray-600);
       }
-      .me-window strong { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gray-500); }
-      .me-my-nominations { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px dashed var(--gray-200); display: grid; gap: 0.45rem; }
+      .me-window strong {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--gray-500);
+      }
+      .me-my-nominations {
+        margin-top: 1.1rem;
+        padding-top: 0.9rem;
+        border-top: 1px dashed var(--gray-200);
+        display: grid;
+        gap: 0.45rem;
+      }
       /* Ballot: tap-to-pick candidate cards. */
-      .me-vote-block { padding: 1rem 0; border-top: 1px solid var(--gray-200); display: grid; gap: 0.65rem; }
-      .me-vote-block:first-of-type { border-top: none; padding-top: 0; }
-      .me-post-name { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: 0.95rem; font-weight: 700; margin: 0; }
+      .me-vote-block {
+        padding: 1rem 0;
+        border-top: 1px solid var(--gray-200);
+        display: grid;
+        gap: 0.65rem;
+      }
+      .me-vote-block:first-of-type {
+        border-top: none;
+        padding-top: 0;
+      }
+      .me-post-name {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0;
+      }
       .me-candidate-grid {
         display: grid;
         gap: 0.6rem;
         grid-template-columns: 1fr;
       }
       @media (min-width: 560px) {
-        .me-candidate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .me-candidate-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
       .me-candidate {
         display: flex;
@@ -99,9 +168,14 @@ interface ResultBucket {
         font: inherit;
         text-align: start;
         cursor: pointer;
-        transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s;
+        transition:
+          border-color 0.12s,
+          background-color 0.12s,
+          box-shadow 0.12s;
       }
-      .me-candidate:hover { border-color: var(--field-border-hover); }
+      .me-candidate:hover {
+        border-color: var(--field-border-hover);
+      }
       .me-candidate.is-picked {
         border-color: var(--emerald-600);
         background: var(--emerald-50);
@@ -120,8 +194,18 @@ interface ResultBucket {
         font-size: 0.85rem;
         font-weight: 700;
       }
-      .me-candidate.is-picked .me-candidate-avatar { background: var(--emerald-800); color: #fff; }
-      .me-candidate-name { flex: 1; min-width: 0; font-weight: 600; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+      .me-candidate.is-picked .me-candidate-avatar {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+      }
+      .me-candidate-name {
+        flex: 1;
+        min-width: 0;
+        font-weight: 600;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
       .me-candidate-check {
         display: inline-flex;
         align-items: center;
@@ -134,12 +218,16 @@ interface ResultBucket {
         color: transparent;
       }
       .me-candidate.is-picked .me-candidate-check {
-        background: var(--emerald-600);
-        border-color: var(--emerald-600);
-        color: #fff;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-on-primary);
       }
       /* Results: horizontal vote bars, top scorer highlighted. */
-      .me-result-list { display: grid; gap: 0.45rem; margin: 0.35rem 0 0.5rem; }
+      .me-result-list {
+        display: grid;
+        gap: 0.45rem;
+        margin: 0.35rem 0 0.5rem;
+      }
       .me-result-row {
         display: grid;
         grid-template-columns: minmax(7rem, 12rem) 1fr auto;
@@ -150,14 +238,34 @@ interface ResultBucket {
         background: var(--gray-50);
         border: 1px solid transparent;
       }
-      .me-result-winner { border-color: color-mix(in srgb, var(--emerald-600) 35%, transparent); background: var(--emerald-50); }
-      .me-result-name { font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
-      .me-result-row.me-result-winner .me-result-name { color: var(--emerald-800); }
-      .me-result-meter { max-width: none; height: 0.5rem; }
-      .me-result-votes { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+      .me-result-winner {
+        border-color: color-mix(in srgb, var(--emerald-600) 35%, transparent);
+        background: var(--emerald-50);
+      }
+      .me-result-name {
+        font-size: 0.88rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .me-result-row.me-result-winner .me-result-name {
+        color: var(--emerald-800);
+      }
+      .me-result-meter {
+        max-width: none;
+        height: 0.5rem;
+      }
+      .me-result-votes {
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+      }
       @media (max-width: 560px) {
-        .me-result-row { grid-template-columns: 1fr auto; }
-        .me-result-meter { grid-column: 1 / -1; grid-row: 2; }
+        .me-result-row {
+          grid-template-columns: 1fr auto;
+        }
+        .me-result-meter {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
       }
     `,
   ],
@@ -198,7 +306,9 @@ export class MemberElectionsComponent implements OnInit {
     this.electionsService.listElections().subscribe({
       next: (page) => {
         this.elections.set(
-          page.items.filter((election) => election.status !== 'draft' && election.status !== 'cancelled'),
+          page.items.filter(
+            (election) => election.status !== 'draft' && election.status !== 'cancelled',
+          ),
         );
         this.loading.set(false);
         if (this.elections().length > 0) this.select(this.elections()[0].id);
@@ -262,7 +372,11 @@ export class MemberElectionsComponent implements OnInit {
   }
 
   nominationsOpen(d: MyElection): boolean {
-    return d.status === 'nominations_open' && d.eligible && windowOpen(d.nominationStart, d.nominationEnd, d.today);
+    return (
+      d.status === 'nominations_open' &&
+      d.eligible &&
+      windowOpen(d.nominationStart, d.nominationEnd, d.today)
+    );
   }
 
   votingOpen(d: MyElection): boolean {
@@ -295,18 +409,20 @@ export class MemberElectionsComponent implements OnInit {
     if (id === null || !this.nominatePostKey || this.busy()) return;
     this.busy.set(true);
     this.nominateError.set('');
-    this.electionsService.nominateSelf(id, this.nominatePostKey, this.nominateStatement.trim()).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.nominatePostKey = '';
-        this.nominateStatement = '';
-        this.select(id, true);
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.nominateError.set(err?.error?.detail || 'elections.member.nominateError');
-      },
-    });
+    this.electionsService
+      .nominateSelf(id, this.nominatePostKey, this.nominateStatement.trim())
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.nominatePostKey = '';
+          this.nominateStatement = '';
+          this.select(id, true);
+        },
+        error: (err) => {
+          this.busy.set(false);
+          this.nominateError.set(err?.error?.detail || 'elections.member.nominateError');
+        },
+      });
   }
 
   askCastVote(postKey: string): void {
@@ -328,7 +444,10 @@ export class MemberElectionsComponent implements OnInit {
       error: (err) => {
         this.busy.set(false);
         this.voteTarget.set(null);
-        this.voteErrors.set({ ...this.voteErrors(), [postKey]: err?.error?.detail || 'elections.member.voteError' });
+        this.voteErrors.set({
+          ...this.voteErrors(),
+          [postKey]: err?.error?.detail || 'elections.member.voteError',
+        });
       },
     });
   }
@@ -340,7 +459,12 @@ export class MemberElectionsComponent implements OnInit {
     this.complaintError.set('');
     this.complaintSuccess.set('');
     this.electionsService
-      .fileComplaint(id, this.complaintSubject.trim(), this.complaintDetails.trim(), this.complaintAgainst.trim() || undefined)
+      .fileComplaint(
+        id,
+        this.complaintSubject.trim(),
+        this.complaintDetails.trim(),
+        this.complaintAgainst.trim() || undefined,
+      )
       .subscribe({
         next: () => {
           this.busy.set(false);

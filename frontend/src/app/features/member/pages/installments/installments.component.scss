@@ -3,17 +3,17 @@
 }
 
 .stat-icon-paid {
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
 }
 
 .stat-icon-due {
-  background: var(--red-50);
-  color: var(--red-700);
+  background: var(--color-error-container);
+  color: var(--color-error);
 }
 
 .stat-icon-count {
-  background: var(--amber-50);
+  background: var(--color-warning-container);
   color: var(--gold-strong);
 }
 
@@ -26,10 +26,10 @@
 
 .year-chip {
   padding: 0.35rem 0.95rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--gray-700);
+  background: var(--color-surface);
+  color: var(--color-on-surface-variant);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -40,24 +40,24 @@
 }
 
 .year-chip:hover {
-  border-color: var(--emerald-600);
+  border-color: var(--color-primary-hover);
 }
 
 .year-chip.active {
-  background: var(--emerald-600);
-  border-color: var(--emerald-600);
-  color: var(--surface);
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: var(--color-surface);
 }
 
 .month-cell {
   font-weight: 600;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   white-space: nowrap;
 }
 
 .amount-cell {
   font-weight: 700;
-  color: var(--gray-800);
+  color: var(--color-on-surface);
   white-space: nowrap;
 }
 
@@ -71,10 +71,10 @@
   gap: 0.6rem;
   margin-top: 1rem;
   padding: 0.8rem 1rem;
-  background: var(--gray-50);
-  border: 1px solid var(--gray-200);
+  background: var(--color-surface-container-low);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
   font-size: 0.85rem;
 }
 
@@ -86,29 +86,29 @@
   gap: 1rem;
   margin-bottom: 1.25rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--red-50);
-  border-left: 4px solid var(--red-700);
-  border-radius: 0.85rem;
-  background: var(--surface);
-  box-shadow: 0 6px 18px -12px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--color-outline);
+  border-left: 4px solid var(--color-error);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .pay-banner-title {
   margin: 0;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   font-weight: 600;
 }
 
 .pay-banner-amount {
   margin: 0.15rem 0 0;
-  color: var(--red-700);
+  color: var(--color-error);
   font-size: 1.5rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .status-pending {
-  background: var(--amber-50);
+  background: var(--color-warning-container);
   color: var(--gold-strong);
 }
 
@@ -134,9 +134,9 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--color-outline);
   border-radius: 0.7rem;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .payment-history-main,
@@ -155,11 +155,11 @@
 }
 
 .payment-history-meta {
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
   font-size: 0.8rem;
 }
 
 .payment-history-reason {
-  color: var(--red-700);
+  color: var(--color-error);
   font-size: 0.8rem;
 }

@@ -2087,6 +2087,9 @@
         "retry": "Try again",
         "advancedSummary": "More options (old form, rate history, calculator)",
         "advancedHint": "Tiered and per-head fees and all the older tools are here."
+      },
+      "stats": {
+        "activeFees": "Active fee heads"
       }
     },
     "auditLog": {

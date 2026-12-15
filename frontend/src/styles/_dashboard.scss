@@ -5,24 +5,31 @@
 
 .page-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-md);
   flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-lg);
 }
 
+/* stitch v3: headline-md on phones, headline-lg from tablet up. */
 .page-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--emerald-900);
+  font: var(--text-headline-md);
+  color: var(--color-on-surface);
   margin: 0;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .page-title {
+    font: var(--text-headline-lg);
+  }
 }
 
 .page-subtitle {
-  font-size: 0.85rem;
-  color: var(--gray-600);
-  margin: 0.15rem 0 0;
+  font: var(--text-body-md);
+  color: var(--color-on-surface-variant);
+  margin: var(--space-xs) 0 0;
 }
 
 .btn-icon {
@@ -207,9 +214,9 @@
 
 .data-table-wrap {
   background: var(--surface);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--gray-200);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-outline);
+  box-shadow: var(--shadow-card);
   overflow: auto;
 }
 
@@ -222,16 +229,16 @@
 .data-table thead th {
   text-align: left;
   padding: 0.75rem 1rem;
-  background: var(--gray-50);
-  color: var(--gray-700);
-  font-weight: 700;
-  font-size: 0.8rem;
-  border-bottom: 1px solid var(--gray-200);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-sm);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .data-table tbody td {
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--gray-200);
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--color-outline);
+  font-variant-numeric: tabular-nums;
 }
 
 .data-table tbody tr:last-child td {
@@ -239,7 +246,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: var(--gray-50);
+  background: var(--color-surface-container-low);
 }
 
 /* Card-stack fallback for narrow screens: instead of scrolling the table
@@ -529,8 +536,14 @@
 
 .status-badge.status-approved,
 .status-badge.status-paid {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+  background: var(--color-success-container);
+  color: var(--color-on-success-container);
+}
+
+.status-badge.status-review,
+.status-badge.status-warning {
+  background: var(--color-warning-container);
+  color: var(--color-on-warning-container);
 }
 
 .status-badge.status-rejected,

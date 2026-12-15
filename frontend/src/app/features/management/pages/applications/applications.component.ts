@@ -23,11 +23,18 @@ const TAB_PERMISSION: Record<ApplicationsTab, string> = {
 };
 
 /** "আবেদন": the two intake queues in one place (admin_console). The old routes stay. */
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 @Component({
   selector: 'app-applications',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, BnNumberPipe, SubmissionsListComponent, MembershipReviewComponent],
+  imports: [
+    PageHeaderComponent,
+    TranslatePipe,
+    BnNumberPipe,
+    SubmissionsListComponent,
+    MembershipReviewComponent,
+  ],
   templateUrl: './applications.component.html',
   styleUrl: './applications.component.scss',
 })

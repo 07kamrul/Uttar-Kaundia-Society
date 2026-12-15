@@ -1,0 +1,42 @@
+:host {
+  display: block;
+}
+
+.preview-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.6rem;
+}
+
+.fact {
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  min-width: 0;
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gray-500);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 640px) {
+  .preview-facts {
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  }
+}

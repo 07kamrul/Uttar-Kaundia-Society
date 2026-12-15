@@ -1,17 +1,11 @@
 <div class="rb-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'rb.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'rb.subtitle' | translate }}</p>
-    </div>
+  <app-page-header class="page-header-host" titleKey="rb.title" subtitleKey="rb.subtitle">
     @if (canManage()) {
-      <div class="header-actions">
-        <a routerLink="/resolution-book/add" class="btn btn-primary">
-          <app-icon name="plus" [size]="16" /> {{ 'rb.actions.addMeeting' | translate }}
-        </a>
-      </div>
+      <a actions routerLink="/resolution-book/add" class="btn btn-primary">
+        <app-icon name="plus" [size]="16" /> {{ 'rb.actions.addMeeting' | translate }}
+      </a>
     }
-  </div>
+  </app-page-header>
 
   @if (loading()) {
     <div class="rb-skeletons" aria-hidden="true">
@@ -35,24 +29,33 @@
     <!-- সারসংক্ষেপ: what matters without digging -->
     @if (summary(); as data) {
       <section class="rb-summary-grid" aria-label="{{ 'rb.summary.title' | translate }}">
-        <div class="card rb-stat">
-          <span class="rb-stat-label">{{ 'rb.summary.totalMeetings' | translate }}</span>
-          <span class="rb-stat-value">{{ digits(data.totalMeetings) }}</span>
-        </div>
-        <div class="card rb-stat">
-          <span class="rb-stat-label">{{ 'rb.summary.thisYear' | translate }}</span>
-          <span class="rb-stat-value">{{ digits(data.meetingsThisYear) }}</span>
-        </div>
-        <div class="card rb-stat">
-          <span class="rb-stat-label">{{ 'rb.summary.avgAttendance' | translate }}</span>
-          <span class="rb-stat-value">{{ digits(data.averageAttendancePercent) }}%</span>
-        </div>
-        <div class="card rb-stat rb-stat-actions">
-          <span class="rb-stat-label">{{ 'rb.summary.openActions' | translate }}</span>
-          <span class="rb-stat-value" [class.rb-stat-warn]="data.openActionItems > 0">
-            {{ digits(data.openActionItems) }}
-          </span>
-        </div>
+        <app-stat-tile
+          class="rb-stat"
+          labelKey="rb.summary.totalMeetings"
+          [value]="digits(data.totalMeetings)"
+          tone="primary"
+          icon="doc"
+        />
+        <app-stat-tile
+          class="rb-stat"
+          labelKey="rb.summary.thisYear"
+          [value]="digits(data.meetingsThisYear)"
+          icon="clock"
+        />
+        <app-stat-tile
+          class="rb-stat"
+          labelKey="rb.summary.avgAttendance"
+          [value]="digits(data.averageAttendancePercent) + '%'"
+          tone="success"
+          icon="users"
+        />
+        <app-stat-tile
+          class="rb-stat rb-stat-actions"
+          labelKey="rb.summary.openActions"
+          [value]="digits(data.openActionItems)"
+          [tone]="data.openActionItems > 0 ? 'error' : 'neutral'"
+          icon="check-circle"
+        />
       </section>
 
       @if (data.upcomingMeetingDate) {
@@ -137,7 +140,12 @@
               </span>
             </div>
             <div class="rb-meeting-meta">
-              <span><app-icon name="pin" [size]="14" /> {{ date(meeting.date) }}@if (meeting.time) { · {{ meeting.time }}}</span>
+              <span
+                ><app-icon name="pin" [size]="14" /> {{ date(meeting.date) }}
+                @if (meeting.time) {
+                  · {{ meeting.time }}
+                }
+              </span>
               <span><app-icon name="user" [size]="14" /> {{ meeting.chairperson }}</span>
             </div>
           </div>
@@ -146,7 +154,14 @@
               {{ 'rb.list.resolutions' | translate: { count: digits(meeting.resolutionCount) } }}
             </span>
             <span class="rb-stat-chip">
-              {{ 'rb.list.attendance' | translate: { present: digits(meeting.attendancePresent), total: digits(meeting.attendanceTotal) } }}
+              {{
+                'rb.list.attendance'
+                  | translate
+                    : {
+                        present: digits(meeting.attendancePresent),
+                        total: digits(meeting.attendanceTotal),
+                      }
+              }}
             </span>
           </div>
         </a>
@@ -160,7 +175,12 @@
 
       @if (totalPages() > 1) {
         <div class="rb-pagination">
-          <button type="button" class="btn btn-secondary btn-sm" [disabled]="page() === 0" (click)="goToPage(page() - 1)">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            [disabled]="page() === 0"
+            (click)="goToPage(page() - 1)"
+          >
             {{ 'rb.nav.previous' | translate }}
           </button>
           <span>{{ digits(page() + 1) }} / {{ digits(totalPages()) }}</span>

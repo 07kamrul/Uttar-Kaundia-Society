@@ -1,185 +1,232 @@
-import { TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { TestBed, ComponentFixture } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
-import bn from '../../../../../../public/i18n/bn.json';
-import { AdminService } from '../../../../core/services/admin.service';
-import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
+import { vi } from 'vitest';
 import {
   GovernanceService,
   type MembershipApplication,
+  type SlaInfo,
 } from '../../../../core/services/governance.service';
+import { AdminService } from '../../../../core/services/admin.service';
+import { FeatureFlagService } from '../../../../core/services/feature-flag.service';
 import { MembershipReviewComponent } from './membership-review.component';
 
-const app = (overrides: Partial<MembershipApplication> = {}): MembershipApplication => ({
+function sla(state: SlaInfo['state'], days = 3): SlaInfo {
+  return { state, days_remaining: days } as SlaInfo;
+}
+
+const APP: MembershipApplication = {
   id: 1,
   application_no: 'APP-0001',
-  full_name: 'কামরুল হাসান',
-  father_name: 'পিতা',
-  mother_name: 'মাতা',
-  mobile: '01711111111',
-  email: 'x@example.com',
-  ownership_type: 'general',
+  full_name: 'জন ডো',
+  father_name: 'বাবা',
+  mother_name: 'মা',
+  mobile: '01712345678',
+  email: 'j@example.com',
+  ownership_type: 'single',
   has_nid_document: true,
   has_ownership_document: true,
   consent: true,
   status: 'received',
-  submitted_at: '2026-01-01T00:00:00Z',
-  sla_due_at: '2026-01-11T00:00:00Z',
-  sla: { state: 'met', days_remaining: 5 },
-  timeline: [{ event: 'submitted', at: '2026-01-01T00:00:00Z', actor: 'কামরুল' }],
-  ...overrides,
-});
-
-function render(rows: MembershipApplication[] = [app()], consoleOn = false) {
-  const listApplications = vi.fn(() => of(rows));
-  const startReview = vi.fn(() => of(app()));
-  const approveApplication = vi.fn(() => of(app()));
-  const rejectApplication = vi.fn(() => of(app()));
-  const applicationLetter = vi.fn(() => of(new Blob(['pdf'], { type: 'application/pdf' })));
-  TestBed.configureTestingModule({
-    imports: [MembershipReviewComponent],
-    providers: [
-      provideTranslateService(),
-      { provide: FeatureFlagService, useValue: { isEnabled: () => consoleOn } },
-      { provide: AdminService, useValue: { listApplications } },
-      {
-        provide: GovernanceService,
-        useValue: { startReview, approveApplication, rejectApplication, applicationLetter },
-      },
-    ],
-  });
-  const translate = TestBed.inject(TranslateService);
-  translate.setTranslation('bn', bn);
-  translate.use('bn');
-  const fixture = TestBed.createComponent(MembershipReviewComponent);
-  fixture.detectChanges();
-  const el = fixture.nativeElement as HTMLElement;
-  return {
-    fixture,
-    el,
-    listApplications,
-    startReview,
-    approveApplication,
-    rejectApplication,
-    applicationLetter,
-  };
-}
+  submitted_at: '2026-01-01',
+  sla_due_at: '2026-01-15',
+  sla: sla('met'),
+  timeline: [{ event: 'submitted', at: '2026-01-01', actor: null }],
+} as unknown as MembershipApplication;
 
 describe('MembershipReviewComponent', () => {
-  it('lists the applications with status and SLA tones', () => {
-    const { fixture, el, listApplications } = render();
-    expect(fixture.componentRef.instance.applications().length).toBe(1);
-    expect(fixture.componentRef.instance.loading()).toBe(false);
-    expect(listApplications).toHaveBeenCalledWith(undefined, undefined);
-    expect(el.textContent).toContain('APP-0001');
-    expect(el.textContent).toContain('কামরুল হাসান');
-    expect(fixture.componentRef.instance.statusTone('approved')).toBe('good');
-    expect(fixture.componentRef.instance.statusTone('rejected')).toBe('bad');
-    expect(fixture.componentRef.instance.statusTone('under_review')).toBe('warn');
-    expect(fixture.componentRef.instance.statusTone('received')).toBe('neutral');
-    expect(fixture.componentRef.instance.slaTone({ state: 'met', days_remaining: 1 })).toBe('good');
-    expect(fixture.componentRef.instance.slaTone({ state: 'overdue', days_remaining: 0 })).toBe(
-      'bad',
+  function setup(
+    options: {
+      rows?: MembershipApplication[];
+      listError?: boolean;
+      consoleOn?: boolean;
+    } = {},
+  ) {
+    const listApplications = vi.fn(() =>
+      options.listError ? throwError(() => new Error('down')) : of(options.rows ?? [APP]),
     );
-    expect(fixture.componentRef.instance.slaTone({ state: 'due_soon', days_remaining: 1 })).toBe(
-      'warn',
-    );
-    expect(fixture.componentRef.instance.slaTone({ state: 'on_track', days_remaining: 9 })).toBe(
-      'neutral',
-    );
-  });
-
-  it('shows the empty message when nothing is queued', () => {
-    const { fixture, el } = render([]);
-    expect(el.textContent).toContain('এই তালিকায় কোনো আবেদন নেই');
-    expect(fixture.componentRef.instance.applications()).toEqual([]);
-  });
-
-  it('hides the load error state and keeps the page usable when loading fails', () => {
+    const governance = {
+      startReview: vi.fn(() => of({ ...APP, status: 'under_review' })),
+      approveApplication: vi.fn(() => of({ ...APP, status: 'approved' })),
+      rejectApplication: vi.fn(() => of({ ...APP, status: 'rejected' })),
+      applicationLetter: vi.fn(() => of(new Blob(['pdf']))),
+    };
     TestBed.configureTestingModule({
       imports: [MembershipReviewComponent],
       providers: [
         provideTranslateService(),
-        { provide: FeatureFlagService, useValue: { isEnabled: () => false } },
+        { provide: AdminService, useValue: { listApplications } },
+        { provide: GovernanceService, useValue: governance },
         {
-          provide: AdminService,
-          useValue: { listApplications: () => throwError(() => new Error('x')) },
+          provide: FeatureFlagService,
+          useValue: {
+            isEnabled: (key: string) => options.consoleOn === true && key === 'admin_console',
+          },
         },
-        { provide: GovernanceService, useValue: {} },
       ],
     });
-    const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('bn', bn);
-    translate.use('bn');
     const fixture = TestBed.createComponent(MembershipReviewComponent);
     fixture.detectChanges();
-    expect(fixture.componentRef.instance.loading()).toBe(false);
-    expect(fixture.componentRef.instance.applications()).toEqual([]);
+    return { fixture, component: fixture.componentInstance, listApplications, governance };
+  }
+
+  const buttons = (f: ComponentFixture<unknown>, text: string) =>
+    Array.from(f.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).filter(
+      (b) => b.textContent!.includes(text),
+    );
+
+  it('loads applications and renders them with a status pill and sla badge', () => {
+    const { fixture } = setup();
+    expect(fixture.componentInstance.applications()).toHaveLength(1);
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-status-pill')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.ds-badge')).not.toBeNull();
   });
 
-  it('reloads when a status filter is picked', () => {
-    const { fixture, listApplications } = render();
-    fixture.componentRef.instance.filter.set('received');
-    fixture.componentRef.instance.load();
+  it('shows the empty state when there are no applications', () => {
+    const { fixture } = setup({ rows: [] });
+    expect(fixture.componentInstance.applications()).toHaveLength(0);
+    expect(fixture.componentInstance.loading()).toBe(false);
+  });
+
+  it('clears the loading flag when loading fails', () => {
+    const { fixture } = setup({ listError: true });
+    expect(fixture.componentInstance.loading()).toBe(false);
+    expect(fixture.componentInstance.applications()).toHaveLength(0);
+  });
+
+  it('passes the active filter (and search term) to listApplications', () => {
+    const { component, listApplications } = setup();
+    listApplications.mockClear();
+    component.filter.set('received');
+    component.load();
     expect(listApplications).toHaveBeenLastCalledWith('received', undefined);
+
+    component.onSearch('john');
+    expect(listApplications).toHaveBeenLastCalledWith('received', 'john');
+
+    component.filter.set('all');
+    component.onSearch('');
+    expect(listApplications).toHaveBeenLastCalledWith(undefined, undefined);
   });
 
-  it('opens the detail row and closes it again', () => {
-    const { fixture, el } = render();
-    fixture.componentRef.instance.toggleDetail(1);
+  it('reloads when a filter chip is clicked', () => {
+    const { fixture, listApplications } = setup();
+    listApplications.mockClear();
+    const chip = buttons(fixture, 'received').find((b) => b.classList.contains('mr-chip'));
+    chip!.click();
+    expect(listApplications).toHaveBeenCalledTimes(1);
+  });
+
+  it('toggles the detail row open and closed', () => {
+    const { fixture, component } = setup();
+    expect(fixture.nativeElement.querySelector('.detail-row')).toBeNull();
+    buttons(fixture, 'membershipReview.details')[0].click();
     fixture.detectChanges();
-    expect(fixture.componentRef.instance.openId()).toBe(1);
-    expect(el.textContent).toContain('পিতা');
-    fixture.componentRef.instance.toggleDetail(1);
-    expect(fixture.componentRef.instance.openId()).toBeNull();
+    expect(component.openId()).toBe(1);
+    expect(fixture.nativeElement.querySelector('.detail-row')).not.toBeNull();
+    // opening resets any pending reject form
+    component.rejectingId.set(1);
+    buttons(fixture, 'membershipReview.details')[0].click();
+    fixture.detectChanges();
+    expect(component.openId()).toBeNull();
+    expect(component.rejectingId()).toBeNull();
   });
 
-  it('starts a review and reloads the queue', () => {
-    const { fixture, startReview, listApplications } = render();
-    const before = listApplications.mock.calls.length;
-    fixture.componentRef.instance.startReview(app());
-    expect(startReview).toHaveBeenCalledWith(1);
-    expect(listApplications.mock.calls.length).toBeGreaterThan(before);
+  it('startReview calls the API and reloads the list', () => {
+    const { component, governance, listApplications } = setup();
+    listApplications.mockClear();
+    component.startReview({ ...APP });
+    expect(governance.startReview).toHaveBeenCalledWith(1);
+    expect(listApplications).toHaveBeenCalledTimes(1);
   });
 
-  it('approves a general-class application and reloads', () => {
-    const { fixture, approveApplication } = render();
-    fixture.componentRef.instance.approve(app({ status: 'under_review' }));
-    expect(approveApplication).toHaveBeenCalledWith(1, 'general');
+  it('approve calls the API with the general member class and reloads', () => {
+    const { component, governance, listApplications } = setup();
+    listApplications.mockClear();
+    component.approve({ ...APP, status: 'under_review' });
+    expect(governance.approveApplication).toHaveBeenCalledWith(1, 'general');
+    expect(listApplications).toHaveBeenCalledTimes(1);
   });
 
-  it('rejects with a reason and clears the form', () => {
-    const { fixture, rejectApplication } = render();
-    const c = fixture.componentRef.instance;
-    c.rejectingId.set(1);
-    c.rejectReason = ' ভুল তথ্য ';
-    c.reject(app());
-    expect(rejectApplication).toHaveBeenCalledWith(1, ' ভুল তথ্য ');
-    expect(c.rejectReason).toBe('');
-    expect(c.rejectingId()).toBeNull();
+  it('reject ignores an empty reason and submits a non-empty one', () => {
+    const { component, governance } = setup();
+    component.rejectReason = '   ';
+    component.reject({ ...APP });
+    expect(governance.rejectApplication).not.toHaveBeenCalled();
+
+    component.rejectingId.set(1);
+    component.rejectReason = 'নথি অসম্পূর্ণ';
+    component.reject({ ...APP });
+    expect(governance.rejectApplication).toHaveBeenCalledWith(1, 'নথি অসম্পূর্ণ');
+    expect(component.rejectReason).toBe('');
+    expect(component.rejectingId()).toBeNull();
   });
 
-  it('refuses to reject without a reason', () => {
-    const { fixture, rejectApplication } = render();
-    fixture.componentRef.instance.rejectReason = '   ';
-    fixture.componentRef.instance.reject(app());
-    expect(rejectApplication).not.toHaveBeenCalled();
+  it('downloads the letter as a pdf blob', () => {
+    const createObjectURL = vi.fn(() => 'blob:letter');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', { ...URL, createObjectURL, revokeObjectURL });
+    vi.useFakeTimers();
+    try {
+      const { component, governance } = setup();
+      component.downloadLetter({ ...APP });
+      expect(governance.applicationLetter).toHaveBeenCalledWith(1);
+      expect(createObjectURL).toHaveBeenCalled();
+      vi.advanceTimersByTime(1000);
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:letter');
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
-  it('downloads the application letter as a pdf blob', () => {
-    const created: { anchor: HTMLAnchorElement | null } = { anchor: null };
-    const originalCreate = document.createElement.bind(document);
-    vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
-      const node = originalCreate(tag);
-      if (tag === 'a') created.anchor = node as HTMLAnchorElement;
-      return node;
+  it('shows the reject form inside the detail row', () => {
+    const { fixture } = setup({ consoleOn: false });
+    buttons(fixture, 'membershipReview.details')[0].click();
+    fixture.detectChanges();
+    buttons(fixture, 'membershipReview.reject')[0].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.rejectingId()).toBe(1);
+    expect(fixture.nativeElement.querySelector('textarea')).not.toBeNull();
+    expect(fixture.componentInstance.reasonCategory).toBeDefined();
+  });
+
+  it('marks overdue received rows', () => {
+    const { fixture } = setup({
+      rows: [{ ...APP, sla: sla('overdue', -2) }],
     });
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const { fixture, applicationLetter } = render();
-    fixture.componentRef.instance.downloadLetter(app());
-    expect(applicationLetter).toHaveBeenCalledWith(1);
-    expect(created.anchor?.download).toBe('APP-0001.pdf');
-    vi.restoreAllMocks();
+    expect(fixture.nativeElement.querySelector('tr.overdue')).not.toBeNull();
+  });
+
+  it('does not mark approved rows as overdue even when the sla lapsed', () => {
+    const { fixture } = setup({
+      rows: [{ ...APP, status: 'approved', sla: sla('overdue', -2) }],
+    });
+    expect(fixture.nativeElement.querySelector('tr.overdue')).toBeNull();
+  });
+
+  it('maps statuses to legacy tones across all branches', () => {
+    const { component } = setup();
+    expect(component.statusTone('approved')).toBe('good');
+    expect(component.statusTone('rejected')).toBe('bad');
+    expect(component.statusTone('under_review')).toBe('warn');
+    expect(component.statusTone('received')).toBe('neutral');
+  });
+
+  it('maps legacy tones onto the stitch v3 pill tones', () => {
+    const { component } = setup();
+    expect(component.pillTone('approved')).toBe('success');
+    expect(component.pillTone('rejected')).toBe('error');
+    expect(component.pillTone('under_review')).toBe('warning');
+    expect(component.pillTone('received')).toBe('neutral');
+  });
+
+  it('maps sla states to badge tones across all branches', () => {
+    const { component } = setup();
+    expect(component.slaTone(sla('met'))).toBe('good');
+    expect(component.slaTone(sla('overdue'))).toBe('bad');
+    expect(component.slaTone(sla('due_soon'))).toBe('warn');
+    expect(component.slaTone(sla('on_track'))).toBe('neutral');
   });
 });

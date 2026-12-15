@@ -1,8 +1,9 @@
 <div class="pv-page" [class.has-bulk-bar]="selectedCount() > 0">
-  <header class="pv-header">
-    <h1 class="pv-title">{{ 'admin.paymentVerifications.title' | translate }}</h1>
-    <p class="pv-subtitle">{{ 'admin.paymentVerifications.subtitle' | translate }}</p>
-  </header>
+  <app-page-header
+    class="pv-header"
+    titleKey="admin.paymentVerifications.title"
+    subtitleKey="admin.paymentVerifications.subtitle"
+  />
 
   <div
     class="pv-tabs"

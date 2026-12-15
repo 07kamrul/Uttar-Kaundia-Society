@@ -23,3 +23,63 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+// stitch v3 (admin_fee_payments) layout
+.fm-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.fm-filters {
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+}
+
+.fm-date-range {
+  gap: var(--space-sm);
+}
+
+.fm-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+
+  .btn {
+    min-height: 44px;
+  }
+}
+
+.fm-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-md);
+}
+
+.fm-loader {
+  padding: var(--space-md);
+}
+
+.fm-error-text {
+  margin: 0 0 var(--space-sm);
+}
+
+.fm-num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .fm-filter-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+// Same spacing approach as the other stitch v3 pages: the page gap spaces the header.
+.fm-page > app-page-header ::ng-deep .page-header {
+  margin-bottom: 0;
+}

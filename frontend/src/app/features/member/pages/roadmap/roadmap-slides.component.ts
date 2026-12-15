@@ -87,7 +87,9 @@ export class RoadmapSlidesComponent implements OnInit, OnDestroy {
   private previouslyFocused: Element | null = null;
 
   readonly slides = computed(() => buildSlides(this.roadmap()));
-  readonly slide = computed(() => this.slides()[Math.min(this.position(), this.slides().length - 1)]);
+  readonly slide = computed(
+    () => this.slides()[Math.min(this.position(), this.slides().length - 1)],
+  );
   readonly currentIndex = computed(() => currentTimeframeIndex(this.roadmap()));
 
   ngOnInit(): void {

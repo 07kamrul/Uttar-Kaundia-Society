@@ -8,12 +8,7 @@
 }
 
 .ml-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-md);
-  margin-bottom: var(--space-lg);
+  display: block;
 }
 
 .ml-total {
@@ -117,6 +112,7 @@
 
 .ml-id {
   font: var(--text-mono-sm);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

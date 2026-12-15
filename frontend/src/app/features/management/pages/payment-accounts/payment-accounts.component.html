@@ -1,13 +1,9 @@
 <section class="page">
-  <header class="page-header">
-    <div>
-      <h1>{{ 'paymentAccounts.title' | translate }}</h1>
-      <p class="page-sub">{{ 'paymentAccounts.subtitle' | translate }}</p>
-    </div>
-    <button type="button" class="btn btn-primary" (click)="openCreate()">
+  <app-page-header titleKey="paymentAccounts.title" subtitleKey="paymentAccounts.subtitle">
+    <button actions type="button" class="btn btn-primary" (click)="openCreate()">
       <app-icon name="plus" [size]="16" /> {{ 'paymentAccounts.new' | translate }}
     </button>
-  </header>
+  </app-page-header>
 
   <div class="filters">
     <div class="tabs" role="tablist">
@@ -54,14 +50,25 @@
     <ul class="account-list">
       @for (account of accounts; track account.id) {
         <li class="account-row" [class.is-inactive]="account.status === 'inactive'">
-          <span class="row-icon" aria-hidden="true">{{ account.type === 'bank' ? '🏦' : '📱' }}</span>
+          <span class="row-icon" [class.is-mfs]="account.type !== 'bank'" aria-hidden="true">
+            <app-icon [name]="account.type === 'bank' ? 'wallet' : 'phone'" [size]="22" />
+          </span>
           <div class="row-main">
-            <span class="row-label">{{ account.label }}</span>
+            <div class="row-title">
+              <span class="row-label">{{ account.label }}</span>
+              <app-status-pill
+                class="status-pill"
+                [class.is-active]="account.status === 'active'"
+                [labelKey]="
+                  account.status === 'active'
+                    ? 'paymentAccounts.status.active'
+                    : 'paymentAccounts.status.inactive'
+                "
+                [tone]="account.status === 'active' ? 'success' : 'neutral'"
+              />
+            </div>
             <span class="row-identity">{{ identityLine(account) }}</span>
           </div>
-          <span class="status-pill" [class.is-active]="account.status === 'active'">
-            {{ (account.status === 'active' ? 'paymentAccounts.status.active' : 'paymentAccounts.status.inactive') | translate }}
-          </span>
           <div class="row-actions">
             <button
               type="button"
@@ -91,7 +98,12 @@
               [class.btn-secondary]="account.status !== 'active'"
               (click)="askToggle(account)"
             >
-              {{ (account.status === 'active' ? 'paymentAccounts.actions.deactivate' : 'paymentAccounts.actions.activate') | translate }}
+              {{
+                (account.status === 'active'
+                  ? 'paymentAccounts.actions.deactivate'
+                  : 'paymentAccounts.actions.activate'
+                ) | translate
+              }}
             </button>
           </div>
         </li>
@@ -102,13 +114,19 @@
   <!-- Create / edit form -->
   @if (formOpen) {
     <div class="modal-backdrop" (click)="closeForm()">
-      <div appDialog (dismiss)="closeForm()"
+      <div
+        appDialog
+        (dismiss)="closeForm()"
         class="modal-card form-card"
         (click)="$event.stopPropagation()"
-        aria-labelledby="pa-form-title">
+        aria-labelledby="pa-form-title"
+      >
         <header class="form-head">
           <h2 id="pa-form-title">
-            {{ (editing ? 'paymentAccounts.form.editTitle' : 'paymentAccounts.form.createTitle') | translate }}
+            {{
+              (editing ? 'paymentAccounts.form.editTitle' : 'paymentAccounts.form.createTitle')
+                | translate
+            }}
           </h2>
           <button
             type="button"
@@ -122,104 +140,134 @@
         </header>
 
         <div class="form-body">
-        <div class="field full">
-          <span class="field-label">{{ 'paymentAccounts.form.type' | translate }} *</span>
-          <div class="type-cards" role="radiogroup">
-            <button
-              type="button"
-              role="radio"
-              class="type-card"
-              [class.is-selected]="formType === 'bank'"
-              [attr.aria-checked]="formType === 'bank'"
-              (click)="setFormType('bank')"
-            >
-              <span aria-hidden="true">🏦</span>
-              {{ 'paymentAccounts.typeTabs.bank' | translate }}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              class="type-card"
-              [class.is-selected]="formType === 'mfs'"
-              [attr.aria-checked]="formType === 'mfs'"
-              (click)="setFormType('mfs')"
-            >
-              <span aria-hidden="true">📱</span>
-              {{ 'paymentAccounts.typeTabs.mfs' | translate }}
-            </button>
-          </div>
-        </div>
-
-        <div class="field full">
-          <label for="pa-label">{{ 'paymentAccounts.form.label' | translate }} *</label>
-          <input id="pa-label" type="text" [(ngModel)]="formLabel" maxlength="120" />
-        </div>
-
-        @if (formType === 'bank') {
-          <div class="field">
-            <label for="pa-bank">{{ 'paymentAccounts.form.bankName' | translate }} *</label>
-            <input id="pa-bank" type="text" [(ngModel)]="formBankName" maxlength="120" />
-          </div>
-          <div class="field">
-            <label for="pa-branch">{{ 'paymentAccounts.form.branchName' | translate }}</label>
-            <input id="pa-branch" type="text" [(ngModel)]="formBranchName" maxlength="120" />
-          </div>
           <div class="field full">
-            <label for="pa-acname">{{ 'paymentAccounts.form.accountName' | translate }} *</label>
-            <input id="pa-acname" type="text" [(ngModel)]="formAccountName" maxlength="120" />
+            <span class="field-label">{{ 'paymentAccounts.form.type' | translate }} *</span>
+            <div class="type-cards" role="radiogroup">
+              <button
+                type="button"
+                role="radio"
+                class="type-card"
+                [class.is-selected]="formType === 'bank'"
+                [attr.aria-checked]="formType === 'bank'"
+                (click)="setFormType('bank')"
+              >
+                <span aria-hidden="true">🏦</span>
+                {{ 'paymentAccounts.typeTabs.bank' | translate }}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                class="type-card"
+                [class.is-selected]="formType === 'mfs'"
+                [attr.aria-checked]="formType === 'mfs'"
+                (click)="setFormType('mfs')"
+              >
+                <span aria-hidden="true">📱</span>
+                {{ 'paymentAccounts.typeTabs.mfs' | translate }}
+              </button>
+            </div>
           </div>
-          <div class="field">
-            <label for="pa-acno">{{ 'paymentAccounts.form.accountNumber' | translate }} *</label>
-            <input id="pa-acno" type="text" inputmode="numeric" [(ngModel)]="formAccountNumber" maxlength="32" />
-          </div>
-          <div class="field">
-            <label for="pa-routing">{{ 'paymentAccounts.form.routingNumber' | translate }}</label>
-            <input id="pa-routing" type="text" inputmode="numeric" [(ngModel)]="formRoutingNumber" maxlength="9" />
-          </div>
-        } @else {
-          <div class="field">
-            <label for="pa-provider">{{ 'paymentAccounts.form.provider' | translate }} *</label>
-            <select id="pa-provider" [(ngModel)]="formProvider">
-              @for (p of providers; track p.value) {
-                <option [value]="p.value">{{ p.labelKey | translate }}</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="pa-mfs">{{ 'paymentAccounts.form.mfsNumber' | translate }} *</label>
-            <input id="pa-mfs" type="text" inputmode="numeric" [(ngModel)]="formMfsNumber" maxlength="16" />
-            <p class="field-hint">{{ 'paymentAccounts.form.mfsNumberHint' | translate }}</p>
-          </div>
-          <div class="field">
-            <label for="pa-kind">{{ 'paymentAccounts.form.accountKind' | translate }}</label>
-            <select id="pa-kind" [(ngModel)]="formAccountKind">
-              @for (k of kinds; track k.value) {
-                <option [value]="k.value">{{ k.labelKey | translate }}</option>
-              }
-            </select>
-          </div>
-          <div class="field">
-            <label for="pa-holder">{{ 'paymentAccounts.form.accountHolder' | translate }}</label>
-            <input id="pa-holder" type="text" [(ngModel)]="formAccountHolder" maxlength="120" />
-          </div>
-        }
 
-        <div class="field full">
-          <label for="pa-instructions">{{ 'paymentAccounts.form.instructions' | translate }}</label>
-          <textarea id="pa-instructions" rows="2" [(ngModel)]="formInstructions" maxlength="500"></textarea>
-        </div>
+          <div class="field full">
+            <label for="pa-label">{{ 'paymentAccounts.form.label' | translate }} *</label>
+            <input id="pa-label" type="text" [(ngModel)]="formLabel" maxlength="120" />
+          </div>
 
-        <div class="field full">
-          <label for="pa-qr">{{ 'paymentAccounts.form.qrImage' | translate }}</label>
-          <input id="pa-qr" type="file" accept="image/jpeg,image/png,image/webp" (change)="onQrSelected($event)" />
-          @if (qrPreview) {
-            <img [src]="qrPreview" alt="" class="qr-preview" />
+          @if (formType === 'bank') {
+            <div class="field">
+              <label for="pa-bank">{{ 'paymentAccounts.form.bankName' | translate }} *</label>
+              <input id="pa-bank" type="text" [(ngModel)]="formBankName" maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="pa-branch">{{ 'paymentAccounts.form.branchName' | translate }}</label>
+              <input id="pa-branch" type="text" [(ngModel)]="formBranchName" maxlength="120" />
+            </div>
+            <div class="field full">
+              <label for="pa-acname">{{ 'paymentAccounts.form.accountName' | translate }} *</label>
+              <input id="pa-acname" type="text" [(ngModel)]="formAccountName" maxlength="120" />
+            </div>
+            <div class="field">
+              <label for="pa-acno">{{ 'paymentAccounts.form.accountNumber' | translate }} *</label>
+              <input
+                id="pa-acno"
+                type="text"
+                inputmode="numeric"
+                [(ngModel)]="formAccountNumber"
+                maxlength="32"
+              />
+            </div>
+            <div class="field">
+              <label for="pa-routing">{{ 'paymentAccounts.form.routingNumber' | translate }}</label>
+              <input
+                id="pa-routing"
+                type="text"
+                inputmode="numeric"
+                [(ngModel)]="formRoutingNumber"
+                maxlength="9"
+              />
+            </div>
+          } @else {
+            <div class="field">
+              <label for="pa-provider">{{ 'paymentAccounts.form.provider' | translate }} *</label>
+              <select id="pa-provider" [(ngModel)]="formProvider">
+                @for (p of providers; track p.value) {
+                  <option [value]="p.value">{{ p.labelKey | translate }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="pa-mfs">{{ 'paymentAccounts.form.mfsNumber' | translate }} *</label>
+              <input
+                id="pa-mfs"
+                type="text"
+                inputmode="numeric"
+                [(ngModel)]="formMfsNumber"
+                maxlength="16"
+              />
+              <p class="field-hint">{{ 'paymentAccounts.form.mfsNumberHint' | translate }}</p>
+            </div>
+            <div class="field">
+              <label for="pa-kind">{{ 'paymentAccounts.form.accountKind' | translate }}</label>
+              <select id="pa-kind" [(ngModel)]="formAccountKind">
+                @for (k of kinds; track k.value) {
+                  <option [value]="k.value">{{ k.labelKey | translate }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="pa-holder">{{ 'paymentAccounts.form.accountHolder' | translate }}</label>
+              <input id="pa-holder" type="text" [(ngModel)]="formAccountHolder" maxlength="120" />
+            </div>
           }
-        </div>
 
-        @if (formError) {
-          <p class="form-error" data-testid="form-error" role="alert">{{ formError }}</p>
-        }
+          <div class="field full">
+            <label for="pa-instructions">{{
+              'paymentAccounts.form.instructions' | translate
+            }}</label>
+            <textarea
+              id="pa-instructions"
+              rows="2"
+              [(ngModel)]="formInstructions"
+              maxlength="500"
+            ></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="pa-qr">{{ 'paymentAccounts.form.qrImage' | translate }}</label>
+            <input
+              id="pa-qr"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onQrSelected($event)"
+            />
+            @if (qrPreview) {
+              <img [src]="qrPreview" alt="" class="qr-preview" />
+            }
+          </div>
+
+          @if (formError) {
+            <p class="form-error" data-testid="form-error" role="alert">{{ formError }}</p>
+          }
         </div>
 
         <footer class="form-actions">

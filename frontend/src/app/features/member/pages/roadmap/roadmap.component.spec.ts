@@ -125,7 +125,10 @@ describe('roadmap helpers', () => {
     const many = toRoadmap({
       ...api,
       timeframes: [
-        { ...api.timeframes[0], items: Array.from({ length: 13 }, (_, i) => item(i + 1, 1, 'planned')) },
+        {
+          ...api.timeframes[0],
+          items: Array.from({ length: 13 }, (_, i) => item(i + 1, 1, 'planned')),
+        },
       ],
     });
     expect(buildSlides(many).filter((s) => s.kind === 'timeframe').length).toBe(3);
@@ -142,9 +145,13 @@ describe('roadmap helpers', () => {
       notify: true,
     };
     expect(validateRoadmapForm(base)).toBe('');
-    expect(validateRoadmapForm({ ...base, timeframeId: null })).toBe('admin.roadmap.errors.timeframe');
+    expect(validateRoadmapForm({ ...base, timeframeId: null })).toBe(
+      'admin.roadmap.errors.timeframe',
+    );
     expect(validateRoadmapForm({ ...base, text: '   ' })).toBe('admin.roadmap.errors.textRequired');
-    expect(validateRoadmapForm({ ...base, text: 'x'.repeat(501) })).toBe('admin.roadmap.errors.textTooLong');
+    expect(validateRoadmapForm({ ...base, text: 'x'.repeat(501) })).toBe(
+      'admin.roadmap.errors.textTooLong',
+    );
   });
 });
 
@@ -213,7 +220,12 @@ describe('RoadmapManagementComponent', () => {
     };
     TestBed.configureTestingModule({
       imports: [RoadmapManagementComponent],
-      providers: [provideRouter([]), provideTranslateService(), { provide: RoadmapService, useValue: service }, { provide: RegistersService, useValue: { memberActivities: vi.fn(() => of([])) } }],
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: RoadmapService, useValue: service },
+        { provide: RegistersService, useValue: { memberActivities: vi.fn(() => of([])) } },
+      ],
     });
     const fixture = TestBed.createComponent(RoadmapManagementComponent);
     fixture.detectChanges();

@@ -1,6 +1,5 @@
 // "Civic Heritage" design layer for the registration wizard
-// (stitch/registration/.../uttar_kaundia_society_design_system.md).
-// Tokens are scoped to the wizard root so the rest of the app is untouched.
+// (docs/design/stitch-v3). Private --ch-* names alias the global v3 tokens.
 // registration-simplified.scss loads this partial AFTER its base rules
 // (meta.load-css), so these rules override them by source order. Keep every rule
 // nested under `.rw`; don't reorder the load-css calls there.
@@ -9,44 +8,17 @@ $ch-rail-width: 280px;
 $ch-main-max: 1152px;
 $ch-two-col: 1024px;
 
+// stitch v3: the wizard now follows the global theme tokens (styles/_tokens.scss),
+// so light/dark come from :root. The mixins only map the wizard's private names.
 @mixin ch-light {
-  --color-background: #faf9f6;
-  --color-on-background: #1a1c1a;
-  --color-surface: #ffffff;
-  --color-on-surface: #1a1c1a;
-  --color-on-surface-variant: #424843;
-  --color-outline: #c2c8c1;
-  --color-primary: #082716;
-  --color-primary-hover: #1f3d2a;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #e5ede1;
-  --color-on-primary-container: #183624;
-  --color-gold-container: #ffeeda;
-  --color-on-gold-container: #432c00;
-  --ch-surface-low: #f4f4f0;
-  --ch-surface-high: #eeeeea;
-  --ch-success-container: #e5ede1;
-  --ch-on-success-container: #183624;
+  --ch-surface-low: var(--color-surface-container-low);
+  --ch-surface-high: var(--color-surface-container-high);
+  --ch-success-container: var(--color-success-container);
+  --ch-on-success-container: var(--color-on-success-container);
 }
 
 @mixin ch-dark {
-  --color-background: #121412;
-  --color-on-background: #e3e3df;
-  --color-surface: #0d0f0d;
-  --color-on-surface: #e3e3df;
-  --color-on-surface-variant: #c2c8c1;
-  --color-outline: #424843;
-  --color-primary: #accfb4;
-  --color-primary-hover: #d6fade;
-  --color-on-primary: #183624;
-  --color-primary-container: #1f3d2a;
-  --color-on-primary-container: #d6fade;
-  --color-gold-container: #8e6200;
-  --color-on-gold-container: #ffe9cc;
-  --ch-surface-low: #1a1c1a;
-  --ch-surface-high: #292a28;
-  --ch-success-container: #1f3d2a;
-  --ch-on-success-container: #d6fade;
+  @include ch-light;
 }
 
 .rw-page,

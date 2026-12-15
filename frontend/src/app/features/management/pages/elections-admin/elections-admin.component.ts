@@ -2,6 +2,11 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SectionLoaderComponent } from '../../../../shared/section-loader/section-loader.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
 import { ConfirmModalComponent } from '../../../../shared/confirm-modal/confirm-modal.component';
@@ -12,6 +17,7 @@ import {
   type ElectionAdminDetail,
 } from '../../../../core/services/elections.service';
 import { localizeDigits } from '../../../../core/services/resolution-book.service';
+import { ELECTION_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 
 const OBJECT_URL_REVOKE_MS = 1000;
 
@@ -47,11 +53,26 @@ function saveBlob(blob: Blob, filename: string): void {
   selector: 'app-elections-admin',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, FormsModule, IconComponent, DatePickerComponent, ConfirmModalComponent, SectionLoaderComponent],
+  imports: [
+    TranslatePipe,
+    FormsModule,
+    IconComponent,
+    DatePickerComponent,
+    ConfirmModalComponent,
+    SectionLoaderComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+  ],
   templateUrl: './elections-admin.component.html',
   styles: [
     `
-      .page-container { display: grid; gap: 1rem; }
+      .page-container {
+        display: grid;
+        gap: var(--space-lg);
+      }
+      .gov-item .btn-sm {
+        min-height: var(--touch-target-dense);
+      }
 
       /* --- create form: two labelled window groups side by side --- */
       .ea-windows {
@@ -83,10 +104,16 @@ function saveBlob(blob: Blob, filename: string): void {
         margin-top: 0.4rem;
       }
       @media (max-width: 560px) {
-        .ea-window-fields { grid-template-columns: 1fr; }
+        .ea-window-fields {
+          grid-template-columns: 1fr;
+        }
       }
-      .ea-hint { margin: 0.9rem 0 0; }
-      .form-actions app-icon { vertical-align: -2px; }
+      .ea-hint {
+        margin: 0.9rem 0 0;
+      }
+      .form-actions app-icon {
+        vertical-align: -2px;
+      }
 
       /* --- elections list: status-rail cards; 2-up on wide screens --- */
       .ea-list {
@@ -94,7 +121,9 @@ function saveBlob(blob: Blob, filename: string): void {
         gap: 0.6rem;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
       }
-      .ea-list .gov-item { align-content: start; }
+      .ea-list .gov-item {
+        align-content: start;
+      }
       .gov-item.is-selected {
         border-color: color-mix(in srgb, var(--emerald-600) 45%, var(--gray-200));
         background: color-mix(in srgb, var(--emerald-50) 55%, var(--gray-50));
@@ -123,8 +152,15 @@ function saveBlob(blob: Blob, filename: string): void {
         letter-spacing: 0.04em;
         color: var(--gray-500);
       }
-      .ea-item-actions { display: flex; justify-content: flex-end; gap: 0.4rem; width: 100%; }
-      .ea-item-actions-start { justify-content: flex-start; }
+      .ea-item-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.4rem;
+        width: 100%;
+      }
+      .ea-item-actions-start {
+        justify-content: flex-start;
+      }
 
       /* --- detail: pill lifecycle stepper --- */
       .ea-steps {
@@ -150,7 +186,9 @@ function saveBlob(blob: Blob, filename: string): void {
         line-height: 1.4;
         position: relative;
       }
-      .ea-step + .ea-step { margin-left: 0.85rem; }
+      .ea-step + .ea-step {
+        margin-left: 0.85rem;
+      }
       .ea-step + .ea-step::before {
         content: '';
         position: absolute;
@@ -176,7 +214,10 @@ function saveBlob(blob: Blob, filename: string): void {
         background: var(--emerald-50);
         border-color: color-mix(in srgb, var(--emerald-600) 35%, transparent);
       }
-      .ea-step.is-done .ea-step-dot { background: var(--emerald-600); color: #fff; }
+      .ea-step.is-done .ea-step-dot {
+        background: var(--emerald-600);
+        color: #fff;
+      }
       .ea-step.is-current {
         color: var(--emerald-900);
         background: var(--surface);
@@ -205,18 +246,42 @@ function saveBlob(blob: Blob, filename: string): void {
         font-weight: 600;
         line-height: 1.6;
       }
-      .ea-info app-icon { flex-shrink: 0; margin-top: 0.15rem; }
-      .ea-info span { min-width: 0; overflow-wrap: anywhere; }
+      .ea-info app-icon {
+        flex-shrink: 0;
+        margin-top: 0.15rem;
+      }
+      .ea-info span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
 
       /* --- lifecycle actions --- */
-      .ea-actions-bar { display: grid; gap: 0.45rem; }
-      .ea-actions-primary { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
-      .ea-actions-primary .btn { min-height: 40px; }
+      .ea-actions-bar {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .ea-actions-primary {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .ea-actions-primary .btn {
+        min-height: 40px;
+      }
       .ea-actions-bar .field-hint,
-      .ea-actions-bar .ea-frozen-info { margin: 0; }
-      .ea-frozen-info { font-weight: 600; color: var(--gray-700); }
+      .ea-actions-bar .ea-frozen-info {
+        margin: 0;
+      }
+      .ea-frozen-info {
+        font-weight: 600;
+        color: var(--gray-700);
+      }
       @media (max-width: 640px) {
-        .ea-actions-primary .btn { flex: 1 1 100%; justify-content: center; }
+        .ea-actions-primary .btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
       }
 
       /* --- nominations / complaints cards --- */
@@ -239,7 +304,9 @@ function saveBlob(blob: Blob, filename: string): void {
         font-weight: 600;
         color: var(--emerald-800);
       }
-      .ea-nominee app-icon { flex-shrink: 0; }
+      .ea-nominee app-icon {
+        flex-shrink: 0;
+      }
       .ea-statement {
         margin: 0;
         font-size: 0.875rem;
@@ -252,12 +319,26 @@ function saveBlob(blob: Blob, filename: string): void {
         color: var(--gray-800);
         overflow-wrap: anywhere;
       }
-      .ea-resolution { display: grid; gap: 0.5rem; width: 100%; }
+      .ea-resolution {
+        display: grid;
+        gap: 0.5rem;
+        width: 100%;
+      }
 
       /* --- vote counts: bars per post --- */
-      .ea-count-block { padding: 0.85rem 0; border-top: 1px solid var(--gray-200); }
-      .ea-count-block:first-of-type { border-top: none; padding-top: 0.35rem; }
-      .ea-count-list { display: grid; gap: 0.45rem; margin-top: 0.5rem; }
+      .ea-count-block {
+        padding: 0.85rem 0;
+        border-top: 1px solid var(--gray-200);
+      }
+      .ea-count-block:first-of-type {
+        border-top: none;
+        padding-top: 0.35rem;
+      }
+      .ea-count-list {
+        display: grid;
+        gap: 0.45rem;
+        margin-top: 0.5rem;
+      }
       .ea-count-row {
         display: grid;
         grid-template-columns: minmax(6.5rem, 11rem) 1fr auto;
@@ -272,15 +353,69 @@ function saveBlob(blob: Blob, filename: string): void {
         border-color: color-mix(in srgb, var(--emerald-600) 35%, transparent);
         background: var(--emerald-50);
       }
-      .ea-count-name { font-size: 0.88rem; font-weight: 600; overflow-wrap: anywhere; }
-      .ea-count-row.ea-count-leading .ea-count-name { color: var(--emerald-800); }
-      .ea-count-meter { max-width: none; height: 0.5rem; }
-      .ea-count-votes { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-      .ea-count-tag { justify-self: end; grid-column: 3; }
+      .ea-count-name {
+        font-size: 0.88rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .ea-count-row.ea-count-leading .ea-count-name {
+        color: var(--emerald-800);
+      }
+      .ea-count-meter {
+        max-width: none;
+        height: 0.5rem;
+      }
+      .ea-count-votes {
+        font-size: 0.95rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .ea-count-tag {
+        justify-self: end;
+        grid-column: 3;
+      }
       @media (max-width: 560px) {
-        .ea-count-row { grid-template-columns: 1fr auto; }
-        .ea-count-meter { grid-column: 1 / -1; grid-row: 2; }
-        .ea-count-tag { grid-column: 1; grid-row: 3; justify-self: start; }
+        .ea-count-row {
+          grid-template-columns: 1fr auto;
+        }
+        .ea-count-meter {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        .ea-count-tag {
+          grid-column: 1;
+          grid-row: 3;
+          justify-self: start;
+        }
+      }
+      /* Stitch v3 admin skin */
+      :host {
+        display: block;
+      }
+      .card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-outline);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+      }
+      .page-title,
+      .gov-hero-title {
+        color: var(--color-primary);
+      }
+      .data-table td {
+        font-variant-numeric: tabular-nums;
+      }
+      .data-table thead th {
+        background: var(--color-surface-container-low);
+        color: var(--color-on-surface-variant);
+      }
+      .btn {
+        min-height: var(--touch-target, 44px);
+      }
+      .btn:focus-visible,
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
       }
     `,
   ],
@@ -289,6 +424,11 @@ export class ElectionsAdminComponent implements OnInit {
   private readonly electionsService = inject(ElectionsService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
+
+  /** Presentation only: election / nomination / complaint status -> pill tone (same green/amber/blue semantics as before). */
+  statusPillTone(status: string): PillTone {
+    return toneOf(ELECTION_STATUS_TONES, status, 'info');
+  }
 
   readonly lang = this.language.lang;
   readonly loading = signal(true);

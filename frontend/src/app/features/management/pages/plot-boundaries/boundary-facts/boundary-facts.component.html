@@ -1,0 +1,71 @@
+<dl class="preview-facts">
+  <div class="fact">
+    <dt>
+      <app-icon name="user" [size]="13" />
+      {{ 'admin.plotBoundaries.table.member' | translate }}
+    </dt>
+    <dd>{{ boundary().memberName }}</dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="phone" [size]="13" />
+      {{ 'admin.plotBoundaries.table.mobile' | translate }}
+    </dt>
+    <dd><app-phone-link [value]="boundary().memberMobile" /></dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="doc" [size]="13" />
+      {{ 'admin.plotBoundaries.table.khatian' | translate }}
+    </dt>
+    <dd>{{ fmt(boundary().khatianNo) }}</dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="pin" [size]="13" />
+      {{ 'admin.plotBoundaries.table.dag' | translate }}
+    </dt>
+    <dd>{{ dagSummary(boundary()) }}</dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="id-card" [size]="13" />
+      {{ 'admin.plotBoundaries.table.property' | translate }}
+    </dt>
+    <dd>#{{ fmt(boundary().propertyId) }}</dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="layers" [size]="13" />
+      {{ 'admin.plotBoundaries.table.landQuantity' | translate }}
+    </dt>
+    <dd>{{ fmt(boundary().landQuantity) }}</dd>
+  </div>
+  <div class="fact">
+    <dt>
+      <app-icon name="chart" [size]="13" />
+      {{ 'admin.plotBoundaries.table.computedArea' | translate }}
+    </dt>
+    <dd>
+      {{ fmt(boundary().computedAreaSqm) }} m² ·
+      {{ fmt(boundary().computedAreaShotangsho) }}
+      {{ 'member.plotMap.details.shotangsho' | translate }}
+    </dd>
+  </div>
+  <div class="fact rs-fact">
+    <dt>
+      <app-icon name="map" [size]="13" />
+      {{ 'admin.plotBoundaries.table.rsMatch' | translate }}
+    </dt>
+    <dd>
+      @if (boundary().rsPlotNo) {
+        {{
+          'admin.plotBoundaries.rsMatchValue'
+            | translate: { dag: fmt(boundary().rsPlotNo), pct: fmt(boundary().rsMatchPct) }
+        }}
+      } @else {
+        {{ 'admin.plotBoundaries.rsNoMatch' | translate }}
+      }
+    </dd>
+  </div>
+</dl>

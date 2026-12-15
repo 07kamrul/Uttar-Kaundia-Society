@@ -1,21 +1,21 @@
 <div class="roadmap-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'member.roadmap.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'member.roadmap.subtitle' | translate }}</p>
-      @if (roadmap()?.lastUpdated; as updated) {
-        <p class="last-updated">
-          <app-icon name="check-circle" [size]="14" />
-          {{ 'member.roadmap.lastUpdated' | translate: { date: date(updated) } }}
-        </p>
-      }
-    </div>
+  <app-page-header
+    class="page-header-host"
+    titleKey="member.roadmap.title"
+    subtitleKey="member.roadmap.subtitle"
+  >
     @if (roadmap()) {
-      <div class="header-actions">
+      <div actions class="header-actions">
         <button type="button" class="btn btn-primary" (click)="slidesOpen.set(true)">
-          <app-icon name="dashboard" [size]="16" /> {{ 'member.roadmap.actions.slides' | translate }}
+          <app-icon name="dashboard" [size]="16" />
+          {{ 'member.roadmap.actions.slides' | translate }}
         </button>
-        <button type="button" class="btn btn-secondary" (click)="downloadPdf()" [disabled]="pdfBusy()">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="downloadPdf()"
+          [disabled]="pdfBusy()"
+        >
           @if (pdfBusy()) {
             <span class="spinner"></span>
           } @else {
@@ -23,7 +23,12 @@
           }
           {{ 'member.roadmap.actions.pdf' | translate }}
         </button>
-        <button type="button" class="btn btn-secondary" (click)="downloadImage()" [disabled]="imageBusy()">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="downloadImage()"
+          [disabled]="imageBusy()"
+        >
           @if (imageBusy()) {
             <span class="spinner"></span>
           } @else {
@@ -33,17 +38,25 @@
         </button>
       </div>
     }
-  </div>
+  </app-page-header>
+  @if (roadmap()?.lastUpdated; as updated) {
+    <p class="last-updated">
+      <app-icon name="check-circle" [size]="14" />
+      {{ 'member.roadmap.lastUpdated' | translate: { date: date(updated) } }}
+    </p>
+  }
 
   @if (exportError()) {
-    <div class="error-box" role="alert"><p style="margin:0">{{ exportError() | translate }}</p></div>
+    <div class="error-box" role="alert">
+      <p style="margin: 0">{{ exportError() | translate }}</p>
+    </div>
   }
 
   @if (loading()) {
     <div class="card"><app-section-loader variant="cards" [count]="3" /></div>
   } @else if (error()) {
     <div class="error-box" role="alert">
-      <p style="margin:0 0 0.5rem">{{ 'member.roadmap.loadError' | translate }}</p>
+      <p style="margin: 0 0 0.5rem">{{ 'member.roadmap.loadError' | translate }}</p>
       <button type="button" class="btn btn-secondary btn-sm" (click)="load()">
         {{ 'common.retry' | translate }}
       </button>
@@ -61,7 +74,9 @@
           <span class="ring-value">{{ digits(data.totals.percent) }}%</span>
         </div>
         <div class="where-text">
-          <h2 id="where-title" class="where-title">{{ 'member.roadmap.whereTitle' | translate }}</h2>
+          <h2 id="where-title" class="where-title">
+            {{ 'member.roadmap.whereTitle' | translate }}
+          </h2>
           <p class="where-summary">
             {{
               'member.roadmap.whereSummary'
@@ -73,7 +88,8 @@
               {{ 'member.roadmap.status.done' | translate }} · {{ digits(data.totals.done) }}
             </span>
             <span class="status-pill status-in_progress">
-              {{ 'member.roadmap.status.in_progress' | translate }} · {{ digits(data.totals.inProgress) }}
+              {{ 'member.roadmap.status.in_progress' | translate }} ·
+              {{ digits(data.totals.inProgress) }}
             </span>
             <span class="status-pill status-planned">
               {{ 'member.roadmap.status.planned' | translate }} · {{ digits(data.totals.planned) }}
@@ -128,7 +144,11 @@
     </nav>
 
     <!-- Status filter -->
-    <div class="filter-chips" role="group" [attr.aria-label]="'member.roadmap.filterAria' | translate">
+    <div
+      class="filter-chips"
+      role="group"
+      [attr.aria-label]="'member.roadmap.filterAria' | translate"
+    >
       @for (status of statusFilters; track status) {
         <button
           type="button"
@@ -144,7 +164,11 @@
     </div>
 
     @for (tf of data.timeframes; track tf.id; let i = $index) {
-      <section class="card tf-section" [id]="'roadmap-tf-' + tf.key" [class.tf-current]="i === currentIndex()">
+      <section
+        class="card tf-section"
+        [id]="'roadmap-tf-' + tf.key"
+        [class.tf-current]="i === currentIndex()"
+      >
         <button
           type="button"
           class="tf-header"
@@ -156,7 +180,8 @@
           <span class="tf-heading">
             <span class="tf-name">{{ name(tf) }}</span>
             <span class="tf-window">
-              {{ windowLabel(tf) }} · {{ 'member.roadmap.itemCount' | translate: { n: digits(tf.total) } }}
+              {{ windowLabel(tf) }} ·
+              {{ 'member.roadmap.itemCount' | translate: { n: digits(tf.total) } }}
             </span>
           </span>
           <span class="tf-chevron" [class.tf-chevron-open]="!isCollapsed(tf)">
@@ -174,12 +199,21 @@
             [attr.aria-label]="name(tf)"
           >
             <div class="progress-done" [style.width.%]="tf.percent"></div>
-            <div class="progress-active" [style.width.%]="tf.total ? (tf.inProgress * 100) / tf.total : 0"></div>
+            <div
+              class="progress-active"
+              [style.width.%]="tf.total ? (tf.inProgress * 100) / tf.total : 0"
+            ></div>
           </div>
           <p class="progress-label">
             {{
               'member.roadmap.progressLabel'
-                | translate: { name: name(tf), done: digits(tf.done), total: digits(tf.total), pct: digits(tf.percent) }
+                | translate
+                  : {
+                      name: name(tf),
+                      done: digits(tf.done),
+                      total: digits(tf.total),
+                      pct: digits(tf.percent),
+                    }
             }}
           </p>
         </div>
@@ -195,9 +229,11 @@
                 </span>
                 <div class="tl-body">
                   <div class="tl-top">
-                    <span [class]="'status-pill status-' + item.status">
-                      {{ 'member.roadmap.status.' + item.status | translate }}
-                    </span>
+                    <app-status-pill
+                      [class]="'rm-status rm-status-' + item.status"
+                      [labelKey]="'member.roadmap.status.' + item.status"
+                      [tone]="statusTone(item.status)"
+                    />
                     <p class="tl-text">{{ item.text }}</p>
                   </div>
                   @if (item.note) {
@@ -208,7 +244,10 @@
                       @if (item.status === 'done' && item.completedAt) {
                         <span class="meta-done">
                           <app-icon name="check-circle" [size]="14" />
-                          {{ 'member.roadmap.completedOn' | translate: { date: date(item.completedAt) } }}
+                          {{
+                            'member.roadmap.completedOn'
+                              | translate: { date: date(item.completedAt) }
+                          }}
                         </span>
                       } @else if (item.targetDate) {
                         <span>
@@ -228,7 +267,9 @@
               </li>
             } @empty {
               <li class="tl-empty">
-                {{ (tf.total ? 'member.roadmap.emptyFiltered' : 'member.roadmap.empty') | translate }}
+                {{
+                  (tf.total ? 'member.roadmap.emptyFiltered' : 'member.roadmap.empty') | translate
+                }}
               </li>
             }
           </ol>
@@ -244,17 +285,35 @@
 
 <!-- Module 7: recent welfare activities (read-only) -->
 @if (welfareActivities().length > 0) {
-  <section class="card" style="padding:1.25rem">
-    <h2 style="margin:0 0 0.5rem;font-size:1.05rem">{{ 'welfareActivities.memberTitle' | translate }}</h2>
-    <p class="field-hint" style="margin:0 0 0.75rem">{{ 'welfareActivities.memberHint' | translate }}</p>
-    <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.5rem">
+  <section class="card" style="padding: 1.25rem">
+    <h2 style="margin: 0 0 0.5rem; font-size: 1.05rem">
+      {{ 'welfareActivities.memberTitle' | translate }}
+    </h2>
+    <p class="field-hint" style="margin: 0 0 0.75rem">
+      {{ 'welfareActivities.memberHint' | translate }}
+    </p>
+    <ul style="list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem">
       @for (activity of welfareActivities(); track activity.id) {
-        <li style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:baseline;padding:0.5rem 0;border-top:1px solid var(--gray-200, #e5e7eb)">
+        <li
+          style="
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: baseline;
+            padding: 0.5rem 0;
+            border-top: 1px solid var(--gray-200, #e5e7eb);
+          "
+        >
           <span class="ds-tag">{{ activity.activityDate }}</span>
           <strong>{{ activity.title }}</strong>
-          <span class="ds-tag ds-tag-blue">{{ activityTypeKey(activity.activityType) | translate }}</span>
-          <span style="font-size:0.82rem;color:var(--gray-600)">
-            {{ 'welfareActivities.participants' | translate: { count: digits(activity.participantsCount) } }}
+          <span class="ds-tag ds-tag-blue">{{
+            activityTypeKey(activity.activityType) | translate
+          }}</span>
+          <span style="font-size: 0.82rem; color: var(--gray-600)">
+            {{
+              'welfareActivities.participants'
+                | translate: { count: digits(activity.participantsCount) }
+            }}
           </span>
         </li>
       }

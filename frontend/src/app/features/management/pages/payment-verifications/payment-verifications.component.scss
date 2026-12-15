@@ -14,9 +14,11 @@ $bulk-bar-space: 6rem;
 }
 
 .pv-header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  display: block;
+}
+
+.pv-header ::ng-deep .page-header {
+  margin-bottom: 0;
 }
 
 .pv-title {

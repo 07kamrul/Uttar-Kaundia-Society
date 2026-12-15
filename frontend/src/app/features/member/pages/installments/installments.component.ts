@@ -22,12 +22,20 @@ import { SectionLoaderComponent } from '../../../../shared/section-loader/sectio
 type YearFilter = 'all' | number;
 
 import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
 
 @Component({
   selector: 'app-member-installments',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, SectionLoaderComponent, TranslatePipe, IconComponent, PayDuesDialogComponent],
+  imports: [
+    EmptyStateComponent,
+    SectionLoaderComponent,
+    TranslatePipe,
+    IconComponent,
+    PayDuesDialogComponent,
+    PageHeaderComponent,
+  ],
   templateUrl: './installments.component.html',
   styleUrl: './installments.component.scss',
 })
@@ -54,9 +62,7 @@ export class InstallmentsComponent implements OnInit {
     this.loading = true;
     this.memberService.getInstallments().subscribe({
       next: (data) => {
-        this.installments = [...data].sort(
-          (a, b) => b.year - a.year || b.month - a.month,
-        );
+        this.installments = [...data].sort((a, b) => b.year - a.year || b.month - a.month);
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -114,7 +120,11 @@ export class InstallmentsComponent implements OnInit {
   closePayDialog(): void {
     this.payDialogOpen = false;
     if (this.route.snapshot.queryParamMap.has('pay')) {
-      this.router.navigate([], { queryParams: { pay: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      this.router.navigate([], {
+        queryParams: { pay: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     }
     this.cdr.markForCheck();
   }
@@ -132,9 +142,7 @@ export class InstallmentsComponent implements OnInit {
   }
 
   get years(): number[] {
-    return [...new Set(this.installments.map((i) => i.year))].sort(
-      (a, b) => b - a,
-    );
+    return [...new Set(this.installments.map((i) => i.year))].sort((a, b) => b - a);
   }
 
   get filtered(): Installment[] {

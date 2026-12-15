@@ -28,11 +28,19 @@ const STATUS_FILTERS: readonly MemberStatusFilter[] = ['all', 'approved', 'pendi
 /** Rows per page; the list endpoint returns every member, so paging is client-side. */
 const PAGE_SIZE = 20;
 
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import { MEMBERSHIP_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
 @Component({
   selector: 'app-members-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusPillComponent,
+    PageHeaderComponent,
     EmptyStateComponent,
     IconComponent,
     ConfirmModalComponent,
@@ -138,8 +146,9 @@ export class MembersListComponent {
     this.page.set(next);
   }
 
-  statusLabel(status: string): string {
-    return this.translate.instant(`admin.statusLabels.${status}`);
+  /** Presentation only: membership status → stitch v3 pill tone. */
+  pillTone(status: string): PillTone {
+    return toneOf(MEMBERSHIP_STATUS_TONES, status);
   }
 
   filterLabelKey(filter: MemberStatusFilter): string {

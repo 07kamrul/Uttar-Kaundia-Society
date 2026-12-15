@@ -7,9 +7,11 @@
     </div>
     @if (detail(); as d) {
       <div class="gov-hero-side">
-        <span class="ds-badge" [attr.data-tone]="d.eligible ? 'good' : 'warn'">
-          {{ 'elections.statuses.' + d.status | translate }}
-        </span>
+        <app-status-pill
+          [attr.data-tone]="d.eligible ? 'good' : 'warn'"
+          [labelKey]="'elections.statuses.' + d.status"
+          [tone]="d.eligible ? 'success' : 'warning'"
+        />
       </div>
     }
   </header>
@@ -41,7 +43,9 @@
   }
 
   @if (error()) {
-    <div class="error-box" role="alert"><p style="margin: 0">{{ error() }}</p></div>
+    <div class="error-box" role="alert">
+      <p style="margin: 0">{{ error() }}</p>
+    </div>
   }
 
   @if (detailLoading()) {
@@ -58,7 +62,12 @@
           <p class="me-banner-text">{{ 'elections.member.eligibleYes' | translate }}</p>
         } @else {
           <p class="me-banner-text">
-            {{ (d.eligibilitySource === 'snapshot' ? 'elections.member.eligibleNoSnapshot' : 'elections.member.eligibleNo') | translate }}
+            {{
+              (d.eligibilitySource === 'snapshot'
+                ? 'elections.member.eligibleNoSnapshot'
+                : 'elections.member.eligibleNo'
+              ) | translate
+            }}
           </p>
         }
         <div class="me-window-row">
@@ -88,22 +97,41 @@
           <form (ngSubmit)="nominateSelf()" #nominateForm="ngForm">
             <div class="field">
               <label for="me-post">{{ 'elections.admin.post' | translate }}</label>
-              <select id="me-post" class="field-control" name="postKey" [(ngModel)]="nominatePostKey" required>
+              <select
+                id="me-post"
+                class="field-control"
+                name="postKey"
+                [(ngModel)]="nominatePostKey"
+                required
+              >
                 <option value="" disabled>{{ 'common.select' | translate }}</option>
                 @for (post of councilPosts(); track post.key) {
-                  <option [value]="post.key" [disabled]="alreadyNominated(d, post.key)">{{ postLabel(post) }}</option>
+                  <option [value]="post.key" [disabled]="alreadyNominated(d, post.key)">
+                    {{ postLabel(post) }}
+                  </option>
                 }
               </select>
             </div>
             <div class="field">
               <label for="me-statement">{{ 'elections.member.statement' | translate }}</label>
-              <textarea id="me-statement" class="field-control" rows="3" maxlength="2000" name="statement" [(ngModel)]="nominateStatement"></textarea>
+              <textarea
+                id="me-statement"
+                class="field-control"
+                rows="3"
+                maxlength="2000"
+                name="statement"
+                [(ngModel)]="nominateStatement"
+              ></textarea>
             </div>
             @if (nominateError()) {
               <p class="field-error">{{ nominateError() }}</p>
             }
             <div class="form-actions">
-              <button type="submit" class="btn btn-primary" [disabled]="nominateForm.invalid || !nominatePostKey || busy()">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="nominateForm.invalid || !nominatePostKey || busy()"
+              >
                 {{ 'elections.member.nominateSubmit' | translate }}
               </button>
             </div>
@@ -113,8 +141,14 @@
               <p class="ds-subblock-title">{{ 'elections.member.nominateTitle' | translate }}</p>
               <div class="gov-item-chiprow">
                 @for (nomination of d.myNominations; track nomination.id) {
-                  <span class="ds-tag" [class.ds-tag-green]="nomination.status === 'approved'" [class.ds-tag-amber]="nomination.status === 'rejected'" [class.ds-tag-blue]="nomination.status === 'pending'">
-                    {{ postLabelByKey(nomination.postKey) }} · {{ 'elections.nominationStatuses.' + nomination.status | translate }}
+                  <span
+                    class="ds-tag"
+                    [class.ds-tag-green]="nomination.status === 'approved'"
+                    [class.ds-tag-amber]="nomination.status === 'rejected'"
+                    [class.ds-tag-blue]="nomination.status === 'pending'"
+                  >
+                    {{ postLabelByKey(nomination.postKey) }} ·
+                    {{ 'elections.nominationStatuses.' + nomination.status | translate }}
                   </span>
                 }
               </div>
@@ -146,7 +180,9 @@
               <h3 class="me-post-name">
                 {{ postLabelByKey(bucket.postKey) }}
                 @if (voted(d, bucket.postKey)) {
-                  <span class="ds-badge ds-badge-green">{{ 'elections.member.voted' | translate }}</span>
+                  <span class="ds-badge ds-badge-green">{{
+                    'elections.member.voted' | translate
+                  }}</span>
                 }
               </h3>
               @if (voted(d, bucket.postKey)) {
@@ -162,7 +198,9 @@
                       (click)="pickVote(bucket.postKey, candidate.nominationId)"
                     >
                       <span class="me-candidate-avatar">{{ candidateInitial(candidate) }}</span>
-                      <span class="me-candidate-name">{{ candidate.name || candidate.memberId }}</span>
+                      <span class="me-candidate-name">{{
+                        candidate.name || candidate.memberId
+                      }}</span>
                       <span class="me-candidate-check"><app-icon name="check" [size]="14" /></span>
                     </button>
                   }
@@ -201,7 +239,12 @@
             <h3 class="me-post-name">{{ postLabelByKey(bucket.postKey) }}</h3>
             <div class="me-result-list">
               @for (candidate of bucket.candidates; track candidate.memberId) {
-                <div class="me-result-row" [class.me-result-winner]="candidate.votes === topVotes(bucket) && candidate.votes > 0">
+                <div
+                  class="me-result-row"
+                  [class.me-result-winner]="
+                    candidate.votes === topVotes(bucket) && candidate.votes > 0
+                  "
+                >
                   <span class="me-result-name">{{ candidate.name || candidate.memberId }}</span>
                   <div class="gov-meter me-result-meter" aria-hidden="true">
                     <span
@@ -213,7 +256,9 @@
                 </div>
               }
             </div>
-            <p class="field-hint">{{ 'elections.member.votesTotal' | translate: { total: digits(bucket.votesTotal) } }}</p>
+            <p class="field-hint">
+              {{ 'elections.member.votesTotal' | translate: { total: digits(bucket.votesTotal) } }}
+            </p>
           }
         </div>
       </section>
@@ -230,25 +275,63 @@
       <div class="ds-card-body">
         <form (ngSubmit)="fileComplaint()" #complaintForm="ngForm">
           <div class="field">
-            <label for="me-complaint-subject">{{ 'elections.admin.complaintSubject' | translate }}</label>
-            <input id="me-complaint-subject" class="field-control" name="complaintSubject" [(ngModel)]="complaintSubject" maxlength="255" required />
+            <label for="me-complaint-subject">{{
+              'elections.admin.complaintSubject' | translate
+            }}</label>
+            <input
+              id="me-complaint-subject"
+              class="field-control"
+              name="complaintSubject"
+              [(ngModel)]="complaintSubject"
+              maxlength="255"
+              required
+            />
           </div>
           <div class="field">
-            <label for="me-complaint-against">{{ 'elections.member.againstOptional' | translate }}</label>
-            <input id="me-complaint-against" class="field-control" name="complaintAgainst" [(ngModel)]="complaintAgainst" maxlength="255" />
+            <label for="me-complaint-against">{{
+              'elections.member.againstOptional' | translate
+            }}</label>
+            <input
+              id="me-complaint-against"
+              class="field-control"
+              name="complaintAgainst"
+              [(ngModel)]="complaintAgainst"
+              maxlength="255"
+            />
           </div>
           <div class="field">
-            <label for="me-complaint-details">{{ 'elections.member.complaintDetails' | translate }}</label>
-            <textarea id="me-complaint-details" class="field-control" rows="4" maxlength="5000" name="complaintDetails" [(ngModel)]="complaintDetails" required></textarea>
+            <label for="me-complaint-details">{{
+              'elections.member.complaintDetails' | translate
+            }}</label>
+            <textarea
+              id="me-complaint-details"
+              class="field-control"
+              rows="4"
+              maxlength="5000"
+              name="complaintDetails"
+              [(ngModel)]="complaintDetails"
+              required
+            ></textarea>
           </div>
           @if (complaintError()) {
             <p class="field-error">{{ complaintError() }}</p>
           }
           @if (complaintSuccess()) {
-            <p class="gov-success"><app-icon name="check-circle" [size]="16" /> {{ complaintSuccess() | translate }}</p>
+            <p class="gov-success">
+              <app-icon name="check-circle" [size]="16" /> {{ complaintSuccess() | translate }}
+            </p>
           }
           <div class="form-actions">
-            <button type="submit" class="btn btn-secondary" [disabled]="complaintForm.invalid || !complaintSubject.trim() || !complaintDetails.trim() || busy()">
+            <button
+              type="submit"
+              class="btn btn-secondary"
+              [disabled]="
+                complaintForm.invalid ||
+                !complaintSubject.trim() ||
+                !complaintDetails.trim() ||
+                busy()
+              "
+            >
               {{ 'elections.member.fileComplaint' | translate }}
             </button>
           </div>

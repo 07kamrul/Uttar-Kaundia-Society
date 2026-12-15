@@ -7,16 +7,16 @@
 .dag-toggle-label {
   font-size: 0.8rem;
   font-weight: 700;
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
 }
 
 .dag-toggle {
   display: inline-flex;
   width: fit-content;
-  border: 1px solid var(--gray-300);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 
 .dag-toggle-btn {
@@ -27,13 +27,13 @@
   padding: 0.5rem 1.1rem;
   font: inherit;
   font-size: 0.9rem;
-  color: var(--gray-700);
+  color: var(--color-on-surface-variant);
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s ease;
 
   &:not(.dag-toggle-active):not(:disabled):hover {
-    background: var(--surface-2);
+    background: var(--color-surface-container-low);
   }
 
   &:disabled {
@@ -42,13 +42,13 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--emerald-600);
+    outline: 2px solid var(--color-primary-hover);
     outline-offset: -2px;
   }
 
   &.dag-toggle-active {
-    background: var(--emerald-800);
-    color: var(--surface);
+    background: var(--color-primary);
+    color: var(--color-surface);
     font-weight: 700;
   }
 }
@@ -60,8 +60,8 @@
   margin: 0 0 1.25rem;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius-sm);
-  background: var(--amber-50);
-  color: var(--gray-800);
+  background: var(--color-warning-container);
+  color: var(--color-on-surface);
   font-size: 0.85rem;
 
   app-icon {
@@ -89,7 +89,7 @@
   top: 50%;
   left: 0.75rem;
   transform: translateY(-50%);
-  color: var(--gray-500);
+  color: var(--color-outline-strong);
   pointer-events: none;
 }
 
@@ -99,19 +99,19 @@
   padding: 0.5rem 0.9rem 0.5rem 2.35rem;
   font: inherit;
   font-size: 0.9rem;
-  color: var(--gray-800);
-  background: var(--surface);
-  border: 1px solid var(--gray-300);
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
   border-radius: var(--radius-md);
 
   &::placeholder {
-    color: var(--gray-500);
+    color: var(--color-outline-strong);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--emerald-600);
+    outline: 2px solid var(--color-primary-hover);
     outline-offset: -1px;
-    border-color: var(--emerald-600);
+    border-color: var(--color-primary-hover);
   }
 }
 
@@ -143,7 +143,7 @@
   flex-wrap: wrap;
   margin-bottom: 0.9rem;
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .group-title {
@@ -159,14 +159,14 @@
   margin-left: 0.25rem;
   padding: 0.1rem 0.55rem;
   font-size: 0.95rem;
-  background: var(--emerald-50);
+  background: var(--color-primary-container);
   border-radius: var(--radius-sm);
 }
 
 .group-sub {
   margin: 0.3rem 0 0;
   font-size: 0.85rem;
-  color: var(--gray-600);
+  color: var(--color-on-surface-variant);
 }
 
 .group-meta {
@@ -183,8 +183,8 @@
   padding: 0.3rem 0.65rem;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--gray-700);
-  background: var(--surface-2);
+  color: var(--color-on-surface-variant);
+  background: var(--color-surface-container-low);
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -194,7 +194,7 @@
 }
 
 .empty-icon {
-  color: var(--gray-500);
+  color: var(--color-outline-strong);
 }
 
 .empty-title {
@@ -204,33 +204,51 @@
 
 .empty-hint {
   margin: 0;
-  color: var(--gray-500);
+  color: var(--color-outline-strong);
   font-size: 0.875rem;
 }
 
 .owner-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 0.75rem;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .owner-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .owner-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .owner-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-md);
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  justify-content: space-between;
+  gap: var(--space-md);
+  height: 100%;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--motion-state),
+    border-color var(--motion-state);
 
   &:hover {
-    border-color: var(--gray-300);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
   }
 
   &:focus-within {
-    outline: 2px solid var(--emerald-600);
+    outline: 2px solid var(--color-primary-hover);
     outline-offset: 2px;
   }
 }
@@ -251,8 +269,8 @@
   height: 2.5rem;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--emerald-800);
-  background: var(--emerald-50);
+  color: var(--color-primary);
+  background: var(--color-primary-container);
   border-radius: 50%;
   overflow: hidden;
 }
@@ -263,8 +281,8 @@
 
 .owner-name {
   margin: 0;
-  font-weight: 600;
-  color: var(--gray-800);
+  font: var(--text-title-md);
+  color: var(--color-on-surface);
   overflow-wrap: anywhere;
 }
 
@@ -275,18 +293,18 @@
 }
 
 .position-same_dag {
-  background: var(--emerald-50);
-  color: var(--emerald-800);
+  background: var(--color-primary-container);
+  color: var(--color-primary);
 }
 
 .position-adjacent {
-  background: var(--amber-50);
+  background: var(--color-warning-container);
   color: var(--gold-strong);
 }
 
 .position-near {
-  background: var(--surface-2);
-  color: var(--gray-700);
+  background: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
 }
 
 .owner-facts {
@@ -295,8 +313,8 @@
   gap: 0.4rem 0.75rem;
   margin: 0;
   padding: 0.65rem 0;
-  border-top: 1px solid var(--gray-200);
-  border-bottom: 1px solid var(--gray-200);
+  border-top: 1px solid var(--color-outline);
+  border-bottom: 1px solid var(--color-outline);
 }
 
 .fact {
@@ -311,13 +329,13 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    color: var(--gray-500);
+    color: var(--color-outline-strong);
   }
 
   dd {
     margin: 0.1rem 0 0;
     font-size: 0.9rem;
-    color: var(--gray-800);
+    color: var(--color-on-surface);
     overflow-wrap: anywhere;
   }
 }
@@ -327,7 +345,7 @@
 }
 
 .muted-text {
-  color: var(--gray-500);
+  color: var(--color-outline-strong);
   font-size: 0.85rem;
 }
 

@@ -1,13 +1,10 @@
-<div>
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'admin.notices.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'admin.notices.subtitle' | translate }}</p>
-    </div>
-    <button type="button" class="btn btn-primary" (click)="openCreate()">
+<div class="notices-page">
+  <app-page-header titleKey="admin.notices.title" subtitleKey="admin.notices.subtitle">
+    <button actions type="button" class="btn btn-primary" (click)="openCreate()">
+      <app-icon name="plus" [size]="18" />
       {{ 'admin.notices.create' | translate }}
     </button>
-  </div>
+  </app-page-header>
 
   @if (error) {
     <div class="error-box" role="alert">
@@ -170,18 +167,17 @@
               <td>{{ notice.title }}</td>
               <td>{{ categoryLabel(notice.categoryId) }}</td>
               <td>
-                <span
-                  class="status-badge"
-                  [class.status-approved]="statusOf(notice) === 'published'"
-                  [class.status-pending]="statusOf(notice) === 'scheduled'"
-                  [class.status-inactive]="statusOf(notice) === 'draft'"
-                >
-                  {{ 'admin.notices.status.' + statusOf(notice) | translate }}
-                </span>
+                <app-status-pill
+                  class="notice-status"
+                  [labelKey]="'admin.notices.status.' + statusOf(notice)"
+                  [tone]="statusTone(notice)"
+                />
                 @if (notice.isMembersOnly) {
-                  <span class="status-badge status-members-only">
-                    {{ 'admin.notices.membersOnlyBadge' | translate }}
-                  </span>
+                  <app-status-pill
+                    class="status-members-only"
+                    labelKey="admin.notices.membersOnlyBadge"
+                    tone="info"
+                  />
                 }
               </td>
               <td>{{ notice.publishAt ? (notice.publishAt | date: 'MMM d, y, HH:mm') : '—' }}</td>
@@ -231,29 +227,34 @@
           <div class="stacked-card">
             <div class="stacked-card-row stacked-card-title">
               <span>{{ notice.title }}</span>
-              <span
-                class="status-badge"
-                [class.status-approved]="statusOf(notice) === 'published'"
-                [class.status-pending]="statusOf(notice) === 'scheduled'"
-                [class.status-inactive]="statusOf(notice) === 'draft'"
-              >
-                {{ 'admin.notices.status.' + statusOf(notice) | translate }}
-              </span>
+              <app-status-pill
+                class="notice-status"
+                [labelKey]="'admin.notices.status.' + statusOf(notice)"
+                [tone]="statusTone(notice)"
+              />
             </div>
             @if (notice.isMembersOnly) {
               <div class="stacked-card-row">
-                <span class="status-badge status-members-only stacked-members-only">
-                  {{ 'admin.notices.membersOnlyBadge' | translate }}
-                </span>
+                <app-status-pill
+                  class="status-members-only stacked-members-only"
+                  labelKey="admin.notices.membersOnlyBadge"
+                  tone="info"
+                />
               </div>
             }
             <div class="stacked-card-row">
-              <span class="stacked-card-label">{{ 'admin.notices.table.category' | translate }}</span>
+              <span class="stacked-card-label">{{
+                'admin.notices.table.category' | translate
+              }}</span>
               <span>{{ categoryLabel(notice.categoryId) }}</span>
             </div>
             <div class="stacked-card-row">
-              <span class="stacked-card-label">{{ 'admin.notices.table.publishAt' | translate }}</span>
-              <span>{{ notice.publishAt ? (notice.publishAt | date: 'MMM d, y, HH:mm') : '—' }}</span>
+              <span class="stacked-card-label">{{
+                'admin.notices.table.publishAt' | translate
+              }}</span>
+              <span>{{
+                notice.publishAt ? (notice.publishAt | date: 'MMM d, y, HH:mm') : '—'
+              }}</span>
             </div>
             <div class="stacked-card-actions">
               <button type="button" class="btn btn-secondary btn-sm" (click)="edit(notice)">

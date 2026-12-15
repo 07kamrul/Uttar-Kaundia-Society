@@ -1,5 +1,26 @@
 @use '../../../../../styles/responsive' as r;
 
+/* stitch v3 (config_lists): header -> helpline card -> tabs -> add card -> table card */
+.cfg-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg, 24px);
+}
+
+.cfg-page > * {
+  margin-bottom: 0;
+}
+
+.row-actions .btn {
+  min-height: var(--touch-target-dense);
+}
+
+@include r.down(md) {
+  .cfg-page {
+    gap: var(--space-md, 16px);
+  }
+}
+
 .cfg-flush {
   margin: 0;
 }
@@ -23,7 +44,7 @@
 }
 
 .inline-edit-value:focus-visible {
-  outline: 2px solid var(--emerald-600);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
@@ -49,4 +70,11 @@
     min-height: 2.75rem;
     min-width: 2.75rem;
   }
+}
+
+/* Stitch v3: list card surface. */
+.data-table-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-lg);
 }

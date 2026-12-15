@@ -2,7 +2,12 @@
   <header class="deck-bar">
     <span class="deck-brand">{{ 'member.roadmap.title' | translate }}</span>
     <span class="deck-count">{{ digits(position() + 1) }} / {{ digits(slides().length) }}</span>
-    <button type="button" class="deck-icon-btn" (click)="close()" [attr.aria-label]="'common.close' | translate">
+    <button
+      type="button"
+      class="deck-icon-btn"
+      (click)="close()"
+      [attr.aria-label]="'common.close' | translate"
+    >
       <app-icon name="close" [size]="22" />
     </button>
   </header>
@@ -50,7 +55,8 @@
             <div class="slide-progress">
               <span class="slide-pct">{{ digits(s.tf.percent) }}%</span>
               <span class="slide-pct-sub">
-                {{ digits(s.tf.done) }}/{{ digits(s.tf.total) }} {{ 'member.roadmap.status.done' | translate }}
+                {{ digits(s.tf.done) }}/{{ digits(s.tf.total) }}
+                {{ 'member.roadmap.status.done' | translate }}
               </span>
             </div>
           </div>

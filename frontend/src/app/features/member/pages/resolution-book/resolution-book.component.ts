@@ -1,9 +1,18 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { DatePickerComponent } from '../../../../shared/date-picker/date-picker.component';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import { StatTileComponent } from '../../../../shared/stat-tile/stat-tile.component';
 import { AuthService } from '../../../../core/services/auth.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import {
@@ -22,7 +31,15 @@ type TypeFilter = '' | 'online' | 'offline';
 @Component({
   selector: 'app-resolution-book',
   standalone: true,
-  imports: [TranslatePipe, IconComponent, RouterLink, FormsModule, DatePickerComponent],
+  imports: [
+    TranslatePipe,
+    IconComponent,
+    RouterLink,
+    FormsModule,
+    DatePickerComponent,
+    PageHeaderComponent,
+    StatTileComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './resolution-book.component.html',
   styleUrl: './resolution-book.component.scss',
@@ -138,4 +155,3 @@ export class ResolutionBookComponent implements OnInit {
     return meetingStatusLabel(status, this.lang());
   }
 }
-

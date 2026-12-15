@@ -225,7 +225,7 @@
               [routerLink]="route"
               [queryParams]="s.query ?? null"
             >
-              <app-icon [name]="s.icon" [size]="32" />
+              <app-icon [name]="s.icon" [size]="24" />
               <span>{{ s.labelKey | translate }}</span>
             </a>
           } @else {
@@ -236,7 +236,7 @@
               [attr.data-shortcut]="s.id"
               (click)="isIdCardOpen.set(true)"
             >
-              <app-icon [name]="s.icon" [size]="32" />
+              <app-icon [name]="s.icon" [size]="24" />
               <span>{{ s.labelKey | translate }}</span>
             </button>
           }

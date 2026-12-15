@@ -1,24 +1,28 @@
 <div class="installments-page">
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">{{ 'member.installments.title' | translate }}</h1>
-      <p class="page-subtitle">{{ 'member.installments.subtitle' | translate }}</p>
-    </div>
-  </div>
+  <app-page-header
+    titleKey="member.installments.title"
+    subtitleKey="member.installments.subtitle"
+  />
 
   @if (loading) {
     <app-section-loader variant="rows" [count]="4" />
   } @else if (error) {
-    <div class="error-box"><p style="margin:0">{{ error }}</p></div>
+    <div class="error-box">
+      <p style="margin: 0">{{ error }}</p>
+    </div>
   } @else {
     @if (successMessage) {
-      <div class="success-box" role="status"><p style="margin:0">{{ successMessage }}</p></div>
+      <div class="success-box" role="status">
+        <p style="margin: 0">{{ successMessage }}</p>
+      </div>
     }
 
     @if (canPay) {
       <div class="pay-banner">
         <div class="pay-banner-text">
-          <p class="pay-banner-title">{{ 'member.payDues.bannerTitle' | translate: { count: payableCount } }}</p>
+          <p class="pay-banner-title">
+            {{ 'member.payDues.bannerTitle' | translate: { count: payableCount } }}
+          </p>
           <p class="pay-banner-amount">৳ {{ formatAmount(payable!.totalDue) }}</p>
         </div>
         <button type="button" class="btn btn-primary" (click)="openPayDialog()">
@@ -58,7 +62,11 @@
     </div>
 
     @if (years.length > 1) {
-      <div class="year-filter" role="group" aria-label="{{ 'member.installments.title' | translate }}">
+      <div
+        class="year-filter"
+        role="group"
+        aria-label="{{ 'member.installments.title' | translate }}"
+      >
         <button
           type="button"
           class="year-chip"
@@ -101,14 +109,21 @@
               </td>
               <td [attr.data-label]="'member.installments.statusColumn' | translate">
                 @if (i.status !== 'paid' && isPending(i.id)) {
-                  <span class="status-badge status-pending">{{ 'member.payDues.statusPending' | translate }}</span>
+                  <span class="status-badge status-pending">{{
+                    'member.payDues.statusPending' | translate
+                  }}</span>
                 } @else {
                   <span
                     class="status-badge"
                     [class.status-paid]="i.status === 'paid'"
                     [class.status-due]="i.status !== 'paid'"
                   >
-                    {{ (i.status === 'paid' ? 'member.installments.statusPaid' : 'member.installments.statusDue') | translate }}
+                    {{
+                      (i.status === 'paid'
+                        ? 'member.installments.statusPaid'
+                        : 'member.installments.statusDue'
+                      ) | translate
+                    }}
                   </span>
                 }
               </td>
@@ -123,7 +138,15 @@
           } @empty {
             <tr>
               <td colspan="4" class="empty-state">
-                <app-empty-state icon="wallet" [titleKey]="installments.length ? 'member.installments.emptyFiltered' : 'member.installments.emptyState'" hintKey="member.installments.paymentNotice" />
+                <app-empty-state
+                  icon="wallet"
+                  [titleKey]="
+                    installments.length
+                      ? 'member.installments.emptyFiltered'
+                      : 'member.installments.emptyState'
+                  "
+                  hintKey="member.installments.paymentNotice"
+                />
               </td>
             </tr>
           }
@@ -133,15 +156,22 @@
 
     @if (recentPayments.length) {
       <section class="payment-history" aria-labelledby="paymentHistoryTitle">
-        <h2 class="payment-history-title" id="paymentHistoryTitle">{{ 'member.payDues.historyTitle' | translate }}</h2>
+        <h2 class="payment-history-title" id="paymentHistoryTitle">
+          {{ 'member.payDues.historyTitle' | translate }}
+        </h2>
         <ul class="payment-history-list">
           @for (p of recentPayments; track p.id) {
             <li class="payment-history-item">
               <div class="payment-history-main">
                 <span class="payment-history-months">{{ paymentMonths(p) }}</span>
-                <span class="payment-history-meta">{{ p.method }} · {{ p.transactionRef }} · {{ formatDate(p.paidOn) }}</span>
+                <span class="payment-history-meta"
+                  >{{ p.method }} · {{ p.transactionRef }} · {{ formatDate(p.paidOn) }}</span
+                >
                 @if (p.status === 'rejected' && p.rejectionReason) {
-                  <span class="payment-history-reason">{{ 'member.payDues.rejectedReason' | translate }}: {{ p.rejectionReason }}</span>
+                  <span class="payment-history-reason"
+                    >{{ 'member.payDues.rejectedReason' | translate }}:
+                    {{ p.rejectionReason }}</span
+                  >
                 }
               </div>
               <div class="payment-history-side">
@@ -151,7 +181,8 @@
                   [class.status-paid]="p.status === 'approved'"
                   [class.status-pending]="p.status === 'pending'"
                   [class.status-due]="p.status === 'rejected'"
-                >{{ 'member.payDues.paymentStatus.' + p.status | translate }}</span>
+                  >{{ 'member.payDues.paymentStatus.' + p.status | translate }}</span
+                >
               </div>
             </li>
           }
@@ -160,11 +191,17 @@
     }
 
     @if (filtered.length) {
-      <p class="payment-note">{{ (canPay ? 'member.payDues.notice' : 'member.installments.paymentNotice') | translate }}</p>
+      <p class="payment-note">
+        {{ (canPay ? 'member.payDues.notice' : 'member.installments.paymentNotice') | translate }}
+      </p>
     }
   }
 
   @if (payDialogOpen && payable) {
-    <app-pay-dues-dialog [summary]="payable" (closed)="closePayDialog()" (submitted)="onPaymentSubmitted()" />
+    <app-pay-dues-dialog
+      [summary]="payable"
+      (closed)="closePayDialog()"
+      (submitted)="onPaymentSubmitted()"
+    />
   }
 </div>

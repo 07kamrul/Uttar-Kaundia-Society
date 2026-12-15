@@ -24,8 +24,6 @@ import { SectionLoaderComponent } from '../../../../shared/section-loader/sectio
 import { IconComponent } from '../../../../shared/icon/icon.component';
 import { PlotMapService } from '../../../../core/services/plot-map.service';
 import { LanguageService } from '../../../../core/services/language.service';
-import { localizeDigits } from '../../../../core/services/roadmap.service';
-import { toAsciiDigits } from '../../../../core/services/digits.helper';
 import { latLngsToGeometry } from '../../../../core/services/geo.helper';
 import type {
   AdminBoundary,
@@ -34,14 +32,9 @@ import type {
   DisputeStatus,
   PolygonGeometry,
 } from '../../../../core/models/plot-boundary.model';
-import { PhoneLinkComponent } from '../../../../shared/phone/phone-link.component';
 
-/** Maps a failed review action to an i18n key (403 vs generic). */
-export function reviewErrorKey(error: unknown): string {
-  if (!(error instanceof HttpErrorResponse)) return 'admin.plotBoundaries.errors.generic';
-  if (error.status === 403) return 'admin.plotBoundaries.errors.forbidden';
-  return 'admin.plotBoundaries.errors.generic';
-}
+export { reviewErrorKey, saveErrorKey } from './plot-boundaries.errors';
+import { reviewErrorKey, saveErrorKey } from './plot-boundaries.errors';
 
 const STATUS_TABS = ['pending', 'approved', 'rejected', 'deleted'] as const;
 
@@ -50,28 +43,47 @@ const SOCIETY_CENTER: L.LatLngTuple = [23.809, 90.323];
 
 const DISPUTE_TABS: DisputeStatus[] = ['open', 'resolved', 'dismissed'];
 
-/** Maps a failed admin save to an i18n key (overlap confirmation vs generic). */
-export function saveErrorKey(error: unknown): string {
-  if (!(error instanceof HttpErrorResponse)) return 'admin.plotBoundaries.errors.generic';
-  const code =
-    (error.error as { detail?: { code?: string } } | null)?.detail?.code ?? null;
-  if (code === 'OVERLAP_CONFIRMATION_REQUIRED') return 'admin.plotBoundaries.errors.overlapConfirm';
-  if (error.status === 403) return 'admin.plotBoundaries.errors.forbidden';
-  return 'admin.plotBoundaries.errors.generic';
-}
-
 export interface OverlapInfo {
   boundary_id: number;
   overlap_area_sqm: number;
 }
 
 import { DialogDirective } from '../../../../shared/dialog/dialog.directive';
+import { PageHeaderComponent } from '../../../../shared/page-header/page-header.component';
+import {
+  StatusPillComponent,
+  type PillTone,
+} from '../../../../shared/status-pill/status-pill.component';
+import { BOUNDARY_STATUS_TONES, toneOf } from '../../../../shared/status-pill/status-tones';
+import { BoundaryFactsComponent } from './boundary-facts/boundary-facts.component';
+import { DisputeListComponent } from './dispute-list/dispute-list.component';
+import {
+  PREVIEW_BOUNDARY_STYLE,
+  PREVIEW_MAP_OPTIONS,
+  RS_REFERENCE_STYLE,
+  dagSummary,
+  formatDigits,
+  hasGeometry,
+  initials,
+} from './plot-boundaries.utils';
 
 @Component({
   selector: 'app-plot-boundaries',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DialogDirective, FormsModule, TranslatePipe, IconComponent, DatePipe, SectionLoaderComponent, PhoneLinkComponent, ReasonPickerComponent],
+  imports: [
+    DialogDirective,
+    FormsModule,
+    TranslatePipe,
+    IconComponent,
+    DatePipe,
+    SectionLoaderComponent,
+    ReasonPickerComponent,
+    PageHeaderComponent,
+    StatusPillComponent,
+    BoundaryFactsComponent,
+    DisputeListComponent,
+  ],
   templateUrl: './plot-boundaries.component.html',
   styleUrl: './plot-boundaries.component.scss',
 })
@@ -100,6 +112,12 @@ export class PlotBoundariesComponent implements OnInit {
   readonly pendingCount = signal(0);
 
   readonly statusTabs = STATUS_TABS;
+
+  /** Presentation only: maps a boundary status to a status-pill tone. */
+  boundaryTone(status: string): PillTone {
+    return toneOf(BOUNDARY_STATUS_TONES, status);
+  }
+
   readonly disputeTabs = DISPUTE_TABS;
 
   // Detail preview (mini map + declared info + actions).
@@ -197,7 +215,11 @@ export class PlotBoundariesComponent implements OnInit {
     if (!silent) this.loading.set(true);
     this.loadErrorKey.set(null);
     this.listSub = this.plotMapService
-      .adminList(this.statusFilter() || undefined, this.search().trim() || undefined, this.includeDeleted())
+      .adminList(
+        this.statusFilter() || undefined,
+        this.search().trim() || undefined,
+        this.includeDeleted(),
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (rows) => {
@@ -305,27 +327,16 @@ export class PlotBoundariesComponent implements OnInit {
     this.previewResize?.disconnect();
     this.previewResize = null;
     // No shape drawn yet (or wiped) - the placeholder replaces the map.
-    if ((boundary.geometry?.coordinates?.[0]?.length ?? 0) < 3) return;
+    if (!hasGeometry(boundary)) return;
     const el = document.querySelector('.preview-map') as HTMLElement | null;
     if (!el) return;
-    // A passive preview: no panning/zooming - wheel events pass through so
-    // the page (or the panel's own scroll) behaves normally over the map.
     // map.css loads on demand; re-measure once it is in.
     void loadMapStyles().then(() => this.previewMap?.invalidateSize());
-    const map = L.map(el, {
-      attributionControl: false,
-      dragging: false,
-      touchZoom: false,
-      scrollWheelZoom: false,
-      doubleClickZoom: false,
-      boxZoom: false,
-      keyboard: false,
-      zoomControl: false,
-    });
+    const map = L.map(el, PREVIEW_MAP_OPTIONS);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-    const layer = L.geoJSON(boundary.geometry as never, {
-      style: { color: '#c9861e', weight: 2, fillOpacity: 0.3 },
-    }).addTo(map);
+    const layer = L.geoJSON(boundary.geometry as never, { style: PREVIEW_BOUNDARY_STYLE }).addTo(
+      map,
+    );
     const viewBounds = layer.getBounds().pad(0.4);
     map.fitBounds(viewBounds);
     this.previewMap = map;
@@ -348,7 +359,7 @@ export class PlotBoundariesComponent implements OnInit {
           if (this.previewMap !== map) return;
           const rsLayer = L.geoJSON(collection as never, {
             interactive: false,
-            style: { color: '#b5530a', weight: 1.2, dashArray: '5,4', fillColor: '#e8a15a', fillOpacity: 0.06 },
+            style: RS_REFERENCE_STYLE,
           }).addTo(map);
           rsLayer.bringToBack();
         },
@@ -417,7 +428,7 @@ export class PlotBoundariesComponent implements OnInit {
         error: (err: unknown) => {
           this.rejecting.set(false);
           this.actionErrorKey.set(
-            (err instanceof HttpErrorResponse && err.status === 422)
+            err instanceof HttpErrorResponse && err.status === 422
               ? 'admin.plotBoundaries.errors.noteRequired'
               : reviewErrorKey(err),
           );
@@ -773,25 +784,10 @@ export class PlotBoundariesComponent implements OnInit {
   // ---- Template helpers ---------------------------------------------------
 
   digits(value: string | number | null | undefined): string {
-    if (value === null || value === undefined || value === '') return '—';
-    return localizeDigits(toAsciiDigits(String(value)), this.lang());
+    return formatDigits(value, this.lang());
   }
 
-  dagSummary(boundary: AdminBoundary): string {
-    const parts: string[] = [];
-    if (boundary.rsDag) parts.push(`RS ${boundary.rsDag}`);
-    if (boundary.csDag) parts.push(`CS ${boundary.csDag}`);
-    return parts.join(' · ') || '—';
-  }
-
-  /** A map can only render from a closed ring - anything less shows a placeholder. */
-  hasGeometry(boundary: AdminBoundary): boolean {
-    return (boundary.geometry?.coordinates?.[0]?.length ?? 0) >= 3;
-  }
-
-  /** Up to two leading initials for the list avatar. */
-  initials(name: string): string {
-    const parts = name.trim().split(/\s+/).slice(0, 2);
-    return parts.map((part) => part.charAt(0).toUpperCase()).join('') || '?';
-  }
+  readonly dagSummary = dagSummary;
+  readonly hasGeometry = hasGeometry;
+  readonly initials = initials;
 }

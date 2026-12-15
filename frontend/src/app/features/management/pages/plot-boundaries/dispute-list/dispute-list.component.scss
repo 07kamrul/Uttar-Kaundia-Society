@@ -1,0 +1,42 @@
+@use '../pb-shared' as pb;
+
+:host {
+  display: block;
+}
+
+@include pb.empty-state;
+
+@include pb.list;
+
+@include pb.item-text;
+
+@include pb.id-chip;
+
+.dispute-card {
+  padding: 0.75rem 0.9rem;
+}
+
+.dispute-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dispute-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+
+  .pb-item-sub {
+    white-space: normal;
+  }
+}
+
+.dispute-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}

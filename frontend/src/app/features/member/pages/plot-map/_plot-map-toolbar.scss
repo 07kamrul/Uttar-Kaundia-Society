@@ -1,0 +1,427 @@
+// Plot-map page frame, floating toolbar, search, notices, legend and loaders.
+/* Leaflet + Geoman styles are global (styles.scss): Angular would scope them
+   here, and Leaflet's dynamically-created panes never carry the _ngcontent
+   attribute, so scoped rules don't match and the map renders broken. */
+
+:host {
+  display: block;
+}
+
+.plot-map-page {
+  position: relative;
+  height: calc(100vh - 64px - var(--shell-bottom-bar-h, 0px));
+  height: calc(100dvh - 64px - var(--shell-bottom-bar-h, 0px));
+  min-height: min(480px, calc(100dvh - 64px - var(--shell-bottom-bar-h, 0px)));
+}
+
+/* Full-bleed map: every control floats over it on solid cards. */
+.map-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+}
+
+// Solid card shared by every floating panel (no glass, soft shadow).
+.external-status,
+.disclaimer-banner,
+.short-notice,
+.details-sheet {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  border: 1px solid var(--color-outline);
+  box-shadow: var(--shadow-card);
+}
+
+/* Floating stack, bottom → top: map (0) < leaflet controls (850) < notices
+   (880) < tile gate (870, centred) < topbar + legend (900) < details/draw
+   sheets (1000) < layers sheet + tour (1100). */
+.map-topbar {
+  position: absolute;
+  z-index: 900;
+  top: var(--space-md);
+  inset-inline-start: var(--space-md);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-md));
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: var(--space-sm);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+/* Back · search · layers (+ locate / draw / help), each its own 48px card. */
+.toolbar-row {
+  --toolbar-control-h: var(--touch-target);
+
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+
+  > .toolbar-btn,
+  > .help-wrap > .toolbar-btn,
+  > .dag-search {
+    min-height: var(--toolbar-control-h);
+    flex-shrink: 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  > .dag-search {
+    flex: 1 1 18rem;
+    min-width: 7rem;
+    max-width: 22rem;
+  }
+}
+
+.toolbar-divider {
+  display: none;
+}
+
+// 48px button used for every floating action.
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font: var(--text-label-lg);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--motion-state),
+    border-color var(--motion-state);
+
+  &:hover {
+    background: var(--color-primary-container);
+    border-color: var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &.primary {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+
+    &:hover {
+      background: var(--color-primary-hover);
+      border-color: var(--color-primary-hover);
+    }
+  }
+
+  &.danger,
+  &.report-btn {
+    background: transparent;
+    border-color: var(--color-error);
+    color: var(--color-error);
+
+    &:hover {
+      background: var(--color-error-container);
+    }
+  }
+
+  &.ghost {
+    background: transparent;
+  }
+}
+
+.back-btn {
+  padding: 0;
+}
+
+// The back arrow speaks for itself in the bar; its text is for assistive tech.
+.back-btn .btn-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dag-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex: 1 1 220px;
+  max-width: 320px;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface-variant);
+  transition: border-color var(--motion-state);
+
+  &:focus-within {
+    border-color: var(--color-primary);
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.dag-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font: var(--text-body-md);
+  min-width: 0;
+}
+
+.dag-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline-end: calc(-1 * var(--space-sm));
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-background);
+  }
+}
+
+/* Searched dag polygons pulse a few times, then stay solid. Leaflet draws
+   these paths itself, so the class is applied via ::ng-deep. */
+:host ::ng-deep .dag-search-hit {
+  animation: dag-hit-pulse 0.9s ease-in-out 3;
+}
+
+@keyframes dag-hit-pulse {
+  0%,
+  100% {
+    fill-opacity: 0.2;
+  }
+  50% {
+    fill-opacity: 0.75;
+  }
+}
+
+// Segmented map view switcher (boundaries / BDS / RAJUK), flag off only.
+.map-modes {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--space-xs);
+  gap: var(--space-xs);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.map-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font: var(--text-label-lg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--motion-state);
+
+  &:hover {
+    background: var(--color-primary-container);
+  }
+
+  &.active {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+.locate-error {
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  align-self: flex-start;
+  font: var(--text-label-sm);
+  color: var(--color-on-error-container);
+  background: var(--color-error-container);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-md);
+}
+
+.disclaimer-banner {
+  position: absolute;
+  z-index: 880;
+  bottom: var(--space-md);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: min(calc(100% - 2 * var(--space-md) - 64px), 560px);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font: var(--text-label-sm);
+  color: var(--color-on-surface-variant);
+
+  app-icon {
+    flex-shrink: 0;
+    color: var(--color-gold-strong);
+  }
+}
+
+.disclaimer-text {
+  flex: 1;
+}
+
+.disclaimer-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-background);
+  }
+}
+
+// Legend chips: sit in the top stack, right under the search bar.
+.legend {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.map-notices {
+  position: absolute;
+  z-index: 880;
+  bottom: calc(var(--space-md) + 4.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: none;
+  max-width: min(92%, 26rem);
+}
+
+.external-status {
+  pointer-events: auto;
+  max-width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  font: var(--text-label-sm);
+
+  &.error {
+    color: var(--color-on-error-container);
+    background: var(--color-error-container);
+    border-color: var(--color-error);
+  }
+
+  &.warn {
+    color: var(--color-on-gold-container);
+    background: var(--color-gold-container);
+    border-color: var(--color-gold);
+  }
+}
+
+.layer-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--color-on-surface-variant);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  pointer-events: all;
+}
+
+.layer-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 4px solid var(--color-outline);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: layer-spin 0.8s linear infinite;
+}
+
+@keyframes layer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  background: var(--color-background);
+}
+
+// Dag-number labels over BDS polygons.
+::ng-deep .bds-dag-label {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: #10267e;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff;
+  pointer-events: none;
+  white-space: nowrap;
+}
