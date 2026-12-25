@@ -52,7 +52,7 @@ idioms). Language folders are path-scoped, so they load only for their area:
 | `python/` | `backend/**` (`fastapi.md`: `backend/app/**`) | FastAPI, async SQLAlchemy, cache, permissions, pytest |
 | `typescript/` | `frontend/src/**` | TS style, error helpers, services, Vitest |
 | `angular/` | `frontend/src/**` | Angular 22 components, forms, i18n, guards, interceptors, testing |
-| `dart/` | `mobile/**` | Flutter BLoC, get_it, mappers, l10n, bloc_test/mocktail |
+| `dart/` | `mobile/**` | Flutter architecture (layers, imports, DI), BLoC, mappers, l10n, security, bloc_test/mocktail |
 
 Precedence: `AGENTS.md` FORBIDDEN ACTIONS and working rules win over everything; a more
 specific rule file wins over a general one; `mobile/CONVENTIONS.md` wins for `mobile/`.

@@ -12,8 +12,10 @@ paths:
 
 ## Formatting
 
-- **dart format** for all `.dart` files — enforced in CI (`dart format --set-exit-if-changed .`)
-- Line length: 80 characters (dart format default)
+- The app does **not** follow the `dart format` defaults, and there is no CI check. Lines run up
+  to about 120 columns. Match the file you are in.
+- Don't run `dart format` on existing files: it rewrites most of the app and hides the real
+  change. If an editor or hook reformats a file, undo the unrelated lines.
 - Trailing commas on multi-line argument/parameter lists to improve diffs and formatting
 
 ## Immutability
@@ -39,7 +41,7 @@ Follow Dart conventions:
 - `camelCase` for variables, parameters, and named constructors
 - `PascalCase` for classes, enums, typedefs, and extensions
 - `snake_case` for file names and library names
-- `SCREAMING_SNAKE_CASE` for constants declared with `const` at top level
+- `lowerCamelCase` for constants too (`maxUploadBytes`), not `SCREAMING_SNAKE_CASE`
 - Prefix private members with `_`
 - Extension names describe the type they extend: `StringExtensions`, not `MyHelpers`
 
@@ -103,32 +105,34 @@ if (state is Loading) { ... }
 return switch (state) {
   Loading() => const CircularProgressIndicator(),
   Success(:final data) => DataWidget(data),
-  Failure(:final error) => ErrorWidget(error.toString()),
+  Failure(:final error) => InlineError(message: apiErrorMessage(loc, error)),
 };
 ```
 
 ## Error Handling
 
-- Specify exception types in `on` clauses — never use bare `catch (e)`
-- Never catch `Error` subtypes — they indicate programming bugs
-- Use `Result`-style types or sealed classes for recoverable errors
-- Avoid using exceptions for control flow
+- Catch a specific type when you handle a specific problem: `on ApiException catch (e)`,
+  `on FileSystemException catch (e)`.
+- A plain `catch (e)` is accepted only at the edge of a Bloc/Cubit action, where the error goes
+  into the state, so a screen never stays on its loading skeleton.
+- `catch (_)` only for something truly optional, with a comment saying why it may fail quietly.
+- Never show `e.toString()` or server text to people; use `apiErrorMessage`.
+- Avoid using exceptions for control flow.
 
 ```dart
-// BAD
+// BAD: an endless skeleton, and nobody learns why
 try {
-  await fetchUser();
-} catch (e) {
-  log(e.toString());
-}
+  emit(state.copyWith(loading: false, items: await _repo.list()));
+} catch (_) {}
 
 // GOOD
 try {
-  await fetchUser();
-} on NetworkException catch (e) {
-  log('Network error: ${e.message}');
-} on NotFoundException {
-  handleNotFound();
+  final items = await _repo.list();
+  if (isClosed) return;
+  emit(state.copyWith(loading: false, items: items));
+} catch (e) {
+  if (isClosed) return;
+  emit(state.copyWith(loading: false, loadError: e));
 }
 ```
 

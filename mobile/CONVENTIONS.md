@@ -6,12 +6,16 @@ adapted to mobile idioms, NOT pixel-copied web layouts. Do not change backend co
 
 ## Layout
 - Feature-first Clean Architecture under `lib/features/<area>/`:
-  - `data/` — DTOs (snake_case JSON), remote data source (uses `ApiClient`), repository impl.
-  - `domain/` — entities (camelCase), repository interface if reused, hand-written mappers
-    (extension methods `toEntity()` / `toDto()`; `toEntityFromApi(Map)` style is fine).
+  - `data/` — DTOs (snake_case JSON), repositories (use `ApiClient`), hand-written mappers
+    (extension methods `toEntity()` / `toDto()`; `<entity>FromApi(raw)` style is fine).
     NO code-gen mappers for DTO<->entity; `json_serializable` allowed for DTOs only.
+  - `domain/` — entities (camelCase) and rules; a repository interface only if it is needed.
+    Imports nothing from `data/`, Flutter or dio.
   - `presentation/bloc/` — BLoC/Cubit per feature (`equatable` events/states).
   - `presentation/pages/`, `presentation/widgets/`.
+- Older areas keep pages in `<area>/pages/`: inside an existing area follow its layout.
+- Allowed imports, dependency injection and the new-feature checklist:
+  `.claude/rules/dart/architecture.md`.
 - NO API calls or business logic in widgets. Widgets read state + dispatch events only.
 - Enums for string variants (see `lib/core/enums/enums.dart`). Never scatter raw status strings.
 
@@ -71,5 +75,7 @@ Touch targets ≥ 48dp. No overflow with Bangla text (taller glyphs) or in dark 
 - Repository: mock `ApiClient` with `mocktail` (mock `getUri` etc.).
 - Widget tests for critical interactions only; helpers in `test/support/` (`pumpBn`, `useFlags`,
   `pumpAppRouter`).
+- `test/conventions/architecture_test.dart` fails on imports that cross layers the wrong way or
+  make two features depend on each other. Fix the import; never extend its `_known…` lists.
 - `test/conventions/source_text_test.dart` fails on hard-coded amounts and Bangla/English label pairs.
 Run: `flutter analyze` (must be clean) and `flutter test` (all green) before finishing.

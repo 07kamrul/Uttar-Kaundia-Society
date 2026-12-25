@@ -21,7 +21,19 @@ Tests mirror `lib/`: `test/core/...`, `test/features/<area>/...`.
 Shared helpers live in `test/support/` — use them instead of re-creating:
 
 - `pump_app.dart` — `pumpBn(tester, widget)`, `appWith(widget, locale:)`, `useTallViewport()`
-- `flags.dart`, `payments_fixtures.dart`, `blank_tile_provider.dart`
+- `json_api.dart` — `JsonApi` (fake `ApiClient` answering with JSON), `pumpPage`,
+  `pumpRoutedPage`, `tapOn`, `bnTexts`
+- `pump_router.dart` — `pumpAppRouter()` for guards and redirects
+- `narrow.dart` — `pumpNarrow()` for small-phone overflow checks
+- `flags.dart` (`useFlags`), `payments_fixtures.dart`, `society_accounts.dart`,
+  `blank_tile_provider.dart`
+
+## Convention tests (`test/conventions/`)
+
+They read the source code and fail when a project rule is broken. Fix the code, not the test.
+
+- `architecture_test.dart` — layer and feature imports ([architecture.md](architecture.md))
+- `source_text_test.dart` — hard-coded money, dates, counts and Bangla/English label pairs
 
 ## What to test
 
