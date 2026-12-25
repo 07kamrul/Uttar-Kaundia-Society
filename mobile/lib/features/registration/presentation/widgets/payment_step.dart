@@ -2,10 +2,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/format/bn_format.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/widgets.dart';
-import '../../domain/registration_form.dart';
+import '../../../../shared/widgets/payment_method_widgets.dart' show PaymentMethodPicker;
 import '../../domain/registration_validators.dart';
 import '../bloc/registration_bloc.dart';
 import 'registration_inputs.dart';
@@ -117,26 +116,18 @@ class PaymentStep extends StatelessWidget {
               RegLabel(
                 required: true,
                 text: l10n.registrationPaymentMethodLabel,
-                error: err(RegErrorKind.paymentMethodRequired),
+                error: err(RegErrorKind.paymentMethodRequired) ?? err(RegErrorKind.paymentAccountRequired),
               ),
               const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final m in PaymentMethod.values)
-                    if (m != PaymentMethod.unknown)
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 240),
-                        child: RegCheckboxRow(
-                          value: f.paymentMethod == m,
-                          label: m.apiValue,
-                          onChanged: (_) => bloc.add(PaymentMethodSelected(m)),
-                        ),
-                      ),
-                ],
+              PaymentMethodPicker(
+                method: f.paymentMethod,
+                accounts: state.paymentAccounts,
+                selectedAccountId: f.paymentAccountId,
+                loadFailed: state.configFailed,
+                onMethodSelected: (m) => context.read<RegistrationBloc>().add(PaymentMethodSelected(m)),
+                onAccountSelected: (id) => context.read<RegistrationBloc>().add(PaymentAccountSelected(id)),
+                onRetry: () => context.read<RegistrationBloc>().add(const RegistrationConfigRetryRequested()),
               ),
-              if (f.paymentMethod == PaymentMethod.bank) const _BankInfo(),
-              if (f.paymentMethod == PaymentMethod.mfs) const _MfsInfo(),
             ],
           ),
         ),
@@ -193,12 +184,13 @@ class _SubscriptionHint extends StatelessWidget {
     }
     if (!state.hasSubscription) return _HintText(l10n.registrationPaymentSubscriptionHint);
     final q = state.quote!;
-    var summary = l10n.registrationPaymentSubscriptionBaseSummary(_fmt(q.base));
+    String number(Object value) => bnNumber(value, locale: l10n.localeName);
+    var summary = l10n.registrationPaymentSubscriptionBaseSummary(number(_fmt(q.base)));
     if (q.extraUnits > 0) {
       summary +=
-          ' ${l10n.registrationPaymentSubscriptionExtraSummary(q.extraUnits, _fmt(q.extraAmount))}';
+          ' ${l10n.registrationPaymentSubscriptionExtraSummary(number(q.extraUnits), number(_fmt(q.extraAmount)))}';
     }
-    summary += ' ${l10n.registrationPaymentTotalAmountSummary(_fmt(q.total))}';
+    summary += ' ${l10n.registrationPaymentTotalAmountSummary(number(_fmt(q.total)))}';
     return _HintText(summary);
   }
 }
@@ -296,79 +288,6 @@ class _ReceiptField extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
         ),
       ],
-    );
-  }
-}
-
-/// Tinted box listing the organisation's payment account details.
-class _AccountInfoBox extends StatelessWidget {
-  const _AccountInfoBox({required this.icon, required this.rows});
-
-  final IconData icon;
-  final List<(String, String)> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8, right: 10),
-            child: Icon(icon, size: 20, color: theme.colorScheme.onSecondaryContainer),
-          ),
-          Expanded(
-            child: SelectionArea(
-              child: Column(
-                children: [
-                  for (final (label, value) in rows) DetailRow(label: label, value: value),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BankInfo extends StatelessWidget {
-  const _BankInfo();
-
-  // Mirrors ORG_BANK_INFO (registration.model.ts).
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _AccountInfoBox(
-      icon: Icons.account_balance_outlined,
-      rows: [
-        (l10n.registrationPaymentBankNameLabel, 'ব্র্যাক ব্যাংক পিএলসি'),
-        (l10n.registrationPaymentBranchLabel, 'শ্যামপুর এসএমই/কৃষি শাখা'),
-        (l10n.registrationPaymentAccountNameLabel, 'Md Kamrul Hasan'),
-        (l10n.registrationPaymentAccountNumberLabel, '1071193760001'),
-        (l10n.registrationPaymentRoutingNumberLabel, '060276537'),
-      ],
-    );
-  }
-}
-
-class _MfsInfo extends StatelessWidget {
-  const _MfsInfo();
-
-  // Mirrors ORG_MFS_INFO (registration.model.ts).
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _AccountInfoBox(
-      icon: Icons.phone_android_outlined,
-      rows: [(l10n.registrationPaymentMfsNumberLabel, '01758290421 (পার্সোনাল)')],
     );
   }
 }

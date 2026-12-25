@@ -19,7 +19,6 @@ class NeighboursBloc extends Bloc<NeighboursEvent, NeighboursState> {
         super(const NeighboursState()) {
     on<NeighboursLoadRequested>(_onLoad);
     on<NeighboursDagTypeChanged>(_onDagTypeChanged);
-    on<NeighboursPropertySelected>(_onPropertySelected);
   }
 
   final GetNeighbours _getNeighbours;
@@ -42,8 +41,6 @@ class NeighboursBloc extends Bloc<NeighboursEvent, NeighboursState> {
             : NeighboursStatus.empty,
         directory: directory,
         dagType: directory.dagType,
-        selectedPropertyId: _resolveSelection(directory),
-        clearSelectedProperty: directory.properties.isEmpty,
         clearFailure: true,
       ));
     } on ApiException catch (e) {
@@ -61,17 +58,6 @@ class NeighboursBloc extends Bloc<NeighboursEvent, NeighboursState> {
     }
   }
 
-  /// Keeps the previous selection when still present, else the first group
-  /// with owners, else the first group.
-  String? _resolveSelection(NeighbourDirectory directory) {
-    final groups = directory.properties;
-    if (groups.isEmpty) return null;
-    final current = state.selectedPropertyId;
-    if (groups.any((g) => g.own.propertyId == current)) return current;
-    final withOwners = groups.where((g) => g.hasOwners);
-    return (withOwners.isEmpty ? groups.first : withOwners.first).own.propertyId;
-  }
-
   Future<void> _onDagTypeChanged(
     NeighboursDagTypeChanged event,
     Emitter<NeighboursState> emit,
@@ -81,14 +67,5 @@ class NeighboursBloc extends Bloc<NeighboursEvent, NeighboursState> {
     if (event.dagType == state.dagType && settled) return;
     emit(state.copyWith(dagType: event.dagType));
     await _onLoad(const NeighboursLoadRequested(), emit);
-  }
-
-  void _onPropertySelected(
-    NeighboursPropertySelected event,
-    Emitter<NeighboursState> emit,
-  ) {
-    final groups = state.directory?.properties ?? const <NeighbourGroup>[];
-    if (!groups.any((g) => g.own.propertyId == event.propertyId)) return;
-    emit(state.copyWith(selectedPropertyId: event.propertyId));
   }
 }

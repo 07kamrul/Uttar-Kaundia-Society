@@ -6,9 +6,16 @@ import '../../../core/format/bn_format.dart';
 import '../../../core/network/api_error_messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../governance/pages/governance_widgets.dart';
 import '../data/admin_repository.dart';
 import '../domain/fee_rate_logic.dart';
+import '../domain/fee_type_entities.dart';
 import '../presentation/bloc/fee_rate_wizard_cubit.dart';
+import '../presentation/fee_type_texts.dart';
+import '../presentation/widgets/date_filter_field.dart';
+import '../presentation/widgets/management_widgets.dart';
+
+const _totalSteps = 3;
 
 /// Three-step fee-rate wizard (flag fee_wizard): fee + new amount, effective
 /// date (today to +365), confirm "old -> new". Mirrors Angular fee-rate-wizard.
@@ -16,17 +23,19 @@ class FeeRateWizard extends StatelessWidget {
   const FeeRateWizard({
     super.key,
     required this.repository,
-    required this.feeKeys,
-    required this.labelFor,
+    required this.fees,
+    required this.hasOtherKinds,
     required this.onSaved,
-    this.now,
+    this.now = DateTime.now,
   });
 
   final AdminRepository repository;
-  final List<String> feeKeys;
-  final String Function(AppLocalizations, String) labelFor;
+
+  /// Active fees with one fixed amount; the others need the full form.
+  final List<AdminFeeType> fees;
+  final bool hasOtherKinds;
   final VoidCallback onSaved;
-  final DateTime Function()? now;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
@@ -38,23 +47,23 @@ class FeeRateWizard extends StatelessWidget {
           showAppToast(context, AppLocalizations.of(context).feeWizardDone);
           onSaved();
         },
-        builder: (context, state) => _Body(state: state, feeKeys: feeKeys, labelFor: labelFor, now: now),
+        builder: (context, state) => _Body(state: state, fees: fees, hasOtherKinds: hasOtherKinds, today: now()),
       ),
     );
   }
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.feeKeys, required this.labelFor, this.now});
+  const _Body({required this.state, required this.fees, required this.hasOtherKinds, required this.today});
 
   final FeeRateWizardState state;
-  final List<String> feeKeys;
-  final String Function(AppLocalizations, String) labelFor;
-  final DateTime Function()? now;
+  final List<AdminFeeType> fees;
+  final bool hasOtherKinds;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context);
     final cubit = context.read<FeeRateWizardCubit>();
     return Card(
       key: const Key('feeWizard'),
@@ -63,137 +72,178 @@ class _Body extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
           children: [
-            Text(l.feeWizardTitle, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            switch (state.step) {
-              1 => _stepFee(context, l, cubit),
-              2 => _stepDate(context, l, cubit),
-              _ => _stepConfirm(context, l, cubit),
-            },
-            if (state.error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(apiErrorMessage(l, state.error!), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
+            Text(l10n.feeWizardTitle, style: Theme.of(context).textTheme.titleMedium),
+            if (state.done) ..._done(context, l10n, cubit) else ..._step(context, l10n, cubit),
           ],
         ),
       ),
     );
   }
 
-  String _money(AppLocalizations l, num v, String? unit) =>
-      unit == 'percent' ? '${bnNumber(v, locale: l.localeName)}%' : taka(v, locale: l.localeName);
+  List<Widget> _done(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) => [
+        ManagementCallout(
+          message: l10n.adminFeeSettingsWizardDone(_day(context, state.date)),
+          icon: Icons.check_circle_outline,
+        ),
+        AppButton(
+          key: const Key('feeWizardAgain'),
+          label: l10n.adminFeeSettingsWizardAgain,
+          variant: AppButtonVariant.secondary,
+          onPressed: cubit.reset,
+        ),
+      ];
 
-  Widget _stepFee(BuildContext context, AppLocalizations l, FeeRateWizardCubit cubit) {
-    final current = state.current;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l.feeWizardStepFee),
-        const SizedBox(height: 8),
+  List<Widget> _step(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) => [
+        Text(l10n.adminFeeSettingsWizardStep(govNumber(context, state.step), govNumber(context, _totalSteps))),
+        ...switch (state.step) {
+          1 => _feeStep(context, l10n, cubit),
+          2 => _dateStep(context, l10n, cubit),
+          _ => _confirmStep(context, l10n, cubit),
+        },
+        if (state.error case final error?)
+          ManagementCallout(message: apiErrorMessage(l10n, error), icon: Icons.error_outline, error: true),
+      ];
+
+  String _money(BuildContext context, num value) => state.fee?.unit == FeeUnit.percent
+      ? '${bnNumber(value, locale: govLang(context))}%'
+      : taka(value, locale: govLang(context));
+
+  String _day(BuildContext context, DateTime day) => bnDate(day, locale: govLang(context));
+
+  List<Widget> _feeStep(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) => [
+        Text(l10n.feeWizardStepFee, style: Theme.of(context).textTheme.titleSmall),
+        if (fees.isEmpty) Text(l10n.adminFeeSettingsWizardNoFees),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final k in feeKeys)
+            for (final fee in fees)
               ChoiceChip(
-                key: Key('feeWizardFee_$k'),
-                label: Text(labelFor(l, k)),
-                selected: state.key == k,
-                onSelected: (_) => cubit.selectKey(k),
+                key: Key('feeWizardFee_${fee.key}'),
+                label: Text(feeTypeLabel(l10n, fee)),
+                selected: state.key == fee.key,
+                onSelected: (_) => cubit.selectKey(fee.key, fee: fee),
               ),
           ],
         ),
-        if (state.loadingHistory) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
+        if (hasOtherKinds) Text(l10n.adminFeeSettingsWizardOtherHint, style: Theme.of(context).textTheme.bodySmall),
+        if (state.loadingHistory) const LinearProgressIndicator(),
+        if (state.historyFailed) _historyFailed(l10n, cubit),
         if (state.blocked)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(l.feeWizardBlocked,
-                key: const Key('feeWizardBlocked'), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          )
-        else if (state.key != null && !state.loadingHistory && current != null) ...[
-          const SizedBox(height: 12),
-          Text(l.feeWizardCurrent(_money(l, current.value, current.unit))),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('feeWizardAmount'),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-            decoration: InputDecoration(labelText: l.feeWizardNewAmount),
-            onChanged: cubit.setAmount,
-          ),
-          const SizedBox(height: 12),
-          AppButton(
-            key: const Key('feeWizardNext'),
-            label: l.feeWizardNext,
-            onPressed: state.canNext ? cubit.next : null,
-          ),
-        ],
-      ],
-    );
-  }
+          ..._scheduled(context, l10n)
+        else if (state.key != null && !state.loadingHistory && !state.historyFailed)
+          ..._amount(context, l10n, cubit),
+      ];
 
-  Widget _stepDate(BuildContext context, AppLocalizations l, FeeRateWizardCubit cubit) {
-    final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
-    final base = (now ?? DateTime.now)();
-    final first = DateTime(base.year, base.month, base.day);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l.feeWizardStepDate),
-        Text(l.feeWizardDateHint, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('feeWizardPickDate'),
-          icon: const Icon(Icons.event),
-          label: Text(bnDate(state.date, locale: l.localeName)),
-          onPressed: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: state.date,
-              firstDate: first,
-              lastDate: first.add(const Duration(days: feeWizardMaxDaysAhead)),
-            );
-            if (picked != null) cubit.setDate(picked);
-          },
+  Widget _historyFailed(AppLocalizations l10n, FeeRateWizardCubit cubit) => ManagementCallout(
+        message: l10n.adminFeeSettingsWizardHistoryError,
+        icon: Icons.error_outline,
+        error: true,
+        action: AppButton(
+          key: const Key('feeWizardRetry'),
+          label: l10n.adminFeeSettingsWizardRetry,
+          variant: AppButtonVariant.ghost,
+          onPressed: cubit.retryHistory,
         ),
-        const SizedBox(height: 12),
-        Row(children: [
-          TextButton(onPressed: cubit.back, child: Text(l.feeWizardBack)),
-          const Spacer(),
-          AppButton(key: const Key('feeWizardNext'), label: l.feeWizardNext, onPressed: cubit.next),
-        ]),
-        if (today.isAfter(first)) const SizedBox.shrink(),
-      ],
-    );
+      );
+
+  List<Widget> _scheduled(BuildContext context, AppLocalizations l10n) {
+    final next = state.scheduled;
+    return [
+      Text(l10n.feeWizardBlocked, key: const Key('feeWizardBlocked'), style: Theme.of(context).textTheme.titleSmall),
+      if (next != null)
+        ManagementCallout(
+          message: l10n.adminFeeSettingsWizardScheduled(
+              _money(context, next.value), govDate(context, next.startDate)),
+        ),
+    ];
   }
 
-  Widget _stepConfirm(BuildContext context, AppLocalizations l, FeeRateWizardCubit cubit) {
+  List<Widget> _amount(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) {
     final current = state.current;
-    final text = l.feeWizardConfirmText(
-      current == null ? '—' : _money(l, current.value, current.unit),
-      _money(l, state.amount ?? 0, current?.unit),
-      bnDate(state.date, locale: l.localeName),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l.feeWizardConfirmTitle, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
-        Text(text, key: const Key('feeWizardConfirmText')),
-        const SizedBox(height: 12),
-        Row(children: [
-          TextButton(onPressed: state.saving ? null : cubit.back, child: Text(l.feeWizardBack)),
-          const Spacer(),
-          AppButton(
-            key: const Key('feeWizardConfirm'),
-            label: l.feeWizardConfirm,
-            loading: state.saving,
-            onPressed: state.saving ? null : cubit.confirm,
-          ),
-        ]),
-      ],
-    );
+    return [
+      Text(current == null
+          ? l10n.adminFeeSettingsWizardNoCurrent
+          : l10n.adminFeeSettingsWizardCurrent(_money(context, current.value), govDate(context, current.startDate))),
+      TextFormField(
+        // Text and field stay in step when the wizard comes back to this step.
+        key: const Key('feeWizardAmount'),
+        initialValue: state.amountText,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9০-৯.,]'))],
+        decoration: InputDecoration(
+          labelText: l10n.feeWizardNewAmount,
+          errorText: state.isSameAsCurrent
+              ? l10n.adminFeeSettingsWizardSame
+              : state.amountText.trim().isNotEmpty && state.amount == null
+                  ? l10n.apiErrorInvalidInput
+                  : null,
+          errorMaxLines: 4,
+        ),
+        onChanged: cubit.setAmount,
+      ),
+      AppButton(
+        key: const Key('feeWizardNext'),
+        label: l10n.feeWizardNext,
+        onPressed: state.canNext ? cubit.next : null,
+      ),
+    ];
   }
+
+  List<Widget> _dateStep(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) => [
+        Text(l10n.feeWizardStepDate, style: Theme.of(context).textTheme.titleSmall),
+        DateFilterField(
+          key: const Key('feeWizardPickDate'),
+          label: l10n.adminFeeSettingsWizardDateLabel,
+          hint: l10n.feeWizardDateHint,
+          value: isoDay(state.date),
+          min: isoDay(today),
+          max: isoDay(today.add(const Duration(days: feeWizardMaxDaysAhead))),
+          clearable: false,
+          onChanged: (day) => cubit.setDate(DateTime.parse(day)),
+        ),
+        _navigation(
+          l10n,
+          cubit,
+          AppButton(key: const Key('feeWizardNext'), label: l10n.feeWizardNext, onPressed: cubit.next),
+        ),
+      ];
+
+  List<Widget> _confirmStep(BuildContext context, AppLocalizations l10n, FeeRateWizardCubit cubit) {
+    final current = state.current;
+    final amount = _money(context, state.amount ?? 0);
+    final day = _day(context, state.date);
+    return [
+      Text(l10n.feeWizardConfirmTitle, style: Theme.of(context).textTheme.titleSmall),
+      if (state.fee case final fee?) Text(feeTypeLabel(l10n, fee)),
+      Text(
+        current == null
+            ? l10n.adminFeeSettingsWizardSummaryNoOld(amount, day)
+            : l10n.feeWizardConfirmText(_money(context, current.value), amount, day),
+        key: const Key('feeWizardConfirmText'),
+      ),
+      _navigation(
+        l10n,
+        cubit,
+        AppButton(
+          key: const Key('feeWizardConfirm'),
+          label: l10n.feeWizardConfirm,
+          loading: state.saving,
+          onPressed: cubit.confirm,
+        ),
+      ),
+    ];
+  }
+
+  Widget _navigation(AppLocalizations l10n, FeeRateWizardCubit cubit, Widget forward) => Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          TextButton(onPressed: state.saving ? null : cubit.back, child: Text(l10n.feeWizardBack)),
+          forward,
+        ],
+      );
 }

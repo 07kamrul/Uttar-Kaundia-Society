@@ -50,6 +50,9 @@ enum SubmitErrorKind {
   photoRequired,
   proofRequired,
   abroadAddressRequired,
+  applicationLocked,
+  duplicateIdentifier,
+  paymentAccountUnavailable,
   generic,
   field,
 }
@@ -97,6 +100,8 @@ class SubmitErrorItem {
         SubmitErrorKind.photoRequired => 1,
         SubmitErrorKind.abroadAddressRequired => 1,
         SubmitErrorKind.proofRequired => 2,
+        SubmitErrorKind.duplicateIdentifier => 1,
+        SubmitErrorKind.paymentAccountUnavailable => 4,
         _ => null,
       };
 }
@@ -110,6 +115,14 @@ class MappedSubmissionError {
   final int? step;
 }
 
+/// The society account named in the payment can no longer be used.
+const _paymentAccountCodes = {
+  'PAYMENT_ACCOUNT_REQUIRED',
+  'PAYMENT_ACCOUNT_INACTIVE',
+  'PAYMENT_ACCOUNT_NOT_FOUND',
+  'PAYMENT_ACCOUNT_TYPE_MISMATCH',
+};
+
 const _serverFailureStatuses = {500, 502, 503, 504};
 
 /// Mirrors mapSubmissionError(): duplicate-submission 409s are handled
@@ -117,6 +130,15 @@ const _serverFailureStatuses = {500, 502, 503, 504};
 MappedSubmissionError mapSubmissionError(ApiException err) {
   if (err.isNetwork) {
     return MappedSubmissionError(items: [SubmitErrorItem.plain(SubmitErrorKind.network)]);
+  }
+  if (err.errorCode == 'APPLICATION_LOCKED') {
+    return MappedSubmissionError(items: [SubmitErrorItem.plain(SubmitErrorKind.applicationLocked)]);
+  }
+  if (err.errorCode == 'DUPLICATE_IDENTIFIER') {
+    return MappedSubmissionError(items: [SubmitErrorItem.plain(SubmitErrorKind.duplicateIdentifier)], step: 1);
+  }
+  if (_paymentAccountCodes.contains(err.errorCode)) {
+    return MappedSubmissionError(items: [SubmitErrorItem.plain(SubmitErrorKind.paymentAccountUnavailable)], step: 4);
   }
   if (err.statusCode == 413) {
     return MappedSubmissionError(items: [SubmitErrorItem.plain(SubmitErrorKind.fileTooLarge)]);

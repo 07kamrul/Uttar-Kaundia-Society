@@ -27,7 +27,7 @@ const _inst = [
 
 PayableSummary _payable({
   List<PaymentAccount> accounts = const [
-    PaymentAccount(method: 'bkash', details: '017')
+    PaymentAccount(id: 11, method: 'bkash', label: 'bKash', number: '017')
   ],
   Set<String> pending = const {},
 }) =>
@@ -245,13 +245,13 @@ void main() {
         when(() => payments.getPayable()).thenAnswer((_) async => _payable());
         return build();
       },
-      act: (b) {
+      act: (b) async {
         final f = File('${tmp.path}${Platform.pathSeparator}proof.png')
           ..writeAsBytesSync([1, 2, 3]);
         b.add(InstallmentPaymentSubmitted(
             submission: _submission, proofPath: f.path));
+        await b.stream.firstWhere((s) => s.payable != null);
       },
-      wait: const Duration(milliseconds: 300),
       expect: () => [
         predicate<InstallmentsState>((s) => s.submitting),
         predicate<InstallmentsState>(
@@ -317,13 +317,13 @@ void main() {
     blocTest<InstallmentsBloc, InstallmentsState>(
       'rejects an oversized proof with proofSizeError',
       build: build,
-      act: (b) {
+      act: (b) async {
         final f = File('${tmp.path}${Platform.pathSeparator}big.pdf')
           ..writeAsBytesSync(List.filled(maxUploadBytes + 1, 0));
         b.add(InstallmentPaymentSubmitted(
             submission: _submission, proofPath: f.path));
+        await b.stream.firstWhere((s) => s.submitError != null);
       },
-      wait: const Duration(milliseconds: 300),
       expect: () => [
         predicate<InstallmentsState>((s) => s.submitting),
         predicate<InstallmentsState>(

@@ -10,9 +10,11 @@ import '../../../../core/feature_flags/feature_flag_builder.dart' show flagEnabl
 import '../../../../core/feature_flags/feature_flags_service.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/router/guards.dart' show applicantHome;
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../applicant/presentation/widgets/correction_banner.dart';
 import '../../data/config_list_repository.dart';
 import '../../data/fee_repository.dart';
 import '../../data/geo_repository.dart';
@@ -57,19 +59,36 @@ class RegistrationPage extends StatelessWidget {
         configListRepository: ConfigListRepository(apiClient: sl()),
         draftService: RegistrationDraftService(preferences: sl()),
       )..add(RegistrationStarted()),
-      child: const _RegistrationView(),
+      child: const RegistrationWizardView(),
     );
   }
 }
 
-class _RegistrationView extends StatefulWidget {
-  const _RegistrationView();
+/// The wizard itself, on the ambient [RegistrationBloc] or the given [bloc].
+class RegistrationWizardView extends StatefulWidget {
+  const RegistrationWizardView({super.key, this.bloc, this.isCorrection = false});
+
+  final RegistrationBloc? bloc;
+
+  /// An applicant correcting a returned application: other header, banner and
+  /// submit label; success goes back to the application status page.
+  final bool isCorrection;
 
   @override
-  State<_RegistrationView> createState() => _RegistrationViewState();
+  State<RegistrationWizardView> createState() => _RegistrationWizardViewState();
 }
 
-class _RegistrationViewState extends State<_RegistrationView> {
+class _RegistrationWizardViewState extends State<RegistrationWizardView> {
+  @override
+  void initState() {
+    super.initState();
+    // The listener only sees changes; the record may already be known as locked.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onStatusChanged(context, (widget.bloc ?? context.read<RegistrationBloc>()).state);
+    });
+  }
+
   /// Below this window height the stepper scrolls with the form instead of
   /// staying pinned (landscape phones).
   static const double _pinnedStepperMinHeight = 560;
@@ -93,37 +112,50 @@ class _RegistrationViewState extends State<_RegistrationView> {
 
   @override
   Widget build(BuildContext context) {
+    final bloc = widget.bloc;
+    if (bloc == null) return Builder(builder: _buildScaffold);
+    return BlocProvider.value(value: bloc, child: Builder(builder: _buildScaffold));
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isCorrection = widget.isCorrection;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.navRegister),
+        title: Text(isCorrection ? l10n.applicationStatusKicker : l10n.navRegister),
         leading: context.canPop()
             ? null
             : IconButton(
-                tooltip: l10n.authLoginBackToHome,
+                tooltip: isCorrection
+                    ? MaterialLocalizations.of(context).backButtonTooltip
+                    : l10n.authLoginBackToHome,
                 icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go('/'),
+                onPressed: () => context.go(isCorrection ? applicantHome : '/'),
               ),
         actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            onPressed: () => context.go('/login'),
-            icon: const Icon(Icons.login, size: 18),
-            label: Text(l10n.registrationHeaderLoginLink),
-          ),
+          if (!isCorrection)
+            TextButton.icon(
+              onPressed: () => context.go('/login'),
+              icon: const Icon(Icons.login, size: 18),
+              label: Text(l10n.registrationHeaderLoginLink),
+            ),
           const SizedBox(width: 4),
         ],
       ),
       bottomNavigationBar: BlocBuilder<RegistrationBloc, RegistrationState>(
         buildWhen: (p, c) => p.status != c.status || p.submitStatus != c.submitStatus,
         builder: (context, state) =>
-            state.status == RegistrationStatus.loading ||
+            state.status != RegistrationStatus.ready ||
                     (state.flags.simplifiedUi && state.submitStatus == SubmitStatus.success)
                 ? const SizedBox.shrink()
                 : const _NavBar(),
       ),
       body: MultiBlocListener(
         listeners: [
+          BlocListener<RegistrationBloc, RegistrationState>(
+            listenWhen: (prev, curr) => prev.status != curr.status,
+            listener: _onStatusChanged,
+          ),
           BlocListener<RegistrationBloc, RegistrationState>(
             listenWhen: (prev, curr) =>
                 prev.submitStatus != curr.submitStatus || prev.duplicateKind != curr.duplicateKind,
@@ -136,14 +168,20 @@ class _RegistrationViewState extends State<_RegistrationView> {
         ],
         child: BlocBuilder<RegistrationBloc, RegistrationState>(
           builder: (context, state) {
-            if (state.flags.simplifiedUi && state.submitStatus == SubmitStatus.success) {
+            if (state.status == RegistrationStatus.loadFailed) {
+              return InlineError(
+                message: l10n.applicationEditLoadFailed,
+                onRetry: () => context.read<RegistrationBloc>().add(const RegistrationStarted()),
+              );
+            }
+            if (!isCorrection && state.flags.simplifiedUi && state.submitStatus == SubmitStatus.success) {
               return Center(
                 child: SingleChildScrollView(
                   child: RegistrationSuccessView(reference: state.successId, onHome: () => context.go('/')),
                 ),
               );
             }
-            if (state.status == RegistrationStatus.loading) {
+            if (state.status != RegistrationStatus.ready) {
               return const PageBody(
                 maxWidth: Breakpoints.formMaxWidth,
                 children: [SizedBox(height: 16), SkeletonLoader(lines: 6, height: 72)],
@@ -182,7 +220,16 @@ class _RegistrationViewState extends State<_RegistrationView> {
     );
   }
 
+  /// Already resubmitted: the record is locked until the next decision.
+  void _onStatusChanged(BuildContext context, RegistrationState state) {
+    if (state.status == RegistrationStatus.locked) context.go(applicantHome);
+  }
+
   void _onSubmitStateChanged(BuildContext context, RegistrationState state) {
+    if (widget.isCorrection) {
+      if (state.submitStatus == SubmitStatus.success) context.go(applicantHome, extra: true);
+      return;
+    }
     if (state.submitStatus == SubmitStatus.duplicate && state.duplicateKind != null) {
       _showDuplicateDialog(context, state);
     }
@@ -299,6 +346,7 @@ class _StepperPanel extends StatelessWidget {
                   Expanded(
                     child: RegistrationStepper(
                       currentStep: state.currentStep,
+                      stepsToFix: state.correction?.steps ?? const {},
                       onStepTapped: (s) => bloc.add(StepGoToRequested(s)),
                     ),
                   ),
@@ -306,7 +354,8 @@ class _StepperPanel extends StatelessWidget {
                   if (flagEnabled(FeatureFlag.uiA11yV2)) StepHelpButton(step: state.currentStep),
                 ],
               ),
-              if (state.flags.simplifiedUi)
+              // A correction is saved on the server only, never as a local draft.
+              if (state.flags.simplifiedUi && state.correction == null)
                 const Padding(padding: EdgeInsets.only(top: 6), child: RegDraftSavedLine())
               else if (state.draftLastSaved != null)
                 Padding(
@@ -351,6 +400,7 @@ class _StepBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (state.correction case final correction?) CorrectionBanner(correction: correction),
         if (state.currentStep == 1) const _Header(),
         if (state.flags.simplifiedUi) RegStepHeader(step: state.currentStep),
         if (state.draftRestored) const _DraftBanner(),
@@ -537,7 +587,9 @@ class _NavBar extends StatelessWidget {
 
     final primary = isLast
         ? AppButton(
-            label: submitting ? l10n.registrationNavSubmitting : l10n.registrationNavSubmit,
+            label: state.correction != null
+                ? (submitting ? l10n.applicationEditResubmitting : l10n.applicationEditResubmit)
+                : (submitting ? l10n.registrationNavSubmitting : l10n.registrationNavSubmit),
             icon: Icons.send_rounded,
             loading: submitting,
             expanded: true,

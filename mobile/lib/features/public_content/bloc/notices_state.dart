@@ -15,10 +15,16 @@ class NoticesLoading extends NoticesState {
 }
 
 class NoticesLoaded extends NoticesState {
-  const NoticesLoaded({required this.notices});
+  const NoticesLoaded({required this.notices, this.categories = const {}, this.events});
   final List<Notice> notices;
+
+  /// Category label by id; empty when unavailable.
+  final Map<String, String> categories;
+
+  /// Null until read, and when they cannot be read.
+  final List<EventItem>? events;
   @override
-  List<Object?> get props => [notices];
+  List<Object?> get props => [notices, categories, events];
 }
 
 class NoticesFailure extends NoticesState {

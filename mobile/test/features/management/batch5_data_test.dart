@@ -8,7 +8,6 @@ import 'package:kaundia_app/features/management/domain/bulk_entities.dart';
 import 'package:kaundia_app/features/management/domain/finance_entities.dart';
 import 'package:kaundia_app/features/management/domain/today_entities.dart';
 import 'package:kaundia_app/features/management/presentation/bloc/members_bloc.dart';
-import 'package:kaundia_app/features/management/presentation/bloc/payment_verifications_bloc.dart';
 import 'package:kaundia_app/features/management/presentation/bloc/submissions_bloc.dart';
 import 'package:kaundia_app/features/management/presentation/bloc/today_cubit.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,8 +15,6 @@ import 'package:mocktail/mocktail.dart';
 class _MockApi extends Mock implements ApiClient {}
 
 class _MockAdmin extends Mock implements AdminRepository {}
-
-class _MockPayRepo extends Mock implements InstallmentPaymentRepository {}
 
 class _MockToday extends Mock implements AdminRepository {}
 
@@ -257,136 +254,6 @@ void main() {
         verify(() => repo.listMembers(search: null)).called(1);
       },
     );
-  });
-
-  group('PaymentVerificationsBloc bulk approve', () {
-    late _MockPayRepo repo;
-    final a = _pay(1, 500);
-    final b = _pay(2, 1000);
-    final c = _pay(3, 250);
-
-    setUp(() {
-      repo = _MockPayRepo();
-      when(() => repo.listForAdmin(status: any(named: 'status')))
-          .thenAnswer((_) async => [a, b, c]);
-    });
-
-    Future<PaymentVerificationsBloc> loaded() async {
-      final bloc = PaymentVerificationsBloc(repository: repo)
-        ..add(const PaymentVerificationsLoadRequested());
-      await bloc.stream.firstWhere((s) => !s.loading);
-      return bloc;
-    }
-
-    test('selection toggles; the bar figures come from the selected rows',
-        () async {
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc
-        ..add(const PaymentVerificationsToggled(1))
-        ..add(const PaymentVerificationsToggled(2));
-      await pumpEventQueue();
-      expect(bloc.state.selected, {1, 2});
-      expect(bloc.state.selectedPayments.map((p) => p.id), [1, 2]);
-      expect(bloc.state.selectedTotal, '1500.00');
-
-      bloc.add(const PaymentVerificationsToggled(1));
-      await pumpEventQueue();
-      expect(bloc.state.selected, {2});
-      bloc.add(const PaymentVerificationsSelectionCleared());
-      await pumpEventQueue();
-      expect(bloc.state.selected, isEmpty);
-    });
-
-    test('approved rows leave the list; failed rows stay selected', () async {
-      when(() => repo.bulkApprove(any(),
-          expectedCount: any(named: 'expectedCount'),
-          expectedTotal: any(named: 'expectedTotal'))).thenAnswer(
-        (_) async => const BulkApproveResult(
-          batchId: 'x',
-          approvedCount: 1,
-          approvedTotal: '500.00',
-          approved: [BulkApprovedItem(kind: 'installment', id: 1)],
-          failed: [
-            BulkFailedItem(kind: 'installment', id: 2, code: 'NO_LONGER_DUE')
-          ],
-        ),
-      );
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc
-        ..add(const PaymentVerificationsToggled(1))
-        ..add(const PaymentVerificationsToggled(2))
-        ..add(const PaymentVerificationsBulkApproveRequested());
-      await bloc.stream.firstWhere((s) => s.bulkResult != null);
-
-      verify(() => repo.bulkApprove(const [1, 2],
-          expectedCount: 2, expectedTotal: '1500.00')).called(1);
-      expect(bloc.state.payments.map((p) => p.id), [2, 3]);
-      expect(bloc.state.selected, {2});
-      expect(bloc.state.bulkResult!.failed.single.code, 'NO_LONGER_DUE');
-      expect(bloc.state.bulkBusy, isFalse);
-
-      bloc.add(const PaymentVerificationsToggled(3));
-      await pumpEventQueue();
-      expect(bloc.state.bulkResult, isNull, reason: 'any change clears it');
-    });
-
-    test('a stale selection refreshes the list and says so', () async {
-      when(() => repo.bulkApprove(any(),
-              expectedCount: any(named: 'expectedCount'),
-              expectedTotal: any(named: 'expectedTotal')))
-          .thenThrow(const ApiException(
-        type: ApiExceptionType.server,
-        statusCode: 409,
-        errorCode: 'BULK_SELECTION_STALE',
-      ));
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc
-        ..add(const PaymentVerificationsToggled(1))
-        ..add(const PaymentVerificationsBulkApproveRequested());
-      await bloc.stream.firstWhere((s) => s.stale);
-
-      expect(bloc.state.selected, isEmpty);
-      verify(() => repo.listForAdmin(status: 'pending')).called(2);
-    });
-
-    test('nothing selected means nothing is sent', () async {
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc.add(const PaymentVerificationsBulkApproveRequested());
-      await pumpEventQueue();
-      verifyNever(() => repo.bulkApprove(any(),
-          expectedCount: any(named: 'expectedCount'),
-          expectedTotal: any(named: 'expectedTotal')));
-    });
-
-    test('another failure keeps the selection and reports the error', () async {
-      when(() => repo.bulkApprove(any(),
-              expectedCount: any(named: 'expectedCount'),
-              expectedTotal: any(named: 'expectedTotal')))
-          .thenThrow(const ApiException(type: ApiExceptionType.network));
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc
-        ..add(const PaymentVerificationsToggled(1))
-        ..add(const PaymentVerificationsBulkApproveRequested());
-      await bloc.stream.firstWhere((s) => s.error != null);
-      expect(bloc.state.selected, {1});
-      expect(bloc.state.bulkBusy, isFalse);
-    });
-
-    test('changing the status filter clears the selection', () async {
-      final bloc = await loaded();
-      addTearDown(bloc.close);
-      bloc.add(const PaymentVerificationsToggled(1));
-      await pumpEventQueue();
-      bloc.add(
-          const PaymentVerificationsStatusFilterChanged(status: 'approved'));
-      await pumpEventQueue();
-      expect(bloc.state.selected, isEmpty);
-    });
   });
 
   group('TodayCubit', () {

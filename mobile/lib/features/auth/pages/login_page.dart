@@ -90,11 +90,7 @@ class _LoginPageState extends State<LoginPage> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
-          if (state.mustChangePassword) {
-            context.go('/change-password');
-          } else {
-            context.go(destinationAfterLogin(state.session, widget.returnUrl));
-          }
+          context.go(destinationAfterLogin(state.session, widget.returnUrl));
         }
       },
       child: AuthScaffold(

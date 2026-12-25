@@ -1,50 +1,105 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens ported from the Angular theme (frontend/src/styles.scss):
-/// brand dark green + gold, cream-tinted grays, serif headings / sans body.
+/// Design tokens of the web's stitch v3 theme (frontend/src/styles/_tokens.scss).
+/// The names are the web's legacy names re-pointed at the v3 palette. These are
+/// raw light-mode brand colours: on cards use the colour scheme or [AppTones],
+/// which follow dark mode.
 class AppColors {
   const AppColors._();
 
-  static const emerald600 = Color(0xFF2E5138);
-  static const emerald700 = Color(0xFF1F3D2A);
-  static const emerald800 = Color(0xFF1F3D2A);
-  static const emerald900 = Color(0xFF122718);
-  static const emerald50 = Color(0xFFE5EDE1);
-  static const gold = Color(0xFFA9791E);
-  static const goldStrong = Color(0xFF8A611A);
-  static const amber50 = Color(0xFFF1E4C3);
-  static const amber200 = Color(0xFFC9A34C);
-  static const gray50 = Color(0xFFFAF8F1);
-  static const gray100 = Color(0xFFF3EFE3);
-  static const gray200 = Color(0xFFE7E2D2);
-  static const gray500 = Color(0xFF6B7A6E);
-  static const gray700 = Color(0xFF34443A);
-  static const gray800 = Color(0xFF1A2A20);
-  static const red600 = Color(0xFF9C3A2C);
+  static const emerald600 = Color(0xFF164A32);
+  static const emerald700 = Color(0xFF00331E);
+  static const emerald900 = Color(0xFF001F11);
+  static const emerald50 = Color(0xFFCFE5D5);
+  static const gold = Color(0xFF8A6D2B);
+  static const goldStrong = Color(0xFF765A0A);
+  static const amber50 = Color(0xFFFEF3C7);
+  static const amber200 = Color(0xFFE8C97A);
+  static const gray50 = Color(0xFFF9FAF6);
+  static const gray200 = Color(0xFFC0C9C1);
+  static const gray500 = Color(0xFF717972);
+  static const gray700 = Color(0xFF414943);
+  static const gray800 = Color(0xFF191C1A);
+  static const red600 = Color(0xFFBA1A1A);
   static const surface = Color(0xFFFFFFFF);
-  static const surface2 = Color(0xFFF3EFE3);
+  static const surface2 = Color(0xFFF3F4F0);
+  static const surface3 = Color(0xFFEDEEEA);
 
-  // Dark-mode counterparts (Angular data-theme='dark' tokens).
-  static const darkBg = Color(0xFF12211A);
-  static const darkSurface = Color(0xFF1A2A20);
-  static const darkSurface2 = Color(0xFF22352A);
-  static const darkText = Color(0xFFE8EDE6);
-  static const darkMuted = Color(0xFF9DB0A0);
+  static const darkBg = Color(0xFF111412);
+  static const darkSurface = Color(0xFF191C1A);
+  static const darkSurface2 = Color(0xFF1D201E);
+  static const darkSurface3 = Color(0xFF282B28);
+  static const darkText = Color(0xFFE1E3DF);
+  static const darkMuted = Color(0xFFC0C9C1);
+  static const darkOutline = Color(0xFF414943);
+  static const darkPrimary = Color(0xFF9DD2B2);
+}
+
+/// One status colour with its filled-pill pair.
+class AppTone {
+  const AppTone(this.color, {required this.container, required this.onContainer});
+
+  final Color color;
+  final Color container;
+  final Color onContainer;
+}
+
+/// Status colours the Material scheme has no role for, per brightness.
+class AppTones extends ThemeExtension<AppTones> {
+  const AppTones({
+    required this.success,
+    required this.warning,
+    required this.danger,
+    required this.info,
+    required this.gold,
+  });
+
+  final AppTone success;
+  final AppTone warning;
+  final AppTone danger;
+  final AppTone info;
+  final Color gold;
+
+  static const light = AppTones(
+    success: AppTone(Color(0xFF1D6B44), container: Color(0xFFD2F4DF), onContainer: Color(0xFF0B3D24)),
+    warning: AppTone(Color(0xFF9A4A05), container: Color(0xFFFEF3C7), onContainer: Color(0xFF6B3100)),
+    danger: AppTone(Color(0xFFBA1A1A), container: Color(0xFFFFDAD6), onContainer: Color(0xFF93000A)),
+    info: AppTone(Color(0xFF00331E), container: Color(0xFFCFE5D5), onContainer: Color(0xFF0B2E1C)),
+    gold: AppColors.gold,
+  );
+
+  static const dark = AppTones(
+    success: AppTone(Color(0xFF8FD8AA), container: Color(0xFF0B3D24), onContainer: Color(0xFFD2F4DF)),
+    warning: AppTone(Color(0xFFFFB77A), container: Color(0xFF3D2A0C), onContainer: Color(0xFFFFDCBF)),
+    danger: AppTone(Color(0xFFFFB4AB), container: Color(0xFF93000A), onContainer: Color(0xFFFFDAD6)),
+    info: AppTone(Color(0xFF9DD2B2), container: Color(0xFF164A32), onContainer: Color(0xFFD2E8D8)),
+    gold: Color(0xFFE7C26B),
+  );
+
+  static AppTones of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<AppTones>() ?? (theme.brightness == Brightness.dark ? dark : light);
+  }
+
+  @override
+  AppTones copyWith() => this;
+
+  @override
+  AppTones lerp(AppTones? other, double t) => t < 0.5 || other == null ? this : other;
 }
 
 class AppRadius {
   const AppRadius._();
-  static const sm = 8.0; // 0.5rem
-  static const md = 12.0; // 0.75rem
-  static const lg = 16.0; // 1rem
+  static const sm = 6.0;
+  static const md = 12.0;
+  static const lg = 16.0;
 }
 
 class AppTheme {
   const AppTheme._();
 
-  // No font family is named on purpose: none is bundled, so the platform's
-  // own font (Noto Sans Bengali on Android) is what shows. Naming Inter /
-  // Tiro Bangla only produced a silent fallback.
+  /// Bundled (assets/fonts): the web's single typeface, with Bengali glyphs.
+  static const _fontFamily = 'HindSiliguri';
 
   /// [a11yV2] (ui_a11y_v2): 48 px targets, 16 px body text, 14 px minimum.
   static ThemeData light({bool a11yV2 = false}) => _base(
@@ -53,13 +108,21 @@ class AppTheme {
         scaffold: AppColors.gray50,
         surface: AppColors.surface,
         surface2: AppColors.surface2,
+        surface3: AppColors.surface3,
         onSurface: AppColors.gray800,
-        muted: AppColors.gray500,
+        muted: AppColors.gray700,
         primary: AppColors.emerald700,
         onPrimary: Colors.white,
-        secondary: AppColors.gold,
+        primaryContainer: AppColors.emerald50,
+        onPrimaryContainer: const Color(0xFF0B2E1C),
+        secondary: AppColors.goldStrong,
+        onSecondary: Colors.white,
+        secondaryContainer: const Color(0xFFFFD87F),
+        onSecondaryContainer: const Color(0xFF3F2E00),
         outline: AppColors.gray200,
         error: AppColors.red600,
+        onError: Colors.white,
+        tones: AppTones.light,
       );
 
   static ThemeData dark({bool a11yV2 = false}) => _base(
@@ -68,13 +131,21 @@ class AppTheme {
         scaffold: AppColors.darkBg,
         surface: AppColors.darkSurface,
         surface2: AppColors.darkSurface2,
+        surface3: AppColors.darkSurface3,
         onSurface: AppColors.darkText,
         muted: AppColors.darkMuted,
-        primary: AppColors.emerald600,
-        onPrimary: Colors.white,
-        secondary: AppColors.amber200,
-        outline: AppColors.darkSurface2,
-        error: const Color(0xFFE08573),
+        primary: AppColors.darkPrimary,
+        onPrimary: const Color(0xFF003822),
+        primaryContainer: AppColors.emerald600,
+        onPrimaryContainer: const Color(0xFFD2E8D8),
+        secondary: const Color(0xFFE7C26B),
+        onSecondary: const Color(0xFF3F2E00),
+        secondaryContainer: const Color(0xFF5A4300),
+        onSecondaryContainer: const Color(0xFFFFDF9A),
+        outline: AppColors.darkOutline,
+        error: const Color(0xFFFFB4AB),
+        onError: const Color(0xFF690005),
+        tones: AppTones.dark,
       );
 
   static ThemeData _base({
@@ -83,23 +154,30 @@ class AppTheme {
     required Color scaffold,
     required Color surface,
     required Color surface2,
+    required Color surface3,
     required Color onSurface,
     required Color muted,
     required Color primary,
     required Color onPrimary,
+    required Color primaryContainer,
+    required Color onPrimaryContainer,
     required Color secondary,
+    required Color onSecondary,
+    required Color secondaryContainer,
+    required Color onSecondaryContainer,
     required Color outline,
     required Color error,
+    required Color onError,
+    required AppTones tones,
   }) {
-    final isDark = brightness == Brightness.dark;
     final colorScheme = ColorScheme(
       brightness: brightness,
       primary: primary,
       onPrimary: onPrimary,
       secondary: secondary,
-      onSecondary: Colors.white,
+      onSecondary: onSecondary,
       error: error,
-      onError: Colors.white,
+      onError: onError,
       surface: surface,
       onSurface: onSurface,
       onSurfaceVariant: muted,
@@ -107,11 +185,11 @@ class AppTheme {
       surfaceContainerLow: surface,
       surfaceContainer: scaffold,
       surfaceContainerHigh: surface2,
-      surfaceContainerHighest: surface2,
-      primaryContainer: isDark ? AppColors.emerald700 : AppColors.emerald50,
-      onPrimaryContainer: isDark ? AppColors.darkText : AppColors.emerald900,
-      secondaryContainer: isDark ? const Color(0xFF3A3220) : AppColors.amber50,
-      onSecondaryContainer: isDark ? AppColors.amber200 : AppColors.goldStrong,
+      surfaceContainerHighest: surface3,
+      primaryContainer: primaryContainer,
+      onPrimaryContainer: onPrimaryContainer,
+      secondaryContainer: secondaryContainer,
+      onSecondaryContainer: onSecondaryContainer,
       outline: outline,
       outlineVariant: outline,
       surfaceTint: Colors.transparent,
@@ -122,6 +200,8 @@ class AppTheme {
       brightness: brightness,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffold,
+      fontFamily: _fontFamily,
+      extensions: [tones],
     );
 
     final text = base.textTheme.apply(bodyColor: onSurface, displayColor: onSurface);
@@ -135,20 +215,22 @@ class AppTheme {
       bodySmall: text.bodySmall?.copyWith(color: muted, height: 1.45),
       labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.2),
     );
-    final navIndicator = isDark ? AppColors.emerald700 : AppColors.emerald50;
+    final navIndicator = primaryContainer;
 
     final themed = base.copyWith(
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: primary,
-        foregroundColor: Colors.white,
+        backgroundColor: surface,
+        foregroundColor: primary,
         elevation: 0,
-        scrolledUnderElevation: 2,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: const TextStyle(
+        shape: Border(bottom: BorderSide(color: outline)),
+        titleTextStyle: TextStyle(
+          fontFamily: _fontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: primary,
         ),
       ),
       cardTheme: CardThemeData(
@@ -210,19 +292,23 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: primary, minimumSize: const Size(48, 48)),
       ),
-      checkboxTheme: const CheckboxThemeData(
-        fillColor: WidgetStatePropertyAll(Colors.white),
-        side: BorderSide(color: Colors.black, width: 1.5),
-        checkColor: WidgetStatePropertyAll(Colors.black),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) {
+          if (!s.contains(WidgetState.selected)) return Colors.transparent;
+          return s.contains(WidgetState.disabled) ? muted : primary;
+        }),
+        side: BorderSide(color: muted, width: 1.5),
+        checkColor: WidgetStatePropertyAll(onPrimary),
       ),
-      radioTheme: const RadioThemeData(
-        fillColor: WidgetStatePropertyAll(Colors.white),
-        side: BorderSide(color: Colors.black, width: 1.5),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) && !s.contains(WidgetState.disabled) ? primary : muted,
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: onSurface,
-        contentTextStyle: TextStyle(color: scaffold, fontSize: 14),
+        contentTextStyle: TextStyle(fontFamily: _fontFamily, color: scaffold, fontSize: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
       ),
       dialogTheme: DialogThemeData(
@@ -232,7 +318,7 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: outline, thickness: 1),
       chipTheme: ChipThemeData(
         backgroundColor: surface2,
-        labelStyle: TextStyle(color: onSurface, fontSize: 12),
+        labelStyle: TextStyle(fontFamily: _fontFamily, color: onSurface, fontSize: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sm)),
       ),
       tabBarTheme: TabBarThemeData(
@@ -253,6 +339,7 @@ class AppTheme {
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(
+            fontFamily: _fontFamily,
             fontSize: 12,
             fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? primary : muted,
@@ -265,8 +352,8 @@ class AppTheme {
         selectedIconTheme: IconThemeData(color: primary),
         unselectedIconTheme: IconThemeData(color: muted),
         selectedLabelTextStyle:
-            TextStyle(color: primary, fontWeight: FontWeight.w700, fontSize: 13),
-        unselectedLabelTextStyle: TextStyle(color: muted, fontSize: 13),
+            TextStyle(fontFamily: _fontFamily, color: primary, fontWeight: FontWeight.w700, fontSize: 13),
+        unselectedLabelTextStyle: TextStyle(fontFamily: _fontFamily, color: muted, fontSize: 13),
       ),
       drawerTheme: DrawerThemeData(
         backgroundColor: surface,
@@ -284,7 +371,7 @@ class AppTheme {
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: secondary,
-        foregroundColor: Colors.white,
+        foregroundColor: onSecondary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -308,7 +395,7 @@ class AppTheme {
           color: onSurface,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        textStyle: TextStyle(color: scaffold, fontSize: 12),
+        textStyle: TextStyle(fontFamily: _fontFamily, color: scaffold, fontSize: 12),
       ),
     );
     return a11yV2 ? _a11y(themed) : themed;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -52,24 +53,24 @@ class SocietySummaryTiles extends StatelessWidget {
         children: [
           StatTile(
             label: loc.adminSocietyCostsSummaryTotal,
-            value: formatTaka(summary.totalAmount),
+            value: taka(summary.totalAmount, locale: loc.localeName),
             icon: Icons.summarize_outlined,
           ),
           StatTile(
             label: loc.adminSocietyCostsSummarySocietyFund,
-            value: formatTaka(summary.societyFundTotal),
+            value: taka(summary.societyFundTotal, locale: loc.localeName),
             icon: Icons.account_balance_outlined,
             accent: scheme.tertiary,
           ),
           StatTile(
             label: loc.adminSocietyCostsSummaryMemberBilled,
-            value: formatTaka(summary.memberBilledTotal),
+            value: taka(summary.memberBilledTotal, locale: loc.localeName),
             icon: Icons.groups_outlined,
             accent: scheme.secondary,
           ),
           StatTile(
             label: loc.adminSocietyCostsSummaryOutstanding,
-            value: formatTaka(summary.outstandingTotal),
+            value: taka(summary.outstandingTotal, locale: loc.localeName),
             icon: Icons.pending_actions_outlined,
             accent: scheme.error,
           ),
@@ -290,7 +291,7 @@ class _CostSummary extends StatelessWidget {
                       label: societySourceLabel(loc, cost.paymentSource),
                     ),
                   ),
-                  MetaText(icon: Icons.event_outlined, text: cost.incurredDate),
+                  MetaText(icon: Icons.event_outlined, text: bnIsoDate(cost.incurredDate, locale: loc.localeName)),
                 ],
               ),
               MetaText(icon: Icons.sell_outlined, text: cost.categoryLabel ?? '—'),
@@ -298,7 +299,7 @@ class _CostSummary extends StatelessWidget {
                 icon: Icons.call_split_rounded,
                 text: split == null
                     ? loc.adminSocietyCostsNotBilled
-                    : '${societySplitMethodLabel(loc, split.splitMethod)} (${split.shares.length})',
+                    : '${societySplitMethodLabel(loc, split.splitMethod)} (${bnNumber(split.shares.length, locale: loc.localeName)})',
               ),
             ],
           ),
@@ -314,7 +315,7 @@ class _CostSummary extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
                 child: Text(
-                  formatTaka(cost.totalAmount),
+                  taka(cost.totalAmount, locale: loc.localeName),
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
@@ -396,7 +397,7 @@ class SocietyShareRow extends StatelessWidget {
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${formatAmount(share.amountPaid)} / ${formatAmount(share.amountDue)}',
+                  '${taka(share.amountPaid, locale: loc.localeName)} / ${taka(share.amountDue, locale: loc.localeName)}',
                   style: theme.textTheme.bodySmall,
                 ),
                 ClipRRect(

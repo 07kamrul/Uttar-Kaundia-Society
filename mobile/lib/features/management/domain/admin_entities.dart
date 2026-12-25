@@ -1,3 +1,4 @@
+import '../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../core/enums/enums.dart';
 
 /// Admin-area entities (management portal). Mirrors
@@ -129,6 +130,8 @@ class SubmissionDetail extends SubmissionSummary {
     this.receiptPhotoUrl,
     this.rejectionReason,
     this.notificationStatus,
+    this.paymentAccountSnapshot,
+    this.resubmissionCount = 0,
   });
 
   final String fatherOrHusband;
@@ -169,6 +172,76 @@ class SubmissionDetail extends SubmissionSummary {
 
   /// 'sent' | 'failed' — whether the applicant was notified of the rejection.
   final String? notificationStatus;
+
+  /// The society account the applicant paid into, as it was at that time.
+  final String? paymentAccountSnapshot;
+
+  /// How often the applicant sent the application in again.
+  final int resubmissionCount;
+
+  bool get isNotificationFailed => notificationStatus == 'failed';
+
+  /// Only a rejected applicant without a member id has a correction login.
+  bool get canResendLogin => status == SubmissionStatus.rejected && (memberId ?? '').isEmpty;
+
+  /// Admission fee + subscription; null when either is not a plain number.
+  num? get feeTotal {
+    final fees = [admissionFee, subscription].map((f) => num.tryParse(toAsciiDigits(f.trim())));
+    return fees.any((f) => f == null) ? null : fees.nonNulls.fold<num>(0, (sum, f) => sum + f);
+  }
+
+  /// This application after a review step.
+  SubmissionDetail copyWith({
+    SubmissionStatus? status,
+    String? rejectionReason,
+    String? notificationStatus,
+  }) =>
+      SubmissionDetail(
+        id: id,
+        fullName: fullName,
+        mobile: mobile,
+        status: status ?? this.status,
+        createdAt: createdAt,
+        needsDag: needsDag,
+        rejectionReason: rejectionReason ?? this.rejectionReason,
+        notificationStatus: notificationStatus ?? this.notificationStatus,
+        fatherOrHusband: fatherOrHusband,
+        mother: mother,
+        dob: dob,
+        nationality: nationality,
+        occupation: occupation,
+        nid: nid,
+        gender: gender,
+        email: email,
+        properties: properties,
+        nominees: nominees,
+        admissionFee: admissionFee,
+        subscription: subscription,
+        receiptNo: receiptNo,
+        paymentMethod: paymentMethod,
+        permanentHouse: permanentHouse,
+        permanentRoad: permanentRoad,
+        permanentPostOffice: permanentPostOffice,
+        permanentUpazila: permanentUpazila,
+        permanentDistrict: permanentDistrict,
+        permanentDivision: permanentDivision,
+        currentHouse: currentHouse,
+        currentRoad: currentRoad,
+        currentPostOffice: currentPostOffice,
+        currentUpazila: currentUpazila,
+        currentDistrict: currentDistrict,
+        currentDivision: currentDivision,
+        urgentContactName: urgentContactName,
+        urgentContactRelation: urgentContactRelation,
+        urgentContactMobile: urgentContactMobile,
+        urgentContactAddress: urgentContactAddress,
+        memberId: memberId,
+        memberPhotoUrl: memberPhotoUrl,
+        memberSignature: memberSignature,
+        receiptPhotoUrl: receiptPhotoUrl,
+        paymentAccountSnapshot: paymentAccountSnapshot,
+        resubmissionCount: resubmissionCount,
+      );
 }
 
 class Member {

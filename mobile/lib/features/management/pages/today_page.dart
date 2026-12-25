@@ -90,7 +90,8 @@ class _Cards extends StatelessWidget {
             icon: Icons.assignment_ind_outlined, route: '/submissions'),
       if ((a?.membershipApplicationsOpen ?? 0) > 0)
         _Spec(name: 'membershipApplications', label: l.todayMembershipApplications,
-            count: a!.membershipApplicationsOpen!, icon: Icons.card_membership_outlined),
+            count: a!.membershipApplicationsOpen!, icon: Icons.card_membership_outlined,
+            route: '/applications?tab=membership'),
       if ((summary.needsDag ?? 0) > 0)
         _Spec(name: 'needsDag', label: l.todayNeedsDag, count: summary.needsDag!,
             icon: Icons.pin_drop_outlined, route: '/submissions'),
@@ -100,7 +101,8 @@ class _Cards extends StatelessWidget {
             route: '/payment-verifications'),
       if ((c?.open ?? 0) > 0)
         _Spec(name: 'complaints', label: l.todayComplaints, count: c!.open,
-            icon: Icons.report_problem_outlined, overdue: c.overdue, dueSoon: c.dueSoon),
+            icon: Icons.report_problem_outlined, overdue: c.overdue, dueSoon: c.dueSoon,
+            route: '/complaints-admin'),
       if ((summary.propertyRequests ?? 0) > 0)
         _Spec(name: 'propertyRequests', label: l.todayPropertyRequests,
             count: summary.propertyRequests!, icon: Icons.home_work_outlined,

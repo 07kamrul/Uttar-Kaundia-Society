@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/format/bn_format.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/theme/app_theme.dart';
 
@@ -69,8 +71,8 @@ class NoticeBanner extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (Color fg, IconData defaultIcon) = switch (tone) {
       NoticeTone.info => (scheme.primary, Icons.info_outline),
-      NoticeTone.success => (AppColors.emerald600, Icons.check_circle_outline),
-      NoticeTone.warning => (AppColors.goldStrong, Icons.warning_amber_rounded),
+      NoticeTone.success => (AppTones.of(context).success.color, Icons.check_circle_outline),
+      NoticeTone.warning => (AppTones.of(context).warning.color, Icons.warning_amber_rounded),
       NoticeTone.error => (scheme.error, Icons.error_outline),
     };
     final ink = Theme.of(context).brightness == Brightness.dark && tone != NoticeTone.error
@@ -255,6 +257,7 @@ class SyncedTextField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.maxLines = 1,
     this.onSubmitted,
+    this.maxLength,
   });
 
   final String value;
@@ -267,6 +270,7 @@ class SyncedTextField extends StatefulWidget {
   final TextInputAction textInputAction;
   final int maxLines;
   final ValueChanged<String>? onSubmitted;
+  final int? maxLength;
 
   @override
   State<SyncedTextField> createState() => _SyncedTextFieldState();
@@ -303,6 +307,7 @@ class _SyncedTextFieldState extends State<SyncedTextField> {
       textInputAction: multiline ? TextInputAction.newline : widget.textInputAction,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
+      maxLength: widget.maxLength,
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hint,
@@ -361,10 +366,48 @@ class DatePickerField extends StatelessWidget {
           prefixIcon: Icon(icon),
           suffixIcon: const Icon(Icons.arrow_drop_down),
         ),
-        child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: Text(bnIsoDate(value, locale: AppLocalizations.of(context).localeName),
+            maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
+}
+
+/// Read-only field that opens a time picker and reports `HH:mm`.
+class TimePickerField extends StatelessWidget {
+  const TimePickerField({super.key, required this.label, required this.value, required this.onPicked});
+
+  final String label;
+  final String value;
+  final ValueChanged<String> onPicked;
+
+  Future<void> _pick(BuildContext context) async {
+    final parts = value.split(':').map(int.tryParse).toList();
+    final hour = parts.firstOrNull;
+    final minute = parts.length > 1 ? parts[1] : null;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: hour == null || minute == null ? TimeOfDay.now() : TimeOfDay(hour: hour, minute: minute),
+    );
+    if (picked == null) return;
+    String two(int v) => v.toString().padLeft(2, '0');
+    onPicked('${two(picked.hour)}:${two(picked.minute)}');
+  }
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        onTap: () => _pick(context),
+        child: InputDecorator(
+          isEmpty: value.isEmpty,
+          decoration: InputDecoration(
+            labelText: label,
+            prefixIcon: const Icon(Icons.schedule),
+            suffixIcon: const Icon(Icons.arrow_drop_down),
+          ),
+          child: Text(bnNumber(value, locale: AppLocalizations.of(context).localeName)),
+        ),
+      );
 }
 
 /// Fires [trigger] and completes once the bloc emits a state that satisfies

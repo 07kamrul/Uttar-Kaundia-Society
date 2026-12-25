@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/registration_validators.dart';
 import '../bloc/registration_bloc.dart';
@@ -100,7 +101,7 @@ class _NomineeCard extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.registrationNomineeRemove),
-        content: Text(l10n.registrationNomineeNomineeNumberTitle(index + 1)),
+        content: Text(l10n.registrationNomineeNomineeNumberTitle(bnNumber(index + 1, locale: l10n.localeName))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -134,7 +135,7 @@ class _NomineeCard extends StatelessWidget {
     void change(NomineeField field, String v) => bloc.add(NomineeFieldChanged(index, field, v));
 
     return RegSectionCard(
-      title: l10n.registrationNomineeNomineeNumberTitle(index + 1),
+      title: l10n.registrationNomineeNomineeNumberTitle(bnNumber(index + 1, locale: l10n.localeName)),
       icon: Icons.person_outline,
       trailing: index > 0
           ? IconButton(

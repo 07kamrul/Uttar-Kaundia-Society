@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/injector.dart';
-import '../../../core/feature_flags/feature_flag.dart';
-import '../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
 import '../../../core/format/bn_format.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_error_messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
-import '../../registration/data/config_list_repository.dart';
-import '../data/console_repository.dart';
-import '../domain/console_entities.dart';
-import '../presentation/bloc/console_cubits.dart';
-import '../presentation/widgets/management_widgets.dart';
-import '../presentation/widgets/queue_search_field.dart';
+import '../../member/presentation/widgets/member_ui.dart' show Gutter;
+import '../data/admin_repository.dart';
+import '../domain/today_entities.dart';
+import '../presentation/bloc/today_cubit.dart';
+import 'membership_applications_view.dart';
 import 'submissions_list_page.dart';
+
+export 'membership_applications_view.dart';
 
 const _registrationsPermission = 'membership.review';
 const _membershipPermission = 'membership_application.manage';
@@ -30,6 +28,7 @@ class ApplicationsPage extends StatefulWidget {
     this.registrationsBuilder,
     this.membershipBuilder,
     this.onTabChanged,
+    this.todayRepository,
   });
 
   /// `registrations` or `membership` (the `?tab=` value).
@@ -43,12 +42,22 @@ class ApplicationsPage extends StatefulWidget {
   /// Lets the router keep the tab in the URL.
   final ValueChanged<String>? onTabChanged;
 
+  /// Source of the waiting counts on the tabs.
+  final AdminRepository? todayRepository;
+
   @override
   State<ApplicationsPage> createState() => _ApplicationsPageState();
 }
 
 class _ApplicationsPageState extends State<ApplicationsPage> {
   String? _tab;
+
+  @override
+  void didUpdateWidget(ApplicationsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The address changed (back button, a link): it decides the tab again.
+    if (oldWidget.initialTab != widget.initialTab) _tab = null;
+  }
 
   bool _can(String p) => (widget.can ?? sl<SessionManager>().session?.can ?? (_) => false)(p);
 
@@ -63,232 +72,65 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     return tabs.contains(wanted) ? wanted : (tabs.isEmpty ? null : tabs.first);
   }
 
+  void _select(String tab) {
+    setState(() => _tab = tab);
+    widget.onTabChanged?.call(tab);
+  }
+
+  /// The counts are a convenience: without them the tabs still work.
+  AdminRepository? get _countSource =>
+      widget.todayRepository ??
+      (sl.isRegistered<ApiClient>() ? AdminRepository(apiClient: sl<ApiClient>()) : null);
+
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final tabs = _tabs;
     final active = _active;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Wrap(
-            spacing: 8,
-            children: [
-              for (final t in tabs)
-                ChoiceChip(
-                  key: Key('applicationsTab_$t'),
-                  label: Text(t == 'registrations' ? l.adminApplicationsTabRegistrations : l.adminApplicationsTabMembership),
-                  selected: active == t,
-                  onSelected: (_) {
-                    setState(() => _tab = t);
-                    widget.onTabChanged?.call(t);
-                  },
-                ),
-            ],
-          ),
-        ),
+        Gutter(vertical: 8, child: _tabBar(active)),
         Expanded(
           child: switch (active) {
             'registrations' => (widget.registrationsBuilder ?? (_) => const SubmissionsListPage())(context),
             'membership' => (widget.membershipBuilder ?? (_) => const MembershipApplicationsView())(context),
-            _ => EmptyState(message: l.maEmpty),
+            _ => EmptyState(message: AppLocalizations.of(context).maEmpty),
           },
         ),
       ],
     );
   }
-}
 
-/// Config-list category with the admin-editable application reject reasons.
-const kApplicationRejectReasonCategory = 'reject_reason_application';
-
-/// Used when the config list is empty or cannot be loaded.
-const kApplicationRejectReasonFallback = [
-  'কাগজপত্র অস্পষ্ট',
-  'খতিয়ান/দাগ মিলছে না',
-  'ছবি স্পষ্ট নয়',
-  'ডুপ্লিকেট আবেদন',
-];
-
-/// "সদস্যপদের আবেদন" queue: status filter, search (admin_console), and the
-/// review actions of Angular membership-review (start review / approve / reject).
-class MembershipApplicationsView extends StatelessWidget {
-  const MembershipApplicationsView({super.key, this.repository, this.searchEnabled, this.reasonSuggestions});
-
-  final MembershipApplicationRepository? repository;
-
-  /// Search box (admin_console); the flag when null.
-  final bool? searchEnabled;
-  final Future<List<String>> Function()? reasonSuggestions;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _tabBar(String? active) {
+    final source = _countSource;
+    if (source == null) return _chips(active, null);
     return BlocProvider(
-      create: (_) => MembershipApplicationsCubit(
-          repository: repository ?? MembershipApplicationRepository(apiClient: sl<ApiClient>()))
-        ..load(),
-      child: _AppsBody(
-        searchEnabled: searchEnabled ?? flagEnabled(FeatureFlag.adminConsole),
-        reasonSuggestions: reasonSuggestions ??
-            () => ConfigListRepository(apiClient: sl<ApiClient>())
-                .getValues(kApplicationRejectReasonCategory, kApplicationRejectReasonFallback),
+      create: (_) => TodayCubit(repository: source)..load(),
+      child: BlocBuilder<TodayCubit, TodayState>(
+        builder: (context, state) => _chips(active, state.summary?.applications),
       ),
     );
   }
-}
 
-class _AppsBody extends StatelessWidget {
-  const _AppsBody({required this.searchEnabled, required this.reasonSuggestions});
-
-  final bool searchEnabled;
-  final Future<List<String>> Function() reasonSuggestions;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _chips(String? active, TodayApplications? counts) {
     final l = AppLocalizations.of(context);
-    return BlocConsumer<MembershipApplicationsCubit, LoadState<MembershipApplication>>(
-      listenWhen: (a, b) => a.actionError != b.actionError && b.actionError != null,
-      listener: (context, state) => showAppToast(context, apiErrorMessage(l, state.actionError!), error: true),
-      builder: (context, state) {
-        final cubit = context.read<MembershipApplicationsCubit>();
-        final filters = <(String?, String)>[
-          ('received', l.maFilterReceived),
-          ('under_review', l.maFilterUnderReview),
-          ('approved', l.maFilterApproved),
-          ('rejected', l.maFilterRejected),
-          (null, l.maFilterAll),
-        ];
-        return PageBody(
-          onRefresh: cubit.load,
-          children: [
-            PageHeader(icon: Icons.badge_outlined, title: l.adminApplicationsTabMembership),
-            if (searchEnabled) QueueSearchField(onChanged: cubit.setSearch),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  for (final (value, label) in filters)
-                    ChoiceChip(
-                      key: Key('maFilter_${value ?? 'all'}'),
-                      label: Text(label),
-                      selected: cubit.status == value,
-                      onSelected: (_) => cubit.setStatus(value),
-                    ),
-                ],
-              ),
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final (tab, label, count) in [
+          ('registrations', l.adminApplicationsTabRegistrations, counts?.registrationsPending),
+          ('membership', l.adminApplicationsTabMembership, counts?.membershipApplicationsOpen),
+        ])
+          if (_tabs.contains(tab))
+            ChoiceChip(
+              key: Key('applicationsTab_$tab'),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              label: Wrap(spacing: 4, children: [
+                Text(label),
+                if (count != null) Text('(${bnNumber(count, locale: l.localeName)})'),
+              ]),
+              selected: active == tab,
+              onSelected: (_) => _select(tab),
             ),
-            const SizedBox(height: 8),
-            if (state.loading && state.items.isEmpty)
-              const SkeletonLoader(lines: 3, height: 110)
-            else if (state.loadFailed)
-              InlineError(message: l.maLoadError, onRetry: cubit.load)
-            else if (state.items.isEmpty)
-              EmptyState(message: l.maEmpty, icon: Icons.inbox_outlined)
-            else
-              for (final a in state.items)
-                _ApplicationCard(app: a, busy: state.busyId == a.id, reasonSuggestions: reasonSuggestions),
-          ],
-        );
-      },
-    );
-  }
-}
-
-String _statusLabel(AppLocalizations l, String status) => switch (status) {
-      'received' => l.maFilterReceived,
-      'under_review' => l.maFilterUnderReview,
-      'approved' => l.maFilterApproved,
-      _ => l.maFilterRejected,
-    };
-
-class _ApplicationCard extends StatelessWidget {
-  const _ApplicationCard({required this.app, required this.busy, required this.reasonSuggestions});
-
-  final MembershipApplication app;
-  final bool busy;
-  final Future<List<String>> Function() reasonSuggestions;
-
-  Future<void> _reject(BuildContext context) async {
-    final l = AppLocalizations.of(context);
-    final cubit = context.read<MembershipApplicationsCubit>();
-    final suggestions = await reasonSuggestions();
-    if (!context.mounted) return;
-    final reason = await showReasonDialog(
-      context,
-      suggestions: suggestions,
-      title: l.maRejectTitle,
-      summary: '${app.applicationNo} · ${app.fullName}',
-      label: l.adminPaymentVerificationsReason,
-      hint: l.adminPaymentVerificationsReasonPlaceholder,
-      cancelLabel: l.adminPaymentVerificationsCancel,
-      confirmLabel: l.maReject,
-      validator: (text) => text.length < 3 ? l.adminPaymentVerificationsReason : null,
-    );
-    if (reason == null || reason.length < 3) return;
-    await cubit.reject(app, reason);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final cubit = context.read<MembershipApplicationsCubit>();
-    return Card(
-      key: Key('maCard_${app.id}'),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(app.fullName, style: theme.textTheme.titleSmall)),
-                Chip(label: Text(_statusLabel(l, app.status))),
-              ],
-            ),
-            Text('${l.maNumber}: ${bnNumber(app.applicationNo, locale: l.localeName)} · ${bnNumber(app.mobile, locale: l.localeName)}',
-                style: theme.textTheme.bodySmall),
-            if (app.rejectionReason != null && app.rejectionReason!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(app.rejectionReason!, style: TextStyle(color: theme.colorScheme.error)),
-              ),
-            if (app.isOpen) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (app.status == 'received')
-                    AppButton(
-                      key: Key('maStart_${app.id}'),
-                      label: l.maStartReview,
-                      variant: AppButtonVariant.secondary,
-                      onPressed: busy ? null : () => cubit.startReview(app),
-                    ),
-                  if (app.status == 'under_review')
-                    AppButton(
-                      key: Key('maApprove_${app.id}'),
-                      label: l.maApprove,
-                      icon: Icons.check,
-                      onPressed: busy ? null : () => cubit.approve(app),
-                    ),
-                  AppButton(
-                    key: Key('maReject_${app.id}'),
-                    label: l.maReject,
-                    variant: AppButtonVariant.danger,
-                    icon: Icons.close,
-                    onPressed: busy ? null : () => _reject(context),
-                  ),
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

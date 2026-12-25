@@ -171,6 +171,7 @@ class MemberProperty extends Equatable {
     this.landQuantity,
     this.myShareQuantity,
     this.ownership,
+    this.jointOwnerCount,
     required this.coOwners,
     required this.applicableDocs,
   });
@@ -185,14 +186,15 @@ class MemberProperty extends Equatable {
   final String? landQuantity;
   final String? myShareQuantity;
   final String? ownership;
+  final int? jointOwnerCount;
   final List<MemberCoOwner> coOwners;
   final List<MemberPropertyDoc> applicableDocs;
 
   @override
   List<Object?> get props => [
         id, propertyType, propertyTypeOther, khatianNo, dagNoCs, dagNoRs,
-        holdingNumber, landQuantity, myShareQuantity, ownership, coOwners,
-        applicableDocs,
+        holdingNumber, landQuantity, myShareQuantity, ownership, jointOwnerCount,
+        coOwners, applicableDocs,
       ];
 }
 
@@ -550,6 +552,7 @@ class PropertyRequestPayload extends Equatable {
     this.landQuantity,
     this.myShareQuantity,
     this.ownership,
+    this.jointOwnerCount,
     required this.coOwners,
     required this.docs,
   });
@@ -563,6 +566,7 @@ class PropertyRequestPayload extends Equatable {
   final String? landQuantity;
   final String? myShareQuantity;
   final String? ownership;
+  final int? jointOwnerCount;
   final List<PropertyRequestCoOwner> coOwners;
   final List<PropertyRequestDocsEntry> docs;
 
@@ -578,6 +582,7 @@ class PropertyRequestPayload extends Equatable {
           'land_quantity': landQuantity,
           'my_share_quantity': myShareQuantity,
           'ownership': ownership,
+          'joint_owner_count': jointOwnerCount,
           'co_owners': [
             for (final c in coOwners)
               {'owner_name': c.ownerName, 'owner_phone': c.ownerPhone},
@@ -591,7 +596,8 @@ class PropertyRequestPayload extends Equatable {
   @override
   List<Object?> get props => [
         propertyType, propertyTypeOther, khatianNo, dagNoCs, dagNoRs,
-        holdingNumber, landQuantity, myShareQuantity, ownership, coOwners, docs,
+        holdingNumber, landQuantity, myShareQuantity, ownership, jointOwnerCount,
+        coOwners, docs,
       ];
 }
 

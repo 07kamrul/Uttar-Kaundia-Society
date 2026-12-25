@@ -7,7 +7,6 @@ class SubmissionDetailState extends Equatable {
     this.error,
     this.actionError,
     this.busy = false,
-    this.rejectionNotice,
     this.approveCompleted = false,
     this.rejectEmailSent = false,
   });
@@ -19,9 +18,6 @@ class SubmissionDetailState extends Equatable {
   /// Error from approve/reject/upload actions (null when none).
   final Object? actionError;
   final bool busy;
-
-  /// Set when a rejection succeeded but the applicant email did not go out.
-  final String? rejectionNotice;
 
   /// Approve finished successfully (page navigates back to the queue).
   final bool approveCompleted;
@@ -35,7 +31,6 @@ class SubmissionDetailState extends Equatable {
     Object? Function()? error,
     Object? Function()? actionError,
     bool? busy,
-    String? Function()? rejectionNotice,
     bool? approveCompleted,
     bool? rejectEmailSent,
   }) =>
@@ -45,8 +40,6 @@ class SubmissionDetailState extends Equatable {
         error: error == null ? this.error : error(),
         actionError: actionError == null ? this.actionError : actionError(),
         busy: busy ?? this.busy,
-        rejectionNotice:
-            rejectionNotice == null ? this.rejectionNotice : rejectionNotice(),
         approveCompleted: approveCompleted ?? this.approveCompleted,
         rejectEmailSent: rejectEmailSent ?? this.rejectEmailSent,
       );
@@ -58,7 +51,6 @@ class SubmissionDetailState extends Equatable {
         error,
         actionError,
         busy,
-        rejectionNotice,
         approveCompleted,
         rejectEmailSent,
       ];
@@ -71,7 +63,6 @@ final class SubmissionDetailData extends SubmissionDetailState {
     super.error,
     super.actionError,
     super.busy,
-    super.rejectionNotice,
     super.approveCompleted,
     super.rejectEmailSent,
   });

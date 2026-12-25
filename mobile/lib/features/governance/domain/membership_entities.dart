@@ -3,6 +3,7 @@
 /// Plain immutable data; parsing lives in the repository.
 library;
 
+import '../../../shared/utils/file_utils.dart';
 import 'governance_entities.dart';
 
 class MembershipEvent {
@@ -136,6 +137,7 @@ class MembershipAction {
   final String? decision;
 
   bool get awaitsResponse => status == 'noticed' || status == 'awaiting_response';
+  bool get isTermination => type == 'terminate' || type == 'termination';
 }
 
 class DataCorrection {
@@ -182,8 +184,9 @@ class ArrearItem {
   final bool inArrears;
 }
 
-/// Member `/membership` page data. The applications list is required; the
-/// other lists fall back to empty when their request fails (as in Angular).
+/// Member `/membership` page data. The applications list is required; each other
+/// list is null when its request failed, so its tab offers a retry instead of
+/// claiming there is nothing (a suspension notice must never look absent).
 class MembershipData {
   const MembershipData({
     required this.applications,
@@ -193,36 +196,20 @@ class MembershipData {
   });
 
   final List<MembershipApplication> applications;
-  final List<MembershipAppeal> appeals;
-  final List<FeeWaiver> waivers;
-  final List<MembershipAction> actions;
+  final List<MembershipAppeal>? appeals;
+  final List<FeeWaiver>? waivers;
+  final List<MembershipAction>? actions;
 
   /// Decisions a member can appeal: rejected applications and decided actions.
   List<MembershipApplication> get appealableApplications =>
       applications.where((a) => a.status == 'rejected').toList(growable: false);
   List<MembershipAction> get appealableActions =>
-      actions.where((a) => a.status == 'decided').toList(growable: false);
+      (actions ?? const []).where((a) => a.status == 'decided').toList(growable: false);
 }
 
-/// Management `/membership-governance` page data. Each list is null when its
-/// request failed, so only that tab shows the retry box.
-class MembershipGovernanceData {
-  const MembershipGovernanceData({
-    required this.waivers,
-    required this.actions,
-    required this.appeals,
-    required this.corrections,
-    required this.arrears,
-  });
-
-  final List<FeeWaiver>? waivers;
-  final List<MembershipAction>? actions;
-  final List<MembershipAppeal>? appeals;
-  final List<DataCorrection>? corrections;
-  final List<ArrearItem>? arrears;
-}
-
-/// Input for a new membership application (keys match the Angular payload).
+/// Input for a new membership application. Keys are the backend's
+/// ApplicationCreate fields (the Angular form sends camelCase, which the server
+/// rejects).
 class MembershipApplicationInput {
   const MembershipApplicationInput({
     required this.fullName,
@@ -245,13 +232,48 @@ class MembershipApplicationInput {
   final bool consent;
 
   Map<String, dynamic> toJson() => {
-        'fullName': fullName,
-        'fatherName': fatherName,
-        'motherName': motherName,
+        'full_name': fullName,
+        'father_name': fatherName,
+        'mother_name': motherName,
         'mobile': mobile,
         'email': email,
-        'ownershipType': ownershipType,
-        'addressHouse': addressHouse,
+        'ownership_type': ownershipType,
+        'address_house': addressHouse.isEmpty ? null : addressHouse,
         'consent': consent,
       };
+}
+
+/// Optional papers sent after the application itself.
+class MembershipDocuments {
+  const MembershipDocuments({this.nid, this.ownership});
+
+  final AttachedFile? nid;
+  final AttachedFile? ownership;
+
+  bool get isEmpty => nid == null && ownership == null;
+}
+
+/// The decision an appeal is filed against.
+class AppealTarget {
+  const AppealTarget.application(this.id) : isApplication = true;
+  const AppealTarget.action(this.id) : isApplication = false;
+
+  final int id;
+  final bool isApplication;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppealTarget && other.id == id && other.isApplication == isApplication;
+
+  @override
+  int get hashCode => Object.hash(id, isApplication);
+}
+
+/// One of the member's own stored files; [path] is an authenticated API path.
+class MyDocument {
+  const MyDocument({required this.kind, required this.label, required this.path});
+
+  final String kind;
+  final String label;
+  final String path;
 }

@@ -32,7 +32,7 @@ class ForbiddenPage extends StatelessWidget {
                   Text(
                     '403',
                     style: theme.textTheme.displaySmall?.copyWith(
-                      color: AppColors.gold,
+                      color: AppTones.of(context).gold,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 4,
                     ),

@@ -47,4 +47,19 @@ void main() {
     final exported = RegExp('android:exported="true"').allMatches(manifest);
     expect(exported.length, 1);
   });
+
+  test('the plot map may ask where the phone is, on both systems', () {
+    expect(manifest, contains('android.permission.ACCESS_FINE_LOCATION'));
+    expect(manifest, contains('android.permission.ACCESS_COARSE_LOCATION'));
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    for (final key in ['NSLocationWhenInUseUsageDescription', 'NSCameraUsageDescription', 'NSPhotoLibraryUsageDescription']) {
+      expect(plist, contains('<key>$key</key>'));
+    }
+  });
+
+  test('media permissions brought in by the file opener are removed', () {
+    for (final name in ['READ_EXTERNAL_STORAGE', 'READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'READ_MEDIA_AUDIO']) {
+      expect(manifest, matches(RegExp('android\\.permission\\.$name"\\s+tools:node="remove"')));
+    }
+  });
 }

@@ -51,14 +51,6 @@ OtherFeeType _feeTypeFromApi(Map<dynamic, dynamic> api) => OtherFeeType(
       additionalHeadFee: _numOrNull(api['additional_head_fee']),
     );
 
-List<PaymentAccount> _accountsFromApi(Object? raw) => [
-      for (final a in (raw as List<dynamic>? ?? const []))
-        PaymentAccount(
-          method: _str((a as Map<dynamic, dynamic>)['method']),
-          details: _str(a['details']),
-        ),
-    ];
-
 PaymentHistoryItem historyItemFromApi(Map<dynamic, dynamic> api) {
   final proof = _strOrNull(api['proof_url']);
   return PaymentHistoryItem(
@@ -110,7 +102,7 @@ class PaymentsRepository {
         for (final f in (api['payable_fee_types'] as List<dynamic>? ?? const []))
           _feeTypeFromApi(f as Map<dynamic, dynamic>),
       ],
-      accounts: _accountsFromApi(api['accounts']),
+      accounts: PaymentAccount.listFromApi(api['accounts']),
     );
   }
 
@@ -204,6 +196,7 @@ class PaymentsRepository {
       'note': note == null || note.isEmpty ? null : note,
       'amount': p.amount,
       'additional_heads': p.additionalHeads,
+      if (p.paymentAccountId != null) 'payment_account_id': p.paymentAccountId,
     });
     return data is Map ? (data['id'] as num?)?.toInt() : null;
   }

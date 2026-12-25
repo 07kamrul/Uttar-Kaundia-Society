@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/resolution_book_entities.dart';
+import 'meeting_vote_controls.dart';
 import 'member_ui.dart';
 
 /// Tab bodies for the meeting detail page (overview / attendance /
@@ -52,7 +54,8 @@ class MeetingAttendanceCard extends StatelessWidget {
     return AppCard(
       title: loc.rbDetailAttendanceTitle,
       trailing: Text(
-        loc.rbListAttendance(meeting.attendancePresent, meeting.attendanceTotal),
+        '${loc.rbListAttendance(_n(loc, meeting.attendancePresent), _n(loc, meeting.attendanceTotal))}'
+            ' · ${_n(loc, meeting.attendancePercent)}%',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       child: meeting.attendance.isEmpty
@@ -118,12 +121,16 @@ class MeetingResolutionsCard extends StatelessWidget {
     required this.canManage,
     required this.savingId,
     required this.onStatusChanged,
+    this.votes,
   });
 
   final MeetingDetail meeting;
   final bool canManage;
   final String? savingId;
   final void Function(Resolution resolution, ResolutionStatus status) onStatusChanged;
+
+  /// Vote mode and casting vote; null hides the controls.
+  final MeetingVoteActions? votes;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +148,7 @@ class MeetingResolutionsCard extends StatelessWidget {
                     canManage: canManage,
                     saving: savingId == meeting.resolutions[i].id,
                     onStatusChanged: onStatusChanged,
+                    votes: votes,
                   ),
                 ],
               ],
@@ -155,12 +163,16 @@ class _ResolutionTile extends StatelessWidget {
     required this.canManage,
     required this.saving,
     required this.onStatusChanged,
+    required this.votes,
   });
 
   final Resolution resolution;
   final bool canManage;
   final bool saving;
   final void Function(Resolution resolution, ResolutionStatus status) onStatusChanged;
+
+  /// Vote mode and casting vote; null hides the controls.
+  final MeetingVoteActions? votes;
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +189,7 @@ class _ResolutionTile extends StatelessWidget {
           alignment: WrapAlignment.spaceBetween,
           children: [
             Text(
-              loc.rbDetailResolutionNo(r.resolutionNo),
+              loc.rbDetailResolutionNo(_n(loc, r.resolutionNo)),
               style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
             ),
             canManage ? _statusMenu(loc) : _statusBadge(loc),
@@ -190,11 +202,13 @@ class _ResolutionTile extends StatelessWidget {
           spacing: 8,
           runSpacing: 6,
           children: [
-            _VoteChip(label: loc.rbVoteFor, count: r.voteFor, color: AppColors.emerald600),
+            _VoteChip(label: loc.rbVoteFor, count: r.voteFor, color: AppTones.of(context).success.color),
             _VoteChip(label: loc.rbVoteAgainst, count: r.voteAgainst, color: theme.colorScheme.error),
-            _VoteChip(label: loc.rbVoteNeutral, count: r.voteNeutral, color: AppColors.gold),
+            _VoteChip(label: loc.rbVoteNeutral, count: r.voteNeutral, color: AppTones.of(context).gold),
           ],
         ),
+        if (votes != null) MeetingVoteControls(resolution: r, saving: saving, actions: votes!),
+        if (r.openChoices.isNotEmpty) OpenChoicesList(choices: r.openChoices),
         if ((r.task ?? '').isNotEmpty || r.assignedTo != null || (r.dueDate ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -205,7 +219,7 @@ class _ResolutionTile extends StatelessWidget {
                 if ((r.task ?? '').isNotEmpty) MetaChip(icon: Icons.task_alt, text: r.task!),
                 if (r.assignedTo != null)
                   MetaChip(icon: Icons.person_outline, text: r.assignedTo!.fullName),
-                if ((r.dueDate ?? '').isNotEmpty) MetaChip(icon: Icons.event_outlined, text: r.dueDate!),
+                if ((r.dueDate ?? '').isNotEmpty) MetaChip(icon: Icons.event_outlined, text: meetingDate(loc, r.dueDate)),
               ],
             ),
           ),
@@ -273,72 +287,10 @@ class _VoteChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        '$label $count',
+        '$label ${_n(AppLocalizations.of(context), count)}',
         style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
-  }
-}
-
-class MeetingRecordingsCard extends StatelessWidget {
-  const MeetingRecordingsCard({super.key, required this.meeting});
-
-  final MeetingDetail meeting;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return AppCard(
-      title: loc.rbRecordingsTitle,
-      child: meeting.recordings.isEmpty
-          ? _MutedText(loc.rbRecordingsEmpty)
-          : Column(
-              children: [
-                for (final rec in meeting.recordings)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
-                      children: [
-                        LeadingIcon(icon: _recordingIcon(rec.fileType)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(rec.originalName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                              Text(
-                                [
-                                  _formatBytes(rec.fileSize),
-                                  if ((rec.uploadedAt ?? '').isNotEmpty) rec.uploadedAt!,
-                                ].join(' · '),
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-
-  IconData _recordingIcon(RecordingType type) => switch (type) {
-        RecordingType.video => Icons.videocam_outlined,
-        RecordingType.audio => Icons.graphic_eq,
-        RecordingType.screenshot => Icons.image_outlined,
-        RecordingType.chatLog => Icons.chat_outlined,
-        RecordingType.unknown => Icons.insert_drive_file_outlined,
-      };
-
-  String _formatBytes(int bytes) {
-    const kb = 1024;
-    if (bytes < kb) return '$bytes B';
-    if (bytes < kb * kb) return '${(bytes / kb).toStringAsFixed(1)} KB';
-    if (bytes < kb * kb * kb) return '${(bytes / (kb * kb)).toStringAsFixed(1)} MB';
-    return '${(bytes / (kb * kb * kb)).toStringAsFixed(2)} GB';
   }
 }
 
@@ -355,6 +307,15 @@ class _MutedText extends StatelessWidget {
       style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
     );
   }
+}
+
+String _n(AppLocalizations loc, Object value) => bnNumber(value, locale: loc.localeName);
+
+/// A stored date in words; an unreadable one is shown as stored.
+String meetingDate(AppLocalizations loc, String? iso, {bool withTime = false}) {
+  final date = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (date == null) return iso ?? '';
+  return withTime ? bnDateTime(date, locale: loc.localeName) : bnDate(date, locale: loc.localeName);
 }
 
 String resolutionStatusLabel(ResolutionStatus status, AppLocalizations loc) => switch (status) {

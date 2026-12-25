@@ -3,7 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injector.dart';
+import '../../../core/feature_flags/feature_flag.dart';
+import '../../../core/feature_flags/feature_flag_builder.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/download_utils.dart';
+import '../../../shared/widgets/download_button.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../member/presentation/widgets/member_ui.dart';
 import '../data/governance_repository.dart';
@@ -15,14 +19,16 @@ import 'governance_labels.dart';
 import 'governance_widgets.dart';
 
 /// Complaints: the member's complaints (expandable, with timeline and SLA),
-/// a new-complaint form, and links to the land-protection form and help desk.
+/// a new-complaint form, and links to the land-protection form, the service
+/// standard and the help desk.
 class ComplaintsPage extends StatelessWidget {
-  const ComplaintsPage({super.key, this.repository, this.can});
+  const ComplaintsPage({super.key, this.repository, this.can, this.openFile = saveAndOpenFile});
 
   final GovernanceRepository? repository;
 
   /// Defaults to the signed-in session; overridable for tests.
   final bool Function(String)? can;
+  final FileOpener openFile;
 
   bool _allowed(String permission) {
     final check = can ?? (sl.isRegistered<SessionManager>() ? sl<SessionManager>().session?.can : null);
@@ -32,8 +38,9 @@ class ComplaintsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final repo = governanceRepo(repository);
     return BlocProvider(
-      create: (_) => ComplaintsCubit(governanceRepo(repository))..load(),
+      create: (_) => ComplaintsCubit(repo)..load(),
       child: GovPage<ComplaintsCubit, ComplaintsData>(
         title: l10n.govComplaintsTitle,
         subtitle: l10n.govComplaintsSubtitle,
@@ -47,7 +54,8 @@ class ComplaintsPage extends StatelessWidget {
           if (data.complaints.isEmpty)
             EmptyState(message: l10n.govComplaintsEmpty, icon: Icons.inbox_outlined)
           else
-            for (final c in data.complaints) _ComplaintCard(complaint: c),
+            for (final c in data.complaints)
+              _ComplaintCard(complaint: c, landForm: () => repo.landFormPdf(c.id), openFile: openFile),
         ],
       ),
     );
@@ -73,6 +81,19 @@ class _Links extends StatelessWidget {
             variant: AppButtonVariant.secondary,
             onPressed: () => context.go('/complaints/land-protection'),
           ),
+        // The service standard moved here from the menu.
+        FeatureFlagBuilder(
+          flag: FeatureFlag.navMergedEntries,
+          builder: (context, merged) => merged
+              ? AppButton(
+                  key: const Key('complaintsStandardLink'),
+                  label: l10n.navServiceStandard,
+                  icon: Icons.task_alt_outlined,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => context.go('/service-standard'),
+                )
+              : const SizedBox.shrink(),
+        ),
         AppButton(
           key: const Key('complaintsEmergencyLink'),
           label: l10n.govComplaintsEmergencyLink,
@@ -170,9 +191,11 @@ class _NewComplaintFormState extends State<_NewComplaintForm> {
 }
 
 class _ComplaintCard extends StatefulWidget {
-  const _ComplaintCard({required this.complaint});
+  const _ComplaintCard({required this.complaint, required this.landForm, required this.openFile});
 
   final Complaint complaint;
+  final Future<List<int>> Function() landForm;
+  final FileOpener openFile;
 
   @override
   State<_ComplaintCard> createState() => _ComplaintCardState();
@@ -213,6 +236,17 @@ class _ComplaintCardState extends State<_ComplaintCard> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Text('• ${complaintEventLabel(l10n, e.event)} — ${govDate(context, e.at)}'),
+            ),
+          if (c.isLandProtection)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: DownloadButton(
+                label: l10n.complaintsModuleDownloadFormCopy,
+                fetch: widget.landForm,
+                fileName: '${c.complaintNo}.pdf',
+                failedMessage: l10n.memberProfileDownloadFailed,
+                openFile: widget.openFile,
+              ),
             ),
         ],
       ]),

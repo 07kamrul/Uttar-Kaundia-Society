@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -92,6 +94,8 @@ Future<void> _pumpRouter(WidgetTester tester, Widget home) async {
     GoRoute(path: '/submissions', builder: (_, __) => const Text('subs-page')),
     GoRoute(
         path: '/property-requests', builder: (_, __) => const Text('pr-page')),
+    GoRoute(
+        path: '/complaints-admin', builder: (_, __) => const Text('ca-page')),
   ]);
   await tester.pumpWidget(MaterialApp.router(
     routerConfig: router,
@@ -166,6 +170,16 @@ void main() {
       expect(find.text('pv-page'), findsOneWidget);
     });
 
+    testWidgets('the complaints card opens the complaints admin page',
+        (tester) async {
+      when(repo.today).thenAnswer((_) async => _summary());
+      await _pumpRouter(tester, TodayPage(repository: repo));
+
+      await tester.tap(find.byKey(const Key('today_complaints')));
+      await tester.pumpAndSettle();
+      expect(find.text('ca-page'), findsOneWidget);
+    });
+
     testWidgets('each card is at least 48 px tall', (tester) async {
       when(repo.today).thenAnswer((_) async => _summary());
       await _pumpRouter(tester, TodayPage(repository: repo));
@@ -203,13 +217,15 @@ void main() {
 
   group('DashboardSwitch (admin landing)', () {
     Future<void> setup(WidgetTester tester,
-        {required String role, required bool consoleOn}) async {
+        {required String role,
+        required bool consoleOn,
+        Set<String> permissions = const {'manage_finance'}}) async {
       await sl.reset();
       sl.registerSingleton<SessionManager>(SessionManager()
         ..set(Session(
             accessToken: 't',
             role: role,
-            permissions: const {'manage_finance'})));
+            permissions: permissions)));
       final flags =
           FeatureFlagsService(_FlagsRepo({'admin_console': consoleOn}));
       await flags.load();
@@ -235,7 +251,8 @@ void main() {
     });
 
     testWidgets('members never see the admin page', (tester) async {
-      await setup(tester, role: 'member', consoleOn: true);
+      await setup(tester,
+          role: 'member', consoleOn: true, permissions: {'profile.view_own'});
       expect(find.text('legacy-dashboard'), findsOneWidget);
     });
   });
@@ -321,6 +338,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
       verify(() => repo.listMembers(search: '01712')).called(1);
+    });
+
+    testWidgets('the search text stays while the list loads', (tester) async {
+      await _pumpRouter(tester, MembersListPage(repository: repo, searchEnabled: true));
+      final answer = Completer<List<Member>>();
+      when(() => repo.listMembers(search: any(named: 'search'))).thenAnswer((_) => answer.future);
+      await tester.enterText(find.byType(TextField), '01712');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump();
+      expect(find.text('01712'), findsOneWidget);
+      answer.complete(const []);
+      await tester.pumpAndSettle();
+      expect(find.text('01712'), findsOneWidget);
     });
   });
 

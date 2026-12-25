@@ -4,11 +4,15 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/enums/enums.dart';
+import '../../../applicant/domain/application_review.dart';
 import '../../data/admin_repository.dart';
 import '../../domain/admin_entities.dart';
 
 part 'submission_detail_event.dart';
 part 'submission_detail_state.dart';
+
+/// Action error: the server did everything but could not mail the applicant.
+const rejectEmailFailed = 'rejectEmailFailed';
 
 class SubmissionDetailBloc
     extends Bloc<SubmissionDetailEvent, SubmissionDetailState> {
@@ -19,7 +23,7 @@ class SubmissionDetailBloc
     on<SubmissionDetailApproveRequested>(
         (event, emit) => _approve(event.completer, emit));
     on<SubmissionDetailRejectRequested>(
-        (event, emit) => _reject(event.reason, event.completer, emit));
+        (event, emit) => _reject(event, emit));
     on<SubmissionDetailResendNotificationRequested>(
         (event, emit) => _resendNotification(emit));
     on<SubmissionDetailAttachmentReplaceRequested>(
@@ -64,21 +68,24 @@ class SubmissionDetailBloc
     }
   }
 
-  Future<void> _reject(String reason, Completer<bool>? completer,
-      Emitter<SubmissionDetailState> emit) async {
+  Future<void> _reject(
+      SubmissionDetailRejectRequested event, Emitter<SubmissionDetailState> emit) async {
+    final completer = event.completer;
     emit(_d.copyWith(busy: true, actionError: () => null));
     try {
-      final emailSent = await _repository.rejectSubmission(id, reason);
+      final emailSent = await _repository.rejectSubmission(id, event.reason, event.fields);
       if (emailSent) {
         emit(_d.copyWith(busy: false, rejectEmailSent: true));
         completer?.complete(true);
         return;
       }
-      final submission = state.submission;
       emit(_d.copyWith(
         busy: false,
-        rejectionNotice: () => reason,
-        submission: _rejected(submission, reason),
+        submission: state.submission?.copyWith(
+          status: SubmissionStatus.rejected,
+          rejectionReason: event.reason,
+          notificationStatus: 'failed',
+        ),
       ));
       completer?.complete(false);
     } catch (e) {
@@ -92,10 +99,13 @@ class SubmissionDetailBloc
     try {
       final sent = await _repository.resendRejectionNotification(id);
       if (!sent) {
-        emit(_d.copyWith(busy: false, actionError: () => 'rejectEmailFailed'));
+        emit(_d.copyWith(busy: false, actionError: () => rejectEmailFailed));
         return;
       }
-      emit(_d.copyWith(busy: false, rejectionNotice: () => null));
+      emit(_d.copyWith(
+        busy: false,
+        submission: state.submission?.copyWith(notificationStatus: 'sent'),
+      ));
     } catch (e) {
       emit(_d.copyWith(busy: false, actionError: () => e));
     }
@@ -134,53 +144,5 @@ class SubmissionDetailBloc
     } catch (e) {
       emit(_d.copyWith(busy: false, actionError: () => e));
     }
-  }
-
-  /// Rejected snapshot of the current submission (status -> rejected).
-  SubmissionDetail? _rejected(SubmissionDetail? s, String reason) {
-    if (s == null) return null;
-    return SubmissionDetail(
-      id: s.id,
-      fullName: s.fullName,
-      mobile: s.mobile,
-      status: SubmissionStatus.rejected,
-      createdAt: s.createdAt,
-      needsDag: s.needsDag,
-      fatherOrHusband: s.fatherOrHusband,
-      mother: s.mother,
-      dob: s.dob,
-      nationality: s.nationality,
-      occupation: s.occupation,
-      nid: s.nid,
-      gender: s.gender,
-      email: s.email,
-      properties: s.properties,
-      nominees: s.nominees,
-      admissionFee: s.admissionFee,
-      subscription: s.subscription,
-      receiptNo: s.receiptNo,
-      paymentMethod: s.paymentMethod,
-      permanentHouse: s.permanentHouse,
-      permanentRoad: s.permanentRoad,
-      permanentPostOffice: s.permanentPostOffice,
-      permanentUpazila: s.permanentUpazila,
-      permanentDistrict: s.permanentDistrict,
-      permanentDivision: s.permanentDivision,
-      currentHouse: s.currentHouse,
-      currentRoad: s.currentRoad,
-      currentPostOffice: s.currentPostOffice,
-      currentUpazila: s.currentUpazila,
-      currentDistrict: s.currentDistrict,
-      currentDivision: s.currentDivision,
-      urgentContactName: s.urgentContactName,
-      urgentContactRelation: s.urgentContactRelation,
-      urgentContactMobile: s.urgentContactMobile,
-      urgentContactAddress: s.urgentContactAddress,
-      memberId: s.memberId,
-      memberPhotoUrl: s.memberPhotoUrl,
-      memberSignature: s.memberSignature,
-      receiptPhotoUrl: s.receiptPhotoUrl,
-      rejectionReason: reason,
-    );
   }
 }

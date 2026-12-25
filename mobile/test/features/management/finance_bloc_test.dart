@@ -336,7 +336,45 @@ void main() {
     );
   });
 
+  test('an emptied last page falls back to the last one that has rows', () async {
+    void answer(int offset, FinanceLedgerPage page) => when(() => finance.adminTransactions(
+          status: any(named: 'status'),
+          type: any(named: 'type'),
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+          search: any(named: 'search'),
+          limit: any(named: 'limit'),
+          offset: offset,
+        )).thenAnswer((_) async => page);
+    const size = FinanceState.pageSize;
+    answer(0, _ledger(total: size + 1, count: size));
+    answer(size, _ledger(total: size + 1));
+    final bloc = build()..add(const FinanceRefreshRequested());
+    await pumpEventQueue();
+    bloc.add(const FinancePageChanged(delta: 1));
+    await pumpEventQueue();
+    expect(bloc.state.page, 2);
+
+    answer(size, _ledger(total: size, count: 0));
+    answer(0, _ledger(total: size, count: size));
+    bloc.add(const FinanceRefreshRequested());
+    await pumpEventQueue();
+    expect(bloc.state.page, 1);
+    expect(bloc.state.ledger!.items, hasLength(size));
+    expect(bloc.state.loading, isFalse);
+  });
+
   group('FinanceTransactionSaved', () {
+    test('the list is read again when an edit was saved but its file was not', () async {
+      when(() => finance.updateTransaction(any(), any())).thenAnswer((_) async => _txn(7));
+      when(() => finance.uploadAttachment(any(), any())).thenThrow(_failures['network']!);
+      final (ok, bloc) = await run((c) => FinanceTransactionSaved(
+          input: _input, editingId: 7, attachmentPath: '/tmp/a.png', completer: c));
+      expect(ok, isFalse);
+      expect(bloc.state.actionError, _failures['network']);
+      verifyLedger();
+    });
+
     test('creates without attachment, refreshes and completes true', () async {
       when(() => finance.createTransaction(any()))
           .thenAnswer((_) async => _txn(9));

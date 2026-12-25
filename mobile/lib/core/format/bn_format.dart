@@ -44,6 +44,20 @@ String bnDate(DateTime date, {String locale = 'bn', bool short = false}) {
   return _digits('${date.day} ', locale) + month + _digits(' ${date.year}', locale);
 }
 
+/// [bnDate] for an ISO text from the server; text that is no date stays as it is.
+String bnIsoDate(String iso, {String locale = 'bn'}) {
+  final date = DateTime.tryParse(iso);
+  return date == null ? iso : bnDate(date.toLocal(), locale: locale);
+}
+
+/// `১১ অক্টোবর ২০২৬, ২০:৩০`; same calendar-field rule as [bnDate].
+String bnDateTime(DateTime date, {String locale = 'bn'}) =>
+    '${bnDate(date, locale: locale)}, ${bnTime(date, locale: locale)}';
+
+/// `২০:৩০`; same calendar-field rule as [bnDate].
+String bnTime(DateTime date, {String locale = 'bn'}) =>
+    _digits('${_two(date.hour)}:${_two(date.minute)}', locale);
+
 /// Month name for [month] 1-12: `মার্চ` (Bangla) / `Mar` (English).
 String bnMonthName(int month, {String locale = 'bn'}) =>
     (_isBn(locale) ? _bnMonths : _enMonths)[month - 1];
@@ -86,3 +100,6 @@ String _groupIndian(String digits) {
   if (rest.isNotEmpty) parts.insert(0, rest);
   return '${parts.join(',')},$last3';
 }
+
+/// `2026-10-11`, for file names and the server; never shown to people.
+String isoDate(DateTime date) => '${date.year.toString().padLeft(4, '0')}-${_two(date.month)}-${_two(date.day)}';

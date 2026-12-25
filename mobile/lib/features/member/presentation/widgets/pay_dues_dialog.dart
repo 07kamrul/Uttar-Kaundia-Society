@@ -1,12 +1,12 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/payment_method_widgets.dart' show PaymentAccountTile;
 import '../../../../shared/widgets/widgets.dart';
-import '../../domain/finance_entities.dart';
 import '../../domain/payment_entities.dart';
 import '../bloc/installments_bloc.dart';
 import 'member_ui.dart';
@@ -44,7 +44,7 @@ class PayDuesDialog extends StatefulWidget {
 class _PayDuesDialogState extends State<PayDuesDialog> {
   int _step = 1;
   final Set<String> _selectedIds = {};
-  String _method = '';
+  late PaymentAccount _account;
   final _transactionRef = TextEditingController();
   final _senderAccount = TextEditingController();
   final _note = TextEditingController();
@@ -62,7 +62,7 @@ class _PayDuesDialogState extends State<PayDuesDialog> {
     for (final i in widget.summary.due) {
       if (!pending.contains(i.id)) _selectedIds.add(i.id);
     }
-    _method = widget.summary.accounts.first.method;
+    _account = widget.summary.accounts.first;
   }
 
   @override
@@ -102,7 +102,8 @@ class _PayDuesDialogState extends State<PayDuesDialog> {
             proofPath: _proofPath,
             submission: PaymentSubmission(
               installmentIds: _selectedIds.toList(),
-              method: _method,
+              method: _account.method,
+              paymentAccountId: _account.id,
               transactionRef: _transactionRef.text,
               paidOn: _paidOn.toIso8601String().substring(0, 10),
               senderAccount: _senderAccount.text,
@@ -189,11 +190,11 @@ class _PayDuesDialogState extends State<PayDuesDialog> {
             ],
           ),
           Text(
-            loc.memberPayDuesTotalLabel(_selectedIds.length),
+            loc.memberPayDuesTotalLabel(bnNumber(_selectedIds.length, locale: loc.localeName)),
             style: theme.textTheme.bodySmall,
           ),
           Text(
-            '৳ ${NumberFormatLike.enInGrouped(_selectedTotal.round())}',
+            taka(_selectedTotal, locale: loc.localeName),
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: theme.colorScheme.onPrimaryContainer,
@@ -241,9 +242,9 @@ class _PayDuesDialogState extends State<PayDuesDialog> {
             dense: true,
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
-            title: Text('${monthLabel(i.month, loc)} ${i.year}'),
+            title: Text('${monthLabel(i.month, loc)} ${bnNumber(i.year, locale: loc.localeName)}'),
             secondary: Text(
-              '৳ ${NumberFormatLike.enInGrouped(i.amount.round())}',
+              taka(i.amount, locale: loc.localeName),
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             value: _selectedIds.contains(i.id),
@@ -263,14 +264,12 @@ class _PayDuesDialogState extends State<PayDuesDialog> {
         Text(loc.memberPayDuesSendTo, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         for (final account in widget.summary.accounts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _AccountOption(
-              account: account,
-              selected: account.method == _method,
-              onSelect: () => setState(() => _method = account.method),
-            ),
+          PaymentAccountTile(
+            account: account,
+            selected: account.id == _account.id,
+            onSelected: () => setState(() => _account = account),
           ),
+        const SizedBox(height: 8),
         NoticeBanner(
           margin: EdgeInsets.zero,
           tone: NoticeTone.warning,
@@ -423,64 +422,6 @@ class _StepIndicator extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _AccountOption extends StatelessWidget {
-  const _AccountOption({
-    required this.account,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final PaymentAccount account;
-  final bool selected;
-  final VoidCallback onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected ? scheme.primaryContainer : scheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(color: selected ? scheme.primary : scheme.outline),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onSelect,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-          child: Row(
-            children: [
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(account.method, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    SelectableText(account.details),
-                  ],
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.copy_rounded, size: 18),
-                tooltip: loc.memberPayDuesCopy,
-                onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: account.details));
-                  if (context.mounted) showAppToast(context, loc.memberPayDuesCopied);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

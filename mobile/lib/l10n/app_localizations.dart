@@ -381,155 +381,11 @@ abstract class AppLocalizations {
   /// **'নিবন্ধন ফর্ম ও অন্যান্য স্ক্রিনে ব্যবহৃত অপশন তালিকা পরিচালনা করুন'**
   String get adminConfigListsSubtitle;
 
-  /// No description provided for @adminConfigListsTableActions.
-  ///
-  /// In bn, this message translates to:
-  /// **'অ্যাকশন'**
-  String get adminConfigListsTableActions;
-
-  /// No description provided for @adminConfigListsTableLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'লেবেল'**
-  String get adminConfigListsTableLabel;
-
-  /// No description provided for @adminConfigListsTableStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminConfigListsTableStatus;
-
-  /// No description provided for @adminConfigListsTableValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'মান'**
-  String get adminConfigListsTableValue;
-
   /// No description provided for @adminConfigListsTitle.
   ///
   /// In bn, this message translates to:
   /// **'কনফিগ তালিকা'**
   String get adminConfigListsTitle;
-
-  /// No description provided for @adminDashboardCostsOutstanding.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্যদের বকেয়া'**
-  String get adminDashboardCostsOutstanding;
-
-  /// No description provided for @adminDashboardCostsQuarterTotal.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই ত্রৈমাসিকের মোট'**
-  String get adminDashboardCostsQuarterTotal;
-
-  /// No description provided for @adminDashboardCostsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই ত্রৈমাসিকের সোসাইটি খরচ'**
-  String get adminDashboardCostsTitle;
-
-  /// No description provided for @adminDashboardCostsViewAll.
-  ///
-  /// In bn, this message translates to:
-  /// **'সব খরচ দেখুন'**
-  String get adminDashboardCostsViewAll;
-
-  /// No description provided for @adminDashboardDetailsLink.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিস্তারিত'**
-  String get adminDashboardDetailsLink;
-
-  /// No description provided for @adminDashboardErrorsLoadFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদনের তালিকা লোড করা যায়নি।'**
-  String get adminDashboardErrorsLoadFailed;
-
-  /// No description provided for @adminDashboardFinanceBalance.
-  ///
-  /// In bn, this message translates to:
-  /// **'বর্তমান ব্যালেন্স'**
-  String get adminDashboardFinanceBalance;
-
-  /// No description provided for @adminDashboardFinanceMonthNet.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই মাসের নিট'**
-  String get adminDashboardFinanceMonthNet;
-
-  /// No description provided for @adminDashboardFinancePending.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমোদনের অপেক্ষায়'**
-  String get adminDashboardFinancePending;
-
-  /// No description provided for @adminDashboardFinanceTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফান্ড স্বচ্ছতা'**
-  String get adminDashboardFinanceTitle;
-
-  /// No description provided for @adminDashboardFinanceViewAll.
-  ///
-  /// In bn, this message translates to:
-  /// **'সব দেখুন'**
-  String get adminDashboardFinanceViewAll;
-
-  /// No description provided for @adminDashboardNoPending.
-  ///
-  /// In bn, this message translates to:
-  /// **'কোনো বিচারাধীন আবেদন নেই'**
-  String get adminDashboardNoPending;
-
-  /// No description provided for @adminDashboardPendingTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিচারাধীন আবেদন'**
-  String get adminDashboardPendingTitle;
-
-  /// No description provided for @adminDashboardPropertiesUnit.
-  ///
-  /// In bn, this message translates to:
-  /// **'টি'**
-  String get adminDashboardPropertiesUnit;
-
-  /// No description provided for @adminDashboardSubtitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'নতুন সদস্যপদের আবেদনসমূহ পর্যালোচনা করুন'**
-  String get adminDashboardSubtitle;
-
-  /// No description provided for @adminDashboardTableHeadersApplicant.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদনকারী'**
-  String get adminDashboardTableHeadersApplicant;
-
-  /// No description provided for @adminDashboardTableHeadersMobile.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল'**
-  String get adminDashboardTableHeadersMobile;
-
-  /// No description provided for @adminDashboardTableHeadersProperties.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পত্তি'**
-  String get adminDashboardTableHeadersProperties;
-
-  /// No description provided for @adminDashboardTableHeadersReference.
-  ///
-  /// In bn, this message translates to:
-  /// **'রেফারেন্স'**
-  String get adminDashboardTableHeadersReference;
-
-  /// No description provided for @adminDashboardTableHeadersSubmittedDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমার তারিখ'**
-  String get adminDashboardTableHeadersSubmittedDate;
 
   /// No description provided for @adminEventsCreate.
   ///
@@ -566,12 +422,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রকাশিত ও খসড়া অনুষ্ঠান এখানে দেখা যাবে।'**
   String get adminEventsEmptyHelper;
-
-  /// No description provided for @adminEventsErrorsDeleteFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুষ্ঠান মুছা যায়নি।'**
-  String get adminEventsErrorsDeleteFailed;
 
   /// No description provided for @adminEventsErrorsLoadFailed.
   ///
@@ -735,42 +585,6 @@ abstract class AppLocalizations {
   /// **'পরিষদের অনুষ্ঠান তালিকা তৈরি ও প্রকাশ করুন'**
   String get adminEventsSubtitle;
 
-  /// No description provided for @adminEventsTableCategory.
-  ///
-  /// In bn, this message translates to:
-  /// **'ক্যাটাগরি'**
-  String get adminEventsTableCategory;
-
-  /// No description provided for @adminEventsTableLocation.
-  ///
-  /// In bn, this message translates to:
-  /// **'স্থান'**
-  String get adminEventsTableLocation;
-
-  /// No description provided for @adminEventsTableStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminEventsTableStatus;
-
-  /// No description provided for @adminEventsTableTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'শিরোনাম'**
-  String get adminEventsTableTitle;
-
-  /// No description provided for @adminEventsTableUntil.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যন্ত'**
-  String get adminEventsTableUntil;
-
-  /// No description provided for @adminEventsTableWhen.
-  ///
-  /// In bn, this message translates to:
-  /// **'সময়'**
-  String get adminEventsTableWhen;
-
   /// No description provided for @adminEventsTitle.
   ///
   /// In bn, this message translates to:
@@ -836,12 +650,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ফি সেটিংসের ইতিহাস লোড করা যায়নি।'**
   String get adminFeeSettingsErrorsLoadHistoryFailed;
-
-  /// No description provided for @adminFeeSettingsErrorsSaveFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'নতুন ফি সেটিংস ভার্সন সংরক্ষণ করা যায়নি।'**
-  String get adminFeeSettingsErrorsSaveFailed;
 
   /// No description provided for @adminFeeSettingsFormAdditionalRate.
   ///
@@ -927,47 +735,11 @@ abstract class AppLocalizations {
   /// **'মাসিক চাঁদা হার'**
   String get adminFeeSettingsKeysMonthlySubscription;
 
-  /// No description provided for @adminFeeSettingsKeysMonthlySubscriptionAdditionalRate.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা অতিরিক্ত হার'**
-  String get adminFeeSettingsKeysMonthlySubscriptionAdditionalRate;
-
-  /// No description provided for @adminFeeSettingsKeysMonthlySubscriptionBaseAmount.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা বেস পরিমাণ'**
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseAmount;
-
-  /// No description provided for @adminFeeSettingsKeysMonthlySubscriptionBaseThreshold.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা বেস থ্রেশহোল্ড'**
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseThreshold;
-
-  /// No description provided for @adminFeeSettingsKeysPicnicAdditionalHeadFee.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক ফি - অতিরিক্ত প্রধান'**
-  String get adminFeeSettingsKeysPicnicAdditionalHeadFee;
-
-  /// No description provided for @adminFeeSettingsKeysPicnicHeadFee.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক ফি - সদস্য প্রধান'**
-  String get adminFeeSettingsKeysPicnicHeadFee;
-
   /// No description provided for @adminFeeSettingsNoSettings.
   ///
   /// In bn, this message translates to:
   /// **'এখনো কোনো ফি সেটিংস কনফিগার করা হয়নি।'**
   String get adminFeeSettingsNoSettings;
-
-  /// No description provided for @adminFeeSettingsPicnicNotConfigured.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক ফি এখনও সম্পূর্ণভাবে নির্ধারিত হয়নি - উভয় পিকনিক রেটের সক্রিয় সংস্করণ না থাকলে সদস্যরা পেমেন্ট করতে পারবেন না।'**
-  String get adminFeeSettingsPicnicNotConfigured;
 
   /// No description provided for @adminFeeSettingsSubtitle.
   ///
@@ -975,41 +747,17 @@ abstract class AppLocalizations {
   /// **'কার্যকর তারিখের পরিসরসহ ফি হারের সংস্করণ পরিচালনা করুন'**
   String get adminFeeSettingsSubtitle;
 
-  /// No description provided for @adminFeeSettingsTableEndDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'শেষের তারিখ'**
-  String get adminFeeSettingsTableEndDate;
-
-  /// No description provided for @adminFeeSettingsTableKey.
-  ///
-  /// In bn, this message translates to:
-  /// **'কী'**
-  String get adminFeeSettingsTableKey;
-
   /// No description provided for @adminFeeSettingsTableStartDate.
   ///
   /// In bn, this message translates to:
   /// **'শুরুর তারিখ'**
   String get adminFeeSettingsTableStartDate;
 
-  /// No description provided for @adminFeeSettingsTableStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminFeeSettingsTableStatus;
-
   /// No description provided for @adminFeeSettingsTableUnit.
   ///
   /// In bn, this message translates to:
   /// **'একক'**
   String get adminFeeSettingsTableUnit;
-
-  /// No description provided for @adminFeeSettingsTableValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'মান'**
-  String get adminFeeSettingsTableValue;
 
   /// No description provided for @adminFeeSettingsTieredSummary.
   ///
@@ -1096,12 +844,6 @@ abstract class AppLocalizations {
   /// **'লেনদেন সম্পাদনা'**
   String get adminFinanceManagementEditTitle;
 
-  /// No description provided for @adminFinanceManagementErrorsActionFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।'**
-  String get adminFinanceManagementErrorsActionFailed;
-
   /// No description provided for @adminFinanceManagementErrorsAmountRequired.
   ///
   /// In bn, this message translates to:
@@ -1126,12 +868,6 @@ abstract class AppLocalizations {
   /// **'খাত নির্বাচন করুন।'**
   String get adminFinanceManagementErrorsCategoryRequired;
 
-  /// No description provided for @adminFinanceManagementErrorsDateRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ দিন।'**
-  String get adminFinanceManagementErrorsDateRequired;
-
   /// No description provided for @adminFinanceManagementErrorsDescriptionRequired.
   ///
   /// In bn, this message translates to:
@@ -1149,12 +885,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'কারণ লেখা আবশ্যক।'**
   String get adminFinanceManagementErrorsReasonRequired;
-
-  /// No description provided for @adminFinanceManagementErrorsSaveFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'সেভ করা যায়নি। আবার চেষ্টা করুন।'**
-  String get adminFinanceManagementErrorsSaveFailed;
 
   /// No description provided for @adminFinanceManagementFiltersAllCategories.
   ///
@@ -1216,18 +946,6 @@ abstract class AppLocalizations {
   /// **'খাত'**
   String get adminFinanceManagementFormCategory;
 
-  /// No description provided for @adminFinanceManagementFormCategoryNoMatch.
-  ///
-  /// In bn, this message translates to:
-  /// **'মিলে যাওয়া কোনো খাত নেই'**
-  String get adminFinanceManagementFormCategoryNoMatch;
-
-  /// No description provided for @adminFinanceManagementFormCategorySearch.
-  ///
-  /// In bn, this message translates to:
-  /// **'খাত খুঁজুন বা লিখুন…'**
-  String get adminFinanceManagementFormCategorySearch;
-
   /// No description provided for @adminFinanceManagementFormDate.
   ///
   /// In bn, this message translates to:
@@ -1264,35 +982,11 @@ abstract class AppLocalizations {
   /// **'খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে'**
   String get adminFinanceManagementFormReferenceAuto;
 
-  /// No description provided for @adminFinanceManagementFormReferenceHint.
-  ///
-  /// In bn, this message translates to:
-  /// **'FT-…'**
-  String get adminFinanceManagementFormReferenceHint;
-
-  /// No description provided for @adminFinanceManagementFormType.
-  ///
-  /// In bn, this message translates to:
-  /// **'ধরন'**
-  String get adminFinanceManagementFormType;
-
-  /// No description provided for @adminFinanceManagementLedgerAmount.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get adminFinanceManagementLedgerAmount;
-
   /// No description provided for @adminFinanceManagementLedgerApprovedBy.
   ///
   /// In bn, this message translates to:
   /// **'অনুমোদনকারী'**
   String get adminFinanceManagementLedgerApprovedBy;
-
-  /// No description provided for @adminFinanceManagementLedgerCategory.
-  ///
-  /// In bn, this message translates to:
-  /// **'খাত'**
-  String get adminFinanceManagementLedgerCategory;
 
   /// No description provided for @adminFinanceManagementLedgerCount.
   ///
@@ -1305,18 +999,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'তৈরি করেছেন'**
   String get adminFinanceManagementLedgerCreatedBy;
-
-  /// No description provided for @adminFinanceManagementLedgerDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ'**
-  String get adminFinanceManagementLedgerDate;
-
-  /// No description provided for @adminFinanceManagementLedgerDescription.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিবরণ'**
-  String get adminFinanceManagementLedgerDescription;
 
   /// No description provided for @adminFinanceManagementLedgerEditWindowClosed.
   ///
@@ -1377,12 +1059,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অবস্থা'**
   String get adminFinanceManagementLedgerStatus;
-
-  /// No description provided for @adminFinanceManagementLedgerType.
-  ///
-  /// In bn, this message translates to:
-  /// **'ধরন'**
-  String get adminFinanceManagementLedgerType;
 
   /// No description provided for @adminFinanceManagementLedgerViewAttachment.
   ///
@@ -1643,89 +1319,11 @@ abstract class AppLocalizations {
   /// **'সদস্য তালিকা লোড করা যায়নি।'**
   String get adminInstallmentsErrorsLoadMembersFailed;
 
-  /// No description provided for @adminInstallmentsErrorsMarkPaidFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'কিস্তি পরিশোধিত হিসেবে চিহ্নিত করা যায়নি।'**
-  String get adminInstallmentsErrorsMarkPaidFailed;
-
   /// No description provided for @adminInstallmentsMarkPaidButton.
   ///
   /// In bn, this message translates to:
   /// **'পরিশোধিত হিসেবে চিহ্নিত করুন'**
   String get adminInstallmentsMarkPaidButton;
-
-  /// No description provided for @adminInstallmentsMonthsApril.
-  ///
-  /// In bn, this message translates to:
-  /// **'এপ্রিল'**
-  String get adminInstallmentsMonthsApril;
-
-  /// No description provided for @adminInstallmentsMonthsAugust.
-  ///
-  /// In bn, this message translates to:
-  /// **'আগস্ট'**
-  String get adminInstallmentsMonthsAugust;
-
-  /// No description provided for @adminInstallmentsMonthsDecember.
-  ///
-  /// In bn, this message translates to:
-  /// **'ডিসেম্বর'**
-  String get adminInstallmentsMonthsDecember;
-
-  /// No description provided for @adminInstallmentsMonthsFebruary.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফেব্রুয়ারি'**
-  String get adminInstallmentsMonthsFebruary;
-
-  /// No description provided for @adminInstallmentsMonthsJanuary.
-  ///
-  /// In bn, this message translates to:
-  /// **'জানুয়ারি'**
-  String get adminInstallmentsMonthsJanuary;
-
-  /// No description provided for @adminInstallmentsMonthsJuly.
-  ///
-  /// In bn, this message translates to:
-  /// **'জুলাই'**
-  String get adminInstallmentsMonthsJuly;
-
-  /// No description provided for @adminInstallmentsMonthsJune.
-  ///
-  /// In bn, this message translates to:
-  /// **'জুন'**
-  String get adminInstallmentsMonthsJune;
-
-  /// No description provided for @adminInstallmentsMonthsMarch.
-  ///
-  /// In bn, this message translates to:
-  /// **'মার্চ'**
-  String get adminInstallmentsMonthsMarch;
-
-  /// No description provided for @adminInstallmentsMonthsMay.
-  ///
-  /// In bn, this message translates to:
-  /// **'মে'**
-  String get adminInstallmentsMonthsMay;
-
-  /// No description provided for @adminInstallmentsMonthsNovember.
-  ///
-  /// In bn, this message translates to:
-  /// **'নভেম্বর'**
-  String get adminInstallmentsMonthsNovember;
-
-  /// No description provided for @adminInstallmentsMonthsOctober.
-  ///
-  /// In bn, this message translates to:
-  /// **'অক্টোবর'**
-  String get adminInstallmentsMonthsOctober;
-
-  /// No description provided for @adminInstallmentsMonthsSeptember.
-  ///
-  /// In bn, this message translates to:
-  /// **'সেপ্টেম্বর'**
-  String get adminInstallmentsMonthsSeptember;
 
   /// No description provided for @adminInstallmentsNoInstallments.
   ///
@@ -1769,18 +1367,6 @@ abstract class AppLocalizations {
   /// **'চাঁদা ব্যবস্থাপনা'**
   String get adminInstallmentsTitle;
 
-  /// No description provided for @adminMemberDetailClose.
-  ///
-  /// In bn, this message translates to:
-  /// **'বন্ধ করুন'**
-  String get adminMemberDetailClose;
-
-  /// No description provided for @adminMemberDetailDocsNone.
-  ///
-  /// In bn, this message translates to:
-  /// **'কোনো ডকুমেন্ট আপলোড করা হয়নি।'**
-  String get adminMemberDetailDocsNone;
-
   /// No description provided for @adminMemberDetailDue.
   ///
   /// In bn, this message translates to:
@@ -1792,12 +1378,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ভর্তি ফি'**
   String get adminMemberDetailFAdmissionFee;
-
-  /// No description provided for @adminMemberDetailFAmount.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get adminMemberDetailFAmount;
 
   /// No description provided for @adminMemberDetailFApprovedBy.
   ///
@@ -1811,23 +1391,11 @@ abstract class AppLocalizations {
   /// **'চাঁদার অবস্থা'**
   String get adminMemberDetailFContribution;
 
-  /// No description provided for @adminMemberDetailFCreated.
-  ///
-  /// In bn, this message translates to:
-  /// **'তৈরি'**
-  String get adminMemberDetailFCreated;
-
   /// No description provided for @adminMemberDetailFDag.
   ///
   /// In bn, this message translates to:
   /// **'দাগ নং (সিএস / আরএস)'**
   String get adminMemberDetailFDag;
-
-  /// No description provided for @adminMemberDetailFDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ'**
-  String get adminMemberDetailFDate;
 
   /// No description provided for @adminMemberDetailFDob.
   ///
@@ -1889,12 +1457,6 @@ abstract class AppLocalizations {
   /// **'জমির পরিমাণ (শতাংশ)'**
   String get adminMemberDetailFLandSize;
 
-  /// No description provided for @adminMemberDetailFLastModifiedBy.
-  ///
-  /// In bn, this message translates to:
-  /// **'সর্বশেষ পরিবর্তনকারী'**
-  String get adminMemberDetailFLastModifiedBy;
-
   /// No description provided for @adminMemberDetailFMemberId.
   ///
   /// In bn, this message translates to:
@@ -1906,12 +1468,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোবাইল'**
   String get adminMemberDetailFMobile;
-
-  /// No description provided for @adminMemberDetailFMonth.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাস'**
-  String get adminMemberDetailFMonth;
 
   /// No description provided for @adminMemberDetailFMonthly.
   ///
@@ -1943,18 +1499,6 @@ abstract class AppLocalizations {
   /// **'এনআইডি / জন্মনিবন্ধন'**
   String get adminMemberDetailFNid;
 
-  /// No description provided for @adminMemberDetailFNomineeMobile.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল'**
-  String get adminMemberDetailFNomineeMobile;
-
-  /// No description provided for @adminMemberDetailFNomineeRelation.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পর্ক'**
-  String get adminMemberDetailFNomineeRelation;
-
   /// No description provided for @adminMemberDetailFOccupation.
   ///
   /// In bn, this message translates to:
@@ -1978,12 +1522,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোট পরিশোধিত'**
   String get adminMemberDetailFPaidTotal;
-
-  /// No description provided for @adminMemberDetailFPaymentMethod.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধের মাধ্যম'**
-  String get adminMemberDetailFPaymentMethod;
 
   /// No description provided for @adminMemberDetailFPermanentAddress.
   ///
@@ -2014,18 +1552,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পর্যালোচনার তারিখ'**
   String get adminMemberDetailFReviewedAt;
-
-  /// No description provided for @adminMemberDetailFStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminMemberDetailFStatus;
-
-  /// No description provided for @adminMemberDetailFTotal.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোট'**
-  String get adminMemberDetailFTotal;
 
   /// No description provided for @adminMemberDetailFUpdated.
   ///
@@ -2110,12 +1636,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পেমেন্ট রশিদ'**
   String get adminMemberDetailReceiptPhoto;
-
-  /// No description provided for @adminMemberDetailRetry.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবার চেষ্টা করুন'**
-  String get adminMemberDetailRetry;
 
   /// No description provided for @adminMemberDetailSectionsAudit.
   ///
@@ -2213,35 +1733,17 @@ abstract class AppLocalizations {
   /// **'রেকর্ড মুছে ফেলুন?'**
   String get adminMembersListDeleteModalTitle;
 
-  /// No description provided for @adminMembersListErrorsDeleteFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য মুছে ফেলা যায়নি।'**
-  String get adminMembersListErrorsDeleteFailed;
-
   /// No description provided for @adminMembersListErrorsLoadFailed.
   ///
   /// In bn, this message translates to:
   /// **'সদস্য তালিকা লোড করা যায়নি।'**
   String get adminMembersListErrorsLoadFailed;
 
-  /// No description provided for @adminMembersListErrorsResetFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'পাসওয়ার্ড রিসেট করা যায়নি।'**
-  String get adminMembersListErrorsResetFailed;
-
   /// No description provided for @adminMembersListFullyPaid.
   ///
   /// In bn, this message translates to:
   /// **'সম্পূর্ণ পরিশোধিত'**
   String get adminMembersListFullyPaid;
-
-  /// No description provided for @adminMembersListMonthsOverdue.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাস বকেয়া'**
-  String get adminMembersListMonthsOverdue;
 
   /// No description provided for @adminMembersListNoMembers.
   ///
@@ -2291,23 +1793,11 @@ abstract class AppLocalizations {
   /// **'সদস্যদের তথ্য ও চাঁদার অবস্থা দেখুন'**
   String get adminMembersListSubtitle;
 
-  /// No description provided for @adminMembersListTableHeadersActions.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্যক্রম'**
-  String get adminMembersListTableHeadersActions;
-
   /// No description provided for @adminMembersListTableHeadersContributionStatus.
   ///
   /// In bn, this message translates to:
   /// **'চাঁদার অবস্থা'**
   String get adminMembersListTableHeadersContributionStatus;
-
-  /// No description provided for @adminMembersListTableHeadersMemberId.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য আইডি'**
-  String get adminMembersListTableHeadersMemberId;
 
   /// No description provided for @adminMembersListTableHeadersMobile.
   ///
@@ -2315,29 +1805,11 @@ abstract class AppLocalizations {
   /// **'মোবাইল'**
   String get adminMembersListTableHeadersMobile;
 
-  /// No description provided for @adminMembersListTableHeadersName.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম'**
-  String get adminMembersListTableHeadersName;
-
-  /// No description provided for @adminMembersListTableHeadersStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminMembersListTableHeadersStatus;
-
   /// No description provided for @adminMembersListTitle.
   ///
   /// In bn, this message translates to:
   /// **'সকল সদস্য'**
   String get adminMembersListTitle;
-
-  /// No description provided for @adminMembersListViewContributionsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'চাঁদার অবস্থা দেখুন'**
-  String get adminMembersListViewContributionsTitle;
 
   /// No description provided for @adminMembersListViewDetailsTitle.
   ///
@@ -2380,12 +1852,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রকাশিত ও খসড়া নোটিশ এখানে দেখা যাবে।'**
   String get adminNoticesEmptyHelper;
-
-  /// No description provided for @adminNoticesErrorsDeleteFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'নোটিশ মুছা যায়নি।'**
-  String get adminNoticesErrorsDeleteFailed;
 
   /// No description provided for @adminNoticesErrorsLoadFailed.
   ///
@@ -2483,12 +1949,6 @@ abstract class AppLocalizations {
   /// **'ঐচ্ছিক। নির্ধারিত সময় না আসা পর্যন্ত সময়নির্ধারিত নোটিশ লুকানো থাকে।'**
   String get adminNoticesFormPublishAtHint;
 
-  /// No description provided for @adminNoticesFormPublishAtPast.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রকাশের তারিখ/সময় অতীতে হতে পারবে না।'**
-  String get adminNoticesFormPublishAtPast;
-
   /// No description provided for @adminNoticesFormPublished.
   ///
   /// In bn, this message translates to:
@@ -2543,30 +2003,6 @@ abstract class AppLocalizations {
   /// **'সদস্য ও দর্শকদের জন্য নোটিশ লিখে প্রকাশ করুন'**
   String get adminNoticesSubtitle;
 
-  /// No description provided for @adminNoticesTableCategory.
-  ///
-  /// In bn, this message translates to:
-  /// **'ক্যাটাগরি'**
-  String get adminNoticesTableCategory;
-
-  /// No description provided for @adminNoticesTablePublishAt.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রকাশের সময়'**
-  String get adminNoticesTablePublishAt;
-
-  /// No description provided for @adminNoticesTableStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminNoticesTableStatus;
-
-  /// No description provided for @adminNoticesTableTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'শিরোনাম'**
-  String get adminNoticesTableTitle;
-
   /// No description provided for @adminNoticesTitle.
   ///
   /// In bn, this message translates to:
@@ -2579,29 +2015,11 @@ abstract class AppLocalizations {
   /// **'প্রকাশ বন্ধ করুন'**
   String get adminNoticesUnpublish;
 
-  /// No description provided for @adminPaymentVerificationsActionError.
-  ///
-  /// In bn, this message translates to:
-  /// **'কাজটি ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'**
-  String get adminPaymentVerificationsActionError;
-
   /// No description provided for @adminPaymentVerificationsApprove.
   ///
   /// In bn, this message translates to:
   /// **'অনুমোদন'**
   String get adminPaymentVerificationsApprove;
-
-  /// No description provided for @adminPaymentVerificationsCancel.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল করুন'**
-  String get adminPaymentVerificationsCancel;
-
-  /// No description provided for @adminPaymentVerificationsEmpty.
-  ///
-  /// In bn, this message translates to:
-  /// **'কিছু নেই — সব যাচাই সম্পন্ন।'**
-  String get adminPaymentVerificationsEmpty;
 
   /// No description provided for @adminPaymentVerificationsLoadError.
   ///
@@ -2632,12 +2050,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'যেমন bKash স্টেটমেন্টে ট্রানজেকশন আইডি পাওয়া যায়নি'**
   String get adminPaymentVerificationsReasonPlaceholder;
-
-  /// No description provided for @adminPaymentVerificationsReference.
-  ///
-  /// In bn, this message translates to:
-  /// **'ট্রানজেকশন আইডি'**
-  String get adminPaymentVerificationsReference;
 
   /// No description provided for @adminPaymentVerificationsReject.
   ///
@@ -2675,35 +2087,11 @@ abstract class AppLocalizations {
   /// **'রসিদ দেখুন'**
   String get adminPaymentVerificationsViewProof;
 
-  /// No description provided for @adminPicnicPaymentsApply.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রয়োগ করুন'**
-  String get adminPicnicPaymentsApply;
-
-  /// No description provided for @adminPicnicPaymentsCount.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধ সংখ্যা'**
-  String get adminPicnicPaymentsCount;
-
-  /// No description provided for @adminPicnicPaymentsDateColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ'**
-  String get adminPicnicPaymentsDateColumn;
-
   /// No description provided for @adminPicnicPaymentsDateFrom.
   ///
   /// In bn, this message translates to:
   /// **'থেকে'**
   String get adminPicnicPaymentsDateFrom;
-
-  /// No description provided for @adminPicnicPaymentsDateRange.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখের পরিসর'**
-  String get adminPicnicPaymentsDateRange;
 
   /// No description provided for @adminPicnicPaymentsDateTo.
   ///
@@ -2711,77 +2099,17 @@ abstract class AppLocalizations {
   /// **'পর্যন্ত'**
   String get adminPicnicPaymentsDateTo;
 
-  /// No description provided for @adminPicnicPaymentsEmptyState.
-  ///
-  /// In bn, this message translates to:
-  /// **'নির্বাচিত ফিল্টারে কোনো পিকনিক পরিশোধ পাওয়া যায়নি।'**
-  String get adminPicnicPaymentsEmptyState;
-
   /// No description provided for @adminPicnicPaymentsHeadsColumn.
   ///
   /// In bn, this message translates to:
   /// **'অতিরিক্ত জন'**
   String get adminPicnicPaymentsHeadsColumn;
 
-  /// No description provided for @adminPicnicPaymentsLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক পরিশোধ লোড করা যায়নি।'**
-  String get adminPicnicPaymentsLoadError;
-
-  /// No description provided for @adminPicnicPaymentsMemberColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য'**
-  String get adminPicnicPaymentsMemberColumn;
-
-  /// No description provided for @adminPicnicPaymentsMemberFilter.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য আইডি (ঐচ্ছিক)'**
-  String get adminPicnicPaymentsMemberFilter;
-
-  /// No description provided for @adminPicnicPaymentsMethodColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'পদ্ধতি'**
-  String get adminPicnicPaymentsMethodColumn;
-
   /// No description provided for @adminPicnicPaymentsReceiptColumn.
   ///
   /// In bn, this message translates to:
   /// **'রশিদ নম্বর'**
   String get adminPicnicPaymentsReceiptColumn;
-
-  /// No description provided for @adminPicnicPaymentsReset.
-  ///
-  /// In bn, this message translates to:
-  /// **'রিসেট'**
-  String get adminPicnicPaymentsReset;
-
-  /// No description provided for @adminPicnicPaymentsSubtitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফিল্টার ও মোট সহ সকল সদস্যের পিকনিক পরিশোধ'**
-  String get adminPicnicPaymentsSubtitle;
-
-  /// No description provided for @adminPicnicPaymentsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক পরিশোধ'**
-  String get adminPicnicPaymentsTitle;
-
-  /// No description provided for @adminPicnicPaymentsTotalCollected.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোট আদায়'**
-  String get adminPicnicPaymentsTotalCollected;
-
-  /// No description provided for @adminPicnicPaymentsTotalColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোট'**
-  String get adminPicnicPaymentsTotalColumn;
 
   /// No description provided for @adminPropertyRequestsActionsAdd.
   ///
@@ -2867,18 +2195,6 @@ abstract class AppLocalizations {
   /// **'সদস্য এই সম্পত্তিটি মুছে ফেলার অনুরোধ করেছেন।'**
   String get adminPropertyRequestsDeleteRequestNote;
 
-  /// No description provided for @adminPropertyRequestsErrorsApproveFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুরোধ অনুমোদন করা যায়নি।'**
-  String get adminPropertyRequestsErrorsApproveFailed;
-
-  /// No description provided for @adminPropertyRequestsErrorsCancelFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুরোধ বাতিল করা যায়নি।'**
-  String get adminPropertyRequestsErrorsCancelFailed;
-
   /// No description provided for @adminPropertyRequestsErrorsLoadFailed.
   ///
   /// In bn, this message translates to:
@@ -2933,23 +2249,11 @@ abstract class AppLocalizations {
   /// **'কার্য'**
   String get adminPropertyRequestsTableHeadersAction;
 
-  /// No description provided for @adminPropertyRequestsTableHeadersActions.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্যক্রম'**
-  String get adminPropertyRequestsTableHeadersActions;
-
   /// No description provided for @adminPropertyRequestsTableHeadersDate.
   ///
   /// In bn, this message translates to:
   /// **'জমাদান'**
   String get adminPropertyRequestsTableHeadersDate;
-
-  /// No description provided for @adminPropertyRequestsTableHeadersMember.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য'**
-  String get adminPropertyRequestsTableHeadersMember;
 
   /// No description provided for @adminPropertyRequestsTableHeadersProperty.
   ///
@@ -2962,12 +2266,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'রেফারেন্স'**
   String get adminPropertyRequestsTableHeadersReference;
-
-  /// No description provided for @adminPropertyRequestsTableHeadersStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get adminPropertyRequestsTableHeadersStatus;
 
   /// No description provided for @adminPropertyRequestsTitle.
   ///
@@ -2986,12 +2284,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'যোগ করুন'**
   String get adminRoadmapAddHere;
-
-  /// No description provided for @adminRoadmapArchiveAll.
-  ///
-  /// In bn, this message translates to:
-  /// **'সব পরিকল্পনা আর্কাইভ করে নতুন চক্র শুরু করুন'**
-  String get adminRoadmapArchiveAll;
 
   /// No description provided for @adminRoadmapArchiveButton.
   ///
@@ -3059,35 +2351,11 @@ abstract class AppLocalizations {
   /// **'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।'**
   String get adminRoadmapErrorsGeneric;
 
-  /// No description provided for @adminRoadmapErrorsNoteTooLong.
-  ///
-  /// In bn, this message translates to:
-  /// **'নোট সর্বোচ্চ ১০০০ অক্ষর হতে পারে।'**
-  String get adminRoadmapErrorsNoteTooLong;
-
-  /// No description provided for @adminRoadmapErrorsOwnerTooLong.
-  ///
-  /// In bn, this message translates to:
-  /// **'দায়িত্বপ্রাপ্তের নাম সর্বোচ্চ ১২০ অক্ষর হতে পারে।'**
-  String get adminRoadmapErrorsOwnerTooLong;
-
   /// No description provided for @adminRoadmapErrorsTextRequired.
   ///
   /// In bn, this message translates to:
   /// **'পরিকল্পনার বিবরণ লিখুন।'**
   String get adminRoadmapErrorsTextRequired;
-
-  /// No description provided for @adminRoadmapErrorsTextTooLong.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিকল্পনার বিবরণ সর্বোচ্চ ৫০০ অক্ষর হতে পারে।'**
-  String get adminRoadmapErrorsTextTooLong;
-
-  /// No description provided for @adminRoadmapErrorsTimeframe.
-  ///
-  /// In bn, this message translates to:
-  /// **'একটি সময়সীমা নির্বাচন করুন।'**
-  String get adminRoadmapErrorsTimeframe;
 
   /// No description provided for @adminRoadmapFormCreateTitle.
   ///
@@ -3118,12 +2386,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'যেমন: বালু ভরাট শুরু হয়েছে, আশা করা হচ্ছে নভেম্বরের মধ্যে শেষ হবে'**
   String get adminRoadmapFormNotePlaceholder;
-
-  /// No description provided for @adminRoadmapFormNotify.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্যদের নোটিশ পাঠান'**
-  String get adminRoadmapFormNotify;
 
   /// No description provided for @adminRoadmapFormOwner.
   ///
@@ -3209,12 +2471,6 @@ abstract class AppLocalizations {
   /// **'সদস্যদের ভিউ'**
   String get adminRoadmapViewAsMember;
 
-  /// No description provided for @adminRoleManagementAllPermissionsAlways.
-  ///
-  /// In bn, this message translates to:
-  /// **'সকল অনুমতি — সর্বদা'**
-  String get adminRoleManagementAllPermissionsAlways;
-
   /// No description provided for @adminRoleManagementCreateAdminEmailLabel.
   ///
   /// In bn, this message translates to:
@@ -3238,12 +2494,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পাসওয়ার্ড'**
   String get adminRoleManagementCreateAdminPasswordLabel;
-
-  /// No description provided for @adminRoleManagementCreateAdminPasswordPlaceholder.
-  ///
-  /// In bn, this message translates to:
-  /// **'পাসওয়ার্ড'**
-  String get adminRoleManagementCreateAdminPasswordPlaceholder;
 
   /// No description provided for @adminRoleManagementCreateAdminRoleLabel.
   ///
@@ -3323,23 +2573,11 @@ abstract class AppLocalizations {
   /// **'স্বতন্ত্র অনুমতি সংরক্ষণ করা যায়নি।'**
   String get adminRoleManagementErrorsSaveOverridesFailed;
 
-  /// No description provided for @adminRoleManagementSubtitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রতিটি ভূমিকার জন্য অনুমতি নির্ধারণ করুন'**
-  String get adminRoleManagementSubtitle;
-
   /// No description provided for @adminRoleManagementTitle.
   ///
   /// In bn, this message translates to:
   /// **'ভূমিকা ও অনুমতি ব্যবস্থাপনা'**
   String get adminRoleManagementTitle;
-
-  /// No description provided for @adminRoleManagementUserOverridesActionLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্যক্রম'**
-  String get adminRoleManagementUserOverridesActionLabel;
 
   /// No description provided for @adminRoleManagementUserOverridesApplyButton.
   ///
@@ -3425,12 +2663,6 @@ abstract class AppLocalizations {
   /// **'খরচ মুছুন'**
   String get adminSocietyCostsDeleteTitle;
 
-  /// No description provided for @adminSocietyCostsEdit.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পাদনা'**
-  String get adminSocietyCostsEdit;
-
   /// No description provided for @adminSocietyCostsEditTitle.
   ///
   /// In bn, this message translates to:
@@ -3449,23 +2681,11 @@ abstract class AppLocalizations {
   /// **'শূন্যের বেশি পরিমাণ লিখুন।'**
   String get adminSocietyCostsErrorsAmountRequired;
 
-  /// No description provided for @adminSocietyCostsErrorsCategoryAddFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'ক্যাটাগরি যোগ করা যায়নি।'**
-  String get adminSocietyCostsErrorsCategoryAddFailed;
-
   /// No description provided for @adminSocietyCostsErrorsDateRequired.
   ///
   /// In bn, this message translates to:
   /// **'খরচের তারিখ দিতে হবে।'**
   String get adminSocietyCostsErrorsDateRequired;
-
-  /// No description provided for @adminSocietyCostsErrorsDeleteFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'খরচ মুছা যায়নি। এর বিপক্ষে পেমেন্ট রেকর্ড থাকতে পারে।'**
-  String get adminSocietyCostsErrorsDeleteFailed;
 
   /// No description provided for @adminSocietyCostsErrorsLoadFailed.
   ///
@@ -3490,12 +2710,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'খরচ সেভ করা যায়নি। আবার চেষ্টা করুন।'**
   String get adminSocietyCostsErrorsSaveFailed;
-
-  /// No description provided for @adminSocietyCostsErrorsSplitFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'ভাগ সেভ করা যায়নি। আবার চেষ্টা করুন।'**
-  String get adminSocietyCostsErrorsSplitFailed;
 
   /// No description provided for @adminSocietyCostsErrorsSplitPreviewFailed.
   ///
@@ -3551,12 +2765,6 @@ abstract class AppLocalizations {
   /// **'ক্যাটাগরি'**
   String get adminSocietyCostsFiltersCategory;
 
-  /// No description provided for @adminSocietyCostsFiltersDateRange.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখের পরিসর'**
-  String get adminSocietyCostsFiltersDateRange;
-
   /// No description provided for @adminSocietyCostsFiltersReset.
   ///
   /// In bn, this message translates to:
@@ -3586,12 +2794,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'বিল করা হয়নি'**
   String get adminSocietyCostsFiltersUnbilledOnly;
-
-  /// No description provided for @adminSocietyCostsFormAddCategory.
-  ///
-  /// In bn, this message translates to:
-  /// **'ক্যাটাগরি যোগ + Enter'**
-  String get adminSocietyCostsFormAddCategory;
 
   /// No description provided for @adminSocietyCostsFormAmount.
   ///
@@ -3713,12 +2915,6 @@ abstract class AppLocalizations {
   /// **'ভাগ নিশ্চিত করুন'**
   String get adminSocietyCostsSplitConfirm;
 
-  /// No description provided for @adminSocietyCostsSplitMethod.
-  ///
-  /// In bn, this message translates to:
-  /// **'ভাগ করার পদ্ধতি'**
-  String get adminSocietyCostsSplitMethod;
-
   /// No description provided for @adminSocietyCostsSplitMismatchWarning.
   ///
   /// In bn, this message translates to:
@@ -3731,12 +2927,6 @@ abstract class AppLocalizations {
   /// **'ভাগ করার মতো কোনো সক্রিয় সদস্য নেই।'**
   String get adminSocietyCostsSplitNoMembers;
 
-  /// No description provided for @adminSocietyCostsSplitOverride.
-  ///
-  /// In bn, this message translates to:
-  /// **'অমিল সত্ত্বেও সেভ করুন'**
-  String get adminSocietyCostsSplitOverride;
-
   /// No description provided for @adminSocietyCostsSplitRunningTotal.
   ///
   /// In bn, this message translates to:
@@ -3746,7 +2936,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminSocietyCostsSplitSummaryLine.
   ///
   /// In bn, this message translates to:
-  /// **'৳{total} সক্রিয় সদস্যদের মধ্যে ভাগ হচ্ছে ({method})'**
+  /// **'{total} সক্রিয় সদস্যদের মধ্যে ভাগ হচ্ছে ({method})'**
   String adminSocietyCostsSplitSummaryLine(Object method, Object total);
 
   /// No description provided for @adminSocietyCostsSplitTitle.
@@ -3875,18 +3065,6 @@ abstract class AppLocalizations {
   /// **'প্রত্যাখ্যাত'**
   String get adminStatusLabelsRejected;
 
-  /// No description provided for @adminSubmissionDetailAlsoEmergency.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি যোগাযোগের সাথে একই'**
-  String get adminSubmissionDetailAlsoEmergency;
-
-  /// No description provided for @adminSubmissionDetailAlsoNominee.
-  ///
-  /// In bn, this message translates to:
-  /// **'মনোনীতও'**
-  String get adminSubmissionDetailAlsoNominee;
-
   /// No description provided for @adminSubmissionDetailApplicableDocs.
   ///
   /// In bn, this message translates to:
@@ -3898,18 +3076,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অনুমোদন করুন'**
   String get adminSubmissionDetailApproveButton;
-
-  /// No description provided for @adminSubmissionDetailApproveModalConfirmLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'নিশ্চিত করুন ও অনুমোদন করুন'**
-  String get adminSubmissionDetailApproveModalConfirmLabel;
-
-  /// No description provided for @adminSubmissionDetailApproveModalMessageSuffix.
-  ///
-  /// In bn, this message translates to:
-  /// **'কে সদস্য হিসেবে অনুমোদন দিলে স্বয়ংক্রিয়ভাবে একটি সদস্য আইডি ও লগইন তথ্য তৈরি হবে।'**
-  String get adminSubmissionDetailApproveModalMessageSuffix;
 
   /// No description provided for @adminSubmissionDetailApproveModalTitle.
   ///
@@ -3923,53 +3089,11 @@ abstract class AppLocalizations {
   /// **'সংযুক্তি'**
   String get adminSubmissionDetailAttachments;
 
-  /// No description provided for @adminSubmissionDetailCall.
-  ///
-  /// In bn, this message translates to:
-  /// **'কল করুন'**
-  String get adminSubmissionDetailCall;
-
-  /// No description provided for @adminSubmissionDetailCollapse.
-  ///
-  /// In bn, this message translates to:
-  /// **'সংকুচিত করুন'**
-  String get adminSubmissionDetailCollapse;
-
-  /// No description provided for @adminSubmissionDetailCopied.
-  ///
-  /// In bn, this message translates to:
-  /// **'কপি হয়েছে'**
-  String get adminSubmissionDetailCopied;
-
-  /// No description provided for @adminSubmissionDetailCopyValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'কপি করুন'**
-  String get adminSubmissionDetailCopyValue;
-
   /// No description provided for @adminSubmissionDetailCurrentAddress.
   ///
   /// In bn, this message translates to:
   /// **'বর্তমান ঠিকানা'**
   String get adminSubmissionDetailCurrentAddress;
-
-  /// No description provided for @adminSubmissionDetailDecimalUnit.
-  ///
-  /// In bn, this message translates to:
-  /// **'শতাংশ'**
-  String get adminSubmissionDetailDecimalUnit;
-
-  /// No description provided for @adminSubmissionDetailDownload.
-  ///
-  /// In bn, this message translates to:
-  /// **'ডাউনলোড'**
-  String get adminSubmissionDetailDownload;
-
-  /// No description provided for @adminSubmissionDetailErrorsApproveFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমোদন ব্যর্থ হয়েছে।'**
-  String get adminSubmissionDetailErrorsApproveFailed;
 
   /// No description provided for @adminSubmissionDetailErrorsDownloadFailed.
   ///
@@ -3983,53 +3107,11 @@ abstract class AppLocalizations {
   /// **'আবেদনের তথ্য পাওয়া যায়নি।'**
   String get adminSubmissionDetailErrorsLoadFailed;
 
-  /// No description provided for @adminSubmissionDetailErrorsReasonRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিলের কারণ লিখুন।'**
-  String get adminSubmissionDetailErrorsReasonRequired;
-
   /// No description provided for @adminSubmissionDetailErrorsRejectEmailFailed.
   ///
   /// In bn, this message translates to:
   /// **'প্রত্যাখ্যাত হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি।'**
   String get adminSubmissionDetailErrorsRejectEmailFailed;
-
-  /// No description provided for @adminSubmissionDetailErrorsRejectFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল করা ব্যর্থ হয়েছে।'**
-  String get adminSubmissionDetailErrorsRejectFailed;
-
-  /// No description provided for @adminSubmissionDetailErrorsResendFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিজ্ঞপ্তি আবার পাঠানো যায়নি।'**
-  String get adminSubmissionDetailErrorsResendFailed;
-
-  /// No description provided for @adminSubmissionDetailErrorsUploadFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'**
-  String get adminSubmissionDetailErrorsUploadFailed;
-
-  /// No description provided for @adminSubmissionDetailExpand.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিস্তারিত'**
-  String get adminSubmissionDetailExpand;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsAddress.
-  ///
-  /// In bn, this message translates to:
-  /// **'ঠিকানা'**
-  String get adminSubmissionDetailFieldLabelsAddress;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsArea.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get adminSubmissionDetailFieldLabelsArea;
 
   /// No description provided for @adminSubmissionDetailFieldLabelsDagNoCs.
   ///
@@ -4042,18 +3124,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'দাগ নং (আরএস)'**
   String get adminSubmissionDetailFieldLabelsDagNoRs;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsDescription.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিবরণ'**
-  String get adminSubmissionDetailFieldLabelsDescription;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsDob.
-  ///
-  /// In bn, this message translates to:
-  /// **'জন্ম তারিখ'**
-  String get adminSubmissionDetailFieldLabelsDob;
 
   /// No description provided for @adminSubmissionDetailFieldLabelsHoldingNumber.
   ///
@@ -4073,23 +3143,11 @@ abstract class AppLocalizations {
   /// **'মোট জমির পরিমাণ (শতাংশ)'**
   String get adminSubmissionDetailFieldLabelsLandQuantity;
 
-  /// No description provided for @adminSubmissionDetailFieldLabelsMobile.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল'**
-  String get adminSubmissionDetailFieldLabelsMobile;
-
   /// No description provided for @adminSubmissionDetailFieldLabelsMyShareQuantity.
   ///
   /// In bn, this message translates to:
   /// **'আমার অংশের পরিমাণ (শতাংশ)'**
   String get adminSubmissionDetailFieldLabelsMyShareQuantity;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsName.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম'**
-  String get adminSubmissionDetailFieldLabelsName;
 
   /// No description provided for @adminSubmissionDetailFieldLabelsNid.
   ///
@@ -4109,23 +3167,11 @@ abstract class AppLocalizations {
   /// **'শতাংশ'**
   String get adminSubmissionDetailFieldLabelsPercentage;
 
-  /// No description provided for @adminSubmissionDetailFieldLabelsRelation.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পর্ক'**
-  String get adminSubmissionDetailFieldLabelsRelation;
-
   /// No description provided for @adminSubmissionDetailFieldLabelsType.
   ///
   /// In bn, this message translates to:
   /// **'ধরন'**
   String get adminSubmissionDetailFieldLabelsType;
-
-  /// No description provided for @adminSubmissionDetailFieldLabelsValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'মান'**
-  String get adminSubmissionDetailFieldLabelsValue;
 
   /// No description provided for @adminSubmissionDetailFieldsAddress.
   ///
@@ -4138,18 +3184,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'ভর্তি ফি'**
   String get adminSubmissionDetailFieldsAdmissionFee;
-
-  /// No description provided for @adminSubmissionDetailFieldsDistrict.
-  ///
-  /// In bn, this message translates to:
-  /// **'জেলা'**
-  String get adminSubmissionDetailFieldsDistrict;
-
-  /// No description provided for @adminSubmissionDetailFieldsDivision.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিভাগ'**
-  String get adminSubmissionDetailFieldsDivision;
 
   /// No description provided for @adminSubmissionDetailFieldsDob.
   ///
@@ -4174,12 +3208,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'লিঙ্গ'**
   String get adminSubmissionDetailFieldsGender;
-
-  /// No description provided for @adminSubmissionDetailFieldsHouse.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাসা/হোল্ডিং নং'**
-  String get adminSubmissionDetailFieldsHouse;
 
   /// No description provided for @adminSubmissionDetailFieldsMemberPhoto.
   ///
@@ -4229,12 +3257,6 @@ abstract class AppLocalizations {
   /// **'পেমেন্ট মাধ্যম'**
   String get adminSubmissionDetailFieldsPaymentMethod;
 
-  /// No description provided for @adminSubmissionDetailFieldsPostOffice.
-  ///
-  /// In bn, this message translates to:
-  /// **'ডাকঘর'**
-  String get adminSubmissionDetailFieldsPostOffice;
-
   /// No description provided for @adminSubmissionDetailFieldsReceiptNo.
   ///
   /// In bn, this message translates to:
@@ -4259,29 +3281,11 @@ abstract class AppLocalizations {
   /// **'সম্পর্ক'**
   String get adminSubmissionDetailFieldsRelation;
 
-  /// No description provided for @adminSubmissionDetailFieldsRoad.
-  ///
-  /// In bn, this message translates to:
-  /// **'রাস্তা/গ্রাম'**
-  String get adminSubmissionDetailFieldsRoad;
-
-  /// No description provided for @adminSubmissionDetailFieldsStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'স্ট্যাটাস'**
-  String get adminSubmissionDetailFieldsStatus;
-
   /// No description provided for @adminSubmissionDetailFieldsSubscription.
   ///
   /// In bn, this message translates to:
   /// **'চাঁদা'**
   String get adminSubmissionDetailFieldsSubscription;
-
-  /// No description provided for @adminSubmissionDetailFieldsUpazila.
-  ///
-  /// In bn, this message translates to:
-  /// **'উপজেলা/থানা'**
-  String get adminSubmissionDetailFieldsUpazila;
 
   /// No description provided for @adminSubmissionDetailFileMissing.
   ///
@@ -4318,12 +3322,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'কোনো সম্পত্তির তথ্য দেওয়া হয়নি।'**
   String get adminSubmissionDetailNoProperties;
-
-  /// No description provided for @adminSubmissionDetailNomineeCardTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'মনোনীত ব্যক্তি'**
-  String get adminSubmissionDetailNomineeCardTitle;
 
   /// No description provided for @adminSubmissionDetailNomineeCount.
   ///
@@ -4385,35 +3383,11 @@ abstract class AppLocalizations {
   /// **'মোট {count}টি'**
   String adminSubmissionDetailPropertyCount(Object count);
 
-  /// No description provided for @adminSubmissionDetailRejectButton.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল করুন'**
-  String get adminSubmissionDetailRejectButton;
-
-  /// No description provided for @adminSubmissionDetailRejectModalConfirmLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রত্যাখ্যান নিশ্চিত করুন'**
-  String get adminSubmissionDetailRejectModalConfirmLabel;
-
-  /// No description provided for @adminSubmissionDetailRejectModalMessageSuffix.
-  ///
-  /// In bn, this message translates to:
-  /// **'এর আবেদন প্রত্যাখ্যানের কারণ লিখুন। এটি আবেদনকারীকে জানানো হবে।'**
-  String get adminSubmissionDetailRejectModalMessageSuffix;
-
   /// No description provided for @adminSubmissionDetailRejectModalPlaceholder.
   ///
   /// In bn, this message translates to:
   /// **'যেমন: প্রয়োজনীয় দলিল সংযুক্ত নেই...'**
   String get adminSubmissionDetailRejectModalPlaceholder;
-
-  /// No description provided for @adminSubmissionDetailRejectModalTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদন প্রত্যাখ্যান করুন'**
-  String get adminSubmissionDetailRejectModalTitle;
 
   /// No description provided for @adminSubmissionDetailReplaceFile.
   ///
@@ -4427,30 +3401,6 @@ abstract class AppLocalizations {
   /// **'আবার পাঠান'**
   String get adminSubmissionDetailResendButton;
 
-  /// No description provided for @adminSubmissionDetailRoleApplicant.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদনকারী'**
-  String get adminSubmissionDetailRoleApplicant;
-
-  /// No description provided for @adminSubmissionDetailRoleColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'ভূমিকা'**
-  String get adminSubmissionDetailRoleColumn;
-
-  /// No description provided for @adminSubmissionDetailRoleEmergency.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি'**
-  String get adminSubmissionDetailRoleEmergency;
-
-  /// No description provided for @adminSubmissionDetailRoleNominee.
-  ///
-  /// In bn, this message translates to:
-  /// **'মনোনীত'**
-  String get adminSubmissionDetailRoleNominee;
-
   /// No description provided for @adminSubmissionDetailShareTotal.
   ///
   /// In bn, this message translates to:
@@ -4462,12 +3412,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোট শতাংশ {value}% — ১০০% হতে হবে'**
   String adminSubmissionDetailShareWarning(Object value);
-
-  /// No description provided for @adminSubmissionDetailSharedMobileWarning.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই নম্বরটি একাধিক সহ-মালিকের দ্বারা ব্যবহৃত হয়েছে'**
-  String get adminSubmissionDetailSharedMobileWarning;
 
   /// No description provided for @adminSubmissionDetailTitle.
   ///
@@ -4481,12 +3425,6 @@ abstract class AppLocalizations {
   /// **'আবার আপলোড করুন'**
   String get adminSubmissionDetailUploadAgain;
 
-  /// No description provided for @adminSubmissionDetailUploading.
-  ///
-  /// In bn, this message translates to:
-  /// **'আপলোড হচ্ছে…'**
-  String get adminSubmissionDetailUploading;
-
   /// No description provided for @adminSubmissionDetailUrgentContact.
   ///
   /// In bn, this message translates to:
@@ -4498,12 +3436,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'দেখুন'**
   String get adminSubmissionDetailView;
-
-  /// No description provided for @adminSubmissionDetailViewFile.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফাইল দেখুন'**
-  String get adminSubmissionDetailViewFile;
 
   /// No description provided for @adminSubmissionsListAllOption.
   ///
@@ -4552,24 +3484,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোবাইল'**
   String get adminSubmissionsListTableHeadersMobile;
-
-  /// No description provided for @adminSubmissionsListTableHeadersName.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম'**
-  String get adminSubmissionsListTableHeadersName;
-
-  /// No description provided for @adminSubmissionsListTableHeadersReference.
-  ///
-  /// In bn, this message translates to:
-  /// **'রেফারেন্স'**
-  String get adminSubmissionsListTableHeadersReference;
-
-  /// No description provided for @adminSubmissionsListTableHeadersStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'স্ট্যাটাস'**
-  String get adminSubmissionsListTableHeadersStatus;
 
   /// No description provided for @adminSubmissionsListTitle.
   ///
@@ -4811,18 +3725,6 @@ abstract class AppLocalizations {
   /// **'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে এবং এতে একটি সংখ্যা থাকতে হবে।'**
   String get authResetPasswordWeakPasswordError;
 
-  /// No description provided for @brandName.
-  ///
-  /// In bn, this message translates to:
-  /// **'উত্তর কাউন্দিয়া সোসাইটি'**
-  String get brandName;
-
-  /// No description provided for @brandOrg.
-  ///
-  /// In bn, this message translates to:
-  /// **'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি'**
-  String get brandOrg;
-
   /// No description provided for @commonCancel.
   ///
   /// In bn, this message translates to:
@@ -4949,24 +3851,6 @@ abstract class AppLocalizations {
   /// **'সংরক্ষণ'**
   String get commonSave;
 
-  /// No description provided for @commonSelect.
-  ///
-  /// In bn, this message translates to:
-  /// **'নির্বাচন করুন'**
-  String get commonSelect;
-
-  /// No description provided for @commonSwitchToBangla.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাংলায় দেখুন'**
-  String get commonSwitchToBangla;
-
-  /// No description provided for @commonSwitchToEnglish.
-  ///
-  /// In bn, this message translates to:
-  /// **'Switch to English'**
-  String get commonSwitchToEnglish;
-
   /// No description provided for @eventsBackToList.
   ///
   /// In bn, this message translates to:
@@ -5038,18 +3922,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আসন্ন'**
   String get eventsUpcoming;
-
-  /// No description provided for @footerPrototypeNotice.
-  ///
-  /// In bn, this message translates to:
-  /// **'© ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।'**
-  String get footerPrototypeNotice;
-
-  /// No description provided for @footerPublicNotice.
-  ///
-  /// In bn, this message translates to:
-  /// **'এটি একটি সদস্য ব্যবস্থাপনা পোর্টাল। © ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।'**
-  String get footerPublicNotice;
 
   /// No description provided for @forbiddenBackToDashboard.
   ///
@@ -5159,192 +4031,6 @@ abstract class AppLocalizations {
   /// **'কমিটির পর্যালোচনা'**
   String get homeStepsReviewTitle;
 
-  /// No description provided for @idcardAddress.
-  ///
-  /// In bn, this message translates to:
-  /// **'ঠিকানা'**
-  String get idcardAddress;
-
-  /// No description provided for @idcardAuthority.
-  ///
-  /// In bn, this message translates to:
-  /// **'কর্তৃপক্ষ'**
-  String get idcardAuthority;
-
-  /// No description provided for @idcardBack.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিছনের পিঠ'**
-  String get idcardBack;
-
-  /// No description provided for @idcardBackTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য পরিচয়পত্র'**
-  String get idcardBackTitle;
-
-  /// No description provided for @idcardButton.
-  ///
-  /// In bn, this message translates to:
-  /// **'আইডি কার্ড'**
-  String get idcardButton;
-
-  /// No description provided for @idcardCardTitleEn.
-  ///
-  /// In bn, this message translates to:
-  /// **'Member ID Card'**
-  String get idcardCardTitleEn;
-
-  /// No description provided for @idcardDob.
-  ///
-  /// In bn, this message translates to:
-  /// **'জন্ম তারিখ'**
-  String get idcardDob;
-
-  /// No description provided for @idcardDownload.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্ড ডাউনলোড (PNG)'**
-  String get idcardDownload;
-
-  /// No description provided for @idcardDownloadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'কার্ড তৈরি করা যায়নি। আবার চেষ্টা করুন।'**
-  String get idcardDownloadError;
-
-  /// No description provided for @idcardEmergency.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি যোগাযোগ'**
-  String get idcardEmergency;
-
-  /// No description provided for @idcardFather.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিতা/স্বামী'**
-  String get idcardFather;
-
-  /// No description provided for @idcardFooter.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য পরিচয়পত্র · ২০২৬'**
-  String get idcardFooter;
-
-  /// No description provided for @idcardFront.
-  ///
-  /// In bn, this message translates to:
-  /// **'সামনের পিঠ'**
-  String get idcardFront;
-
-  /// No description provided for @idcardIssuedOn.
-  ///
-  /// In bn, this message translates to:
-  /// **'ইস্যুর তারিখ'**
-  String get idcardIssuedOn;
-
-  /// No description provided for @idcardLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রোফাইল তথ্য লোড করা যায়নি।'**
-  String get idcardLoadError;
-
-  /// No description provided for @idcardMobile.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল'**
-  String get idcardMobile;
-
-  /// No description provided for @idcardNid.
-  ///
-  /// In bn, this message translates to:
-  /// **'এনআইডি'**
-  String get idcardNid;
-
-  /// No description provided for @idcardPreparing.
-  ///
-  /// In bn, this message translates to:
-  /// **'তৈরি হচ্ছে...'**
-  String get idcardPreparing;
-
-  /// No description provided for @idcardReceiptNo.
-  ///
-  /// In bn, this message translates to:
-  /// **'রসিদ নম্বর'**
-  String get idcardReceiptNo;
-
-  /// No description provided for @idcardSectionContact.
-  ///
-  /// In bn, this message translates to:
-  /// **'যোগাযোগ'**
-  String get idcardSectionContact;
-
-  /// No description provided for @idcardSectionMembership.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্যপদ'**
-  String get idcardSectionMembership;
-
-  /// No description provided for @idcardSectionPersonal.
-  ///
-  /// In bn, this message translates to:
-  /// **'ব্যক্তিগত তথ্য'**
-  String get idcardSectionPersonal;
-
-  /// No description provided for @idcardSocietyName.
-  ///
-  /// In bn, this message translates to:
-  /// **'উত্তর কাউন্দিয়া সোসাইটি'**
-  String get idcardSocietyName;
-
-  /// No description provided for @idcardSocietyOrg.
-  ///
-  /// In bn, this message translates to:
-  /// **'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি'**
-  String get idcardSocietyOrg;
-
-  /// No description provided for @idcardStatusApplicant.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদনকারী'**
-  String get idcardStatusApplicant;
-
-  /// No description provided for @idcardStatusApproved.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য'**
-  String get idcardStatusApproved;
-
-  /// No description provided for @idcardStatusPending.
-  ///
-  /// In bn, this message translates to:
-  /// **'অপেক্ষমাণ'**
-  String get idcardStatusPending;
-
-  /// No description provided for @idcardStatusRejected.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল'**
-  String get idcardStatusRejected;
-
-  /// No description provided for @idcardTerms.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই কার্ডটি উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটির সম্পত্তি। কর্তৃপক্ষের অনুরোধে কার্ডটি প্রদর্শন করতে হবে এবং সদস্যপদ শেষ হলে ফেরত দিতে হবে। কার্ডটি হারিয়ে গেলে দ্রুত কর্তৃপক্ষকে জানান।'**
-  String get idcardTerms;
-
-  /// No description provided for @idcardTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য পরিচয়পত্র'**
-  String get idcardTitle;
-
-  /// No description provided for @idcardVerify.
-  ///
-  /// In bn, this message translates to:
-  /// **'কিউআর কোড দিয়ে যাচাই করা যায়'**
-  String get idcardVerify;
-
   /// No description provided for @memberChangePasswordChangeFailedError.
   ///
   /// In bn, this message translates to:
@@ -5414,7 +4100,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberChangePasswordTitle.
   ///
   /// In bn, this message translates to:
-  /// **'পাসওয়ার্ড পরিবর্তন'**
+  /// **'পাসওয়ার্ড পরিবর্তন করুন'**
   String get memberChangePasswordTitle;
 
   /// No description provided for @memberCostSharesEmptyHint.
@@ -5483,12 +4169,6 @@ abstract class AppLocalizations {
   /// **'পরিশোধিত'**
   String get memberCostSharesTablePaid;
 
-  /// No description provided for @memberCostSharesTableStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get memberCostSharesTableStatus;
-
   /// No description provided for @memberCostSharesTitle.
   ///
   /// In bn, this message translates to:
@@ -5500,48 +4180,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোট বকেয়া'**
   String get memberCostSharesTotalOutstanding;
-
-  /// No description provided for @memberDashboardDueMonthsLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'বকেয়া মাস'**
-  String get memberDashboardDueMonthsLabel;
-
-  /// No description provided for @memberDashboardLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'তথ্য লোড করা যায়নি।'**
-  String get memberDashboardLoadError;
-
-  /// No description provided for @memberDashboardMemberIdLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য আইডি'**
-  String get memberDashboardMemberIdLabel;
-
-  /// No description provided for @memberDashboardPaidMonthsLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধিত মাস'**
-  String get memberDashboardPaidMonthsLabel;
-
-  /// No description provided for @memberDashboardRecentStatusTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সাম্প্রতিক চাঁদার অবস্থা'**
-  String get memberDashboardRecentStatusTitle;
-
-  /// No description provided for @memberDashboardStatusDue.
-  ///
-  /// In bn, this message translates to:
-  /// **'বকেয়া'**
-  String get memberDashboardStatusDue;
-
-  /// No description provided for @memberDashboardStatusPaid.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধিত'**
-  String get memberDashboardStatusPaid;
 
   /// No description provided for @memberFundTransparencyChartsEmpty.
   ///
@@ -5555,23 +4193,11 @@ abstract class AppLocalizations {
   /// **'ব্যয়ের খাতভিত্তিক চিত্র'**
   String get memberFundTransparencyChartsExpenseDonut;
 
-  /// No description provided for @memberFundTransparencyChartsMonthly.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক'**
-  String get memberFundTransparencyChartsMonthly;
-
   /// No description provided for @memberFundTransparencyChartsTrend.
   ///
   /// In bn, this message translates to:
   /// **'আয়-ব্যয়ের প্রবণতা'**
   String get memberFundTransparencyChartsTrend;
-
-  /// No description provided for @memberFundTransparencyChartsYearly.
-  ///
-  /// In bn, this message translates to:
-  /// **'বার্ষিক'**
-  String get memberFundTransparencyChartsYearly;
 
   /// No description provided for @memberFundTransparencyCurrentBalance.
   ///
@@ -5596,12 +4222,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এখনো কোনো লেনদেন প্রকাশিত হয়নি'**
   String get memberFundTransparencyEmptyTitle;
-
-  /// No description provided for @memberFundTransparencyErrorsCustomRange.
-  ///
-  /// In bn, this message translates to:
-  /// **'কাস্টম রেঞ্জের জন্য শুরু ও শেষ তারিখ দুটোই দিন (শুরু তারিখ আগে হতে হবে)।'**
-  String get memberFundTransparencyErrorsCustomRange;
 
   /// No description provided for @memberFundTransparencyErrorsLoadFailed.
   ///
@@ -5638,12 +4258,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সব ধরন'**
   String get memberFundTransparencyFiltersAllTypes;
-
-  /// No description provided for @memberFundTransparencyFiltersAmountRange.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ রেঞ্জ (৳)'**
-  String get memberFundTransparencyFiltersAmountRange;
 
   /// No description provided for @memberFundTransparencyFiltersApprovedBy.
   ///
@@ -5686,12 +4300,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'রেফারেন্স নম্বর'**
   String get memberFundTransparencyFiltersReference;
-
-  /// No description provided for @memberFundTransparencyFiltersReset.
-  ///
-  /// In bn, this message translates to:
-  /// **'রিসেট'**
-  String get memberFundTransparencyFiltersReset;
 
   /// No description provided for @memberFundTransparencyFiltersSearch.
   ///
@@ -5741,12 +4349,6 @@ abstract class AppLocalizations {
   /// **'সর্বশেষ আপডেট'**
   String get memberFundTransparencyLastUpdated;
 
-  /// No description provided for @memberFundTransparencyLedgerAmount.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get memberFundTransparencyLedgerAmount;
-
   /// No description provided for @memberFundTransparencyLedgerApprovedBy.
   ///
   /// In bn, this message translates to:
@@ -5764,18 +4366,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মোট {count}টি লেনদেন'**
   String memberFundTransparencyLedgerCount(Object count);
-
-  /// No description provided for @memberFundTransparencyLedgerDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ'**
-  String get memberFundTransparencyLedgerDate;
-
-  /// No description provided for @memberFundTransparencyLedgerDescription.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিবরণ'**
-  String get memberFundTransparencyLedgerDescription;
 
   /// No description provided for @memberFundTransparencyLedgerEmpty.
   ///
@@ -5831,12 +4421,6 @@ abstract class AppLocalizations {
   /// **'সর্বমোট'**
   String get memberFundTransparencyPeriodAll;
 
-  /// No description provided for @memberFundTransparencyPeriodApply.
-  ///
-  /// In bn, this message translates to:
-  /// **'দেখান'**
-  String get memberFundTransparencyPeriodApply;
-
   /// No description provided for @memberFundTransparencyPeriodCustom.
   ///
   /// In bn, this message translates to:
@@ -5854,18 +4438,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই বছর'**
   String get memberFundTransparencyPeriodYear;
-
-  /// No description provided for @memberFundTransparencyPreviewMissing.
-  ///
-  /// In bn, this message translates to:
-  /// **'সংযুক্তিটি পাওয়া যাচ্ছে না। কমিটিকে জানান।'**
-  String get memberFundTransparencyPreviewMissing;
-
-  /// No description provided for @memberFundTransparencyPreviewTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সংযুক্তি প্রিভিউ'**
-  String get memberFundTransparencyPreviewTitle;
 
   /// No description provided for @memberFundTransparencySubtitle.
   ///
@@ -5916,12 +4488,6 @@ abstract class AppLocalizations {
   /// **'আয়'**
   String get memberFundTransparencyTypeIncome;
 
-  /// No description provided for @memberInstallmentsAmountColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get memberInstallmentsAmountColumn;
-
   /// No description provided for @memberInstallmentsEmptyFiltered.
   ///
   /// In bn, this message translates to:
@@ -5946,12 +4512,6 @@ abstract class AppLocalizations {
   /// **'কিস্তির তালিকা লোড করা যায়নি।'**
   String get memberInstallmentsLoadError;
 
-  /// No description provided for @memberInstallmentsMonthColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাস'**
-  String get memberInstallmentsMonthColumn;
-
   /// No description provided for @memberInstallmentsPaidAtColumn.
   ///
   /// In bn, this message translates to:
@@ -5963,12 +4523,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'চাঁদা পরিশোধ অফিসে সরাসরি (নগদ/বিকাশ/ব্যাংক) করা হয়; প্রশাসন তা এখানে হালনাগাদ করেন।'**
   String get memberInstallmentsPaymentNotice;
-
-  /// No description provided for @memberInstallmentsStatusColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get memberInstallmentsStatusColumn;
 
   /// No description provided for @memberInstallmentsStatusDue.
   ///
@@ -6012,12 +4566,6 @@ abstract class AppLocalizations {
   /// **'চাঁদার ইতিহাস'**
   String get memberInstallmentsTitle;
 
-  /// No description provided for @memberPayDuesAmount.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিমাণ'**
-  String get memberPayDuesAmount;
-
   /// No description provided for @memberPayDuesBack.
   ///
   /// In bn, this message translates to:
@@ -6029,12 +4577,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আপনার {count} মাসের চাঁদা বকেয়া'**
   String memberPayDuesBannerTitle(Object count);
-
-  /// No description provided for @memberPayDuesClearAll.
-  ///
-  /// In bn, this message translates to:
-  /// **'সব বাদ'**
-  String get memberPayDuesClearAll;
 
   /// No description provided for @memberPayDuesClose.
   ///
@@ -6048,29 +4590,11 @@ abstract class AppLocalizations {
   /// **'পরবর্তী'**
   String get memberPayDuesContinue;
 
-  /// No description provided for @memberPayDuesCopied.
-  ///
-  /// In bn, this message translates to:
-  /// **'কপি হয়েছে'**
-  String get memberPayDuesCopied;
-
-  /// No description provided for @memberPayDuesCopy.
-  ///
-  /// In bn, this message translates to:
-  /// **'কপি'**
-  String get memberPayDuesCopy;
-
   /// No description provided for @memberPayDuesHistoryTitle.
   ///
   /// In bn, this message translates to:
   /// **'সাম্প্রতিক অনলাইন পরিশোধ'**
   String get memberPayDuesHistoryTitle;
-
-  /// No description provided for @memberPayDuesIHavePaid.
-  ///
-  /// In bn, this message translates to:
-  /// **'আমি পরিশোধ করেছি'**
-  String get memberPayDuesIHavePaid;
 
   /// No description provided for @memberPayDuesKeepReceipt.
   ///
@@ -6084,12 +4608,6 @@ abstract class AppLocalizations {
   /// **'পরিশোধের মাধ্যম বেছে নিন, তারপর এই অ্যাকাউন্টে সঠিক পরিমাণ পাঠান।'**
   String get memberPayDuesMethodHint;
 
-  /// No description provided for @memberPayDuesMonths.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাস'**
-  String get memberPayDuesMonths;
-
   /// No description provided for @memberPayDuesNote.
   ///
   /// In bn, this message translates to:
@@ -6101,12 +4619,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'“চাঁদা পরিশোধ” বাটনে অনলাইনে পরিশোধ করুন। কমিটি যাচাই করার পর তা পরিশোধিত হিসেবে দেখাবে।'**
   String get memberPayDuesNotice;
-
-  /// No description provided for @memberPayDuesOldest.
-  ///
-  /// In bn, this message translates to:
-  /// **'সবচেয়ে পুরনো'**
-  String get memberPayDuesOldest;
 
   /// No description provided for @memberPayDuesPaidOn.
   ///
@@ -6156,12 +4668,6 @@ abstract class AppLocalizations {
   /// **'ফাইল ৫ MB-এর বেশি হতে পারবে না।'**
   String get memberPayDuesProofSizeError;
 
-  /// No description provided for @memberPayDuesProofTypeError.
-  ///
-  /// In bn, this message translates to:
-  /// **'শুধু JPG, PNG বা PDF ফাইল দেওয়া যাবে।'**
-  String get memberPayDuesProofTypeError;
-
   /// No description provided for @memberPayDuesRejectedReason.
   ///
   /// In bn, this message translates to:
@@ -6197,24 +4703,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'যাচাই চলছে'**
   String get memberPayDuesStatusPending;
-
-  /// No description provided for @memberPayDuesStep1.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাস নির্বাচন'**
-  String get memberPayDuesStep1;
-
-  /// No description provided for @memberPayDuesStep2.
-  ///
-  /// In bn, this message translates to:
-  /// **'টাকা পাঠান'**
-  String get memberPayDuesStep2;
-
-  /// No description provided for @memberPayDuesStep3.
-  ///
-  /// In bn, this message translates to:
-  /// **'নিশ্চিত করুন'**
-  String get memberPayDuesStep3;
 
   /// No description provided for @memberPayDuesSubmit.
   ///
@@ -6294,23 +4782,11 @@ abstract class AppLocalizations {
   /// **'অতিরিক্ত জনসংখ্যা'**
   String get memberPicnicAdditionalHeadsLabel;
 
-  /// No description provided for @memberPicnicDateColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ'**
-  String get memberPicnicDateColumn;
-
   /// No description provided for @memberPicnicDateLabel.
   ///
   /// In bn, this message translates to:
   /// **'পরিশোধের তারিখ'**
   String get memberPicnicDateLabel;
-
-  /// No description provided for @memberPicnicEmptyState.
-  ///
-  /// In bn, this message translates to:
-  /// **'এখনও কোনো পিকনিক পরিশোধ নেই।'**
-  String get memberPicnicEmptyState;
 
   /// No description provided for @memberPicnicFeeLoadFailed.
   ///
@@ -6330,29 +4806,11 @@ abstract class AppLocalizations {
   /// **'প্রধান {n} সম্পর্ক'**
   String memberPicnicHeadRelationLabel(Object n);
 
-  /// No description provided for @memberPicnicHeadsColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'অতিরিক্ত জন'**
-  String get memberPicnicHeadsColumn;
-
   /// No description provided for @memberPicnicHistoryLoadFailed.
   ///
   /// In bn, this message translates to:
   /// **'পরিশোধের ইতিহাস লোড করা যায়নি।'**
   String get memberPicnicHistoryLoadFailed;
-
-  /// No description provided for @memberPicnicHistoryTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধের ইতিহাস'**
-  String get memberPicnicHistoryTitle;
-
-  /// No description provided for @memberPicnicLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধের ইতিহাস লোড করা যায়নি।'**
-  String get memberPicnicLoadError;
 
   /// No description provided for @memberPicnicMemberHead.
   ///
@@ -6360,47 +4818,11 @@ abstract class AppLocalizations {
   /// **'সদস্য প্রধান'**
   String get memberPicnicMemberHead;
 
-  /// No description provided for @memberPicnicMethodColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'পদ্ধতি'**
-  String get memberPicnicMethodColumn;
-
   /// No description provided for @memberPicnicMethodLabel.
   ///
   /// In bn, this message translates to:
   /// **'পরিশোধ পদ্ধতি'**
   String get memberPicnicMethodLabel;
-
-  /// No description provided for @memberPicnicMethodsBankTransfer.
-  ///
-  /// In bn, this message translates to:
-  /// **'ব্যাংক ট্রান্সফার'**
-  String get memberPicnicMethodsBankTransfer;
-
-  /// No description provided for @memberPicnicMethodsCash.
-  ///
-  /// In bn, this message translates to:
-  /// **'ক্যাশ'**
-  String get memberPicnicMethodsCash;
-
-  /// No description provided for @memberPicnicMethodsNagad.
-  ///
-  /// In bn, this message translates to:
-  /// **'নগদ'**
-  String get memberPicnicMethodsNagad;
-
-  /// No description provided for @memberPicnicMethodsOther.
-  ///
-  /// In bn, this message translates to:
-  /// **'অন্যান্য'**
-  String get memberPicnicMethodsOther;
-
-  /// No description provided for @memberPicnicMethodsBKash.
-  ///
-  /// In bn, this message translates to:
-  /// **'বিকাশ'**
-  String get memberPicnicMethodsBKash;
 
   /// No description provided for @memberPicnicNotConfigured.
   ///
@@ -6444,18 +4866,6 @@ abstract class AppLocalizations {
   /// **'আবার চেষ্টা করুন'**
   String get memberPicnicRetry;
 
-  /// No description provided for @memberPicnicSaveError.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধ সংরক্ষণ করা যায়নি।'**
-  String get memberPicnicSaveError;
-
-  /// No description provided for @memberPicnicSaveSuccess.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিশোধ সংরক্ষিত হয়েছে। মোট: ৳ {total}'**
-  String memberPicnicSaveSuccess(Object total);
-
   /// No description provided for @memberPicnicSaving.
   ///
   /// In bn, this message translates to:
@@ -6468,35 +4878,11 @@ abstract class AppLocalizations {
   /// **'পরিশোধ নিশ্চিত করুন'**
   String get memberPicnicSubmit;
 
-  /// No description provided for @memberPicnicSubtitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'নিজের আসন এবং স্ত্রী, সন্তান বা অতিথিদের আসনের জন্য পরিশোধ করুন'**
-  String get memberPicnicSubtitle;
-
-  /// No description provided for @memberPicnicTaka.
-  ///
-  /// In bn, this message translates to:
-  /// **'টাকা'**
-  String get memberPicnicTaka;
-
-  /// No description provided for @memberPicnicTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক ফি পরিশোধ'**
-  String get memberPicnicTitle;
-
   /// No description provided for @memberPicnicTotal.
   ///
   /// In bn, this message translates to:
   /// **'মোট'**
   String get memberPicnicTotal;
-
-  /// No description provided for @memberPicnicTotalColumn.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোট'**
-  String get memberPicnicTotalColumn;
 
   /// No description provided for @memberProfileAddressLabel.
   ///
@@ -6558,12 +4944,6 @@ abstract class AppLocalizations {
   /// **'দাগ নং (আরএস)'**
   String get memberProfileDagNoRsLabel;
 
-  /// No description provided for @memberProfileDecimalUnit.
-  ///
-  /// In bn, this message translates to:
-  /// **'শতাংশ'**
-  String get memberProfileDecimalUnit;
-
   /// No description provided for @memberProfileDistrictLabel.
   ///
   /// In bn, this message translates to:
@@ -6587,12 +4967,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'দলিল'**
   String get memberProfileDocumentLabel;
-
-  /// No description provided for @memberProfileDownload.
-  ///
-  /// In bn, this message translates to:
-  /// **'ডাউনলোড'**
-  String get memberProfileDownload;
 
   /// No description provided for @memberProfileDownloadFailed.
   ///
@@ -6623,12 +4997,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'পিতা/স্বামী'**
   String get memberProfileFatherOrHusbandLabel;
-
-  /// No description provided for @memberProfileFileMissing.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফাইলটি সার্ভারে পাওয়া যায়নি। অনুগ্রহ করে আবার আপলোড করুন।'**
-  String get memberProfileFileMissing;
 
   /// No description provided for @memberProfileGenderLabel.
   ///
@@ -6666,12 +5034,6 @@ abstract class AppLocalizations {
   /// **'প্রোফাইল লোড করা যায়নি।'**
   String get memberProfileLoadError;
 
-  /// No description provided for @memberProfileMemberIdLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'সদস্য আইডি'**
-  String get memberProfileMemberIdLabel;
-
   /// No description provided for @memberProfileMobileLabel.
   ///
   /// In bn, this message translates to:
@@ -6707,12 +5069,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এনআইডি'**
   String get memberProfileNidLabel;
-
-  /// No description provided for @memberProfileNoNominees.
-  ///
-  /// In bn, this message translates to:
-  /// **'কোনো নমিনির তথ্য দেওয়া হয়নি।'**
-  String get memberProfileNoNominees;
 
   /// No description provided for @memberProfileNoPropertyInfo.
   ///
@@ -6774,18 +5130,6 @@ abstract class AppLocalizations {
   /// **'সদস্যের ছবি'**
   String get memberProfilePhotoLabel;
 
-  /// No description provided for @memberProfilePhotoSizeError.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবির আকার ৩ এমবি-র কম হতে হবে'**
-  String get memberProfilePhotoSizeError;
-
-  /// No description provided for @memberProfilePhotoTypeError.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুগ্রহ করে একটি ছবি নির্বাচন করুন (JPG/PNG)'**
-  String get memberProfilePhotoTypeError;
-
   /// No description provided for @memberProfilePhotoUploadError.
   ///
   /// In bn, this message translates to:
@@ -6846,12 +5190,6 @@ abstract class AppLocalizations {
   /// **'সড়ক'**
   String get memberProfileRoadLabel;
 
-  /// No description provided for @memberProfileSameAsPermanentAddress.
-  ///
-  /// In bn, this message translates to:
-  /// **'একই — স্থায়ী ঠিকানার অনুরূপ'**
-  String get memberProfileSameAsPermanentAddress;
-
   /// No description provided for @memberProfileSaveButton.
   ///
   /// In bn, this message translates to:
@@ -6863,12 +5201,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'প্রোফাইল পরিবর্তন সংরক্ষণ করা যায়নি।'**
   String get memberProfileSaveError;
-
-  /// No description provided for @memberProfileSignatureLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'স্বাক্ষর'**
-  String get memberProfileSignatureLabel;
 
   /// No description provided for @memberProfileStatusApproved.
   ///
@@ -6924,12 +5256,6 @@ abstract class AppLocalizations {
   /// **'ফাইল দেখুন'**
   String get memberProfileViewFile;
 
-  /// No description provided for @memberProfileVillageLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'গ্রাম'**
-  String get memberProfileVillageLabel;
-
   /// No description provided for @memberPropertyRequestsActionsAdd.
   ///
   /// In bn, this message translates to:
@@ -6954,12 +5280,6 @@ abstract class AppLocalizations {
   /// **'সম্পত্তি যোগ করুন'**
   String get memberPropertyRequestsAddButton;
 
-  /// No description provided for @memberPropertyRequestsAddCoOwnerButton.
-  ///
-  /// In bn, this message translates to:
-  /// **'যৌথ মালিক যোগ করুন'**
-  String get memberPropertyRequestsAddCoOwnerButton;
-
   /// No description provided for @memberPropertyRequestsAddDocButton.
   ///
   /// In bn, this message translates to:
@@ -6971,54 +5291,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সম্পত্তি সংযোজনের অনুরোধ'**
   String get memberPropertyRequestsAddTitle;
-
-  /// No description provided for @memberPropertyRequestsBackButton.
-  ///
-  /// In bn, this message translates to:
-  /// **'ফিরে যান'**
-  String get memberPropertyRequestsBackButton;
-
-  /// No description provided for @memberPropertyRequestsCancelReasonLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিলের কারণ'**
-  String get memberPropertyRequestsCancelReasonLabel;
-
-  /// No description provided for @memberPropertyRequestsCoOwnerNamePlaceholder.
-  ///
-  /// In bn, this message translates to:
-  /// **'যৌথ মালিকের নাম'**
-  String get memberPropertyRequestsCoOwnerNamePlaceholder;
-
-  /// No description provided for @memberPropertyRequestsCoOwnerNameRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রত্যেক যৌথ মালিকের নাম দিতে হবে।'**
-  String get memberPropertyRequestsCoOwnerNameRequired;
-
-  /// No description provided for @memberPropertyRequestsCoOwnersLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'যৌথ মালিকগণ'**
-  String get memberPropertyRequestsCoOwnersLabel;
-
-  /// No description provided for @memberPropertyRequestsDeleteModalConfirmLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'অপসারণের অনুরোধ পাঠান'**
-  String get memberPropertyRequestsDeleteModalConfirmLabel;
-
-  /// No description provided for @memberPropertyRequestsDeleteModalMessage.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই সম্পত্তিটি মুছে ফেলার আগে একজন প্রশাসক আপনার অনুরোধটি পর্যালোচনা করবেন।'**
-  String get memberPropertyRequestsDeleteModalMessage;
-
-  /// No description provided for @memberPropertyRequestsDeleteModalTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পত্তি অপসারণের অনুরোধ'**
-  String get memberPropertyRequestsDeleteModalTitle;
 
   /// No description provided for @memberPropertyRequestsDocDropped.
   ///
@@ -7037,18 +5309,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'রাখা হবে'**
   String get memberPropertyRequestsDocKept;
-
-  /// No description provided for @memberPropertyRequestsDocsLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'নথিপত্র'**
-  String get memberPropertyRequestsDocsLabel;
-
-  /// No description provided for @memberPropertyRequestsDocumentsSectionTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'নথিপত্র'**
-  String get memberPropertyRequestsDocumentsSectionTitle;
 
   /// No description provided for @memberPropertyRequestsEditTitle.
   ///
@@ -7116,12 +5376,6 @@ abstract class AppLocalizations {
   /// **'এখনও কোনো সম্পত্তি সংক্রান্ত অনুরোধ নেই।'**
   String get memberPropertyRequestsNoRequests;
 
-  /// No description provided for @memberPropertyRequestsPendingPill.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুরোধ অপেক্ষমাণ'**
-  String get memberPropertyRequestsPendingPill;
-
   /// No description provided for @memberPropertyRequestsPropertySectionTitle.
   ///
   /// In bn, this message translates to:
@@ -7151,12 +5405,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'অনুরোধ পাঠান'**
   String get memberPropertyRequestsSubmitButton;
-
-  /// No description provided for @memberPropertyRequestsSubmittedLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমাদান'**
-  String get memberPropertyRequestsSubmittedLabel;
 
   /// No description provided for @memberPropertyRequestsSuccessSent.
   ///
@@ -7260,23 +5508,11 @@ abstract class AppLocalizations {
   /// **'পরিকল্পিত'**
   String get memberRoadmapFilterPlanned;
 
-  /// No description provided for @memberRoadmapFilterAria.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা অনুযায়ী ফিল্টার'**
-  String get memberRoadmapFilterAria;
-
   /// No description provided for @memberRoadmapFocusNow.
   ///
   /// In bn, this message translates to:
   /// **'এখন যেদিকে মনোযোগ'**
   String get memberRoadmapFocusNow;
-
-  /// No description provided for @memberRoadmapItemCount.
-  ///
-  /// In bn, this message translates to:
-  /// **'{n}টি পরিকল্পনা'**
-  String memberRoadmapItemCount(Object n);
 
   /// No description provided for @memberRoadmapLastUpdated.
   ///
@@ -7290,36 +5526,17 @@ abstract class AppLocalizations {
   /// **'পরিকল্পনা লোড করা যায়নি। আবার চেষ্টা করুন।'**
   String get memberRoadmapLoadError;
 
-  /// No description provided for @memberRoadmapOverallAria.
-  ///
-  /// In bn, this message translates to:
-  /// **'সার্বিক অগ্রগতি {pct} শতাংশ'**
-  String memberRoadmapOverallAria(Object pct);
-
   /// No description provided for @memberRoadmapOverallProgress.
   ///
   /// In bn, this message translates to:
   /// **'সার্বিক অগ্রগতি'**
   String get memberRoadmapOverallProgress;
 
-  /// No description provided for @memberRoadmapProgressLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'{name}: {done}/{total} সম্পন্ন — {pct}%'**
-  String memberRoadmapProgressLabel(
-      Object done, Object name, Object pct, Object total);
-
   /// No description provided for @memberRoadmapProgressShort.
   ///
   /// In bn, this message translates to:
   /// **'{done}/{total} সম্পন্ন — {pct}%'**
   String memberRoadmapProgressShort(Object done, Object pct, Object total);
-
-  /// No description provided for @memberRoadmapSlidesHint.
-  ///
-  /// In bn, this message translates to:
-  /// **'← → কী অথবা সোয়াইপ করে স্লাইড বদলান · Esc চাপলে বন্ধ হবে'**
-  String get memberRoadmapSlidesHint;
 
   /// No description provided for @memberRoadmapSlidesNext.
   ///
@@ -7351,12 +5568,6 @@ abstract class AppLocalizations {
   /// **'পরিকল্পিত'**
   String get memberRoadmapStatusPlanned;
 
-  /// No description provided for @memberRoadmapStepperAria.
-  ///
-  /// In bn, this message translates to:
-  /// **'পরিকল্পনার সময়রেখা'**
-  String get memberRoadmapStepperAria;
-
   /// No description provided for @memberRoadmapSubtitle.
   ///
   /// In bn, this message translates to:
@@ -7387,12 +5598,6 @@ abstract class AppLocalizations {
   /// **'মোট {total}টি পরিকল্পনার মধ্যে {done}টি সম্পন্ন হয়েছে।'**
   String memberRoadmapWhereSummary(Object done, Object total);
 
-  /// No description provided for @memberRoadmapWhereTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'আমরা এখন কোথায় আছি'**
-  String get memberRoadmapWhereTitle;
-
   /// No description provided for @navAdmin.
   ///
   /// In bn, this message translates to:
@@ -7411,18 +5616,6 @@ abstract class AppLocalizations {
   /// **'পাসওয়ার্ড পরিবর্তন'**
   String get navChangePassword;
 
-  /// No description provided for @navChangeTheme.
-  ///
-  /// In bn, this message translates to:
-  /// **'থিম পরিবর্তন'**
-  String get navChangeTheme;
-
-  /// No description provided for @navCloseMenu.
-  ///
-  /// In bn, this message translates to:
-  /// **'মেনু বন্ধ করুন'**
-  String get navCloseMenu;
-
   /// No description provided for @navConfigLists.
   ///
   /// In bn, this message translates to:
@@ -7434,12 +5627,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'খরচের ভাগ'**
   String get navCostShares;
-
-  /// No description provided for @navDarkTheme.
-  ///
-  /// In bn, this message translates to:
-  /// **'গাঢ় থিম'**
-  String get navDarkTheme;
 
   /// No description provided for @navDashboard.
   ///
@@ -7483,18 +5670,6 @@ abstract class AppLocalizations {
   /// **'কিস্তি'**
   String get navInstallments;
 
-  /// No description provided for @navInstallmentsManagement.
-  ///
-  /// In bn, this message translates to:
-  /// **'চাঁদা ব্যবস্থাপনা'**
-  String get navInstallmentsManagement;
-
-  /// No description provided for @navLightTheme.
-  ///
-  /// In bn, this message translates to:
-  /// **'হালকা থিম'**
-  String get navLightTheme;
-
   /// No description provided for @navLogin.
   ///
   /// In bn, this message translates to:
@@ -7513,12 +5688,6 @@ abstract class AppLocalizations {
   /// **'সদস্য তালিকা'**
   String get navMembersList;
 
-  /// No description provided for @navMoreOptions.
-  ///
-  /// In bn, this message translates to:
-  /// **'আরও বিকল্প'**
-  String get navMoreOptions;
-
   /// No description provided for @navNotices.
   ///
   /// In bn, this message translates to:
@@ -7531,29 +5700,11 @@ abstract class AppLocalizations {
   /// **'নোটিশ ব্যবস্থাপনা'**
   String get navNoticesManagement;
 
-  /// No description provided for @navOpenMenu.
-  ///
-  /// In bn, this message translates to:
-  /// **'মেনু খুলুন'**
-  String get navOpenMenu;
-
   /// No description provided for @navPaymentVerifications.
   ///
   /// In bn, this message translates to:
   /// **'পেমেন্ট যাচাই'**
   String get navPaymentVerifications;
-
-  /// No description provided for @navPicnicPayment.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক ফি'**
-  String get navPicnicPayment;
-
-  /// No description provided for @navPicnicPayments.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিকনিক পরিশোধ'**
-  String get navPicnicPayments;
 
   /// No description provided for @navProfile.
   ///
@@ -7699,12 +5850,6 @@ abstract class AppLocalizations {
   /// **'উপস্থিতি'**
   String get rbDetailAttendanceTitle;
 
-  /// No description provided for @rbDetailBack.
-  ///
-  /// In bn, this message translates to:
-  /// **'রেজোলিউশন বুক'**
-  String get rbDetailBack;
-
   /// No description provided for @rbDetailChair.
   ///
   /// In bn, this message translates to:
@@ -7759,29 +5904,11 @@ abstract class AppLocalizations {
   /// **'সিদ্ধান্ত-{no}'**
   String rbDetailResolutionNo(Object no);
 
-  /// No description provided for @rbDetailResolutionStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'সিদ্ধান্তের অবস্থা'**
-  String get rbDetailResolutionStatus;
-
-  /// No description provided for @rbDetailStatus.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থা'**
-  String get rbDetailStatus;
-
   /// No description provided for @rbDetailSummary.
   ///
   /// In bn, this message translates to:
   /// **'আলোচনার সারসংক্ষেপ'**
   String get rbDetailSummary;
-
-  /// No description provided for @rbDetailVotesAria.
-  ///
-  /// In bn, this message translates to:
-  /// **'পক্ষে {for_val}, বিপক্ষে {against}, নিরপেক্ষ {neutral}'**
-  String rbDetailVotesAria(Object against, Object for_val, Object neutral);
 
   /// No description provided for @rbExportError.
   ///
@@ -7824,12 +5951,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'তারিখ পর্যন্ত'**
   String get rbFiltersDateTo;
-
-  /// No description provided for @rbFiltersSearch.
-  ///
-  /// In bn, this message translates to:
-  /// **'খুঁজুন'**
-  String get rbFiltersSearch;
 
   /// No description provided for @rbFiltersSearchPlaceholder.
   ///
@@ -8035,11 +6156,17 @@ abstract class AppLocalizations {
   /// **'সভার রেকর্ড সংরক্ষণ করুন'**
   String get rbFormSubmit;
 
-  /// No description provided for @rbFormSubmitError.
+  /// No description provided for @rbFormSaved.
   ///
   /// In bn, this message translates to:
-  /// **'সভার রেকর্ড সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'**
-  String get rbFormSubmitError;
+  /// **'সভার রেকর্ড সংরক্ষিত হয়েছে।'**
+  String get rbFormSaved;
+
+  /// No description provided for @rbFormIncomplete.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখ, সভাপতি, আলোচ্যসূচি ও প্রতিটি সিদ্ধান্ত লিখুন।'**
+  String get rbFormIncomplete;
 
   /// No description provided for @rbFormSubtitle.
   ///
@@ -8076,12 +6203,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সভার ধরন'**
   String get rbFormType;
-
-  /// No description provided for @rbFormVotesExceed.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোট ভোট উপস্থিত সদস্য সংখ্যার বেশি হতে পারে না।'**
-  String get rbFormVotesExceed;
 
   /// No description provided for @rbFormVotesExceedInline.
   ///
@@ -8161,6 +6282,30 @@ abstract class AppLocalizations {
   /// **'রেকর্ডিং ও সংযুক্তি'**
   String get rbRecordingsTitle;
 
+  /// No description provided for @rbRecordingTypeVideo.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভিডিও'**
+  String get rbRecordingTypeVideo;
+
+  /// No description provided for @rbRecordingTypeAudio.
+  ///
+  /// In bn, this message translates to:
+  /// **'অডিও'**
+  String get rbRecordingTypeAudio;
+
+  /// No description provided for @rbRecordingTypeScreenshot.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্ক্রিনশট'**
+  String get rbRecordingTypeScreenshot;
+
+  /// No description provided for @rbRecordingTypeChatLog.
+  ///
+  /// In bn, this message translates to:
+  /// **'চ্যাট লগ'**
+  String get rbRecordingTypeChatLog;
+
   /// No description provided for @rbRecordingsUpload.
   ///
   /// In bn, this message translates to:
@@ -8232,12 +6377,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই বছরের সভা'**
   String get rbSummaryThisYear;
-
-  /// No description provided for @rbSummaryTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'সারসংক্ষেপ'**
-  String get rbSummaryTitle;
 
   /// No description provided for @rbSummaryTotalMeetings.
   ///
@@ -8407,23 +6546,11 @@ abstract class AppLocalizations {
   /// **'উপজেলা/থানা আবশ্যক'**
   String get registrationAddressInfoUpazilaRequired;
 
-  /// No description provided for @registrationConfirmationApplicantLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদনকারী:'**
-  String get registrationConfirmationApplicantLabel;
-
   /// No description provided for @registrationConfirmationMessage.
   ///
   /// In bn, this message translates to:
   /// **'আপনার আবেদন সফলভাবে জমা হয়েছে। অনুগ্রহ করে যাচাই ও অনুমোদনের জন্য অপেক্ষা করুন।'**
   String get registrationConfirmationMessage;
-
-  /// No description provided for @registrationConfirmationNewFormButton.
-  ///
-  /// In bn, this message translates to:
-  /// **'নতুন ফর্ম পূরণ করুন'**
-  String get registrationConfirmationNewFormButton;
 
   /// No description provided for @registrationConfirmationOkButton.
   ///
@@ -8551,29 +6678,11 @@ abstract class AppLocalizations {
   /// **'জন্ম তারিখ'**
   String get registrationMemberInfoDobLabel;
 
-  /// No description provided for @registrationMemberInfoDobRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'জন্ম তারিখ আবশ্যক'**
-  String get registrationMemberInfoDobRequired;
-
-  /// No description provided for @registrationMemberInfoEmailInvalid.
-  ///
-  /// In bn, this message translates to:
-  /// **'ই-মেইল সঠিক নয়'**
-  String get registrationMemberInfoEmailInvalid;
-
   /// No description provided for @registrationMemberInfoEmailLabel.
   ///
   /// In bn, this message translates to:
   /// **'ই-মেইল'**
   String get registrationMemberInfoEmailLabel;
-
-  /// No description provided for @registrationMemberInfoEmailRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'ই-মেইল আবশ্যক'**
-  String get registrationMemberInfoEmailRequired;
 
   /// No description provided for @registrationMemberInfoFatherOrHusbandLabel.
   ///
@@ -8581,23 +6690,11 @@ abstract class AppLocalizations {
   /// **'পিতা/স্বামী'**
   String get registrationMemberInfoFatherOrHusbandLabel;
 
-  /// No description provided for @registrationMemberInfoFatherOrHusbandRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'পিতা/স্বামী আবশ্যক'**
-  String get registrationMemberInfoFatherOrHusbandRequired;
-
   /// No description provided for @registrationMemberInfoFullNameLabel.
   ///
   /// In bn, this message translates to:
   /// **'পূর্ণ নাম'**
   String get registrationMemberInfoFullNameLabel;
-
-  /// No description provided for @registrationMemberInfoFullNameRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'পূর্ণ নাম আবশ্যক'**
-  String get registrationMemberInfoFullNameRequired;
 
   /// No description provided for @registrationMemberInfoGenderFemale.
   ///
@@ -8617,23 +6714,11 @@ abstract class AppLocalizations {
   /// **'পুরুষ'**
   String get registrationMemberInfoGenderMale;
 
-  /// No description provided for @registrationMemberInfoGenderRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'লিঙ্গ নির্বাচন করুন'**
-  String get registrationMemberInfoGenderRequired;
-
   /// No description provided for @registrationMemberInfoMemberPhotoRequired.
   ///
   /// In bn, this message translates to:
   /// **'সদস্যের ছবি আবশ্যক'**
   String get registrationMemberInfoMemberPhotoRequired;
-
-  /// No description provided for @registrationMemberInfoMobileInvalid.
-  ///
-  /// In bn, this message translates to:
-  /// **'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।'**
-  String get registrationMemberInfoMobileInvalid;
 
   /// No description provided for @registrationMemberInfoMobileLabel.
   ///
@@ -8641,35 +6726,17 @@ abstract class AppLocalizations {
   /// **'মোবাইল (WhatsApp)'**
   String get registrationMemberInfoMobileLabel;
 
-  /// No description provided for @registrationMemberInfoMobileRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল আবশ্যক'**
-  String get registrationMemberInfoMobileRequired;
-
   /// No description provided for @registrationMemberInfoMotherLabel.
   ///
   /// In bn, this message translates to:
   /// **'মাতা'**
   String get registrationMemberInfoMotherLabel;
 
-  /// No description provided for @registrationMemberInfoMotherRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাতা আবশ্যক'**
-  String get registrationMemberInfoMotherRequired;
-
   /// No description provided for @registrationMemberInfoNationalityLabel.
   ///
   /// In bn, this message translates to:
   /// **'জাতীয়তা'**
   String get registrationMemberInfoNationalityLabel;
-
-  /// No description provided for @registrationMemberInfoNidInvalid.
-  ///
-  /// In bn, this message translates to:
-  /// **'NID নম্বর ১০-১৭ সংখ্যার হতে হবে'**
-  String get registrationMemberInfoNidInvalid;
 
   /// No description provided for @registrationMemberInfoNidLabel.
   ///
@@ -8682,12 +6749,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'১০-১৭ সংখ্যা'**
   String get registrationMemberInfoNidPlaceholder;
-
-  /// No description provided for @registrationMemberInfoNidRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'NID নম্বর আবশ্যক'**
-  String get registrationMemberInfoNidRequired;
 
   /// No description provided for @registrationMemberInfoOccupationLabel.
   ///
@@ -8706,18 +6767,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সদস্যের ছবি'**
   String get registrationMemberInfoPhotoPlaceholder;
-
-  /// No description provided for @registrationMemberInfoPhotoSizeError.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবির সাইজ ৩ এমবি-এর কম হতে হবে'**
-  String get registrationMemberInfoPhotoSizeError;
-
-  /// No description provided for @registrationMemberInfoPhotoTypeError.
-  ///
-  /// In bn, this message translates to:
-  /// **'ছবির ফাইল নির্বাচন করুন (JPG/PNG)'**
-  String get registrationMemberInfoPhotoTypeError;
 
   /// No description provided for @registrationNavNext.
   ///
@@ -8749,23 +6798,11 @@ abstract class AppLocalizations {
   /// **'আরও মনোনীত ব্যক্তি যোগ করুন'**
   String get registrationNomineeAddMore;
 
-  /// No description provided for @registrationNomineeAdditionalNomineesTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'অতিরিক্ত মনোনীত ব্যক্তি'**
-  String get registrationNomineeAdditionalNomineesTitle;
-
   /// No description provided for @registrationNomineeAddressLabel.
   ///
   /// In bn, this message translates to:
   /// **'ঠিকানা'**
   String get registrationNomineeAddressLabel;
-
-  /// No description provided for @registrationNomineeMobileInvalid.
-  ///
-  /// In bn, this message translates to:
-  /// **'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।'**
-  String get registrationNomineeMobileInvalid;
 
   /// No description provided for @registrationNomineeMobileLabel.
   ///
@@ -8773,23 +6810,11 @@ abstract class AppLocalizations {
   /// **'মোবাইল'**
   String get registrationNomineeMobileLabel;
 
-  /// No description provided for @registrationNomineeMobileRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল আবশ্যক'**
-  String get registrationNomineeMobileRequired;
-
   /// No description provided for @registrationNomineeNameLabel.
   ///
   /// In bn, this message translates to:
   /// **'নাম'**
   String get registrationNomineeNameLabel;
-
-  /// No description provided for @registrationNomineeNameRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম আবশ্যক'**
-  String get registrationNomineeNameRequired;
 
   /// No description provided for @registrationNomineeNomineeNumberTitle.
   ///
@@ -8803,12 +6828,6 @@ abstract class AppLocalizations {
   /// **'পিতা/স্বামী / সম্পর্ক'**
   String get registrationNomineeRelationLabel;
 
-  /// No description provided for @registrationNomineeRelationShortLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'সম্পর্ক'**
-  String get registrationNomineeRelationShortLabel;
-
   /// No description provided for @registrationNomineeRemove.
   ///
   /// In bn, this message translates to:
@@ -8820,18 +6839,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'জরুরি যোগাযোগের তথ্য থেকে একই তথ্য ব্যবহার করুন'**
   String get registrationNomineeSameAsUrgentContactLabel;
-
-  /// No description provided for @registrationPaymentAccountNameLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'হিসাবের নাম'**
-  String get registrationPaymentAccountNameLabel;
-
-  /// No description provided for @registrationPaymentAccountNumberLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'হিসাব নং'**
-  String get registrationPaymentAccountNumberLabel;
 
   /// No description provided for @registrationPaymentAdmissionFeeHint.
   ///
@@ -8875,18 +6882,6 @@ abstract class AppLocalizations {
   /// **'রসিদের ছবি সংযুক্ত করুন'**
   String get registrationPaymentAttachReceipt;
 
-  /// No description provided for @registrationPaymentBankNameLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'ব্যাংক'**
-  String get registrationPaymentBankNameLabel;
-
-  /// No description provided for @registrationPaymentBranchLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'শাখা'**
-  String get registrationPaymentBranchLabel;
-
   /// No description provided for @registrationPaymentFileSizeError.
   ///
   /// In bn, this message translates to:
@@ -8910,12 +6905,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'মাধ্যম'**
   String get registrationPaymentMethodLabel;
-
-  /// No description provided for @registrationPaymentMfsNumberLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'MFS নম্বর'**
-  String get registrationPaymentMfsNumberLabel;
 
   /// No description provided for @registrationPaymentPaymentMethodRequired.
   ///
@@ -9008,12 +6997,6 @@ abstract class AppLocalizations {
   /// **'প্রযোজ্য কাগজ'**
   String get registrationPropertyApplicableDocsLabel;
 
-  /// No description provided for @registrationPropertyApplicableDocsRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্রযোজ্য কাগজ নির্বাচন আবশ্যক'**
-  String get registrationPropertyApplicableDocsRequired;
-
   /// No description provided for @registrationPropertyAttachFileButton.
   ///
   /// In bn, this message translates to:
@@ -9025,18 +7008,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সম্পত্তির সংখ্যা'**
   String get registrationPropertyCountLabel;
-
-  /// No description provided for @registrationPropertyCountSelectPlaceholder.
-  ///
-  /// In bn, this message translates to:
-  /// **'নির্বাচন করুন'**
-  String get registrationPropertyCountSelectPlaceholder;
-
-  /// No description provided for @registrationPropertyDagCsLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'সিএস দাগ নং'**
-  String get registrationPropertyDagCsLabel;
 
   /// No description provided for @registrationPropertyDagNoCsRequired.
   ///
@@ -9055,12 +7026,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'RS দাগ নং আবশ্যক'**
   String get registrationPropertyDagNoRsRequired;
-
-  /// No description provided for @registrationPropertyDagRsLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'আরএস দাগ নং'**
-  String get registrationPropertyDagRsLabel;
 
   /// No description provided for @registrationPropertyDocFileMissing.
   ///
@@ -9146,12 +7111,6 @@ abstract class AppLocalizations {
   /// **'সর্বোচ্চ {maxMb} এমবি (JPG/PNG/PDF)'**
   String registrationPropertyMaxFileSizeNote(Object maxMb);
 
-  /// No description provided for @registrationPropertyMyShareQuantityExceedsTotal.
-  ///
-  /// In bn, this message translates to:
-  /// **'আমার অংশের পরিমাণ মোট জমির পরিমাণের চেয়ে বেশি হতে পারবে না'**
-  String get registrationPropertyMyShareQuantityExceedsTotal;
-
   /// No description provided for @registrationPropertyMyShareQuantityInvalid.
   ///
   /// In bn, this message translates to:
@@ -9236,12 +7195,6 @@ abstract class AppLocalizations {
   /// **'সম্পাদনা করুন'**
   String get registrationReviewEdit;
 
-  /// No description provided for @registrationReviewEmailLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'ই-মেইল'**
-  String get registrationReviewEmailLabel;
-
   /// No description provided for @registrationReviewFatherOrHusbandLabel.
   ///
   /// In bn, this message translates to:
@@ -9278,12 +7231,6 @@ abstract class AppLocalizations {
   /// **'নাম'**
   String get registrationReviewNameLabel;
 
-  /// No description provided for @registrationReviewNomineeCountLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'নমিনি সংখ্যা'**
-  String get registrationReviewNomineeCountLabel;
-
   /// No description provided for @registrationReviewNomineeCountSummary.
   ///
   /// In bn, this message translates to:
@@ -9301,12 +7248,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সম্পত্তির তথ্য'**
   String get registrationReviewPropertyInfoTitle;
-
-  /// No description provided for @registrationReviewSubscriptionLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'চাঁদা'**
-  String get registrationReviewSubscriptionLabel;
 
   /// No description provided for @registrationReviewTotalPropertiesSummary.
   ///
@@ -9398,12 +7339,6 @@ abstract class AppLocalizations {
   /// **'২. ঠিকানার তথ্য'**
   String get registrationStepTitlesAddressInfo;
 
-  /// No description provided for @registrationStepTitlesContactAndNominee.
-  ///
-  /// In bn, this message translates to:
-  /// **'জরুরি যোগাযোগ ও নমিনি'**
-  String get registrationStepTitlesContactAndNominee;
-
   /// No description provided for @registrationStepTitlesDeclarationAndSignature.
   ///
   /// In bn, this message translates to:
@@ -9434,12 +7369,6 @@ abstract class AppLocalizations {
   /// **'৩. আবাসন / সম্পত্তির মালিকানা তথ্য'**
   String get registrationStepTitlesProperty;
 
-  /// No description provided for @registrationStepTitlesReview.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যালোচনা'**
-  String get registrationStepTitlesReview;
-
   /// No description provided for @registrationStepTitlesUrgentContact.
   ///
   /// In bn, this message translates to:
@@ -9451,12 +7380,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আপনি ইতিমধ্যে সদস্য হিসেবে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।'**
   String get registrationSubmitDuplicateApproved;
-
-  /// No description provided for @registrationSubmitDuplicateGeneric.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই তথ্য দিয়ে একটি আবেদন ইতিমধ্যে বিদ্যমান।'**
-  String get registrationSubmitDuplicateGeneric;
 
   /// No description provided for @registrationSubmitDuplicatePending.
   ///
@@ -9680,35 +7603,17 @@ abstract class AppLocalizations {
   /// **'ঠিকানা'**
   String get registrationUrgentContactAddressLabel;
 
-  /// No description provided for @registrationUrgentContactMobileInvalid.
-  ///
-  /// In bn, this message translates to:
-  /// **'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।'**
-  String get registrationUrgentContactMobileInvalid;
-
   /// No description provided for @registrationUrgentContactMobileLabel.
   ///
   /// In bn, this message translates to:
   /// **'মোবাইল'**
   String get registrationUrgentContactMobileLabel;
 
-  /// No description provided for @registrationUrgentContactMobileRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'মোবাইল আবশ্যক'**
-  String get registrationUrgentContactMobileRequired;
-
   /// No description provided for @registrationUrgentContactNameLabel.
   ///
   /// In bn, this message translates to:
   /// **'নাম'**
   String get registrationUrgentContactNameLabel;
-
-  /// No description provided for @registrationUrgentContactNameRequired.
-  ///
-  /// In bn, this message translates to:
-  /// **'নাম আবশ্যক'**
-  String get registrationUrgentContactNameRequired;
 
   /// No description provided for @registrationUrgentContactRelationLabel.
   ///
@@ -9785,7 +7690,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationValidationMobileInvalid.
   ///
   /// In bn, this message translates to:
-  /// **'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।'**
+  /// **'নম্বরটি ঠিক নয়। দেশ বেছে নিয়ে পুরো নম্বর লিখুন।'**
   String get registrationValidationMobileInvalid;
 
   /// No description provided for @registrationValidationMobileRequired.
@@ -9827,7 +7732,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationValidationNidInvalid.
   ///
   /// In bn, this message translates to:
-  /// **'NID নম্বর ১০-১৭ সংখ্যার হতে হবে'**
+  /// **'জাতীয় পরিচয়পত্রের নম্বর ১০, ১৩ বা ১৭ সংখ্যার হতে হবে'**
   String get registrationValidationNidInvalid;
 
   /// No description provided for @registrationValidationNomineeLabel.
@@ -9871,12 +7776,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'জরুরি যোগাযোগ'**
   String get registrationValidationUrgentContactLabel;
-
-  /// No description provided for @welcome.
-  ///
-  /// In bn, this message translates to:
-  /// **'স্বাগতম, {name}'**
-  String welcome(Object name);
 
   /// No description provided for @brandOrgName.
   ///
@@ -9937,12 +7836,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সার্ভারে সমস্যা হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন'**
   String get commonServerError;
-
-  /// No description provided for @commonUnauthorized.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমতি নেই — আবার লগ ইন করুন'**
-  String get commonUnauthorized;
 
   /// No description provided for @commonConfirmAction.
   ///
@@ -10049,7 +7942,7 @@ abstract class AppLocalizations {
   /// No description provided for @memberProfileMobileInvalid.
   ///
   /// In bn, this message translates to:
-  /// **'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।'**
+  /// **'নম্বরটি ঠিক নয়। দেশ বেছে নিয়ে পুরো নম্বর লিখুন।'**
   String get memberProfileMobileInvalid;
 
   /// No description provided for @memberProfilePropertyTypesLabel.
@@ -10118,54 +8011,6 @@ abstract class AppLocalizations {
   /// **'সম্পন্ন'**
   String get adminRoadmapStatusDone;
 
-  /// No description provided for @adminPropertyRequestsPayloadType.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমির ধরন'**
-  String get adminPropertyRequestsPayloadType;
-
-  /// No description provided for @adminPropertyRequestsPayloadKhatianNo.
-  ///
-  /// In bn, this message translates to:
-  /// **'খতিয়ান নং'**
-  String get adminPropertyRequestsPayloadKhatianNo;
-
-  /// No description provided for @adminPropertyRequestsPayloadDagNoCs.
-  ///
-  /// In bn, this message translates to:
-  /// **'সিএস দাগ নং'**
-  String get adminPropertyRequestsPayloadDagNoCs;
-
-  /// No description provided for @adminPropertyRequestsPayloadDagNoRs.
-  ///
-  /// In bn, this message translates to:
-  /// **'আরএস দাগ নং'**
-  String get adminPropertyRequestsPayloadDagNoRs;
-
-  /// No description provided for @adminPropertyRequestsPayloadHoldingNumber.
-  ///
-  /// In bn, this message translates to:
-  /// **'হোল্ডিং নং'**
-  String get adminPropertyRequestsPayloadHoldingNumber;
-
-  /// No description provided for @adminPropertyRequestsPayloadLandQuantity.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমির পরিমাণ'**
-  String get adminPropertyRequestsPayloadLandQuantity;
-
-  /// No description provided for @adminPropertyRequestsPayloadMyShareQuantity.
-  ///
-  /// In bn, this message translates to:
-  /// **'আমার অংশ'**
-  String get adminPropertyRequestsPayloadMyShareQuantity;
-
-  /// No description provided for @adminPropertyRequestsPayloadOwnership.
-  ///
-  /// In bn, this message translates to:
-  /// **'মালিকানা'**
-  String get adminPropertyRequestsPayloadOwnership;
-
   /// No description provided for @adminPropertyRequestsPayloadCoOwners.
   ///
   /// In bn, this message translates to:
@@ -10181,7 +8026,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminSocietyCostsSummaryMemberBilled.
   ///
   /// In bn, this message translates to:
-  /// **'সদস্যদের বকেয়া'**
+  /// **'সদস্যদের কাছে বিল'**
   String get adminSocietyCostsSummaryMemberBilled;
 
   /// No description provided for @adminFinanceManagementFiltersApply.
@@ -10238,12 +8083,6 @@ abstract class AppLocalizations {
   /// **'আপনার দাগ'**
   String get memberNeighboursOwnDag;
 
-  /// No description provided for @memberNeighboursTableOwnerName.
-  ///
-  /// In bn, this message translates to:
-  /// **'মালিকের নাম'**
-  String get memberNeighboursTableOwnerName;
-
   /// No description provided for @memberNeighboursTableMobile.
   ///
   /// In bn, this message translates to:
@@ -10267,18 +8106,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সিএস দাগ'**
   String get memberNeighboursTableCsDag;
-
-  /// No description provided for @memberNeighboursTablePosition.
-  ///
-  /// In bn, this message translates to:
-  /// **'অবস্থান'**
-  String get memberNeighboursTablePosition;
-
-  /// No description provided for @memberNeighboursTableContact.
-  ///
-  /// In bn, this message translates to:
-  /// **'যোগাযোগ'**
-  String get memberNeighboursTableContact;
 
   /// No description provided for @memberNeighboursPositionSameDag.
   ///
@@ -10403,44 +8230,14 @@ abstract class AppLocalizations {
   /// No description provided for @navPlotMap.
   ///
   /// In bn, this message translates to:
-  /// **'জমির সীমানা'**
+  /// **'জমির সীমানা ম্যাপ'**
   String get navPlotMap;
-
-  /// No description provided for @boundaryTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমির সীমানা'**
-  String get boundaryTitle;
-
-  /// No description provided for @boundarySubtitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'ম্যাপে প্লটের সীমানা দেখুন ও নিজের সীমানা আঁকুন'**
-  String get boundarySubtitle;
-
-  /// No description provided for @boundaryViewOnMap.
-  ///
-  /// In bn, this message translates to:
-  /// **'ম্যাপে দেখুন'**
-  String get boundaryViewOnMap;
-
-  /// No description provided for @boundaryDraw.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমানা আঁকুন'**
-  String get boundaryDraw;
 
   /// No description provided for @boundaryDisclaimer.
   ///
   /// In bn, this message translates to:
   /// **'এটি সদস্য-চিহ্নিত আনুমানিক সীমানা; সরকারি জরিপ বা দলিলের বিকল্প নয়।'**
   String get boundaryDisclaimer;
-
-  /// No description provided for @boundaryStatusDraft.
-  ///
-  /// In bn, this message translates to:
-  /// **'খসড়া'**
-  String get boundaryStatusDraft;
 
   /// No description provided for @boundaryStatusPendingReview.
   ///
@@ -10550,12 +8347,6 @@ abstract class AppLocalizations {
   /// **'দাগ নম্বর দিয়ে খুঁজুন'**
   String get boundarySearchDagHint;
 
-  /// No description provided for @boundarySearchNoMatch.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই দাগ নম্বরে কোনো সীমানা পাওয়া যায়নি।'**
-  String get boundarySearchNoMatch;
-
   /// No description provided for @boundaryMyLocation.
   ///
   /// In bn, this message translates to:
@@ -10658,12 +8449,6 @@ abstract class AppLocalizations {
   /// **'সীমানা জমা হয়েছে; এখন অনুমোদনের অপেক্ষায় আছে।'**
   String get boundarySaveSuccess;
 
-  /// No description provided for @boundaryEditExisting.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমানা সম্পাদনা'**
-  String get boundaryEditExisting;
-
   /// No description provided for @boundaryErrorTooFewPoints.
   ///
   /// In bn, this message translates to:
@@ -10730,23 +8515,11 @@ abstract class AppLocalizations {
   /// **'সীমানা সংরক্ষণ করা যায়নি।'**
   String get boundaryErrorGeneric;
 
-  /// No description provided for @boundaryReviewNote.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যালোচনার মন্তব্য'**
-  String get boundaryReviewNote;
-
   /// No description provided for @boundaryMobile.
   ///
   /// In bn, this message translates to:
   /// **'মোবাইল'**
   String get boundaryMobile;
-
-  /// No description provided for @plotMapTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমির সীমানা ম্যাপ'**
-  String get plotMapTitle;
 
   /// No description provided for @plotMapLocationError.
   ///
@@ -10771,12 +8544,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'খসড়া'**
   String get plotMapStatusDraft;
-
-  /// No description provided for @plotMapStatusPendingReview.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যালোচনার অপেক্ষায়'**
-  String get plotMapStatusPendingReview;
 
   /// No description provided for @plotMapStatusApproved.
   ///
@@ -10826,12 +8593,6 @@ abstract class AppLocalizations {
   /// **'মুছে ফেলা'**
   String get plotMapStatusDeleted;
 
-  /// No description provided for @plotMapDetailsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'প্লটের বিবরণ'**
-  String get plotMapDetailsTitle;
-
   /// No description provided for @plotMapDetailsLandQuantity.
   ///
   /// In bn, this message translates to:
@@ -10849,12 +8610,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'শতাংশ'**
   String get plotMapDetailsShotangsho;
-
-  /// No description provided for @plotMapDetailsContactHidden.
-  ///
-  /// In bn, this message translates to:
-  /// **'যোগাযোগ গোপন'**
-  String get plotMapDetailsContactHidden;
 
   /// No description provided for @plotMapOwnerRateLimited.
   ///
@@ -10886,12 +8641,6 @@ abstract class AppLocalizations {
   /// **'আপনার প্লটের সীমানা আঁকুন'**
   String get plotMapDrawTitle;
 
-  /// No description provided for @plotMapDrawEditTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'আমার সীমানা সম্পাদনা'**
-  String get plotMapDrawEditTitle;
-
   /// No description provided for @plotMapDrawPickHint.
   ///
   /// In bn, this message translates to:
@@ -10921,48 +8670,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সম্পাদনা'**
   String get plotMapDrawEdit;
-
-  /// No description provided for @plotMapDrawErrorsInvalidGeometry.
-  ///
-  /// In bn, this message translates to:
-  /// **'আঁকা আকৃতিটি বৈধ বহুভুজ নয়।'**
-  String get plotMapDrawErrorsInvalidGeometry;
-
-  /// No description provided for @plotMapDrawErrorsSelfIntersecting.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমারেখা নিজেকে ছেদ করেছে - ছেদাংশ ঠিক করে আবার চেষ্টা করুন।'**
-  String get plotMapDrawErrorsSelfIntersecting;
-
-  /// No description provided for @plotMapDrawErrorsOutsideSocietyArea.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমারেখার কিছু অংশ সোসাইটির সীমার বাইরে চলে গেছে।'**
-  String get plotMapDrawErrorsOutsideSocietyArea;
-
-  /// No description provided for @plotMapDrawErrorsZeroArea.
-  ///
-  /// In bn, this message translates to:
-  /// **'আঁকা আকৃতির ক্ষেত্রফল শূন্য - আরও পয়েন্ট যোগ করুন।'**
-  String get plotMapDrawErrorsZeroArea;
-
-  /// No description provided for @plotMapDrawErrorsTooManyVertices.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনেক বেশি পয়েন্ট - সীমারেখা সরল করুন।'**
-  String get plotMapDrawErrorsTooManyVertices;
-
-  /// No description provided for @plotMapDrawErrorsNotYourProperty.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই সম্পত্তিটি আপনার অ্যাকাউন্টের নয়।'**
-  String get plotMapDrawErrorsNotYourProperty;
-
-  /// No description provided for @plotMapDrawErrorsBoundaryExists.
-  ///
-  /// In bn, this message translates to:
-  /// **'এই সম্পত্তিতে ইতিমধ্যে একটি সীমানা আছে।'**
-  String get plotMapDrawErrorsBoundaryExists;
 
   /// No description provided for @plotMapDrawErrorsGeneric.
   ///
@@ -10999,18 +8706,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'একটি জমা ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে। এখন সংরক্ষণ করলে এই আকার তা প্রতিস্থাপন করবে।'**
   String get plotMapDrawReplaceMessage;
-
-  /// No description provided for @plotMapValidationSelfIntersection.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমারেখা নিজেকে ছেদ করেছে - ছেদাংশ ঠিক করুন।'**
-  String get plotMapValidationSelfIntersection;
-
-  /// No description provided for @plotMapValidationOutsideSociety.
-  ///
-  /// In bn, this message translates to:
-  /// **'সীমারেখার কিছু অংশ সোসাইটির সীমার বাইরে।'**
-  String get plotMapValidationOutsideSociety;
 
   /// No description provided for @plotMapValidationAreaMismatch.
   ///
@@ -11107,60 +8802,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই দাগ নম্বরে কোনো প্লট পাওয়া যায়নি।'**
   String get plotMapViewsDagNotFound;
-
-  /// No description provided for @plotMapViewsBdsInfoTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'দাগ/প্লট তথ্য বিবরণ'**
-  String get plotMapViewsBdsInfoTitle;
-
-  /// No description provided for @plotMapViewsDagNoLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'দাগ/প্লট নম্বর'**
-  String get plotMapViewsDagNoLabel;
-
-  /// No description provided for @plotMapViewsSurveyTypeLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'সার্ভের ধরণ'**
-  String get plotMapViewsSurveyTypeLabel;
-
-  /// No description provided for @plotMapViewsSurveyTypeValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'ভিটি জরিপ (বিডিএস) ২০১৯'**
-  String get plotMapViewsSurveyTypeValue;
-
-  /// No description provided for @plotMapViewsMouzaNameLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'মৌজা'**
-  String get plotMapViewsMouzaNameLabel;
-
-  /// No description provided for @plotMapViewsMouzaNameValue.
-  ///
-  /// In bn, this message translates to:
-  /// **'উত্তর কাউন্দিয়া, সাভার, ঢাকা'**
-  String get plotMapViewsMouzaNameValue;
-
-  /// No description provided for @plotMapViewsSheetNoLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'শীট নম্বর'**
-  String get plotMapViewsSheetNoLabel;
-
-  /// No description provided for @plotMapViewsAreaLabel.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমির পরিমাণ (হেক্টর)'**
-  String get plotMapViewsAreaLabel;
-
-  /// No description provided for @plotMapViewsKhatianNote.
-  ///
-  /// In bn, this message translates to:
-  /// **'খতিয়ান ও মালিকানার তথ্য এই অ্যাপে নেই। সরকারি সেটেলমেন্ট পোর্টালে যাচাই করুন।'**
-  String get plotMapViewsKhatianNote;
 
   /// No description provided for @plotMapViewsMouzaLabel.
   ///
@@ -11467,12 +9108,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।'**
   String get apiErrorUnknown;
-
-  /// No description provided for @phoneFieldSelectCountry.
-  ///
-  /// In bn, this message translates to:
-  /// **'দেশ নির্বাচন করুন'**
-  String get phoneFieldSelectCountry;
 
   /// No description provided for @phoneFieldSearchCountry.
   ///
@@ -11981,13 +9616,13 @@ abstract class AppLocalizations {
   /// No description provided for @registrationSubmitPhotoRequired.
   ///
   /// In bn, this message translates to:
-  /// **'সদস্যের ছবি দিতে হবে।'**
+  /// **'ছবি দেওয়া জরুরি। প্রথম ধাপে আপনার ছবি দিন।'**
   String get registrationSubmitPhotoRequired;
 
   /// No description provided for @registrationSubmitProofRequired.
   ///
   /// In bn, this message translates to:
-  /// **'প্রতিটি সম্পত্তির জন্য কমপক্ষে একটি প্রমাণের কাগজ দিন।'**
+  /// **'প্রতিটি সম্পত্তির জন্য অন্তত একটি কাগজের ছবি দিন।'**
   String get registrationSubmitProofRequired;
 
   /// No description provided for @adminNeedsDagBadge.
@@ -12049,18 +9684,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'গ্যালারি বা ফাইল থেকে নিন'**
   String get regPickFile;
-
-  /// No description provided for @regProofAttached.
-  ///
-  /// In bn, this message translates to:
-  /// **'যুক্ত হয়েছে'**
-  String get regProofAttached;
-
-  /// No description provided for @regChangeFile.
-  ///
-  /// In bn, this message translates to:
-  /// **'বদলান'**
-  String get regChangeFile;
 
   /// No description provided for @apiErrorAbroadAddressRequired.
   ///
@@ -12158,12 +9781,6 @@ abstract class AppLocalizations {
   /// **'আরও দেখুন'**
   String get mpayLoadMore;
 
-  /// No description provided for @mpayLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'পেমেন্টের তথ্য আনা যায়নি'**
-  String get mpayLoadError;
-
   /// No description provided for @mpayStatusPending.
   ///
   /// In bn, this message translates to:
@@ -12259,12 +9876,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'বাকিগুলো আবার চেষ্টা করুন'**
   String get mpayRetryRest;
-
-  /// No description provided for @mpayItemFailed.
-  ///
-  /// In bn, this message translates to:
-  /// **'জমা হয়নি'**
-  String get mpayItemFailed;
 
   /// No description provided for @navAreaHome.
   ///
@@ -12377,13 +9988,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoNotice.
   ///
   /// In bn, this message translates to:
-  /// **'কোনো নোটিশ নেই'**
+  /// **'এখন কোনো নোটিশ নেই'**
   String get homeNoNotice;
 
   /// No description provided for @homeNoEvent.
   ///
   /// In bn, this message translates to:
-  /// **'কোনো আসন্ন অনুষ্ঠান নেই'**
+  /// **'কোনো অনুষ্ঠান ঠিক হয়নি'**
   String get homeNoEvent;
 
   /// No description provided for @homeCardError.
@@ -13022,12 +10633,6 @@ abstract class AppLocalizations {
   /// **'নতুন পাসওয়ার্ড আগেরটির মতো হতে পারবে না'**
   String get apiErrorPasswordSameAsCurrent;
 
-  /// No description provided for @settingsTextLarge.
-  ///
-  /// In bn, this message translates to:
-  /// **'লেখা বড় করুন'**
-  String get settingsTextLarge;
-
   /// No description provided for @settingsDataSaver.
   ///
   /// In bn, this message translates to:
@@ -13127,31 +10732,31 @@ abstract class AppLocalizations {
   /// No description provided for @navComplaints.
   ///
   /// In bn, this message translates to:
-  /// **'অভিযোগ ও সাহায্য'**
+  /// **'অভিযোগ'**
   String get navComplaints;
 
   /// No description provided for @navLandProtection.
   ///
   /// In bn, this message translates to:
-  /// **'জমি সুরক্ষা অভিযোগ'**
+  /// **'জমি রক্ষার অভিযোগ'**
   String get navLandProtection;
 
   /// No description provided for @navServiceStandard.
   ///
   /// In bn, this message translates to:
-  /// **'সেবার মান'**
+  /// **'সেবা মান'**
   String get navServiceStandard;
 
   /// No description provided for @navEmergencyHelp.
   ///
   /// In bn, this message translates to:
-  /// **'হেল্প ডেস্ক'**
+  /// **'জরুরি নিরাপদ পদক্ষেপ'**
   String get navEmergencyHelp;
 
   /// No description provided for @navPetitions.
   ///
   /// In bn, this message translates to:
-  /// **'বিশেষ সভার পিটিশন'**
+  /// **'পিটিশন'**
   String get navPetitions;
 
   /// No description provided for @navAmendments.
@@ -13165,12 +10770,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'হেল্প ডেস্ক (জরুরি নিরাপদ পদক্ষেপ)'**
   String get helpDeskTile;
-
-  /// No description provided for @govLoadError.
-  ///
-  /// In bn, this message translates to:
-  /// **'তথ্য আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।'**
-  String get govLoadError;
 
   /// No description provided for @govErrVoteForbidden.
   ///
@@ -13664,12 +11263,6 @@ abstract class AppLocalizations {
   /// **'ফর্ম জমা দিন'**
   String get govLandSubmit;
 
-  /// No description provided for @govLandPickDate.
-  ///
-  /// In bn, this message translates to:
-  /// **'তারিখ বাছুন'**
-  String get govLandPickDate;
-
   /// No description provided for @govStandardTitle.
   ///
   /// In bn, this message translates to:
@@ -13723,12 +11316,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এখনো কোনো নির্বাচন ঘোষণা হয়নি।'**
   String get govElectionsEmpty;
-
-  /// No description provided for @govElectionsEligibility.
-  ///
-  /// In bn, this message translates to:
-  /// **'আপনি কি যোগ্য?'**
-  String get govElectionsEligibility;
 
   /// No description provided for @govElectionsEligibleYes.
   ///
@@ -14450,12 +12037,6 @@ abstract class AppLocalizations {
   /// **'ক্যাশের হিসাব'**
   String get navCacheStats;
 
-  /// No description provided for @adminApplicationsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদন'**
-  String get adminApplicationsTitle;
-
   /// No description provided for @adminApplicationsTabRegistrations.
   ///
   /// In bn, this message translates to:
@@ -14467,12 +12048,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'সদস্যপদের আবেদন'**
   String get adminApplicationsTabMembership;
-
-  /// No description provided for @noticesEventsTitle.
-  ///
-  /// In bn, this message translates to:
-  /// **'নোটিশ ও অনুষ্ঠান'**
-  String get noticesEventsTitle;
 
   /// No description provided for @noticesEventsTabNotices.
   ///
@@ -14486,36 +12061,6 @@ abstract class AppLocalizations {
   /// **'অনুষ্ঠান'**
   String get noticesEventsTabEvents;
 
-  /// No description provided for @maFilterReceived.
-  ///
-  /// In bn, this message translates to:
-  /// **'নতুন'**
-  String get maFilterReceived;
-
-  /// No description provided for @maFilterUnderReview.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যালোচনাধীন'**
-  String get maFilterUnderReview;
-
-  /// No description provided for @maFilterApproved.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমোদিত'**
-  String get maFilterApproved;
-
-  /// No description provided for @maFilterRejected.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল'**
-  String get maFilterRejected;
-
-  /// No description provided for @maFilterAll.
-  ///
-  /// In bn, this message translates to:
-  /// **'সব'**
-  String get maFilterAll;
-
   /// No description provided for @maEmpty.
   ///
   /// In bn, this message translates to:
@@ -14527,30 +12072,6 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'আবেদনের তালিকা আনা যায়নি। আবার চেষ্টা করুন।'**
   String get maLoadError;
-
-  /// No description provided for @maNumber.
-  ///
-  /// In bn, this message translates to:
-  /// **'আবেদন নম্বর'**
-  String get maNumber;
-
-  /// No description provided for @maStartReview.
-  ///
-  /// In bn, this message translates to:
-  /// **'পর্যালোচনা শুরু'**
-  String get maStartReview;
-
-  /// No description provided for @maApprove.
-  ///
-  /// In bn, this message translates to:
-  /// **'অনুমোদন'**
-  String get maApprove;
-
-  /// No description provided for @maReject.
-  ///
-  /// In bn, this message translates to:
-  /// **'বাতিল'**
-  String get maReject;
 
   /// No description provided for @maRejectTitle.
   ///
@@ -14720,12 +12241,6 @@ abstract class AppLocalizations {
   /// **'কোন ফি-এর রেট বদলাবেন?'**
   String get feeWizardStepFee;
 
-  /// No description provided for @feeWizardCurrent.
-  ///
-  /// In bn, this message translates to:
-  /// **'এখনকার রেট: {value}'**
-  String feeWizardCurrent(String value);
-
   /// No description provided for @feeWizardNewAmount.
   ///
   /// In bn, this message translates to:
@@ -14792,30 +12307,6 @@ abstract class AppLocalizations {
   /// **'Advanced'**
   String get feeWizardAdvanced;
 
-  /// No description provided for @feeWizardAdvancedHint.
-  ///
-  /// In bn, this message translates to:
-  /// **'পুরোনো ফর্ম, ইতিহাস ও আগের তারিখে রেট বদল'**
-  String get feeWizardAdvancedHint;
-
-  /// No description provided for @feeWizardTierBase.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা — মূল পরিমাণ'**
-  String get feeWizardTierBase;
-
-  /// No description provided for @feeWizardTierRate.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা — অতিরিক্ত হার'**
-  String get feeWizardTierRate;
-
-  /// No description provided for @feeWizardTierThreshold.
-  ///
-  /// In bn, this message translates to:
-  /// **'মাসিক চাঁদা — সীমা'**
-  String get feeWizardTierThreshold;
-
   /// No description provided for @apiErrorFeeAlreadyPaid.
   ///
   /// In bn, this message translates to:
@@ -14833,6 +12324,7273 @@ abstract class AppLocalizations {
   /// In bn, this message translates to:
   /// **'এই পেমেন্ট আর যাচাইয়ের অপেক্ষায় নেই।'**
   String get apiErrorNotPending;
+
+  /// No description provided for @applicationFieldsPersonalInfo.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যক্তিগত তথ্য'**
+  String get applicationFieldsPersonalInfo;
+
+  /// No description provided for @applicationFieldsPhoto.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছবি'**
+  String get applicationFieldsPhoto;
+
+  /// No description provided for @applicationFieldsNid.
+  ///
+  /// In bn, this message translates to:
+  /// **'জাতীয় পরিচয়পত্র'**
+  String get applicationFieldsNid;
+
+  /// No description provided for @applicationFieldsContact.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল ও ইমেইল'**
+  String get applicationFieldsContact;
+
+  /// No description provided for @applicationFieldsAddress.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিকানা'**
+  String get applicationFieldsAddress;
+
+  /// No description provided for @applicationFieldsProperties.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমির তথ্য'**
+  String get applicationFieldsProperties;
+
+  /// No description provided for @applicationFieldsDocuments.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাগজপত্র'**
+  String get applicationFieldsDocuments;
+
+  /// No description provided for @applicationFieldsNominees.
+  ///
+  /// In bn, this message translates to:
+  /// **'নমিনি'**
+  String get applicationFieldsNominees;
+
+  /// No description provided for @applicationFieldsUrgentContact.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি যোগাযোগ'**
+  String get applicationFieldsUrgentContact;
+
+  /// No description provided for @applicationFieldsPayment.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট'**
+  String get applicationFieldsPayment;
+
+  /// No description provided for @applicationFieldsSignature.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাক্ষর'**
+  String get applicationFieldsSignature;
+
+  /// No description provided for @applicationDecisionRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনের জন্য ফেরত'**
+  String get applicationDecisionRejected;
+
+  /// No description provided for @applicationDecisionApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get applicationDecisionApproved;
+
+  /// No description provided for @applicationPickerLegend.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদনকারীকে কী সংশোধন করতে হবে?'**
+  String get applicationPickerLegend;
+
+  /// No description provided for @applicationPickerHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঐচ্ছিক। চিহ্নিত অংশগুলো আবেদনকারীর জন্য হাইলাইট হবে এবং ইমেইলে উল্লেখ থাকবে।'**
+  String get applicationPickerHint;
+
+  /// No description provided for @applicationTimelineTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনার ইতিহাস'**
+  String get applicationTimelineTitle;
+
+  /// No description provided for @applicationTimelineEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনও পর্যালোচনা হয়নি।'**
+  String get applicationTimelineEmpty;
+
+  /// No description provided for @applicationTimelineRound.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {n}'**
+  String applicationTimelineRound(Object n);
+
+  /// No description provided for @applicationStatusKicker.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যপদের আবেদন'**
+  String get applicationStatusKicker;
+
+  /// No description provided for @applicationStatusLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'**
+  String get applicationStatusLoadFailed;
+
+  /// No description provided for @applicationStatusPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনাধীন'**
+  String get applicationStatusPending;
+
+  /// No description provided for @applicationStatusRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধন প্রয়োজন'**
+  String get applicationStatusRejected;
+
+  /// No description provided for @applicationStatusApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get applicationStatusApproved;
+
+  /// No description provided for @applicationStatusReasonLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ'**
+  String get applicationStatusReasonLabel;
+
+  /// No description provided for @applicationStatusNeedsCorrection.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার আবেদনে কিছু সংশোধন প্রয়োজন'**
+  String get applicationStatusNeedsCorrection;
+
+  /// No description provided for @applicationStatusCorrectCta.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধন করে পুনরায় জমা দিন'**
+  String get applicationStatusCorrectCta;
+
+  /// No description provided for @applicationStatusUnderReviewTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার সংশোধিত আবেদন পর্যালোচনাধীন'**
+  String get applicationStatusUnderReviewTitle;
+
+  /// No description provided for @applicationStatusUnderReviewBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি আবার পর্যালোচনা করবে। সিদ্ধান্ত ইমেইলে জানানো হবে; অনুমোদিত হলে আপনি সদস্য আইডি পাবেন।'**
+  String get applicationStatusUnderReviewBody;
+
+  /// No description provided for @applicationStatusResubmittedNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধন্যবাদ! আপনার সংশোধিত আবেদন পর্যালোচনার জন্য পাঠানো হয়েছে।'**
+  String get applicationStatusResubmittedNotice;
+
+  /// No description provided for @applicationStatusChangePassword.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ড পরিবর্তন'**
+  String get applicationStatusChangePassword;
+
+  /// No description provided for @applicationStatusLogout.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগআউট'**
+  String get applicationStatusLogout;
+
+  /// No description provided for @applicationStatusReviewingTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার আবেদন পর্যালোচনাধীন'**
+  String get applicationStatusReviewingTitle;
+
+  /// No description provided for @applicationStatusReviewingBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি আপনার আবেদন যাচাই করছে। সিদ্ধান্ত ইমেইলে জানানো হবে; অনুমোদিত হলে আপনি সদস্য আইডি পাবেন।'**
+  String get applicationStatusReviewingBody;
+
+  /// No description provided for @applicationStatusSubmittedOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমা: {date}'**
+  String applicationStatusSubmittedOn(Object date);
+
+  /// No description provided for @applicationEditBannerTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধন ধাপ {n} — নিচের বিষয়গুলো ঠিক করুন'**
+  String applicationEditBannerTitle(Object n);
+
+  /// No description provided for @applicationEditFixThese.
+  ///
+  /// In bn, this message translates to:
+  /// **'যা সংশোধন করতে হবে:'**
+  String get applicationEditFixThese;
+
+  /// No description provided for @applicationEditStepHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'লাল চিহ্নিত ধাপে সংশোধনের বিষয় আছে। সব ধাপ দেখে ঘোষণাটি নিশ্চিত করে পুনরায় জমা দিন।'**
+  String get applicationEditStepHint;
+
+  /// No description provided for @applicationEditResubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ ও পুনরায় জমা'**
+  String get applicationEditResubmit;
+
+  /// No description provided for @applicationEditResubmitting.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমা হচ্ছে…'**
+  String get applicationEditResubmitting;
+
+  /// No description provided for @applicationEditLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন লোড করা যায়নি। পেছনে গিয়ে আবার চেষ্টা করুন।'**
+  String get applicationEditLoadFailed;
+
+  /// No description provided for @applicationEditDuplicate.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই জাতীয় পরিচয়পত্র, মোবাইল নম্বর বা ইমেইল অন্য একটি আবেদনে ব্যবহৃত হয়েছে। অনুগ্রহ করে যাচাই করুন।'**
+  String get applicationEditDuplicate;
+
+  /// No description provided for @applicationEditLocked.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদনটি ইতিমধ্যে পর্যালোচনাধীন, এখন পরিবর্তন করা যাবে না।'**
+  String get applicationEditLocked;
+
+  /// No description provided for @applicationAdminHistoryTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনার ইতিহাস'**
+  String get applicationAdminHistoryTitle;
+
+  /// No description provided for @applicationAdminHistoryLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনার ইতিহাস লোড করা যায়নি।'**
+  String get applicationAdminHistoryLoadFailed;
+
+  /// No description provided for @applicationAdminResubmittedTimes.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুনরায় জমা ×{n}'**
+  String applicationAdminResubmittedTimes(Object n);
+
+  /// No description provided for @applicationAdminResendLogin.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইন ইমেইল আবার পাঠান'**
+  String get applicationAdminResendLogin;
+
+  /// No description provided for @applicationAdminResendingLogin.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানো হচ্ছে…'**
+  String get applicationAdminResendingLogin;
+
+  /// No description provided for @applicationAdminLoginResent.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন অস্থায়ী পাসওয়ার্ডসহ লগইন ইমেইল পাঠানো হয়েছে।'**
+  String get applicationAdminLoginResent;
+
+  /// No description provided for @applicationAdminLoginResendFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।'**
+  String get applicationAdminLoginResendFailed;
+
+  /// No description provided for @applicationAdminResendLoginHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন অস্থায়ী পাসওয়ার্ড তৈরি করে প্রত্যাখ্যানের কারণ ও ওয়েবসাইট লিংকসহ ইমেইল করবে।'**
+  String get applicationAdminResendLoginHint;
+
+  /// No description provided for @applicationHistorySubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমা হয়েছে'**
+  String get applicationHistorySubmitted;
+
+  /// No description provided for @applicationHistoryReturned.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনের জন্য ফেরত'**
+  String get applicationHistoryReturned;
+
+  /// No description provided for @applicationHistoryResubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুনরায় জমা'**
+  String get applicationHistoryResubmitted;
+
+  /// No description provided for @applicationHistoryApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get applicationHistoryApproved;
+
+  /// No description provided for @applicationHistoryUpcoming.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো বাকি'**
+  String get applicationHistoryUpcoming;
+
+  /// No description provided for @applicationHelpTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশ্ন আছে?'**
+  String get applicationHelpTitle;
+
+  /// No description provided for @applicationHelpBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'অফিসে ফোন করুন, আমরা সাহায্য করব।'**
+  String get applicationHelpBody;
+
+  /// No description provided for @paymentAccountsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অ্যাকাউন্ট'**
+  String get paymentAccountsTitle;
+
+  /// No description provided for @paymentAccountsSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যরা যেসব ব্যাংক হিসাব ও মোবাইল ব্যাংকিং নম্বরে টাকা পাঠান সেগুলো পরিচালনা করুন'**
+  String get paymentAccountsSubtitle;
+
+  /// No description provided for @paymentAccountsNew.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন অ্যাকাউন্ট'**
+  String get paymentAccountsNew;
+
+  /// No description provided for @paymentAccountsEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো অ্যাকাউন্ট নেই। সদস্যরা যেন টাকা পাঠাতে পারেন সেজন্য একটি যোগ করুন।'**
+  String get paymentAccountsEmpty;
+
+  /// No description provided for @paymentAccountsTypeTabsAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get paymentAccountsTypeTabsAll;
+
+  /// No description provided for @paymentAccountsTypeTabsBank.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক'**
+  String get paymentAccountsTypeTabsBank;
+
+  /// No description provided for @paymentAccountsTypeTabsMfs.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল ব্যাংকিং'**
+  String get paymentAccountsTypeTabsMfs;
+
+  /// No description provided for @paymentAccountsStatusFiltersAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get paymentAccountsStatusFiltersAll;
+
+  /// No description provided for @paymentAccountsStatusFiltersActive.
+  ///
+  /// In bn, this message translates to:
+  /// **'সক্রিয়'**
+  String get paymentAccountsStatusFiltersActive;
+
+  /// No description provided for @paymentAccountsStatusFiltersInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয়'**
+  String get paymentAccountsStatusFiltersInactive;
+
+  /// No description provided for @paymentAccountsStatusActive.
+  ///
+  /// In bn, this message translates to:
+  /// **'সক্রিয়'**
+  String get paymentAccountsStatusActive;
+
+  /// No description provided for @paymentAccountsStatusInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয়'**
+  String get paymentAccountsStatusInactive;
+
+  /// No description provided for @paymentAccountsActionsActivate.
+  ///
+  /// In bn, this message translates to:
+  /// **'সক্রিয় করুন'**
+  String get paymentAccountsActionsActivate;
+
+  /// No description provided for @paymentAccountsActionsDeactivate.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয় করুন'**
+  String get paymentAccountsActionsDeactivate;
+
+  /// No description provided for @paymentAccountsProvidersBkash.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিকাশ'**
+  String get paymentAccountsProvidersBkash;
+
+  /// No description provided for @paymentAccountsProvidersNagad.
+  ///
+  /// In bn, this message translates to:
+  /// **'নগদ'**
+  String get paymentAccountsProvidersNagad;
+
+  /// No description provided for @paymentAccountsProvidersRocket.
+  ///
+  /// In bn, this message translates to:
+  /// **'রকেট'**
+  String get paymentAccountsProvidersRocket;
+
+  /// No description provided for @paymentAccountsProvidersUpay.
+  ///
+  /// In bn, this message translates to:
+  /// **'উপায়'**
+  String get paymentAccountsProvidersUpay;
+
+  /// No description provided for @paymentAccountsProvidersOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get paymentAccountsProvidersOther;
+
+  /// No description provided for @paymentAccountsKindsPersonal.
+  ///
+  /// In bn, this message translates to:
+  /// **'পার্সোনাল'**
+  String get paymentAccountsKindsPersonal;
+
+  /// No description provided for @paymentAccountsKindsAgent.
+  ///
+  /// In bn, this message translates to:
+  /// **'এজেন্ট'**
+  String get paymentAccountsKindsAgent;
+
+  /// No description provided for @paymentAccountsKindsMerchant.
+  ///
+  /// In bn, this message translates to:
+  /// **'মার্চেন্ট'**
+  String get paymentAccountsKindsMerchant;
+
+  /// No description provided for @paymentAccountsLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অ্যাকাউন্ট লোড করা যায়নি।'**
+  String get paymentAccountsLoadFailed;
+
+  /// No description provided for @paymentAccountsRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'যে সদস্য হিসাবে টাকা পাঠিয়েছেন তা নির্বাচন করুন।'**
+  String get paymentAccountsRequired;
+
+  /// No description provided for @paymentAccountsConfirmActivateTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্ট সক্রিয় করুন'**
+  String get paymentAccountsConfirmActivateTitle;
+
+  /// No description provided for @paymentAccountsConfirmDeactivateTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্ট নিষ্ক্রিয় করুন'**
+  String get paymentAccountsConfirmDeactivateTitle;
+
+  /// No description provided for @paymentAccountsConfirmActivateMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'“{label}” সদস্যদের জন্য নতুন পেমেন্টে উন্মুক্ত করবেন?'**
+  String paymentAccountsConfirmActivateMessage(Object label);
+
+  /// No description provided for @paymentAccountsConfirmDeactivateMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব পেমেন্ট স্ক্রিন থেকে “{label}” সরিয়ে ফেলবেন? পেমেন্টের ইতিহাস সংরক্ষিত থাকবে।'**
+  String paymentAccountsConfirmDeactivateMessage(Object label);
+
+  /// No description provided for @paymentAccountsConfirmDeactivateLastWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'“{label}” এই ধরনের শেষ সক্রিয় অ্যাকাউন্ট। এটি নিষ্ক্রিয় করলে সবার জন্য এই পেমেন্ট মাধ্যমটি বন্ধ হয়ে যাবে। চালিয়ে যাবেন?'**
+  String paymentAccountsConfirmDeactivateLastWarning(Object label);
+
+  /// No description provided for @paymentAccountsFormCreateTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন পেমেন্ট অ্যাকাউন্ট'**
+  String get paymentAccountsFormCreateTitle;
+
+  /// No description provided for @paymentAccountsFormEditTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অ্যাকাউন্ট সম্পাদনা'**
+  String get paymentAccountsFormEditTitle;
+
+  /// No description provided for @paymentAccountsFormType.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টের ধরন'**
+  String get paymentAccountsFormType;
+
+  /// No description provided for @paymentAccountsFormLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রদর্শনের নাম'**
+  String get paymentAccountsFormLabel;
+
+  /// No description provided for @paymentAccountsFormBankName.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংকের নাম'**
+  String get paymentAccountsFormBankName;
+
+  /// No description provided for @paymentAccountsFormBranchName.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাখা'**
+  String get paymentAccountsFormBranchName;
+
+  /// No description provided for @paymentAccountsFormAccountName.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাবের নাম'**
+  String get paymentAccountsFormAccountName;
+
+  /// No description provided for @paymentAccountsFormAccountNumber.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব নম্বর'**
+  String get paymentAccountsFormAccountNumber;
+
+  /// No description provided for @paymentAccountsFormRoutingNumber.
+  ///
+  /// In bn, this message translates to:
+  /// **'রাউটিং নম্বর (৯ সংখ্যা)'**
+  String get paymentAccountsFormRoutingNumber;
+
+  /// No description provided for @paymentAccountsFormProvider.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রোভাইডার'**
+  String get paymentAccountsFormProvider;
+
+  /// No description provided for @paymentAccountsFormMfsNumber.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল ব্যাংকিং নম্বর'**
+  String get paymentAccountsFormMfsNumber;
+
+  /// No description provided for @paymentAccountsFormMfsNumberHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'১১ সংখ্যা, যেমন ০১৭১২৩৪৫৬৭৮'**
+  String get paymentAccountsFormMfsNumberHint;
+
+  /// No description provided for @paymentAccountsFormAccountKind.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টের ধরন (MFS)'**
+  String get paymentAccountsFormAccountKind;
+
+  /// No description provided for @paymentAccountsFormAccountHolder.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাবের নামে যার (ঐচ্ছিক)'**
+  String get paymentAccountsFormAccountHolder;
+
+  /// No description provided for @paymentAccountsFormInstructions.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাঠানোর নির্দেশনা (ঐচ্ছিক)'**
+  String get paymentAccountsFormInstructions;
+
+  /// No description provided for @paymentAccountsFormQrImage.
+  ///
+  /// In bn, this message translates to:
+  /// **'QR ছবি (ঐচ্ছিক)'**
+  String get paymentAccountsFormQrImage;
+
+  /// No description provided for @paymentAccountsErrorsLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অ্যাকাউন্ট লোড করা যায়নি।'**
+  String get paymentAccountsErrorsLoadFailed;
+
+  /// No description provided for @paymentAccountsErrorsSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্ট সংরক্ষণ করা যায়নি।'**
+  String get paymentAccountsErrorsSaveFailed;
+
+  /// No description provided for @paymentAccountsErrorsTypeInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্টের ধরন সঠিক নয়।'**
+  String get paymentAccountsErrorsTypeInvalid;
+
+  /// No description provided for @paymentAccountsErrorsBankNameRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক হিসাবের জন্য ব্যাংকের নাম আবশ্যক।'**
+  String get paymentAccountsErrorsBankNameRequired;
+
+  /// No description provided for @paymentAccountsErrorsAccountNumberInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব নম্বরে শুধু সংখ্যা থাকতে হবে।'**
+  String get paymentAccountsErrorsAccountNumberInvalid;
+
+  /// No description provided for @paymentAccountsErrorsRoutingNumberInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'রাউটিং নম্বর ঠিক ৯ সংখ্যার হতে হবে।'**
+  String get paymentAccountsErrorsRoutingNumberInvalid;
+
+  /// No description provided for @paymentAccountsErrorsMfsNumberInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।'**
+  String get paymentAccountsErrorsMfsNumberInvalid;
+
+  /// No description provided for @paymentAccountsErrorsDuplicate.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই বিবরণসহ একটি সক্রিয় অ্যাকাউন্ট ইতিমধ্যে আছে।'**
+  String get paymentAccountsErrorsDuplicate;
+
+  /// No description provided for @paymentAccountsErrorsNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই অ্যাকাউন্টটি আর নেই।'**
+  String get paymentAccountsErrorsNotFound;
+
+  /// No description provided for @paymentAccountsErrorsTypeMismatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচিত পেমেন্ট মাধ্যমের সাথে অ্যাকাউন্টটি মেলে না।'**
+  String get paymentAccountsErrorsTypeMismatch;
+
+  /// No description provided for @paymentAccountsErrorsInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই অ্যাকাউন্টটি বর্তমানে নিষ্ক্রিয়।'**
+  String get paymentAccountsErrorsInactive;
+
+  /// No description provided for @registrationSimplifiedPaymentNoAccountsNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক ও মোবাইল পেমেন্টের তথ্য এখনো যোগ করা হয়নি। নগদে টাকা দিন বা অফিসে যোগাযোগ করুন।'**
+  String get registrationSimplifiedPaymentNoAccountsNote;
+
+  /// No description provided for @registrationSimplifiedPaymentMethodsMfs.
+  ///
+  /// In bn, this message translates to:
+  /// **'এমএফএস'**
+  String get registrationSimplifiedPaymentMethodsMfs;
+
+  /// No description provided for @rbDetailNoticePublished.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ প্রকাশ'**
+  String get rbDetailNoticePublished;
+
+  /// No description provided for @rbDetailQuorumTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোরাম'**
+  String get rbDetailQuorumTitle;
+
+  /// No description provided for @rbDetailQuorumRecorded.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেকর্ডকৃত কোরাম: উপস্থিত {present}, প্রয়োজন {required}'**
+  String rbDetailQuorumRecorded(Object present, Object required);
+
+  /// No description provided for @rbDetailQuorumCurrent.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন উপস্থিত {present}, কোরাম প্রয়োজন {required}'**
+  String rbDetailQuorumCurrent(Object present, Object required);
+
+  /// No description provided for @rbDetailBelowQuorum.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতা: উপস্থিতি কোরামের নিচে — সভা সম্পন্ন করতে স্বীকৃতি দিতে হবে।'**
+  String get rbDetailBelowQuorum;
+
+  /// No description provided for @rbDetailAcknowledgeNoQuorum.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোরাম ছাড়া সম্পন্ন করা স্বীকার করছি'**
+  String get rbDetailAcknowledgeNoQuorum;
+
+  /// No description provided for @rbDetailCompleteMeeting.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভা সম্পন্ন করুন'**
+  String get rbDetailCompleteMeeting;
+
+  /// No description provided for @rbDetailNoticeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভার নোটিশ'**
+  String get rbDetailNoticeTitle;
+
+  /// No description provided for @rbDetailNoticeRule.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক সাধারণ সভায় কমপক্ষে ১৫ দিন, জরুরি সভায় কমপক্ষে ৩ দিনের নোটিশ দরকার।'**
+  String get rbDetailNoticeRule;
+
+  /// No description provided for @rbDetailNoticeOverride.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময়সীমা কম থাকলেও প্রকাশ করুন'**
+  String get rbDetailNoticeOverride;
+
+  /// No description provided for @rbDetailOverrideAuditWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশের সময়সীমা না মানার সিদ্ধান্তটি নিরীক্ষার জন্য স্থায়ীভাবে নথিভুক্ত হবে।'**
+  String get rbDetailOverrideAuditWarning;
+
+  /// No description provided for @rbDetailPublishNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ প্রকাশ করুন'**
+  String get rbDetailPublishNotice;
+
+  /// No description provided for @rbDetailCastingVoteRecorded.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তমূলক ভোট রেকর্ড হয়েছে'**
+  String get rbDetailCastingVoteRecorded;
+
+  /// No description provided for @rbDetailOpenChoices.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রকাশ্য ভোট: সদস্যভিত্তিক ফল'**
+  String get rbDetailOpenChoices;
+
+  /// No description provided for @rbDetailQuorumAcknowledged.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোরাম ছাড়াই সম্পন্ন'**
+  String get rbDetailQuorumAcknowledged;
+
+  /// No description provided for @rbDetailNoticeTooLate.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ দেওয়ার সময় পেরিয়ে গেছে। তবু প্রকাশ করতে চাইলে নিচে টিক দিন।'**
+  String get rbDetailNoticeTooLate;
+
+  /// No description provided for @rbDetailNoticeNeedsStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগে সভার নির্ধারিত সময় দিন, তারপর নোটিশ প্রকাশ করুন।'**
+  String get rbDetailNoticeNeedsStart;
+
+  /// No description provided for @rbDetailSecretWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপন ভোট করলে কে কী ভোট দিয়েছেন সেই তালিকা চিরতরে মুছে যাবে।'**
+  String get rbDetailSecretWarning;
+
+  /// No description provided for @rbFormCouncilType.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিষদের ধরন'**
+  String get rbFormCouncilType;
+
+  /// No description provided for @rbFormScheduledStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্ধারিত সময়'**
+  String get rbFormScheduledStart;
+
+  /// No description provided for @rbFormScheduledStartHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ প্রকাশ ও নোটিশের সময়সীমা হিসাবে ব্যবহৃত হয়।'**
+  String get rbFormScheduledStartHint;
+
+  /// No description provided for @rbFormNoticeAgm.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক সাধারণ সভার নোটিশ কমপক্ষে ১৫ দিন আগে প্রকাশ করতে হয়।'**
+  String get rbFormNoticeAgm;
+
+  /// No description provided for @rbFormNoticeEmergency.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি সভার নোটিশ কমপক্ষে ৩ দিন আগে প্রকাশ করতে হয়।'**
+  String get rbFormNoticeEmergency;
+
+  /// No description provided for @rbFormNoticeLocked.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ প্রকাশ হয়ে গেছে, তাই সভার ধরন ও নির্ধারিত সময় আর বদলানো যাবে না।'**
+  String get rbFormNoticeLocked;
+
+  /// No description provided for @rbFormPickMembersDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিক আছে'**
+  String get rbFormPickMembersDone;
+
+  /// No description provided for @rbFormPickMembersEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো সদস্য পাওয়া যায়নি।'**
+  String get rbFormPickMembersEmpty;
+
+  /// No description provided for @rbFormPickMembersSearch.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম বা সদস্য নম্বর লিখুন'**
+  String get rbFormPickMembersSearch;
+
+  /// No description provided for @rbFormQuorumShortfall.
+  ///
+  /// In bn, this message translates to:
+  /// **'উপস্থিতি কোরাম পূরণ করছে না।'**
+  String get rbFormQuorumShortfall;
+
+  /// No description provided for @rbFormQuorumRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোরাম পূরণ হয়নি — স্বীকার করে জমা দিতে হবে।'**
+  String get rbFormQuorumRejected;
+
+  /// No description provided for @rbFormAcknowledgeNoQuorum.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোরাম ছাড়া সভা সম্পন্ন করা স্বীকার করছি (স্থায়ী সতর্কতা থাকবে)'**
+  String get rbFormAcknowledgeNoQuorum;
+
+  /// No description provided for @rbFormVoteMode.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোটের ধরন'**
+  String get rbFormVoteMode;
+
+  /// No description provided for @rbFormCastingVote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভাপতির সিদ্ধান্তমূলক ভোট'**
+  String get rbFormCastingVote;
+
+  /// No description provided for @rbFormCastingVoteHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমান ভোটে সিদ্ধান্ত সম্পন্ন করতে স্পষ্ট সিদ্ধান্তমূলক ভোট দরকার।'**
+  String get rbFormCastingVoteHint;
+
+  /// No description provided for @rbFormCastingNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোটের নোট (ঐচ্ছিক)'**
+  String get rbFormCastingNote;
+
+  /// No description provided for @rbCouncilTypeExecutive.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যনির্বাহী'**
+  String get rbCouncilTypeExecutive;
+
+  /// No description provided for @rbCouncilTypeStanding.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্থায়ী'**
+  String get rbCouncilTypeStanding;
+
+  /// No description provided for @rbCouncilTypeAgm.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক সাধারণ সভা'**
+  String get rbCouncilTypeAgm;
+
+  /// No description provided for @rbCouncilTypeEmergency.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি'**
+  String get rbCouncilTypeEmergency;
+
+  /// No description provided for @rbVoteModePlain.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাধারণ (হাতে গোনা)'**
+  String get rbVoteModePlain;
+
+  /// No description provided for @rbVoteModeOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রকাশ্য'**
+  String get rbVoteModeOpen;
+
+  /// No description provided for @rbVoteModeSecret.
+  ///
+  /// In bn, this message translates to:
+  /// **'গোপন'**
+  String get rbVoteModeSecret;
+
+  /// No description provided for @rbCastingVoteNone.
+  ///
+  /// In bn, this message translates to:
+  /// **'নেই'**
+  String get rbCastingVoteNone;
+
+  /// No description provided for @rbCastingVoteFor.
+  ///
+  /// In bn, this message translates to:
+  /// **'পক্ষে'**
+  String get rbCastingVoteFor;
+
+  /// No description provided for @rbCastingVoteAgainst.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপক্ষে'**
+  String get rbCastingVoteAgainst;
+
+  /// No description provided for @rbCastingVoteNeutral.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিরপেক্ষ'**
+  String get rbCastingVoteNeutral;
+
+  /// No description provided for @rbChoiceFor.
+  ///
+  /// In bn, this message translates to:
+  /// **'পক্ষে'**
+  String get rbChoiceFor;
+
+  /// No description provided for @rbChoiceAgainst.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপক্ষে'**
+  String get rbChoiceAgainst;
+
+  /// No description provided for @rbChoiceNeutral.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিরপেক্ষ'**
+  String get rbChoiceNeutral;
+
+  /// No description provided for @navFeesManagement.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি পরিশোধ'**
+  String get navFeesManagement;
+
+  /// No description provided for @navPaymentAccounts.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট অ্যাকাউন্ট'**
+  String get navPaymentAccounts;
+
+  /// No description provided for @navPlotBoundaries.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্লট সীমানা'**
+  String get navPlotBoundaries;
+
+  /// No description provided for @navMembership.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যপদ ও আবেদন'**
+  String get navMembership;
+
+  /// No description provided for @navMembershipReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আবেদন পর্যালোচনা'**
+  String get navMembershipReview;
+
+  /// No description provided for @navMembershipGovernance.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য শাসন (ছাড়/সাসপেনশন/আপিল)'**
+  String get navMembershipGovernance;
+
+  /// No description provided for @navComplaintsAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ ব্যবস্থাপনা'**
+  String get navComplaintsAdmin;
+
+  /// No description provided for @navCommitteeRegistry.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচিত কমিটি'**
+  String get navCommitteeRegistry;
+
+  /// No description provided for @navElectionsAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন ব্যবস্থাপনা'**
+  String get navElectionsAdmin;
+
+  /// No description provided for @navFundControls.
+  ///
+  /// In bn, this message translates to:
+  /// **'তহবিল নিয়ন্ত্রণ'**
+  String get navFundControls;
+
+  /// No description provided for @navAmendmentsAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনী ট্র্যাকার'**
+  String get navAmendmentsAdmin;
+
+  /// No description provided for @navAssetRegister.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ রেজিস্টার'**
+  String get navAssetRegister;
+
+  /// No description provided for @navWelfareActivities.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণ কার্যক্রম'**
+  String get navWelfareActivities;
+
+  /// No description provided for @navNewPropertyRequest.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন সম্পত্তির আবেদন'**
+  String get navNewPropertyRequest;
+
+  /// No description provided for @navMeetingDecisions.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভার সিদ্ধান্ত'**
+  String get navMeetingDecisions;
+
+  /// No description provided for @navAccounts.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়-ব্যয়ের হিসাব'**
+  String get navAccounts;
+
+  /// No description provided for @navOurPlan.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমাদের পরিকল্পনা'**
+  String get navOurPlan;
+
+  /// No description provided for @navComplaintsHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ / সাহায্য'**
+  String get navComplaintsHelp;
+
+  /// No description provided for @navMyMembership.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার সদস্যপদ'**
+  String get navMyMembership;
+
+  /// No description provided for @navLanguage.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভাষা'**
+  String get navLanguage;
+
+  /// No description provided for @navLoginReadiness.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইন প্রস্তুতি'**
+  String get navLoginReadiness;
+
+  /// No description provided for @navDescRoles.
+  ///
+  /// In bn, this message translates to:
+  /// **'কে কী করতে পারে তা ঠিক করুন'**
+  String get navDescRoles;
+
+  /// No description provided for @navDescConfigLists.
+  ///
+  /// In bn, this message translates to:
+  /// **'নকশা করা তালিকা — কারণের কথাসহ'**
+  String get navDescConfigLists;
+
+  /// No description provided for @navDescAuditLog.
+  ///
+  /// In bn, this message translates to:
+  /// **'কে কী বদলেছে তার খাতা'**
+  String get navDescAuditLog;
+
+  /// No description provided for @navDescAmendments.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্রের পুরোনো সংস্করণ'**
+  String get navDescAmendments;
+
+  /// No description provided for @navDescCacheStats.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্যাশে কী জমা আছে, শুধু দেখা যায়'**
+  String get navDescCacheStats;
+
+  /// No description provided for @navDescLoginReadiness.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন দিয়ে লগইন চালু করার আগে যাচাই'**
+  String get navDescLoginReadiness;
+
+  /// No description provided for @loginReadinessTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইন প্রস্তুতি'**
+  String get loginReadinessTitle;
+
+  /// No description provided for @loginReadinessSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন নম্বর দিয়ে লগইন চালু করার আগে এগুলো ঠিক করুন। এখানে কিছু বদলানো যায় না।'**
+  String get loginReadinessSubtitle;
+
+  /// No description provided for @loginReadinessRefresh.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার দেখুন'**
+  String get loginReadinessRefresh;
+
+  /// No description provided for @loginReadinessLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তুতির হিসাব আনা যায়নি। আবার চেষ্টা করুন।'**
+  String get loginReadinessLoadError;
+
+  /// No description provided for @loginReadinessOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন দিয়ে লগইন এখন চালু আছে।'**
+  String get loginReadinessOn;
+
+  /// No description provided for @loginReadinessOff.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন দিয়ে লগইন এখন বন্ধ আছে।'**
+  String get loginReadinessOff;
+
+  /// No description provided for @loginReadinessWithLogin.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইন আছে এমন সদস্য'**
+  String get loginReadinessWithLogin;
+
+  /// No description provided for @loginReadinessOpenFixes.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেসব ফোন নম্বর ঠিক করা বাকি'**
+  String get loginReadinessOpenFixes;
+
+  /// No description provided for @loginReadinessClear.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ঠিক আছে। ফোন দিয়ে লগইন চালু করা যাবে।'**
+  String get loginReadinessClear;
+
+  /// No description provided for @loginReadinessSharedMobiles.
+  ///
+  /// In bn, this message translates to:
+  /// **'একই ফোন নম্বর একাধিক সদস্যের'**
+  String get loginReadinessSharedMobiles;
+
+  /// No description provided for @loginReadinessSharedEmails.
+  ///
+  /// In bn, this message translates to:
+  /// **'একই ইমেইল একাধিক সদস্যের'**
+  String get loginReadinessSharedEmails;
+
+  /// No description provided for @loginReadinessUnreadable.
+  ///
+  /// In bn, this message translates to:
+  /// **'যেসব নম্বর পড়া যাচ্ছে না'**
+  String get loginReadinessUnreadable;
+
+  /// No description provided for @loginReadinessHasLogin.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইন আছে'**
+  String get loginReadinessHasLogin;
+
+  /// No description provided for @loginReadinessBlocking.
+  ///
+  /// In bn, this message translates to:
+  /// **'লগইনে বাধা দেবে'**
+  String get loginReadinessBlocking;
+
+  /// No description provided for @adminSubmissionDetailFieldsPaymentAccount.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব'**
+  String get adminSubmissionDetailFieldsPaymentAccount;
+
+  /// No description provided for @adminSubmissionDetailReturnButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনের জন্য ফেরত'**
+  String get adminSubmissionDetailReturnButton;
+
+  /// No description provided for @adminSubmissionDetailFeeTotal.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট'**
+  String get adminSubmissionDetailFeeTotal;
+
+  /// No description provided for @adminSubmissionDetailApproveSummaryOutcome.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন করলে একটি নতুন সদস্য আইডি ও লগইন তথ্য তৈরি হবে।'**
+  String get adminSubmissionDetailApproveSummaryOutcome;
+
+  /// No description provided for @adminSubmissionDetailApproveSummaryConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিশ্চিত করুন'**
+  String get adminSubmissionDetailApproveSummaryConfirm;
+
+  /// No description provided for @adminSubmissionDetailReturnModalTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনের জন্য ফেরত'**
+  String get adminSubmissionDetailReturnModalTitle;
+
+  /// No description provided for @adminSubmissionDetailReturnModalMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name}-এর আবেদন সংশোধনের জন্য ফেরত যাবে। কারণটি আবেদনকারীকে জানানো হবে এবং অডিট লগে থাকবে।'**
+  String adminSubmissionDetailReturnModalMessage(Object name);
+
+  /// No description provided for @adminSubmissionDetailReturnModalConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফেরত পাঠান'**
+  String get adminSubmissionDetailReturnModalConfirm;
+
+  /// No description provided for @adminSubmissionDetailReturnModalReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ না লিখলে ফেরত পাঠানো যাবে না।'**
+  String get adminSubmissionDetailReturnModalReasonRequired;
+
+  /// No description provided for @adminRoleManagementRolesSuperAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'সুপার অ্যাডমিন'**
+  String get adminRoleManagementRolesSuperAdmin;
+
+  /// No description provided for @adminRoleManagementRolesAdministrator.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাডমিনিস্ট্রেটর'**
+  String get adminRoleManagementRolesAdministrator;
+
+  /// No description provided for @adminRoleManagementRolesExecutiveCommittee.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাহী কমিটি'**
+  String get adminRoleManagementRolesExecutiveCommittee;
+
+  /// No description provided for @adminRoleManagementRolesMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য'**
+  String get adminRoleManagementRolesMember;
+
+  /// No description provided for @adminRoleManagementCategoriesAccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যবহারকারী ও অ্যাক্সেস'**
+  String get adminRoleManagementCategoriesAccess;
+
+  /// No description provided for @adminRoleManagementCategoriesMembers.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য ও সদস্যপদ'**
+  String get adminRoleManagementCategoriesMembers;
+
+  /// No description provided for @adminRoleManagementCategoriesProperties.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি ও জমি'**
+  String get adminRoleManagementCategoriesProperties;
+
+  /// No description provided for @adminRoleManagementCategoriesFeesFinance.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি ও অর্থনীতি'**
+  String get adminRoleManagementCategoriesFeesFinance;
+
+  /// No description provided for @adminRoleManagementCategoriesComplaints.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ ও আবেদন'**
+  String get adminRoleManagementCategoriesComplaints;
+
+  /// No description provided for @adminRoleManagementCategoriesContent.
+  ///
+  /// In bn, this message translates to:
+  /// **'কনটেন্ট ও যোগাযোগ'**
+  String get adminRoleManagementCategoriesContent;
+
+  /// No description provided for @adminRoleManagementCategoriesReports.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্ট'**
+  String get adminRoleManagementCategoriesReports;
+
+  /// No description provided for @adminRoleManagementCategoriesSelfService.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য সেলফ-সার্ভিস'**
+  String get adminRoleManagementCategoriesSelfService;
+
+  /// No description provided for @adminRoleManagementCategoriesOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get adminRoleManagementCategoriesOther;
+
+  /// No description provided for @adminRoleManagementSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমতি খুঁজুন…'**
+  String get adminRoleManagementSearchPlaceholder;
+
+  /// No description provided for @adminRoleManagementEnabledCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{total}টির মধ্যে {enabled}টি অনুমতি সক্রিয়'**
+  String adminRoleManagementEnabledCount(Object total, Object enabled);
+
+  /// No description provided for @adminRoleManagementNoSearchResults.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার অনুসন্ধানের সাথে কোনো অনুমতি মেলেনি।'**
+  String get adminRoleManagementNoSearchResults;
+
+  /// No description provided for @adminRoleManagementSuperAdminNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সুপার অ্যাডমিন সবসময় সব অনুমতি পান — এই ভূমিকাটি সম্পাদনা করা যায় না।'**
+  String get adminRoleManagementSuperAdminNote;
+
+  /// No description provided for @adminRoleManagementPageSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কে কী করতে পারে তা ঠিক করুন'**
+  String get adminRoleManagementPageSubtitle;
+
+  /// No description provided for @adminRoleManagementRoleListLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভূমিকা'**
+  String get adminRoleManagementRoleListLabel;
+
+  /// No description provided for @adminRoleManagementRoleListMemberCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জন'**
+  String adminRoleManagementRoleListMemberCount(Object count);
+
+  /// No description provided for @adminRoleManagementRoleListLocked.
+  ///
+  /// In bn, this message translates to:
+  /// **'লক করা'**
+  String get adminRoleManagementRoleListLocked;
+
+  /// No description provided for @adminRoleManagementGroupAllOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব চালু'**
+  String get adminRoleManagementGroupAllOn;
+
+  /// No description provided for @adminRoleManagementOverrideRoleNow.
+  ///
+  /// In bn, this message translates to:
+  /// **'বর্তমান ভূমিকা: {role}'**
+  String adminRoleManagementOverrideRoleNow(Object role);
+
+  /// No description provided for @adminRoleManagementUnsavedCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count}টি পরিবর্তন সংরক্ষণ হয়নি'**
+  String adminRoleManagementUnsavedCount(Object count);
+
+  /// No description provided for @adminRoleManagementUnsavedSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করুন'**
+  String get adminRoleManagementUnsavedSave;
+
+  /// No description provided for @adminRoleManagementUnsavedCancel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get adminRoleManagementUnsavedCancel;
+
+  /// No description provided for @adminRoleManagementConfirmTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তনগুলো সংরক্ষণ করবেন?'**
+  String get adminRoleManagementConfirmTitle;
+
+  /// No description provided for @adminRoleManagementConfirmMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিচের পরিবর্তনগুলো সাথে সাথে কার্যকর হবে।'**
+  String get adminRoleManagementConfirmMessage;
+
+  /// No description provided for @adminRoleManagementConfirmEnabled.
+  ///
+  /// In bn, this message translates to:
+  /// **'চালু'**
+  String get adminRoleManagementConfirmEnabled;
+
+  /// No description provided for @adminRoleManagementConfirmDisabled.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ'**
+  String get adminRoleManagementConfirmDisabled;
+
+  /// No description provided for @adminRoleManagementSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তন সংরক্ষণ হয়েছে।'**
+  String get adminRoleManagementSaved;
+
+  /// No description provided for @adminMembersListTotal.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট {count} জন'**
+  String adminMembersListTotal(Object count);
+
+  /// No description provided for @adminMembersListDueMonths.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} মাস বকেয়া'**
+  String adminMembersListDueMonths(Object count);
+
+  /// No description provided for @adminMembersListFiltersLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য ছাঁকুন'**
+  String get adminMembersListFiltersLabel;
+
+  /// No description provided for @adminMembersListFiltersAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get adminMembersListFiltersAll;
+
+  /// No description provided for @adminMembersListFiltersHasDues.
+  ///
+  /// In bn, this message translates to:
+  /// **'বকেয়া আছে'**
+  String get adminMembersListFiltersHasDues;
+
+  /// No description provided for @adminMembersListPaginationRange.
+  ///
+  /// In bn, this message translates to:
+  /// **'{start}–{end} / {total}'**
+  String adminMembersListPaginationRange(
+      Object start, Object end, Object total);
+
+  /// No description provided for @adminFeeSettingsKeysPicnicFee.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিকনিক ফি'**
+  String get adminFeeSettingsKeysPicnicFee;
+
+  /// No description provided for @adminFeeSettingsFormHeadFee.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রধান ফি'**
+  String get adminFeeSettingsFormHeadFee;
+
+  /// No description provided for @adminFeeSettingsFormAdditionalHeadFee.
+  ///
+  /// In bn, this message translates to:
+  /// **'অতিরিক্ত প্রধান ফি'**
+  String get adminFeeSettingsFormAdditionalHeadFee;
+
+  /// No description provided for @adminFeeSettingsFormAdditionalHeadFeeHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতিটি অতিরিক্ত প্রধানের (স্বামী/স্ত্রী, সন্তান, অতিথি) জন্য চার্জ করা হয়।'**
+  String get adminFeeSettingsFormAdditionalHeadFeeHint;
+
+  /// No description provided for @adminFeeSettingsFormBoundsHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বনিম্ন সীমা না থাকলে খালি রাখুন।'**
+  String get adminFeeSettingsFormBoundsHint;
+
+  /// No description provided for @adminFeeSettingsTableTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কনফিগার করা ফিসমূহ'**
+  String get adminFeeSettingsTableTitle;
+
+  /// No description provided for @adminFeeSettingsTableEdit.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পাদনা'**
+  String get adminFeeSettingsTableEdit;
+
+  /// No description provided for @adminFeeSettingsTableSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম বা কী দিয়ে খুঁজুন…'**
+  String get adminFeeSettingsTableSearchPlaceholder;
+
+  /// No description provided for @adminFeeSettingsCalculatorAdditionalHeads.
+  ///
+  /// In bn, this message translates to:
+  /// **'অতিরিক্ত প্রধান'**
+  String get adminFeeSettingsCalculatorAdditionalHeads;
+
+  /// No description provided for @adminFeeSettingsCalculatorAmount.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিমাণ'**
+  String get adminFeeSettingsCalculatorAmount;
+
+  /// No description provided for @adminFeeSettingsNewFeeButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'+ নতুন ফি যোগ করুন'**
+  String get adminFeeSettingsNewFeeButton;
+
+  /// No description provided for @adminFeeSettingsNewFeeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন ফি যোগ করুন'**
+  String get adminFeeSettingsNewFeeTitle;
+
+  /// No description provided for @adminFeeSettingsNewFeeSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি-টি কীভাবে গণনা ও গোষ্ঠীভুক্ত হবে তা নির্ধারণ করুন।'**
+  String get adminFeeSettingsNewFeeSubtitle;
+
+  /// No description provided for @adminFeeSettingsNewFeeLabelBn.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিরোনাম (বাংলা)'**
+  String get adminFeeSettingsNewFeeLabelBn;
+
+  /// No description provided for @adminFeeSettingsNewFeeLabelEn.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিরোনাম (ইংরেজি)'**
+  String get adminFeeSettingsNewFeeLabelEn;
+
+  /// No description provided for @adminFeeSettingsNewFeeKey.
+  ///
+  /// In bn, this message translates to:
+  /// **'কী'**
+  String get adminFeeSettingsNewFeeKey;
+
+  /// No description provided for @adminFeeSettingsNewFeeKeyHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনন্য শনাক্তকারী, ইংরেজি শিরোনাম থেকে স্বয়ংক্রিয়ভাবে পূরণ হয়। শুধু ছোট হাতের অক্ষর, সংখ্যা ও আন্ডারস্কোর।'**
+  String get adminFeeSettingsNewFeeKeyHint;
+
+  /// No description provided for @adminFeeSettingsNewFeeKeyTaken.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কী দিয়ে ইতিমধ্যে একটি ফি যোগ করা আছে।'**
+  String get adminFeeSettingsNewFeeKeyTaken;
+
+  /// No description provided for @adminFeeSettingsNewFeeKeyInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'কী অবশ্যই অক্ষর দিয়ে শুরু হবে এবং শুধু ছোট হাতের অক্ষর, সংখ্যা ও আন্ডারস্কোর থাকবে।'**
+  String get adminFeeSettingsNewFeeKeyInvalid;
+
+  /// No description provided for @adminFeeSettingsNewFeeCalcType.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাবের ধরন'**
+  String get adminFeeSettingsNewFeeCalcType;
+
+  /// No description provided for @adminFeeSettingsNewFeeGroup.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি গ্রুপ'**
+  String get adminFeeSettingsNewFeeGroup;
+
+  /// No description provided for @adminFeeSettingsNewFeeRecurring.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুনরাবৃত্ত'**
+  String get adminFeeSettingsNewFeeRecurring;
+
+  /// No description provided for @adminFeeSettingsNewFeePayOnce.
+  ///
+  /// In bn, this message translates to:
+  /// **'একবার প্রদেয়'**
+  String get adminFeeSettingsNewFeePayOnce;
+
+  /// No description provided for @adminFeeSettingsNewFeeSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি তৈরি করুন'**
+  String get adminFeeSettingsNewFeeSubmit;
+
+  /// No description provided for @adminFeeSettingsEditFeeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি সম্পাদনা করুন'**
+  String get adminFeeSettingsEditFeeTitle;
+
+  /// No description provided for @adminFeeSettingsEditFeeSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তন সংরক্ষণ করুন'**
+  String get adminFeeSettingsEditFeeSubmit;
+
+  /// No description provided for @adminFeeSettingsCalcTypesFixed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্দিষ্ট পরিমাণ'**
+  String get adminFeeSettingsCalcTypesFixed;
+
+  /// No description provided for @adminFeeSettingsCalcTypesTiered.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমির আয়তন অনুযায়ী স্তরভিত্তিক'**
+  String get adminFeeSettingsCalcTypesTiered;
+
+  /// No description provided for @adminFeeSettingsCalcTypesHeadAdditional.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রধান + অতিরিক্ত প্রধান'**
+  String get adminFeeSettingsCalcTypesHeadAdditional;
+
+  /// No description provided for @adminFeeSettingsCalcTypesVariable.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তনশীল পরিমাণ'**
+  String get adminFeeSettingsCalcTypesVariable;
+
+  /// No description provided for @adminFeeSettingsCalcTypesFixedHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতি সদস্যের জন্য একক পরিমাণ।'**
+  String get adminFeeSettingsCalcTypesFixedHint;
+
+  /// No description provided for @adminFeeSettingsCalcTypesTieredHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি থ্রেশহোল্ড পর্যন্ত বেস পরিমাণ, এরপর প্রতি অতিরিক্ত ডেসিমেলে হার - মাসিক চাঁদার মতো।'**
+  String get adminFeeSettingsCalcTypesTieredHint;
+
+  /// No description provided for @adminFeeSettingsCalcTypesHeadAdditionalHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতি প্রধান ফি এবং অতিরিক্ত প্রধানের জন্য আলাদা হার - পিকনিক ফির মতো।'**
+  String get adminFeeSettingsCalcTypesHeadAdditionalHint;
+
+  /// No description provided for @adminFeeSettingsCalcTypesVariableHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যরা নিজেরাই পরিমাণ লিখবেন (যেমন দান); ঐচ্ছিক সর্বনিম্ন/সর্বোচ্চ সীমা দেওয়া যায়।'**
+  String get adminFeeSettingsCalcTypesVariableHint;
+
+  /// No description provided for @adminFeeSettingsGroupsInstallment.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিস্তির ফি'**
+  String get adminFeeSettingsGroupsInstallment;
+
+  /// No description provided for @adminFeeSettingsGroupsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য ফি'**
+  String get adminFeeSettingsGroupsOther;
+
+  /// No description provided for @adminFeeSettingsFixedSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্দিষ্ট: ৳{value}'**
+  String adminFeeSettingsFixedSummary(Object value);
+
+  /// No description provided for @adminFeeSettingsHeadSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রধান: {head}, অতিরিক্ত: {additional}'**
+  String adminFeeSettingsHeadSummary(Object head, Object additional);
+
+  /// No description provided for @adminFeeSettingsVariableRange.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তনশীল পরিমাণ (৳{min} – ৳{max})'**
+  String adminFeeSettingsVariableRange(Object min, Object max);
+
+  /// No description provided for @adminFeeSettingsVariableMin.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তনশীল পরিমাণ (সর্বনিম্ন ৳{min})'**
+  String adminFeeSettingsVariableMin(Object min);
+
+  /// No description provided for @adminFeeSettingsVariableMax.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিবর্তনশীল পরিমাণ (সর্বোচ্চ ৳{max})'**
+  String adminFeeSettingsVariableMax(Object max);
+
+  /// No description provided for @adminFeeSettingsNoVersion.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভার্সন নেই'**
+  String get adminFeeSettingsNoVersion;
+
+  /// No description provided for @adminFeeSettingsVersionSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন ফি ভার্সন সংরক্ষিত হয়েছে।'**
+  String get adminFeeSettingsVersionSaved;
+
+  /// No description provided for @adminFeeSettingsFeeTypeCreated.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন ফি তৈরি হয়েছে - নিচে এর প্রথম ভার্সন দিন।'**
+  String get adminFeeSettingsFeeTypeCreated;
+
+  /// No description provided for @adminFeeSettingsFeeTypeUpdated.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি হালনাগাদ হয়েছে।'**
+  String get adminFeeSettingsFeeTypeUpdated;
+
+  /// No description provided for @adminFeeSettingsFeeActivated.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি সক্রিয় করা হয়েছে।'**
+  String get adminFeeSettingsFeeActivated;
+
+  /// No description provided for @adminFeeSettingsFeeDeactivated.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি নিষ্ক্রিয় করা হয়েছে।'**
+  String get adminFeeSettingsFeeDeactivated;
+
+  /// No description provided for @adminFeeSettingsDeactivateConfirmTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি নিষ্ক্রিয় করুন'**
+  String get adminFeeSettingsDeactivateConfirmTitle;
+
+  /// No description provided for @adminFeeSettingsDeactivateConfirmMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফির জন্য {count}টি পেমেন্ট রেকর্ড আছে। নিষ্ক্রিয় করলে এটি সদস্য পেমেন্ট পৃষ্ঠা থেকে সরে যাবে, তবে ইতিহাস সংরক্ষিত থাকবে। চালিয়ে যাবেন?'**
+  String adminFeeSettingsDeactivateConfirmMessage(Object count);
+
+  /// No description provided for @adminFeeSettingsDeactivateConfirmButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয় করুন'**
+  String get adminFeeSettingsDeactivateConfirmButton;
+
+  /// No description provided for @adminFeeSettingsCalcMin.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বনিম্ন (ঐচ্ছিক)'**
+  String get adminFeeSettingsCalcMin;
+
+  /// No description provided for @adminFeeSettingsCalcMax.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বোচ্চ (ঐচ্ছিক)'**
+  String get adminFeeSettingsCalcMax;
+
+  /// No description provided for @adminFeeSettingsCalcButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব করুন'**
+  String get adminFeeSettingsCalcButton;
+
+  /// No description provided for @adminFeeSettingsCalcUnavailable.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফির এখনও কোনো সক্রিয় ভার্সন নেই, তাই হিসাব করা যাচ্ছে না।'**
+  String get adminFeeSettingsCalcUnavailable;
+
+  /// No description provided for @adminFeeSettingsWizardStep.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপ {current} / {total}'**
+  String adminFeeSettingsWizardStep(Object current, Object total);
+
+  /// No description provided for @adminFeeSettingsWizardNoFees.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেট বদলানোর মতো কোনো সক্রিয় ফি নেই।'**
+  String get adminFeeSettingsWizardNoFees;
+
+  /// No description provided for @adminFeeSettingsWizardOtherHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপে ধাপে, মাথাপিছু বা পরিবর্তনশীল ফির রেট বদলাতে নিচের ‘আরও অপশন’ ব্যবহার করুন।'**
+  String get adminFeeSettingsWizardOtherHint;
+
+  /// No description provided for @adminFeeSettingsWizardCurrent.
+  ///
+  /// In bn, this message translates to:
+  /// **'বর্তমান রেট: {amount} ({date} থেকে)'**
+  String adminFeeSettingsWizardCurrent(Object amount, Object date);
+
+  /// No description provided for @adminFeeSettingsWizardNoCurrent.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফির কোনো রেট এখনো নির্ধারিত নেই।'**
+  String get adminFeeSettingsWizardNoCurrent;
+
+  /// No description provided for @adminFeeSettingsWizardScheduled.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি নতুন রেট আগেই নির্ধারিত আছে: {amount}, {date} থেকে কার্যকর। সেটি চালু হওয়ার পর আবার বদলাতে পারবেন।'**
+  String adminFeeSettingsWizardScheduled(Object amount, Object date);
+
+  /// No description provided for @adminFeeSettingsWizardSame.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন রেট বর্তমান রেটের সমান। অন্য একটি অঙ্ক লিখুন।'**
+  String get adminFeeSettingsWizardSame;
+
+  /// No description provided for @adminFeeSettingsWizardDateLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যকর হওয়ার তারিখ'**
+  String get adminFeeSettingsWizardDateLabel;
+
+  /// No description provided for @adminFeeSettingsWizardSummaryNoOld.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন {newValue}, কার্যকর {date}'**
+  String adminFeeSettingsWizardSummaryNoOld(Object newValue, Object date);
+
+  /// No description provided for @adminFeeSettingsWizardDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন রেট সংরক্ষিত হয়েছে। {date} থেকে কার্যকর হবে।'**
+  String adminFeeSettingsWizardDone(Object date);
+
+  /// No description provided for @adminFeeSettingsWizardAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরেকটি রেট বদলান'**
+  String get adminFeeSettingsWizardAgain;
+
+  /// No description provided for @adminFeeSettingsWizardHistoryError.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেটের তথ্য আনা যায়নি।'**
+  String get adminFeeSettingsWizardHistoryError;
+
+  /// No description provided for @adminFeeSettingsWizardRetry.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার চেষ্টা করুন'**
+  String get adminFeeSettingsWizardRetry;
+
+  /// No description provided for @adminFeeSettingsWizardAdvancedHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধাপে ধাপে বা মাথাপিছু ফি এবং পুরোনো সব টুল এখানে আছে।'**
+  String get adminFeeSettingsWizardAdvancedHint;
+
+  /// No description provided for @adminFeeSettingsStatsActiveFees.
+  ///
+  /// In bn, this message translates to:
+  /// **'সক্রিয় ফি খাত'**
+  String get adminFeeSettingsStatsActiveFees;
+
+  /// No description provided for @adminFinanceManagementFormSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদনের পর লেনদেনটি খতিয়ানে যুক্ত হবে।'**
+  String get adminFinanceManagementFormSubtitle;
+
+  /// No description provided for @adminFinanceManagementOverviewTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই মাসের আর্থিক চিত্র'**
+  String get adminFinanceManagementOverviewTitle;
+
+  /// No description provided for @adminFinanceManagementOverviewMonthIncome.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই মাসে আয়'**
+  String get adminFinanceManagementOverviewMonthIncome;
+
+  /// No description provided for @adminFinanceManagementOverviewMonthExpense.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই মাসে ব্যয়'**
+  String get adminFinanceManagementOverviewMonthExpense;
+
+  /// No description provided for @adminFinanceManagementOverviewDeficit.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঘাটতি'**
+  String get adminFinanceManagementOverviewDeficit;
+
+  /// No description provided for @adminFinanceManagementOverviewViewPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেখুন'**
+  String get adminFinanceManagementOverviewViewPending;
+
+  /// No description provided for @adminFinanceManagementOverviewLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'আর্থিক সারাংশ আনা যায়নি। আবার চেষ্টা করুন।'**
+  String get adminFinanceManagementOverviewLoadFailed;
+
+  /// No description provided for @adminFinanceManagementLedgerSecondApprover.
+  ///
+  /// In bn, this message translates to:
+  /// **'দ্বিতীয় অনুমোদনকারী'**
+  String get adminFinanceManagementLedgerSecondApprover;
+
+  /// No description provided for @adminFinanceManagementLedgerIncomeSource.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের উৎস'**
+  String get adminFinanceManagementLedgerIncomeSource;
+
+  /// No description provided for @adminFinanceManagementLedgerForeignFunding.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিদেশি অর্থায়ন'**
+  String get adminFinanceManagementLedgerForeignFunding;
+
+  /// No description provided for @adminFinanceManagementFormSectionDocs.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেফারেন্স ও সংযুক্তি'**
+  String get adminFinanceManagementFormSectionDocs;
+
+  /// No description provided for @adminFinanceManagementFormSectionIncome.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের শ্রেণিবিন্যাস'**
+  String get adminFinanceManagementFormSectionIncome;
+
+  /// No description provided for @adminFinanceManagementActionsAwaitingSecondary.
+  ///
+  /// In bn, this message translates to:
+  /// **'দ্বিতীয় অনুমোদন অপেক্ষমাণ'**
+  String get adminFinanceManagementActionsAwaitingSecondary;
+
+  /// No description provided for @adminFinanceManagementActionsSecondaryApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'দ্বিতীয় অনুমোদন'**
+  String get adminFinanceManagementActionsSecondaryApprove;
+
+  /// No description provided for @adminFinanceManagementModalsApproveReceiptRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ব্যয়ে রসিদ/ভাউচার সংযুক্ত নেই — অনুমোদনের আগে রসিদ আপলোড করুন।'**
+  String get adminFinanceManagementModalsApproveReceiptRequired;
+
+  /// No description provided for @adminFinanceManagementErrorsJustificationRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'\'অন্যান্য\' আয়ের উৎসের জন্য যুক্তি লেখা আবশ্যক।'**
+  String get adminFinanceManagementErrorsJustificationRequired;
+
+  /// No description provided for @adminFinanceManagementErrorsGovRefRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিদেশি অর্থায়নের জন্য সরকার অনুমোদনের রেফারেন্স আবশ্যক।'**
+  String get adminFinanceManagementErrorsGovRefRequired;
+
+  /// No description provided for @adminFinanceManagementIncomeSourceLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের উৎস'**
+  String get adminFinanceManagementIncomeSourceLabel;
+
+  /// No description provided for @adminFinanceManagementIncomeSourceUnspecified.
+  ///
+  /// In bn, this message translates to:
+  /// **'উল্লেখ নেই'**
+  String get adminFinanceManagementIncomeSourceUnspecified;
+
+  /// No description provided for @adminFinanceManagementIncomeSourceJustification.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের উৎসের যুক্তি (আবশ্যক)'**
+  String get adminFinanceManagementIncomeSourceJustification;
+
+  /// No description provided for @adminFinanceManagementIncomeSourceForeign.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিদেশি অর্থায়ন'**
+  String get adminFinanceManagementIncomeSourceForeign;
+
+  /// No description provided for @adminFinanceManagementIncomeSourceGovRef.
+  ///
+  /// In bn, this message translates to:
+  /// **'সরকার অনুমোদনের রেফারেন্স'**
+  String get adminFinanceManagementIncomeSourceGovRef;
+
+  /// No description provided for @adminFinanceManagementTopDuesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বোচ্চ বকেয়া'**
+  String get adminFinanceManagementTopDuesTitle;
+
+  /// No description provided for @adminFinanceManagementTopDuesNone.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারও বকেয়া নেই।'**
+  String get adminFinanceManagementTopDuesNone;
+
+  /// No description provided for @adminPaymentVerificationsAccount.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব'**
+  String get adminPaymentVerificationsAccount;
+
+  /// No description provided for @adminPaymentVerificationsKindInstallment.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিস্তি'**
+  String get adminPaymentVerificationsKindInstallment;
+
+  /// No description provided for @adminPaymentVerificationsKindCostShare.
+  ///
+  /// In bn, this message translates to:
+  /// **'খরচের ভাগ'**
+  String get adminPaymentVerificationsKindCostShare;
+
+  /// No description provided for @adminPaymentVerificationsKindOtherFee.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য ফি'**
+  String get adminPaymentVerificationsKindOtherFee;
+
+  /// No description provided for @adminPaymentVerificationsCostTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'খরচ'**
+  String get adminPaymentVerificationsCostTitle;
+
+  /// No description provided for @adminPaymentVerificationsRemaining.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাকি আছে'**
+  String get adminPaymentVerificationsRemaining;
+
+  /// No description provided for @adminPaymentVerificationsSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম / সদস্য আইডি / TrxID'**
+  String get adminPaymentVerificationsSearchPlaceholder;
+
+  /// No description provided for @adminPaymentVerificationsStatusLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থা'**
+  String get adminPaymentVerificationsStatusLabel;
+
+  /// No description provided for @adminPaymentVerificationsMethodAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব মাধ্যম'**
+  String get adminPaymentVerificationsMethodAll;
+
+  /// No description provided for @adminPaymentVerificationsMethodsBkash.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিকাশ'**
+  String get adminPaymentVerificationsMethodsBkash;
+
+  /// No description provided for @adminPaymentVerificationsMethodsNagad.
+  ///
+  /// In bn, this message translates to:
+  /// **'নগদ'**
+  String get adminPaymentVerificationsMethodsNagad;
+
+  /// No description provided for @adminPaymentVerificationsMethodsRocket.
+  ///
+  /// In bn, this message translates to:
+  /// **'রকেট'**
+  String get adminPaymentVerificationsMethodsRocket;
+
+  /// No description provided for @adminPaymentVerificationsMethodsBank.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক'**
+  String get adminPaymentVerificationsMethodsBank;
+
+  /// No description provided for @adminPaymentVerificationsMethodsCash.
+  ///
+  /// In bn, this message translates to:
+  /// **'নগদ টাকা'**
+  String get adminPaymentVerificationsMethodsCash;
+
+  /// No description provided for @adminPaymentVerificationsMethodsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get adminPaymentVerificationsMethodsOther;
+
+  /// No description provided for @adminPaymentVerificationsTrxId.
+  ///
+  /// In bn, this message translates to:
+  /// **'TrxID'**
+  String get adminPaymentVerificationsTrxId;
+
+  /// No description provided for @adminPaymentVerificationsSubmittedOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমার তারিখ'**
+  String get adminPaymentVerificationsSubmittedOn;
+
+  /// No description provided for @adminPaymentVerificationsProof.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রমাণ'**
+  String get adminPaymentVerificationsProof;
+
+  /// No description provided for @adminPaymentVerificationsNoProof.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রমাণ নেই'**
+  String get adminPaymentVerificationsNoProof;
+
+  /// No description provided for @adminPaymentVerificationsCopyTrx.
+  ///
+  /// In bn, this message translates to:
+  /// **'TrxID কপি করুন'**
+  String get adminPaymentVerificationsCopyTrx;
+
+  /// No description provided for @adminPaymentVerificationsCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'TrxID কপি হয়েছে'**
+  String get adminPaymentVerificationsCopied;
+
+  /// No description provided for @adminPaymentVerificationsCopyFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'কপি করা যায়নি — নিজে বেছে নিয়ে কপি করুন'**
+  String get adminPaymentVerificationsCopyFailed;
+
+  /// No description provided for @adminPaymentVerificationsEmptyQueue.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই করার মতো কোনো পেমেন্ট নেই'**
+  String get adminPaymentVerificationsEmptyQueue;
+
+  /// No description provided for @adminPaymentVerificationsEmptyStatus.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই অবস্থায় কোনো পেমেন্ট নেই'**
+  String get adminPaymentVerificationsEmptyStatus;
+
+  /// No description provided for @adminPaymentVerificationsNoMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'খোঁজ বা ফিল্টারের সাথে কোনো পেমেন্ট মেলেনি।'**
+  String get adminPaymentVerificationsNoMatch;
+
+  /// No description provided for @adminPaymentVerificationsClearFilters.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফিল্টার মুছুন'**
+  String get adminPaymentVerificationsClearFilters;
+
+  /// No description provided for @adminPaymentVerificationsReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই করুন'**
+  String get adminPaymentVerificationsReview;
+
+  /// No description provided for @adminPaymentVerificationsDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get adminPaymentVerificationsDetails;
+
+  /// No description provided for @adminPaymentVerificationsClearSelection.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাছাই মুছুন'**
+  String get adminPaymentVerificationsClearSelection;
+
+  /// No description provided for @adminPaymentVerificationsAcceptAction.
+  ///
+  /// In bn, this message translates to:
+  /// **'গ্রহণ করুন'**
+  String get adminPaymentVerificationsAcceptAction;
+
+  /// No description provided for @adminPaymentVerificationsRejectAction.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করুন'**
+  String get adminPaymentVerificationsRejectAction;
+
+  /// No description provided for @adminPaymentVerificationsRejectConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণসহ বাতিল করুন'**
+  String get adminPaymentVerificationsRejectConfirm;
+
+  /// No description provided for @adminPaymentVerificationsDrawerTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট যাচাই'**
+  String get adminPaymentVerificationsDrawerTitle;
+
+  /// No description provided for @adminPaymentVerificationsDrawerProof.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্টের প্রমাণ'**
+  String get adminPaymentVerificationsDrawerProof;
+
+  /// No description provided for @adminPaymentVerificationsDrawerProofAlt.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যের জমা দেওয়া পেমেন্টের স্ক্রিনশট'**
+  String get adminPaymentVerificationsDrawerProofAlt;
+
+  /// No description provided for @adminPaymentVerificationsDrawerNoProof.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য কোনো প্রমাণ জমা দেননি'**
+  String get adminPaymentVerificationsDrawerNoProof;
+
+  /// No description provided for @adminPaymentVerificationsDrawerZoomIn.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড় করুন'**
+  String get adminPaymentVerificationsDrawerZoomIn;
+
+  /// No description provided for @adminPaymentVerificationsDrawerZoomOut.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছোট করুন'**
+  String get adminPaymentVerificationsDrawerZoomOut;
+
+  /// No description provided for @adminPaymentVerificationsDrawerRotate.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঘোরান'**
+  String get adminPaymentVerificationsDrawerRotate;
+
+  /// No description provided for @adminPaymentVerificationsDrawerItems.
+  ///
+  /// In bn, this message translates to:
+  /// **'যার জন্য পরিশোধ'**
+  String get adminPaymentVerificationsDrawerItems;
+
+  /// No description provided for @adminPaymentVerificationsDrawerMemberNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যের নোট'**
+  String get adminPaymentVerificationsDrawerMemberNote;
+
+  /// No description provided for @adminPaymentVerificationsDrawerReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করলে কারণ আবশ্যক — সদস্য এই কারণটি দেখবেন।'**
+  String get adminPaymentVerificationsDrawerReasonRequired;
+
+  /// No description provided for @adminPaymentVerificationsChecklistTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'মিলিয়ে দেখুন'**
+  String get adminPaymentVerificationsChecklistTitle;
+
+  /// No description provided for @adminPaymentVerificationsChecklistAidNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু আপনার সুবিধার জন্য তালিকা — এটি কোথাও সংরক্ষণ হয় না।'**
+  String get adminPaymentVerificationsChecklistAidNote;
+
+  /// No description provided for @adminPaymentVerificationsChecklistAmount.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিমাণ মিলেছে'**
+  String get adminPaymentVerificationsChecklistAmount;
+
+  /// No description provided for @adminPaymentVerificationsChecklistTrx.
+  ///
+  /// In bn, this message translates to:
+  /// **'TrxID স্টেটমেন্টে আছে'**
+  String get adminPaymentVerificationsChecklistTrx;
+
+  /// No description provided for @adminPaymentVerificationsChecklistDate.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখ ঠিক আছে'**
+  String get adminPaymentVerificationsChecklistDate;
+
+  /// No description provided for @adminFeesManagementTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি পরিশোধ তালিকা'**
+  String get adminFeesManagementTitle;
+
+  /// No description provided for @adminFeesManagementSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের রেকর্ড করা সকল ফি পরিশোধ (কিস্তি, পিকনিক, অতিরিক্ত ইত্যাদি) এক জায়গায়।'**
+  String get adminFeesManagementSubtitle;
+
+  /// No description provided for @adminFeesManagementLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি পরিশোধ লোড করা যায়নি। আবার চেষ্টা করুন।'**
+  String get adminFeesManagementLoadError;
+
+  /// No description provided for @adminFeesManagementFeeTypeFilter.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি-র ধরন'**
+  String get adminFeesManagementFeeTypeFilter;
+
+  /// No description provided for @adminFeesManagementAllTypes.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ধরন'**
+  String get adminFeesManagementAllTypes;
+
+  /// No description provided for @adminFeesManagementDateRange.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখের পরিসর'**
+  String get adminFeesManagementDateRange;
+
+  /// No description provided for @adminFeesManagementApply.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রয়োগ করুন'**
+  String get adminFeesManagementApply;
+
+  /// No description provided for @adminFeesManagementReset.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিসেট'**
+  String get adminFeesManagementReset;
+
+  /// No description provided for @adminFeesManagementTotalCollected.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট আদায়'**
+  String get adminFeesManagementTotalCollected;
+
+  /// No description provided for @adminFeesManagementCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধ সংখ্যা'**
+  String get adminFeesManagementCount;
+
+  /// No description provided for @adminFeesManagementDateColumn.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখ'**
+  String get adminFeesManagementDateColumn;
+
+  /// No description provided for @adminFeesManagementMethodColumn.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাধ্যম'**
+  String get adminFeesManagementMethodColumn;
+
+  /// No description provided for @adminFeesManagementReceiptColumn.
+  ///
+  /// In bn, this message translates to:
+  /// **'রশিদ নম্বর'**
+  String get adminFeesManagementReceiptColumn;
+
+  /// No description provided for @adminFeesManagementNoteColumn.
+  ///
+  /// In bn, this message translates to:
+  /// **'মন্তব্য'**
+  String get adminFeesManagementNoteColumn;
+
+  /// No description provided for @adminFeesManagementEmptyState.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফিল্টারে কোনো ফি পরিশোধ পাওয়া যায়নি।'**
+  String get adminFeesManagementEmptyState;
+
+  /// No description provided for @adminFeesManagementMemberFilter.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আইডি'**
+  String get adminFeesManagementMemberFilter;
+
+  /// No description provided for @adminHelplineTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'হেল্পলাইন'**
+  String get adminHelplineTitle;
+
+  /// No description provided for @adminHelplineHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের সাহায্য বাটনে এই নম্বর দেখা যাবে। ফাঁকা রাখলে বাটন দেখা যাবে না।'**
+  String get adminHelplineHint;
+
+  /// No description provided for @adminHelplinePhone.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন নম্বর'**
+  String get adminHelplinePhone;
+
+  /// No description provided for @adminHelplineWhatsapp.
+  ///
+  /// In bn, this message translates to:
+  /// **'হোয়াটসঅ্যাপ নম্বর'**
+  String get adminHelplineWhatsapp;
+
+  /// No description provided for @adminHelplineHours.
+  ///
+  /// In bn, this message translates to:
+  /// **'কখন পাওয়া যাবে'**
+  String get adminHelplineHours;
+
+  /// No description provided for @adminHelplineSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করুন'**
+  String get adminHelplineSave;
+
+  /// No description provided for @adminHelplineSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষিত হয়েছে'**
+  String get adminHelplineSaved;
+
+  /// No description provided for @adminHelplineLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'হেল্পলাইনের তথ্য লোড করা যায়নি।'**
+  String get adminHelplineLoadError;
+
+  /// No description provided for @idCardButton.
+  ///
+  /// In bn, this message translates to:
+  /// **'আইডি কার্ড'**
+  String get idCardButton;
+
+  /// No description provided for @idCardTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য পরিচয়পত্র'**
+  String get idCardTitle;
+
+  /// No description provided for @idCardSocietyName.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর কাউন্দিয়া সোসাইটি'**
+  String get idCardSocietyName;
+
+  /// No description provided for @idCardSocietyOrg.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি'**
+  String get idCardSocietyOrg;
+
+  /// No description provided for @idCardCardTitleEn.
+  ///
+  /// In bn, this message translates to:
+  /// **'Member ID Card'**
+  String get idCardCardTitleEn;
+
+  /// No description provided for @idCardFooter.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য পরিচয়পত্র · ২০২৬'**
+  String get idCardFooter;
+
+  /// No description provided for @idCardVerify.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিউআর কোড দিয়ে যাচাই করা যায়'**
+  String get idCardVerify;
+
+  /// No description provided for @idCardFront.
+  ///
+  /// In bn, this message translates to:
+  /// **'সামনের পিঠ'**
+  String get idCardFront;
+
+  /// No description provided for @idCardBack.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিছনের পিঠ'**
+  String get idCardBack;
+
+  /// No description provided for @idCardBackTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য পরিচয়পত্র'**
+  String get idCardBackTitle;
+
+  /// No description provided for @idCardDob.
+  ///
+  /// In bn, this message translates to:
+  /// **'জন্ম তারিখ'**
+  String get idCardDob;
+
+  /// No description provided for @idCardMobile.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল'**
+  String get idCardMobile;
+
+  /// No description provided for @idCardAddress.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিকানা'**
+  String get idCardAddress;
+
+  /// No description provided for @idCardSectionPersonal.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যক্তিগত তথ্য'**
+  String get idCardSectionPersonal;
+
+  /// No description provided for @idCardFather.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিতা/স্বামী'**
+  String get idCardFather;
+
+  /// No description provided for @idCardNid.
+  ///
+  /// In bn, this message translates to:
+  /// **'এনআইডি'**
+  String get idCardNid;
+
+  /// No description provided for @idCardSectionContact.
+  ///
+  /// In bn, this message translates to:
+  /// **'যোগাযোগ'**
+  String get idCardSectionContact;
+
+  /// No description provided for @idCardEmergency.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি যোগাযোগ'**
+  String get idCardEmergency;
+
+  /// No description provided for @idCardSectionMembership.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যপদ'**
+  String get idCardSectionMembership;
+
+  /// No description provided for @idCardIssuedOn.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইস্যুর তারিখ'**
+  String get idCardIssuedOn;
+
+  /// No description provided for @idCardReceiptNo.
+  ///
+  /// In bn, this message translates to:
+  /// **'রসিদ নম্বর'**
+  String get idCardReceiptNo;
+
+  /// No description provided for @idCardTerms.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কার্ডটি উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটির সম্পত্তি। কর্তৃপক্ষের অনুরোধে কার্ডটি প্রদর্শন করতে হবে এবং সদস্যপদ শেষ হলে ফেরত দিতে হবে। কার্ডটি হারিয়ে গেলে দ্রুত কর্তৃপক্ষকে জানান।'**
+  String get idCardTerms;
+
+  /// No description provided for @idCardAuthority.
+  ///
+  /// In bn, this message translates to:
+  /// **'কর্তৃপক্ষ'**
+  String get idCardAuthority;
+
+  /// No description provided for @idCardDownload.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ড ডাউনলোড (PNG)'**
+  String get idCardDownload;
+
+  /// No description provided for @idCardPreparing.
+  ///
+  /// In bn, this message translates to:
+  /// **'তৈরি হচ্ছে...'**
+  String get idCardPreparing;
+
+  /// No description provided for @idCardDownloadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ড তৈরি করা যায়নি। আবার চেষ্টা করুন।'**
+  String get idCardDownloadError;
+
+  /// No description provided for @idCardLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রোফাইল তথ্য লোড করা যায়নি।'**
+  String get idCardLoadError;
+
+  /// No description provided for @idCardStatusApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য'**
+  String get idCardStatusApproved;
+
+  /// No description provided for @idCardStatusApplicant.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদনকারী'**
+  String get idCardStatusApplicant;
+
+  /// No description provided for @idCardStatusPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ'**
+  String get idCardStatusPending;
+
+  /// No description provided for @idCardStatusRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get idCardStatusRejected;
+
+  /// No description provided for @idCardFlipHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্ডে চাপ দিলে অন্য পিঠ দেখা যাবে'**
+  String get idCardFlipHint;
+
+  /// No description provided for @idCardQrAlt.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাইয়ের কিউআর কোড'**
+  String get idCardQrAlt;
+
+  /// No description provided for @membershipGovTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যপদ ও আবেদন'**
+  String get membershipGovTitle;
+
+  /// No description provided for @membershipGovSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার আবেদন, আপিল, চাঁদা ছাড় ও নোটিশ — সব এক জায়গায়।'**
+  String get membershipGovSubtitle;
+
+  /// No description provided for @membershipGovMyApplications.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার আবেদনসমূহ'**
+  String get membershipGovMyApplications;
+
+  /// No description provided for @membershipGovMyAppeals.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার আপিল'**
+  String get membershipGovMyAppeals;
+
+  /// No description provided for @membershipGovMyWaivers.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার ছাড়/কিস্তির আবেদন'**
+  String get membershipGovMyWaivers;
+
+  /// No description provided for @membershipGovSubmittedAt.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমার তারিখ'**
+  String get membershipGovSubmittedAt;
+
+  /// No description provided for @membershipGovRejectionReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের কারণ'**
+  String get membershipGovRejectionReason;
+
+  /// No description provided for @membershipGovAppealThis.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সিদ্ধান্তের বিরুদ্ধে আপিল করুন'**
+  String get membershipGovAppealThis;
+
+  /// No description provided for @membershipGovActionNo.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদক্ষেপ'**
+  String get membershipGovActionNo;
+
+  /// No description provided for @membershipGovTabsApplications.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন'**
+  String get membershipGovTabsApplications;
+
+  /// No description provided for @membershipGovTabsAppeals.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল'**
+  String get membershipGovTabsAppeals;
+
+  /// No description provided for @membershipGovTabsWaivers.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড়/কিস্তি'**
+  String get membershipGovTabsWaivers;
+
+  /// No description provided for @membershipGovTabsNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ ও জবাব'**
+  String get membershipGovTabsNotices;
+
+  /// No description provided for @membershipGovApplyTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন আবেদন'**
+  String get membershipGovApplyTitle;
+
+  /// No description provided for @membershipGovApplyFullName.
+  ///
+  /// In bn, this message translates to:
+  /// **'পূর্ণ নাম'**
+  String get membershipGovApplyFullName;
+
+  /// No description provided for @membershipGovApplyFatherName.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিতা/স্বামীর নাম'**
+  String get membershipGovApplyFatherName;
+
+  /// No description provided for @membershipGovApplyMotherName.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাতার নাম'**
+  String get membershipGovApplyMotherName;
+
+  /// No description provided for @membershipGovApplyMobile.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোবাইল'**
+  String get membershipGovApplyMobile;
+
+  /// No description provided for @membershipGovApplyEmail.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইমেইল'**
+  String get membershipGovApplyEmail;
+
+  /// No description provided for @membershipGovApplyOwnershipType.
+  ///
+  /// In bn, this message translates to:
+  /// **'মালিকানার ধরন'**
+  String get membershipGovApplyOwnershipType;
+
+  /// No description provided for @membershipGovApplyAddress.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিকানা (বাড়ি/রোড)'**
+  String get membershipGovApplyAddress;
+
+  /// No description provided for @membershipGovApplyNidDoc.
+  ///
+  /// In bn, this message translates to:
+  /// **'জাতীয় পরিচয়পত্র (ছবি/পিডিএফ)'**
+  String get membershipGovApplyNidDoc;
+
+  /// No description provided for @membershipGovApplyOwnershipDoc.
+  ///
+  /// In bn, this message translates to:
+  /// **'মালিকানা দলিল (ছবি/পিডিএফ)'**
+  String get membershipGovApplyOwnershipDoc;
+
+  /// No description provided for @membershipGovApplyConsent.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমি প্রদত্ত তথ্যের সঠিকতা নিশ্চিত করছি এবং সোসাইটির গঠনতন্ত্র মেনে চলার সম্মতি দিচ্ছি।'**
+  String get membershipGovApplyConsent;
+
+  /// No description provided for @membershipGovApplySubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন জমা দিন'**
+  String get membershipGovApplySubmit;
+
+  /// No description provided for @membershipGovApplySuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যপদের আবেদন সফলভাবে জমা হয়েছে।'**
+  String get membershipGovApplySuccess;
+
+  /// No description provided for @membershipGovApplyDocumentsNotSent.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন জমা হয়েছে, কিন্তু কাগজ পাঠানো যায়নি। নতুন আবেদন করবেন না, শুধু কাগজ আবার পাঠান।'**
+  String get membershipGovApplyDocumentsNotSent;
+
+  /// No description provided for @membershipGovApplyResendDocuments.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাগজ আবার পাঠান'**
+  String get membershipGovApplyResendDocuments;
+
+  /// No description provided for @membershipGovOwnershipOwner.
+  ///
+  /// In bn, this message translates to:
+  /// **'মালিক'**
+  String get membershipGovOwnershipOwner;
+
+  /// No description provided for @membershipGovOwnershipCoOwner.
+  ///
+  /// In bn, this message translates to:
+  /// **'যৌথ মালিক'**
+  String get membershipGovOwnershipCoOwner;
+
+  /// No description provided for @membershipGovOwnershipInheritance.
+  ///
+  /// In bn, this message translates to:
+  /// **'উত্তরাধিকার'**
+  String get membershipGovOwnershipInheritance;
+
+  /// No description provided for @membershipGovOwnershipPurchased.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্রয়'**
+  String get membershipGovOwnershipPurchased;
+
+  /// No description provided for @membershipGovOwnershipOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get membershipGovOwnershipOther;
+
+  /// No description provided for @membershipGovStatusesReceived.
+  ///
+  /// In bn, this message translates to:
+  /// **'গৃহীত'**
+  String get membershipGovStatusesReceived;
+
+  /// No description provided for @membershipGovStatusesUnderReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনাধীন'**
+  String get membershipGovStatusesUnderReview;
+
+  /// No description provided for @membershipGovStatusesApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get membershipGovStatusesApproved;
+
+  /// No description provided for @membershipGovStatusesRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipGovStatusesRejected;
+
+  /// No description provided for @membershipGovStatusesDecided.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত হয়েছে'**
+  String get membershipGovStatusesDecided;
+
+  /// No description provided for @membershipGovAppealStatusesSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাখিল'**
+  String get membershipGovAppealStatusesSubmitted;
+
+  /// No description provided for @membershipGovAppealStatusesUnderReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনাধীন'**
+  String get membershipGovAppealStatusesUnderReview;
+
+  /// No description provided for @membershipGovAppealStatusesUpheld.
+  ///
+  /// In bn, this message translates to:
+  /// **'মূল সিদ্ধান্ত বহাল'**
+  String get membershipGovAppealStatusesUpheld;
+
+  /// No description provided for @membershipGovAppealStatusesOverturned.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত বাতিল'**
+  String get membershipGovAppealStatusesOverturned;
+
+  /// No description provided for @membershipGovWaiverStatusesPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ'**
+  String get membershipGovWaiverStatusesPending;
+
+  /// No description provided for @membershipGovWaiverStatusesApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get membershipGovWaiverStatusesApproved;
+
+  /// No description provided for @membershipGovWaiverStatusesRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রত্যাখ্যাত'**
+  String get membershipGovWaiverStatusesRejected;
+
+  /// No description provided for @membershipGovActionStatusesDraft.
+  ///
+  /// In bn, this message translates to:
+  /// **'খসড়া'**
+  String get membershipGovActionStatusesDraft;
+
+  /// No description provided for @membershipGovActionStatusesNoticed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ দেওয়া হয়েছে'**
+  String get membershipGovActionStatusesNoticed;
+
+  /// No description provided for @membershipGovActionStatusesAwaitingResponse.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাবের অপেক্ষায়'**
+  String get membershipGovActionStatusesAwaitingResponse;
+
+  /// No description provided for @membershipGovActionStatusesDecided.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত হয়েছে'**
+  String get membershipGovActionStatusesDecided;
+
+  /// No description provided for @membershipGovActionStatusesCancelled.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipGovActionStatusesCancelled;
+
+  /// No description provided for @membershipGovEventsSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন জমা'**
+  String get membershipGovEventsSubmitted;
+
+  /// No description provided for @membershipGovEventsMembershipApplicationStartReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনা শুরু'**
+  String get membershipGovEventsMembershipApplicationStartReview;
+
+  /// No description provided for @membershipGovEventsReviewedApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get membershipGovEventsReviewedApproved;
+
+  /// No description provided for @membershipGovEventsReviewedRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipGovEventsReviewedRejected;
+
+  /// No description provided for @membershipGovAppealsFile.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল দাখিল'**
+  String get membershipGovAppealsFile;
+
+  /// No description provided for @membershipGovAppealsTarget.
+  ///
+  /// In bn, this message translates to:
+  /// **'যে সিদ্ধান্তের বিরুদ্ধে আপিল'**
+  String get membershipGovAppealsTarget;
+
+  /// No description provided for @membershipGovAppealsSelectTarget.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন করুন'**
+  String get membershipGovAppealsSelectTarget;
+
+  /// No description provided for @membershipGovAppealsGrounds.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিলের কারণ'**
+  String get membershipGovAppealsGrounds;
+
+  /// No description provided for @membershipGovAppealsWindowNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের ৩০ দিনের মধ্যে আপিল করতে হবে।'**
+  String get membershipGovAppealsWindowNote;
+
+  /// No description provided for @membershipGovAppealsWindow.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিলের শেষ তারিখ'**
+  String get membershipGovAppealsWindow;
+
+  /// No description provided for @membershipGovAppealsDecision.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত'**
+  String get membershipGovAppealsDecision;
+
+  /// No description provided for @membershipGovAppealsReviewer.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচক'**
+  String get membershipGovAppealsReviewer;
+
+  /// No description provided for @membershipGovAppealsSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল জমা দিন'**
+  String get membershipGovAppealsSubmit;
+
+  /// No description provided for @membershipGovAppealsWindowClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিলের সময়সীমা পেরিয়ে গেছে।'**
+  String get membershipGovAppealsWindowClosed;
+
+  /// No description provided for @membershipGovWaiversApply.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড় বা কিস্তির আবেদন'**
+  String get membershipGovWaiversApply;
+
+  /// No description provided for @membershipGovWaiversType.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধরন'**
+  String get membershipGovWaiversType;
+
+  /// No description provided for @membershipGovWaiversTypewaiver.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড়'**
+  String get membershipGovWaiversTypewaiver;
+
+  /// No description provided for @membershipGovWaiversTypeinstallment.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিস্তি'**
+  String get membershipGovWaiversTypeinstallment;
+
+  /// No description provided for @membershipGovWaiversReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ (আবশ্যক)'**
+  String get membershipGovWaiversReason;
+
+  /// No description provided for @membershipGovWaiversMonths.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাস সংখ্যা'**
+  String get membershipGovWaiversMonths;
+
+  /// No description provided for @membershipGovWaiversNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটির মন্তব্য'**
+  String get membershipGovWaiversNote;
+
+  /// No description provided for @membershipGovWaiversSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন জমা দিন'**
+  String get membershipGovWaiversSubmit;
+
+  /// No description provided for @membershipGovWaiversReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ লিখতে হবে।'**
+  String get membershipGovWaiversReasonRequired;
+
+  /// No description provided for @membershipGovNoticesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন/বহিষ্কার নোটিশ'**
+  String get membershipGovNoticesTitle;
+
+  /// No description provided for @membershipGovNoticesTypesuspend.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন'**
+  String get membershipGovNoticesTypesuspend;
+
+  /// No description provided for @membershipGovNoticesTypeterminate.
+  ///
+  /// In bn, this message translates to:
+  /// **'বহিষ্কার'**
+  String get membershipGovNoticesTypeterminate;
+
+  /// No description provided for @membershipGovNoticesReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ'**
+  String get membershipGovNoticesReason;
+
+  /// No description provided for @membershipGovNoticesDeadline.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাবের শেষ তারিখ'**
+  String get membershipGovNoticesDeadline;
+
+  /// No description provided for @membershipGovNoticesRespond.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার জবাব'**
+  String get membershipGovNoticesRespond;
+
+  /// No description provided for @membershipGovNoticesSendResponse.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাব পাঠান'**
+  String get membershipGovNoticesSendResponse;
+
+  /// No description provided for @membershipGovNoticesResponseClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাব দেওয়ার সময় শেষ হয়েছে বা এই নোটিশের জবাব আর নেওয়া হচ্ছে না।'**
+  String get membershipGovNoticesResponseClosed;
+
+  /// No description provided for @membershipGovEmptyApplications.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো আবেদন নেই। উপরের ফর্ম থেকে আবেদন করুন।'**
+  String get membershipGovEmptyApplications;
+
+  /// No description provided for @membershipGovEmptyAppeals.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো আপিল নেই।'**
+  String get membershipGovEmptyAppeals;
+
+  /// No description provided for @membershipGovEmptyWaivers.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো ছাড়ের আবেদন নেই।'**
+  String get membershipGovEmptyWaivers;
+
+  /// No description provided for @membershipGovEmptyNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার বিরুদ্ধে কোনো নোটিশ নেই।'**
+  String get membershipGovEmptyNotices;
+
+  /// No description provided for @complaintsModuleSlaAck.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃতির সময়সীমা'**
+  String get complaintsModuleSlaAck;
+
+  /// No description provided for @complaintsModuleSlaUpdate.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপডেটের সময়সীমা'**
+  String get complaintsModuleSlaUpdate;
+
+  /// No description provided for @complaintsModuleResolution.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমাধান'**
+  String get complaintsModuleResolution;
+
+  /// No description provided for @complaintsModuleDownloadFormCopy.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফর্মের কপি (পিডিএফ)'**
+  String get complaintsModuleDownloadFormCopy;
+
+  /// No description provided for @complaintsModuleNewCategory.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধরন'**
+  String get complaintsModuleNewCategory;
+
+  /// No description provided for @membershipReviewTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আবেদন পর্যালোচনা'**
+  String get membershipReviewTitle;
+
+  /// No description provided for @membershipReviewNo.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন নম্বর'**
+  String get membershipReviewNo;
+
+  /// No description provided for @membershipReviewDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get membershipReviewDetails;
+
+  /// No description provided for @membershipReviewFather.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিতা'**
+  String get membershipReviewFather;
+
+  /// No description provided for @membershipReviewMother.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাতা'**
+  String get membershipReviewMother;
+
+  /// No description provided for @membershipReviewEmail.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইমেইল'**
+  String get membershipReviewEmail;
+
+  /// No description provided for @membershipReviewOwnership.
+  ///
+  /// In bn, this message translates to:
+  /// **'মালিকানা'**
+  String get membershipReviewOwnership;
+
+  /// No description provided for @membershipReviewStartReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনা শুরু'**
+  String get membershipReviewStartReview;
+
+  /// No description provided for @membershipReviewApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন'**
+  String get membershipReviewApprove;
+
+  /// No description provided for @membershipReviewReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipReviewReject;
+
+  /// No description provided for @membershipReviewConfirmReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল নিশ্চিত করুন'**
+  String get membershipReviewConfirmReject;
+
+  /// No description provided for @membershipReviewRejectReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের কারণ (আবশ্যক)'**
+  String get membershipReviewRejectReason;
+
+  /// No description provided for @membershipReviewPdf.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিঠি (পিডিএফ)'**
+  String get membershipReviewPdf;
+
+  /// No description provided for @membershipReviewEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই তালিকায় কোনো আবেদন নেই।'**
+  String get membershipReviewEmpty;
+
+  /// No description provided for @membershipReviewFiltersReceived.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন'**
+  String get membershipReviewFiltersReceived;
+
+  /// No description provided for @membershipReviewFiltersUnderReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনাধীন'**
+  String get membershipReviewFiltersUnderReview;
+
+  /// No description provided for @membershipReviewFiltersApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত'**
+  String get membershipReviewFiltersApproved;
+
+  /// No description provided for @membershipReviewFiltersRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipReviewFiltersRejected;
+
+  /// No description provided for @membershipReviewFiltersAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get membershipReviewFiltersAll;
+
+  /// No description provided for @membershipGovernanceTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য শাসন ব্যবস্থা'**
+  String get membershipGovernanceTitle;
+
+  /// No description provided for @membershipGovernanceSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড়, সাসপেনশন, আপিল, তথ্য সংশোধন ও বকেয়া — সদস্য শাসনের সব কার্যক্রম এক জায়গায়।'**
+  String get membershipGovernanceSubtitle;
+
+  /// No description provided for @membershipGovernanceMemberId.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আইডি'**
+  String get membershipGovernanceMemberId;
+
+  /// No description provided for @membershipGovernanceApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন'**
+  String get membershipGovernanceApprove;
+
+  /// No description provided for @membershipGovernanceReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রত্যাখ্যান'**
+  String get membershipGovernanceReject;
+
+  /// No description provided for @membershipGovernanceTabsWaivers.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড়/কিস্তি'**
+  String get membershipGovernanceTabsWaivers;
+
+  /// No description provided for @membershipGovernanceTabsActions.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন/বহিষ্কার'**
+  String get membershipGovernanceTabsActions;
+
+  /// No description provided for @membershipGovernanceTabsAppeals.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল'**
+  String get membershipGovernanceTabsAppeals;
+
+  /// No description provided for @membershipGovernanceTabsCorrections.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য সংশোধন'**
+  String get membershipGovernanceTabsCorrections;
+
+  /// No description provided for @membershipGovernanceTabsArrears.
+  ///
+  /// In bn, this message translates to:
+  /// **'চাঁদা বকেয়া'**
+  String get membershipGovernanceTabsArrears;
+
+  /// No description provided for @membershipGovernanceWaiversTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছাড়/কিস্তির আবেদন'**
+  String get membershipGovernanceWaiversTitle;
+
+  /// No description provided for @membershipGovernanceWaiversSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের ছাড় ও কিস্তির আবেদন পর্যালোচনা করে সিদ্ধান্ত নিন।'**
+  String get membershipGovernanceWaiversSub;
+
+  /// No description provided for @membershipGovernanceWaiversMonthsShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাস'**
+  String get membershipGovernanceWaiversMonthsShort;
+
+  /// No description provided for @membershipGovernanceActionsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন/বহিষ্কার প্রক্রিয়া'**
+  String get membershipGovernanceActionsTitle;
+
+  /// No description provided for @membershipGovernanceActionsIssueNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিখিত নোটিশ ইস্যু'**
+  String get membershipGovernanceActionsIssueNotice;
+
+  /// No description provided for @membershipGovernanceActionsNoticeSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন/বহিষ্কারের প্রথম ধাপ — সদস্যকে লিখিত নোটিশ পাঠান।'**
+  String get membershipGovernanceActionsNoticeSub;
+
+  /// No description provided for @membershipGovernanceActionsNoticeSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ সফলভাবে পাঠানো হয়েছে।'**
+  String get membershipGovernanceActionsNoticeSuccess;
+
+  /// No description provided for @membershipGovernanceActionsListSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিখিত নোটিশ থেকে চূড়ান্ত সিদ্ধান্ত পর্যন্ত প্রক্রিয়াধীন মামলার তালিকা।'**
+  String get membershipGovernanceActionsListSub;
+
+  /// No description provided for @membershipGovernanceActionsSuspendConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সদস্যের সাসপেনশন নিশ্চিত করতে চান? সিদ্ধান্ত কার্যকর হলে সদস্য আপিল করতে পারবেন।'**
+  String get membershipGovernanceActionsSuspendConfirm;
+
+  /// No description provided for @membershipGovernanceActionsReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ'**
+  String get membershipGovernanceActionsReason;
+
+  /// No description provided for @membershipGovernanceActionsSendNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ পাঠান'**
+  String get membershipGovernanceActionsSendNotice;
+
+  /// No description provided for @membershipGovernanceActionsConfirmSuspend.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাসপেনশন নিশ্চিত'**
+  String get membershipGovernanceActionsConfirmSuspend;
+
+  /// No description provided for @membershipGovernanceActionsDrop.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদক্ষেপ বাতিল'**
+  String get membershipGovernanceActionsDrop;
+
+  /// No description provided for @membershipGovernanceActionsMarkNoticed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ হিসেবে চিহ্নিত'**
+  String get membershipGovernanceActionsMarkNoticed;
+
+  /// No description provided for @membershipGovernanceActionsCancel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get membershipGovernanceActionsCancel;
+
+  /// No description provided for @membershipGovernanceAppealsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিল ব্যবস্থাপনা'**
+  String get membershipGovernanceAppealsTitle;
+
+  /// No description provided for @membershipGovernanceAppealsSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রতিটি আপিলে পর্যালোচক নির্ধারণ করুন ও সিদ্ধান্তের অবস্থা দেখুন।'**
+  String get membershipGovernanceAppealsSub;
+
+  /// No description provided for @membershipGovernanceAppealsFiledAt.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপিলের তারিখ'**
+  String get membershipGovernanceAppealsFiledAt;
+
+  /// No description provided for @membershipGovernanceAppealsReviewerRule.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিয়ম: মূল সিদ্ধান্তদাতা নিজে আপিল পর্যালোচনা করতে পারবেন না (সার্ভারেও প্রযোজ্য)।'**
+  String get membershipGovernanceAppealsReviewerRule;
+
+  /// No description provided for @membershipGovernanceAppealsReviewerId.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচকের আইডি'**
+  String get membershipGovernanceAppealsReviewerId;
+
+  /// No description provided for @membershipGovernanceAppealsAssign.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্ব দিন'**
+  String get membershipGovernanceAppealsAssign;
+
+  /// No description provided for @membershipGovernanceCorrectionsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য সংশোধনের অনুরোধ'**
+  String get membershipGovernanceCorrectionsTitle;
+
+  /// No description provided for @membershipGovernanceCorrectionsSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের তথ্য সংশোধনের অনুরোধ যাচাই করে প্রয়োগ বা প্রত্যাখ্যান করুন।'**
+  String get membershipGovernanceCorrectionsSub;
+
+  /// No description provided for @membershipGovernanceCorrectionsField.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঘর'**
+  String get membershipGovernanceCorrectionsField;
+
+  /// No description provided for @membershipGovernanceCorrectionsApply.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রয়োগ'**
+  String get membershipGovernanceCorrectionsApply;
+
+  /// No description provided for @membershipGovernanceArrearsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'চাঁদা বকেয়া'**
+  String get membershipGovernanceArrearsTitle;
+
+  /// No description provided for @membershipGovernanceArrearsSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের চাঁদা পরিশোধের বর্তমান অবস্থা ও মোট হিসাব।'**
+  String get membershipGovernanceArrearsSub;
+
+  /// No description provided for @membershipGovernanceArrearsMonths.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাস'**
+  String get membershipGovernanceArrearsMonths;
+
+  /// No description provided for @membershipGovernanceArrearsExpected.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রত্যাশিত'**
+  String get membershipGovernanceArrearsExpected;
+
+  /// No description provided for @membershipGovernanceArrearsPaid.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধিত'**
+  String get membershipGovernanceArrearsPaid;
+
+  /// No description provided for @membershipGovernanceArrearsDue.
+  ///
+  /// In bn, this message translates to:
+  /// **'বকেয়া'**
+  String get membershipGovernanceArrearsDue;
+
+  /// No description provided for @membershipGovernanceArrearsTotalExpected.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট প্রত্যাশিত'**
+  String get membershipGovernanceArrearsTotalExpected;
+
+  /// No description provided for @membershipGovernanceArrearsTotalPaid.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট পরিশোধিত'**
+  String get membershipGovernanceArrearsTotalPaid;
+
+  /// No description provided for @membershipGovernanceArrearsTotalDue.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট বকেয়া'**
+  String get membershipGovernanceArrearsTotalDue;
+
+  /// No description provided for @membershipGovernanceEmptyWaivers.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো আবেদন নেই।'**
+  String get membershipGovernanceEmptyWaivers;
+
+  /// No description provided for @membershipGovernanceEmptyActions.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো পদক্ষেপ নেই।'**
+  String get membershipGovernanceEmptyActions;
+
+  /// No description provided for @membershipGovernanceEmptyAppeals.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো আপিল নেই।'**
+  String get membershipGovernanceEmptyAppeals;
+
+  /// No description provided for @membershipGovernanceEmptyCorrections.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো অনুরোধ নেই।'**
+  String get membershipGovernanceEmptyCorrections;
+
+  /// No description provided for @membershipGovernanceEmptyArrears.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য নেই।'**
+  String get membershipGovernanceEmptyArrears;
+
+  /// No description provided for @complaintsAdminTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ ব্যবস্থাপনা'**
+  String get complaintsAdminTitle;
+
+  /// No description provided for @complaintsAdminSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের অভিযোগ গ্রহণ, দায়িত্ব দেওয়া ও নিষ্পত্তি — এসএলএ সময়সীমা সহ।'**
+  String get complaintsAdminSubtitle;
+
+  /// No description provided for @complaintsAdminOverdueNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count}টি অভিযোগে এসএলএ সময়শেষ হয়েছে — দ্রুত ব্যবস্থা নিন।'**
+  String complaintsAdminOverdueNotice(Object count);
+
+  /// No description provided for @complaintsAdminAssignee.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বপ্রাপ্ত'**
+  String get complaintsAdminAssignee;
+
+  /// No description provided for @complaintsAdminAssigneeId.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বপ্রাপ্তের আইডি (অভিযুক্ত নিজে নয়)'**
+  String get complaintsAdminAssigneeId;
+
+  /// No description provided for @complaintsAdminAssign.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্ব দিন'**
+  String get complaintsAdminAssign;
+
+  /// No description provided for @complaintsAdminAcknowledge.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃতি দিন'**
+  String get complaintsAdminAcknowledge;
+
+  /// No description provided for @complaintsAdminWork.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রম'**
+  String get complaintsAdminWork;
+
+  /// No description provided for @complaintsAdminUpdateNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপডেট নোট'**
+  String get complaintsAdminUpdateNote;
+
+  /// No description provided for @complaintsAdminSendUpdate.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপডেট পাঠান'**
+  String get complaintsAdminSendUpdate;
+
+  /// No description provided for @complaintsAdminResolve.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্পত্তি'**
+  String get complaintsAdminResolve;
+
+  /// No description provided for @complaintsAdminClose.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ করুন'**
+  String get complaintsAdminClose;
+
+  /// No description provided for @complaintsAdminDownloadEvidence.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রমাণ ডাউনলোড'**
+  String get complaintsAdminDownloadEvidence;
+
+  /// No description provided for @complaintsAdminEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই তালিকায় কোনো অভিযোগ নেই।'**
+  String get complaintsAdminEmpty;
+
+  /// No description provided for @complaintsAdminDetailsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগের বিবরণ ও কার্যক্রম'**
+  String get complaintsAdminDetailsTitle;
+
+  /// No description provided for @complaintsAdminMetaSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমার সময়'**
+  String get complaintsAdminMetaSubmitted;
+
+  /// No description provided for @complaintsAdminMetaAcknowledged.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃতির সময়'**
+  String get complaintsAdminMetaAcknowledged;
+
+  /// No description provided for @complaintsAdminFiltersSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন'**
+  String get complaintsAdminFiltersSubmitted;
+
+  /// No description provided for @complaintsAdminFiltersAcknowledged.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃত'**
+  String get complaintsAdminFiltersAcknowledged;
+
+  /// No description provided for @complaintsAdminFiltersInvestigating.
+  ///
+  /// In bn, this message translates to:
+  /// **'তদন্তাধীন'**
+  String get complaintsAdminFiltersInvestigating;
+
+  /// No description provided for @complaintsAdminFiltersResolved.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্পত্তি'**
+  String get complaintsAdminFiltersResolved;
+
+  /// No description provided for @complaintsAdminFiltersClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ'**
+  String get complaintsAdminFiltersClosed;
+
+  /// No description provided for @complaintsAdminFiltersAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get complaintsAdminFiltersAll;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার তথ্য দেখুন / সংশোধনের অনুরোধ'**
+  String get myDataTitle;
+
+  /// No description provided for @myDataDocuments.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার জমা দেওয়া কাগজ'**
+  String get myDataDocuments;
+
+  /// No description provided for @myDataNoDocuments.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো কাগজ জমা নেই।'**
+  String get myDataNoDocuments;
+
+  /// No description provided for @myDataDocKindsPhoto.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যের ছবি'**
+  String get myDataDocKindsPhoto;
+
+  /// No description provided for @myDataDocKindsReceipt.
+  ///
+  /// In bn, this message translates to:
+  /// **'পেমেন্ট রসিদ'**
+  String get myDataDocKindsReceipt;
+
+  /// No description provided for @myDataDocKindsNid.
+  ///
+  /// In bn, this message translates to:
+  /// **'জাতীয় পরিচয়পত্র'**
+  String get myDataDocKindsNid;
+
+  /// No description provided for @myDataDocKindsOwnership.
+  ///
+  /// In bn, this message translates to:
+  /// **'মালিকানার কাগজ'**
+  String get myDataDocKindsOwnership;
+
+  /// No description provided for @myDataDownloadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ডাউনলোড ব্যর্থ হয়েছে।'**
+  String get myDataDownloadError;
+
+  /// No description provided for @myDataRequestCorrection.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংশোধনের অনুরোধ করুন'**
+  String get myDataRequestCorrection;
+
+  /// No description provided for @myDataField.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঘর (যেমন: mobile)'**
+  String get myDataField;
+
+  /// No description provided for @myDataRequestedValue.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক মান'**
+  String get myDataRequestedValue;
+
+  /// No description provided for @myDataReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ'**
+  String get myDataReason;
+
+  /// No description provided for @myDataSubmit.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুরোধ পাঠান'**
+  String get myDataSubmit;
+
+  /// No description provided for @myDataSubmitSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার সংশোধনের অনুরোধ জমা হয়েছে — কমিটি দ্রুত দেখবেন।'**
+  String get myDataSubmitSuccess;
+
+  /// No description provided for @myDataMyRequests.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার অনুরোধসমূহ'**
+  String get myDataMyRequests;
+
+  /// No description provided for @myDataNoRequests.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো সংশোধনের অনুরোধ নেই।'**
+  String get myDataNoRequests;
+
+  /// No description provided for @myDataStatusesPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপেক্ষমাণ'**
+  String get myDataStatusesPending;
+
+  /// No description provided for @myDataStatusesApplied.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রয়োগ করা হয়েছে'**
+  String get myDataStatusesApplied;
+
+  /// No description provided for @myDataStatusesRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রত্যাখ্যাত'**
+  String get myDataStatusesRejected;
+
+  /// No description provided for @electionsAdminTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন ব্যবস্থাপনা'**
+  String get electionsAdminTitle;
+
+  /// No description provided for @electionsAdminSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনের সময়সূচি, মনোনয়ন, ভোটগ্রহণ ও ফলাফল।'**
+  String get electionsAdminSubtitle;
+
+  /// No description provided for @electionsAdminCreateSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনের শিরোনাম দিন এবং মনোনয়ন ও ভোটগ্রহণের সময়সীমা নির্ধারণ করুন।'**
+  String get electionsAdminCreateSub;
+
+  /// No description provided for @electionsAdminCreated.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন সফলভাবে তৈরি হয়েছে।'**
+  String get electionsAdminCreated;
+
+  /// No description provided for @electionsAdminProcessLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনের ধাপসমূহ'**
+  String get electionsAdminProcessLabel;
+
+  /// No description provided for @electionsAdminLeading.
+  ///
+  /// In bn, this message translates to:
+  /// **'এগিয়ে আছেন'**
+  String get electionsAdminLeading;
+
+  /// No description provided for @electionsAdminListSub.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট {count} টি নির্বাচন'**
+  String electionsAdminListSub(Object count);
+
+  /// No description provided for @electionsAdminCreateTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন নির্বাচন'**
+  String get electionsAdminCreateTitle;
+
+  /// No description provided for @electionsAdminElectionTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনের শিরোনাম'**
+  String get electionsAdminElectionTitle;
+
+  /// No description provided for @electionsAdminWindowOrderHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্রম ঠিক রাখুন: মনোনয়ন শেষ ≤ ভোট শুরু ≤ ভোট শেষ।'**
+  String get electionsAdminWindowOrderHint;
+
+  /// No description provided for @electionsAdminCreate.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন তৈরি করুন'**
+  String get electionsAdminCreate;
+
+  /// No description provided for @electionsAdminListTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব নির্বাচন'**
+  String get electionsAdminListTitle;
+
+  /// No description provided for @electionsAdminEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো নির্বাচন তৈরি করা হয়নি।'**
+  String get electionsAdminEmpty;
+
+  /// No description provided for @electionsAdminManage.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিচালনা'**
+  String get electionsAdminManage;
+
+  /// No description provided for @electionsAdminEligibleVoters.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিমায়িত ভোটার তালিকায় যোগ্য সদস্য: {count} জন'**
+  String electionsAdminEligibleVoters(Object count);
+
+  /// No description provided for @electionsAdminOpenNominations.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন খুলুন'**
+  String get electionsAdminOpenNominations;
+
+  /// No description provided for @electionsAdminCloseNominations.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন বন্ধ করুন'**
+  String get electionsAdminCloseNominations;
+
+  /// No description provided for @electionsAdminCloseNominationsHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন বন্ধ করলে ভোটার তালিকা হিমায়িত হবে — পরে আর পরিবর্তন হবে না।'**
+  String get electionsAdminCloseNominationsHint;
+
+  /// No description provided for @electionsAdminOpenVoting.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোটগ্রহণ শুরু করুন'**
+  String get electionsAdminOpenVoting;
+
+  /// No description provided for @electionsAdminOpenVotingHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমপক্ষে একজন অনুমোদিত প্রার্থী থাকতে হবে।'**
+  String get electionsAdminOpenVotingHint;
+
+  /// No description provided for @electionsAdminTabulate.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট গণনা করুন'**
+  String get electionsAdminTabulate;
+
+  /// No description provided for @electionsAdminConfirmResults.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফলাফল নিশ্চিত করুন'**
+  String get electionsAdminConfirmResults;
+
+  /// No description provided for @electionsAdminConfirmedAt.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিশ্চিত করা হয়েছে: {date}'**
+  String electionsAdminConfirmedAt(Object date);
+
+  /// No description provided for @electionsAdminCancelledNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই নির্বাচনটি বাতিল করা হয়েছে।'**
+  String get electionsAdminCancelledNote;
+
+  /// No description provided for @electionsAdminResultSheet.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফলাফল শিট (PDF)'**
+  String get electionsAdminResultSheet;
+
+  /// No description provided for @electionsAdminCancel.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করুন'**
+  String get electionsAdminCancel;
+
+  /// No description provided for @electionsAdminNominationsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন'**
+  String get electionsAdminNominationsTitle;
+
+  /// No description provided for @electionsAdminApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন'**
+  String get electionsAdminApprove;
+
+  /// No description provided for @electionsAdminReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get electionsAdminReject;
+
+  /// No description provided for @electionsAdminCountsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদভিত্তিক ভোটের হিসাব'**
+  String get electionsAdminCountsTitle;
+
+  /// No description provided for @electionsAdminComplaintsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনী অভিযোগ'**
+  String get electionsAdminComplaintsTitle;
+
+  /// No description provided for @electionsAdminEmptyComplaints.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো নির্বাচনী অভিযোগ নেই।'**
+  String get electionsAdminEmptyComplaints;
+
+  /// No description provided for @electionsAdminComplaintSubject.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগের বিষয়'**
+  String get electionsAdminComplaintSubject;
+
+  /// No description provided for @electionsAdminAgainst.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিরুদ্ধে'**
+  String get electionsAdminAgainst;
+
+  /// No description provided for @electionsAdminResolution.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্পত্তি'**
+  String get electionsAdminResolution;
+
+  /// No description provided for @electionsAdminResolve.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্পত্তি করুন'**
+  String get electionsAdminResolve;
+
+  /// No description provided for @electionsAdminPost.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদ'**
+  String get electionsAdminPost;
+
+  /// No description provided for @electionsAdminFreezeWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন বন্ধ করলে এখনকার যোগ্য সদস্যদের নিয়ে ভোটার তালিকা চিরতরে হিমায়িত হবে। নিশ্চিত?'**
+  String get electionsAdminFreezeWarning;
+
+  /// No description provided for @electionsAdminConfirmWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফলাফল নিশ্চিত করলে বিজয়ীরা কমিটি রেজিস্ট্রিতে যুক্ত হবেন এবং প্রকাশ্য নোটিশ প্রকাশ হবে। নিশ্চিত?'**
+  String get electionsAdminConfirmWarning;
+
+  /// No description provided for @electionsAdminCancelWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন বাতিল করা হলে আর ফিরিয়ে আনা যাবে না। নিশ্চিত?'**
+  String get electionsAdminCancelWarning;
+
+  /// No description provided for @electionsAdminPdfError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফলাফল শিট ডাউনলোড করা যায়নি।'**
+  String get electionsAdminPdfError;
+
+  /// No description provided for @electionsMemberComplaintTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচনী অভিযোগ'**
+  String get electionsMemberComplaintTitle;
+
+  /// No description provided for @electionsMemberAgainstOptional.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিরুদ্ধে (ঐচ্ছিক)'**
+  String get electionsMemberAgainstOptional;
+
+  /// No description provided for @electionsMemberComplaintDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get electionsMemberComplaintDetails;
+
+  /// No description provided for @electionsMemberFileComplaint.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ দাখিল করুন'**
+  String get electionsMemberFileComplaint;
+
+  /// No description provided for @electionsMemberComplaintFiled.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ দাখিল হয়েছে।'**
+  String get electionsMemberComplaintFiled;
+
+  /// No description provided for @electionsWindowsNominationStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন শুরু'**
+  String get electionsWindowsNominationStart;
+
+  /// No description provided for @electionsWindowsNominationEnd.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন শেষ'**
+  String get electionsWindowsNominationEnd;
+
+  /// No description provided for @electionsWindowsVotingStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট শুরু'**
+  String get electionsWindowsVotingStart;
+
+  /// No description provided for @electionsWindowsVotingEnd.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট শেষ'**
+  String get electionsWindowsVotingEnd;
+
+  /// No description provided for @electionsStatusesDraft.
+  ///
+  /// In bn, this message translates to:
+  /// **'খসড়া'**
+  String get electionsStatusesDraft;
+
+  /// No description provided for @electionsStatusesCancelled.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get electionsStatusesCancelled;
+
+  /// No description provided for @electionsPostsPresident.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভাপতি'**
+  String get electionsPostsPresident;
+
+  /// No description provided for @electionsPostsVicePresident.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহ-সভাপতি'**
+  String get electionsPostsVicePresident;
+
+  /// No description provided for @electionsPostsGeneralSecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাধারণ সম্পাদক'**
+  String get electionsPostsGeneralSecretary;
+
+  /// No description provided for @electionsPostsJointSecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুগ্ম সম্পাদক'**
+  String get electionsPostsJointSecretary;
+
+  /// No description provided for @electionsPostsOrganizingSecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাংগঠনিক সম্পাদক'**
+  String get electionsPostsOrganizingSecretary;
+
+  /// No description provided for @electionsPostsTreasurer.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোষাধ্যক্ষ'**
+  String get electionsPostsTreasurer;
+
+  /// No description provided for @electionsPostsSportsCultureSecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'ক্রীড়া ও সাংস্কৃতিক সম্পাদক'**
+  String get electionsPostsSportsCultureSecretary;
+
+  /// No description provided for @electionsPostsReligionWelfareSecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধর্মীয় ও সমাজকল্যাণ সম্পাদক'**
+  String get electionsPostsReligionWelfareSecretary;
+
+  /// No description provided for @electionsPostsPublicitySecretary.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রচার সম্পাদক'**
+  String get electionsPostsPublicitySecretary;
+
+  /// No description provided for @electionsPostsExecutiveMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যকরী সদস্য'**
+  String get electionsPostsExecutiveMember;
+
+  /// No description provided for @electionsPostsStandingCouncilMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্থায়ী পরিষদ সদস্য'**
+  String get electionsPostsStandingCouncilMember;
+
+  /// No description provided for @amendmentsAdminTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্র সংশোধনী ট্র্যাকার'**
+  String get amendmentsAdminTitle;
+
+  /// No description provided for @amendmentsAdminSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তাব → যথাযথ নোটিশপ্রাপ্ত সভায় উত্থাপন → ভোট → নতুন সংস্করণ।'**
+  String get amendmentsAdminSubtitle;
+
+  /// No description provided for @amendmentsProposedText.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তাবিত পাঠ'**
+  String get amendmentsProposedText;
+
+  /// No description provided for @amendmentsDissolutionNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিলুপ্তি প্রক্রিয়া আইনগত পরামর্শে ম্যানুয়ালি সম্পন্ন হবে; এই সিস্টেমে স্বয়ংক্রিয় বিলুপ্তি হয় না।'**
+  String get amendmentsDissolutionNotice;
+
+  /// No description provided for @amendmentsNoProposals.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো প্রস্তাব নেই।'**
+  String get amendmentsNoProposals;
+
+  /// No description provided for @amendmentsStatusesAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব অবস্থা'**
+  String get amendmentsStatusesAll;
+
+  /// No description provided for @amendmentsMajoritySimple.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাধারণ সংখ্যাগরিষ্ঠতা'**
+  String get amendmentsMajoritySimple;
+
+  /// No description provided for @amendmentsMajorityFourFifths.
+  ///
+  /// In bn, this message translates to:
+  /// **'চার-পঞ্চমাংশ'**
+  String get amendmentsMajorityFourFifths;
+
+  /// No description provided for @amendmentsDecisionNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের নোট'**
+  String get amendmentsDecisionNote;
+
+  /// No description provided for @amendmentsVersionsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্রের সংস্করণসমূহ'**
+  String get amendmentsVersionsTitle;
+
+  /// No description provided for @amendmentsVersionsAdminHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংস্করণ রেজিস্টার শুধু বাড়ে — সম্পাদনা করা যায় না। নতুন সংস্করণ আসে শুধু গৃহীত সংশোধনী থেকে।'**
+  String get amendmentsVersionsAdminHint;
+
+  /// No description provided for @amendmentsLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য লোড করা যায়নি।'**
+  String get amendmentsLoadError;
+
+  /// No description provided for @amendmentsAdminCreate.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তাব তৈরি করুন'**
+  String get amendmentsAdminCreate;
+
+  /// No description provided for @amendmentsProposedBy.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তাবক: {name}'**
+  String amendmentsProposedBy(Object name);
+
+  /// No description provided for @amendmentsMeetingRef.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভা: {meeting}'**
+  String amendmentsMeetingRef(Object meeting);
+
+  /// No description provided for @amendmentsPickMeeting.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভা নির্বাচন করুন'**
+  String get amendmentsPickMeeting;
+
+  /// No description provided for @amendmentsMeetingNotNoticed.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ প্রকাশিত হয়নি'**
+  String get amendmentsMeetingNotNoticed;
+
+  /// No description provided for @amendmentsSchedule.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভায় নির্ধারণ করুন'**
+  String get amendmentsSchedule;
+
+  /// No description provided for @amendmentsRecordVotes.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট রেকর্ড করুন'**
+  String get amendmentsRecordVotes;
+
+  /// No description provided for @amendmentsVotesFor.
+  ///
+  /// In bn, this message translates to:
+  /// **'পক্ষে'**
+  String get amendmentsVotesFor;
+
+  /// No description provided for @amendmentsVotesAgainst.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিপক্ষে'**
+  String get amendmentsVotesAgainst;
+
+  /// No description provided for @amendmentsVotesAbstain.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংযত'**
+  String get amendmentsVotesAbstain;
+
+  /// No description provided for @amendmentsVotesLine.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট — পক্ষে {votesFor}, বিপক্ষে {against}, সংযত {abstain}'**
+  String amendmentsVotesLine(Object votesFor, Object against, Object abstain);
+
+  /// No description provided for @amendmentsDecide.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট প্রয়োগ করুন'**
+  String get amendmentsDecide;
+
+  /// No description provided for @amendmentsSimpleHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাধারণ সংখ্যাগরিষ্ঠতা: পক্ষে > বিপক্ষে এবং পক্ষে অন্তত অর্ধেক + ১।'**
+  String get amendmentsSimpleHint;
+
+  /// No description provided for @amendmentsFourFifthsHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিলুপ্তি প্রস্তাবে চার-পঞ্চমাংশ লাগবে: পক্ষে অন্যতম (পক্ষে+বিপক্ষে)-এর ৮০%।'**
+  String get amendmentsFourFifthsHint;
+
+  /// No description provided for @amendmentsReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করুন'**
+  String get amendmentsReject;
+
+  /// No description provided for @amendmentsRejectReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের কারণ'**
+  String get amendmentsRejectReason;
+
+  /// No description provided for @amendmentsCertificate.
+  ///
+  /// In bn, this message translates to:
+  /// **'সনদপত্র (PDF)'**
+  String get amendmentsCertificate;
+
+  /// No description provided for @amendmentsSeedHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্রের প্রথম (v1) পাঠ এখানে যোগ করুন। এরপর নতুন সংস্করণ শুধু গৃহীত সংশোধনী থেকেই তৈরি হবে।'**
+  String get amendmentsSeedHint;
+
+  /// No description provided for @amendmentsSeedText.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্রের মূল পাঠ'**
+  String get amendmentsSeedText;
+
+  /// No description provided for @amendmentsSeed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংস্করণ-১ তৈরি করুন'**
+  String get amendmentsSeed;
+
+  /// No description provided for @amendmentsSubmitSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রস্তাব সফলভাবে জমা হয়েছে।'**
+  String get amendmentsSubmitSuccess;
+
+  /// No description provided for @adminConsoleBulkConfirmYes.
+  ///
+  /// In bn, this message translates to:
+  /// **'হ্যাঁ, অনুমোদন করুন'**
+  String get adminConsoleBulkConfirmYes;
+
+  /// No description provided for @adminConsoleBulkConfirmNo.
+  ///
+  /// In bn, this message translates to:
+  /// **'না, ফিরে যান'**
+  String get adminConsoleBulkConfirmNo;
+
+  /// No description provided for @adminConsoleBulkSelectAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব বেছে নিন'**
+  String get adminConsoleBulkSelectAll;
+
+  /// No description provided for @commonPreviousPage.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগের পৃষ্ঠা'**
+  String get commonPreviousPage;
+
+  /// No description provided for @commonNextPage.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরের পৃষ্ঠা'**
+  String get commonNextPage;
+
+  /// No description provided for @commonLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য আনা যায়নি। আবার চেষ্টা করুন।'**
+  String get commonLoadFailed;
+
+  /// No description provided for @commonSaveFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'**
+  String get commonSaveFailed;
+
+  /// No description provided for @profileSecurityTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিরাপত্তা'**
+  String get profileSecurityTitle;
+
+  /// No description provided for @profileAccountTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার সদস্যপদ'**
+  String get profileAccountTitle;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুভ সকাল'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুভ অপরাহ্ন'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুভ সন্ধ্যা'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeMemberIdLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আইডি'**
+  String get homeMemberIdLabel;
+
+  /// No description provided for @homeAllPayments.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব পেমেন্ট দেখুন'**
+  String get homeAllPayments;
+
+  /// No description provided for @homeDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get homeDetails;
+
+  /// No description provided for @homeTilesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'দ্রুত সেবা'**
+  String get homeTilesTitle;
+
+  /// No description provided for @homeTilesComplaints.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ / সাহায্য'**
+  String get homeTilesComplaints;
+
+  /// No description provided for @homeTilesResolutions.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভার সিদ্ধান্ত'**
+  String get homeTilesResolutions;
+
+  /// No description provided for @memberFundTransparencyFiltersTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'লেনদেন ফিল্টার'**
+  String get memberFundTransparencyFiltersTitle;
+
+  /// No description provided for @memberFundTransparencyFiltersShowAdvanced.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও ফিল্টার'**
+  String get memberFundTransparencyFiltersShowAdvanced;
+
+  /// No description provided for @memberFundTransparencyFiltersHideAdvanced.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফিল্টার কমান'**
+  String get memberFundTransparencyFiltersHideAdvanced;
+
+  /// No description provided for @memberFundTransparencyReadOnlyNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'শুধু দেখার জন্য — এখানে কিছু পরিবর্তন করা যায় না'**
+  String get memberFundTransparencyReadOnlyNote;
+
+  /// No description provided for @memberFundTransparencyVsPrevious.
+  ///
+  /// In bn, this message translates to:
+  /// **'আগের সময়ের তুলনায়'**
+  String get memberFundTransparencyVsPrevious;
+
+  /// No description provided for @welfareFundDecisionLetter.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত পত্র (PDF)'**
+  String get welfareFundDecisionLetter;
+
+  /// No description provided for @welfareFundLetterError.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত পত্র ডাউনলোড করা যায়নি।'**
+  String get welfareFundLetterError;
+
+  /// No description provided for @auditReportsFyLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্থবছর {fy}'**
+  String auditReportsFyLabel(Object fy);
+
+  /// No description provided for @auditReportsPublished.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রকাশিত'**
+  String get auditReportsPublished;
+
+  /// No description provided for @auditReportsNoSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ লেখা হয়নি।'**
+  String get auditReportsNoSummary;
+
+  /// No description provided for @auditReportsDownload.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল ডাউনলোড'**
+  String get auditReportsDownload;
+
+  /// No description provided for @auditReportsMemberTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক অডিট সারসংক্ষেপ'**
+  String get auditReportsMemberTitle;
+
+  /// No description provided for @auditReportsMemberHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি প্রকাশিত অডিট রিপোর্টের সারসংক্ষেপ এখানে পাওয়া যায়।'**
+  String get auditReportsMemberHint;
+
+  /// No description provided for @auditReportsMemberEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো অডিট সারসংক্ষেপ প্রকাশিত হয়নি।'**
+  String get auditReportsMemberEmpty;
+
+  /// No description provided for @auditReportsMemberEmptyHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি বার্ষিক অডিট প্রকাশ করলে সারসংক্ষেপ ও ফাইল এখানে দেখা যাবে।'**
+  String get auditReportsMemberEmptyHint;
+
+  /// No description provided for @auditReportsMemberCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count}টি রিপোর্ট'**
+  String auditReportsMemberCount(Object count);
+
+  /// No description provided for @auditReportsNoFile.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো ফাইল সংযুক্ত নেই'**
+  String get auditReportsNoFile;
+
+  /// No description provided for @auditReportsLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'অডিট রিপোর্ট লোড করা যায়নি।'**
+  String get auditReportsLoadError;
+
+  /// No description provided for @auditReportsDownloadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল ডাউনলোড করা যায়নি।'**
+  String get auditReportsDownloadError;
+
+  /// No description provided for @welfareActivitiesParticipants.
+  ///
+  /// In bn, this message translates to:
+  /// **'অংশগ্রহণকারী: {count} জন'**
+  String welfareActivitiesParticipants(Object count);
+
+  /// No description provided for @welfareActivitiesTypesTraining.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশিক্ষণ'**
+  String get welfareActivitiesTypesTraining;
+
+  /// No description provided for @welfareActivitiesTypesWelfare.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণমূলক'**
+  String get welfareActivitiesTypesWelfare;
+
+  /// No description provided for @welfareActivitiesTypesOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get welfareActivitiesTypesOther;
+
+  /// No description provided for @welfareActivitiesMemberTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সাম্প্রতিক কল্যাণমূলক কার্যক্রম'**
+  String get welfareActivitiesMemberTitle;
+
+  /// No description provided for @welfareActivitiesMemberHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি আয়োজিত সাম্প্রতিক কার্যক্রমসমূহ।'**
+  String get welfareActivitiesMemberHint;
+
+  /// No description provided for @memberNeighboursSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম বা দাগ নম্বর দিয়ে খুঁজুন'**
+  String get memberNeighboursSearchPlaceholder;
+
+  /// No description provided for @memberNeighboursNoSearchResults.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার খোঁজার সাথে কোনো মালিক মেলেনি।'**
+  String get memberNeighboursNoSearchResults;
+
+  /// No description provided for @registrationPropertyTypeOptionsLand.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমি'**
+  String get registrationPropertyTypeOptionsLand;
+
+  /// No description provided for @registrationPropertyTypeOptionsHouse.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাড়ি'**
+  String get registrationPropertyTypeOptionsHouse;
+
+  /// No description provided for @registrationPropertyTypeOptionsFlat.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফ্ল্যাট'**
+  String get registrationPropertyTypeOptionsFlat;
+
+  /// No description provided for @registrationPropertyTypeOptionsPlot.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্লট'**
+  String get registrationPropertyTypeOptionsPlot;
+
+  /// No description provided for @registrationPropertyTypeOptionsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get registrationPropertyTypeOptionsOther;
+
+  /// No description provided for @registrationPropertyOwnershipOptionsSingle.
+  ///
+  /// In bn, this message translates to:
+  /// **'একক'**
+  String get registrationPropertyOwnershipOptionsSingle;
+
+  /// No description provided for @registrationPropertyOwnershipOptionsJoint.
+  ///
+  /// In bn, this message translates to:
+  /// **'যৌথ'**
+  String get registrationPropertyOwnershipOptionsJoint;
+
+  /// No description provided for @hubMyLandPropertiesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আমার সম্পত্তি'**
+  String get hubMyLandPropertiesTitle;
+
+  /// No description provided for @hubMyLandEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো সম্পত্তি যোগ করা হয়নি'**
+  String get hubMyLandEmpty;
+
+  /// No description provided for @hubMyLandEmptyHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন সম্পত্তির আবেদন করে আপনার জমির তথ্য যোগ করুন।'**
+  String get hubMyLandEmptyHint;
+
+  /// No description provided for @hubMyLandKhatian.
+  ///
+  /// In bn, this message translates to:
+  /// **'খতিয়ান নং'**
+  String get hubMyLandKhatian;
+
+  /// No description provided for @hubMyLandCoOwners.
+  ///
+  /// In bn, this message translates to:
+  /// **'শরিক'**
+  String get hubMyLandCoOwners;
+
+  /// No description provided for @hubMyLandCoOwnersCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} জন'**
+  String hubMyLandCoOwnersCount(Object count);
+
+  /// No description provided for @hubMyLandStatusPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাচাই চলছে'**
+  String get hubMyLandStatusPending;
+
+  /// No description provided for @hubMyLandStatusNeedsDag.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাগ নম্বর দরকার'**
+  String get hubMyLandStatusNeedsDag;
+
+  /// No description provided for @hubMyLandRequestEdit.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পাদনার অনুরোধ'**
+  String get hubMyLandRequestEdit;
+
+  /// No description provided for @hubMyLandDocsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাগজপত্র'**
+  String get hubMyLandDocsTitle;
+
+  /// No description provided for @hubMyLandDocUploaded.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমা আছে'**
+  String get hubMyLandDocUploaded;
+
+  /// No description provided for @hubMyLandDocMissing.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাকি'**
+  String get hubMyLandDocMissing;
+
+  /// No description provided for @hubMyLandUpload.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপলোড করুন'**
+  String get hubMyLandUpload;
+
+  /// No description provided for @hubMyLandDocProperty.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি {n}'**
+  String hubMyLandDocProperty(Object n);
+
+  /// No description provided for @hubMyLandPropertyLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি {n}'**
+  String hubMyLandPropertyLabel(Object n);
+
+  /// No description provided for @hubComplaintsHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ / সাহায্য'**
+  String get hubComplaintsHelp;
+
+  /// No description provided for @hubMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও'**
+  String get hubMore;
+
+  /// No description provided for @hubElectionActive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচন চলছে'**
+  String get hubElectionActive;
+
+  /// No description provided for @hubElectionNominationsClose.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন জমার শেষ তারিখ: {date}'**
+  String hubElectionNominationsClose(Object date);
+
+  /// No description provided for @hubElectionVotingClose.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোট গ্রহণের শেষ তারিখ: {date}'**
+  String hubElectionVotingClose(Object date);
+
+  /// No description provided for @hubElectionViewDetails.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত দেখুন'**
+  String get hubElectionViewDetails;
+
+  /// No description provided for @hubTileDescNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমিতির সর্বশেষ ঘোষণা'**
+  String get hubTileDescNotices;
+
+  /// No description provided for @hubTileDescEvents.
+  ///
+  /// In bn, this message translates to:
+  /// **'আসন্ন সভা ও অনুষ্ঠান'**
+  String get hubTileDescEvents;
+
+  /// No description provided for @hubTileDescResolutionBook.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভার সিদ্ধান্ত ও উপস্থিতি'**
+  String get hubTileDescResolutionBook;
+
+  /// No description provided for @hubTileDescAccounts.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমিতির আয়-ব্যয়ের প্রকাশিত হিসাব'**
+  String get hubTileDescAccounts;
+
+  /// No description provided for @hubTileDescRoadmap.
+  ///
+  /// In bn, this message translates to:
+  /// **'সমিতির উন্নয়ন পরিকল্পনা'**
+  String get hubTileDescRoadmap;
+
+  /// No description provided for @hubTileDescCommitteeRegistry.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটির সদস্যদের তালিকা'**
+  String get hubTileDescCommitteeRegistry;
+
+  /// No description provided for @hubTileDescElections.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনোনয়ন ও ভোট দিন'**
+  String get hubTileDescElections;
+
+  /// No description provided for @hubTileDescWelfareFund.
+  ///
+  /// In bn, this message translates to:
+  /// **'সহায়তার জন্য আবেদন করুন'**
+  String get hubTileDescWelfareFund;
+
+  /// No description provided for @hubTileDescComplaints.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগ জানান ও অবস্থা দেখুন'**
+  String get hubTileDescComplaints;
+
+  /// No description provided for @hubTileDescLandProtection.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমি দখল বা ক্ষতির খবর দিন'**
+  String get hubTileDescLandProtection;
+
+  /// No description provided for @hubTileDescServiceStandard.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোন সেবা কত দিনে পাবেন'**
+  String get hubTileDescServiceStandard;
+
+  /// No description provided for @hubTileDescEmergencyHelp.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি যোগাযোগের নম্বর'**
+  String get hubTileDescEmergencyHelp;
+
+  /// No description provided for @hubTileDescPetitions.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের সম্মিলিত আবেদন'**
+  String get hubTileDescPetitions;
+
+  /// No description provided for @hubTileDescAmendments.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্র সংশোধনের প্রস্তাব'**
+  String get hubTileDescAmendments;
+
+  /// No description provided for @hubTileDescNeighbours.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাশের দাগের মালিকদের তথ্য'**
+  String get hubTileDescNeighbours;
+
+  /// No description provided for @hubTileDescPlotMap.
+  ///
+  /// In bn, this message translates to:
+  /// **'ম্যাপে আপনার প্লটের সীমানা দেখুন'**
+  String get hubTileDescPlotMap;
+
+  /// No description provided for @plotMapValidationAreaExceeds.
+  ///
+  /// In bn, this message translates to:
+  /// **'আঁকা এলাকা আপনার ঘোষিত জমির পরিমাণের চেয়ে বেশি। এটি বেশি হতে পারবে না - আউটলাইনটি ছোট করুন।'**
+  String get plotMapValidationAreaExceeds;
+
+  /// No description provided for @memberOtherFeesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য ফি'**
+  String get memberOtherFeesTitle;
+
+  /// No description provided for @memberOtherFeesSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভর্তি ফি, পিকনিক ফি, উন্নয়ন ফি, অনুদানসহ সব অ-কিস্তি ফি এক জায়গায় পরিশোধ করুন।'**
+  String get memberOtherFeesSubtitle;
+
+  /// No description provided for @memberOtherFeesTypeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফি-র ধরন'**
+  String get memberOtherFeesTypeLabel;
+
+  /// No description provided for @memberOtherFeesPaidSuffix.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধিত'**
+  String get memberOtherFeesPaidSuffix;
+
+  /// No description provided for @memberOtherFeesAlreadyPaid.
+  ///
+  /// In bn, this message translates to:
+  /// **'{type} ইতিমধ্যে পরিশোধিত - আর পরিশোধের প্রয়োজন নেই।'**
+  String memberOtherFeesAlreadyPaid(Object type);
+
+  /// No description provided for @memberOtherFeesAmountLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিমাণ'**
+  String get memberOtherFeesAmountLabel;
+
+  /// No description provided for @memberOtherFeesAmountInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যের বেশি সঠিক পরিমাণ লিখুন।'**
+  String get memberOtherFeesAmountInvalid;
+
+  /// No description provided for @memberOtherFeesNoTypes.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখন পরিশোধ করার মতো কোনো ফি নেই।'**
+  String get memberOtherFeesNoTypes;
+
+  /// No description provided for @memberOtherFeesFixedAmountHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিমাণটি কমিটি নির্ধারিত হার অনুযায়ী স্থির - পরিবর্তন করা যাবে না।'**
+  String get memberOtherFeesFixedAmountHint;
+
+  /// No description provided for @memberOtherFeesVariableAmountHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনি যে পরিমাণ পরিশোধ করছেন তা লিখুন (শূন্যের বেশি হতে হবে)।'**
+  String get memberOtherFeesVariableAmountHint;
+
+  /// No description provided for @memberOtherFeesNoteLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোট / উদ্দেশ্য (ঐচ্ছিক)'**
+  String get memberOtherFeesNoteLabel;
+
+  /// No description provided for @memberOtherFeesSaveSuccess.
+  ///
+  /// In bn, this message translates to:
+  /// **'৳ {total} পরিশোধ রেকর্ড হয়েছে। ধন্যবাদ!'**
+  String memberOtherFeesSaveSuccess(Object total);
+
+  /// No description provided for @memberOtherFeesHistoryTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধের ইতিহাস'**
+  String get memberOtherFeesHistoryTitle;
+
+  /// No description provided for @memberOtherFeesFilterAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ধরন'**
+  String get memberOtherFeesFilterAll;
+
+  /// No description provided for @memberOtherFeesFilterApply.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রয়োগ'**
+  String get memberOtherFeesFilterApply;
+
+  /// No description provided for @memberOtherFeesFilterReset.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিসেট'**
+  String get memberOtherFeesFilterReset;
+
+  /// No description provided for @memberOtherFeesSummaryTotal.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট পরিশোধ'**
+  String get memberOtherFeesSummaryTotal;
+
+  /// No description provided for @memberOtherFeesDetailsHeads.
+  ///
+  /// In bn, this message translates to:
+  /// **'+{n} অতিরিক্ত সদস্য'**
+  String memberOtherFeesDetailsHeads(Object n);
+
+  /// No description provided for @memberOtherFeesDetailsAdmission.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিবন্ধনের সময় রেকর্ড হয়েছে'**
+  String get memberOtherFeesDetailsAdmission;
+
+  /// No description provided for @memberOtherFeesEmptyState.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো অন্যান্য ফি-র পরিশোধ নেই।'**
+  String get memberOtherFeesEmptyState;
+
+  /// No description provided for @memberOtherFeesEmptyStateFiltered.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচিত ফিল্টারের সাথে কোনো পরিশোধ মেলেনি।'**
+  String get memberOtherFeesEmptyStateFiltered;
+
+  /// No description provided for @memberOtherFeesPrevPage.
+  ///
+  /// In bn, this message translates to:
+  /// **'পূর্ববর্তী'**
+  String get memberOtherFeesPrevPage;
+
+  /// No description provided for @memberOtherFeesNextPage.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরবর্তী'**
+  String get memberOtherFeesNextPage;
+
+  /// No description provided for @memberOtherFeesMethodsCash.
+  ///
+  /// In bn, this message translates to:
+  /// **'নগদ'**
+  String get memberOtherFeesMethodsCash;
+
+  /// No description provided for @memberOtherFeesMethodsBKash.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিকাশ'**
+  String get memberOtherFeesMethodsBKash;
+
+  /// No description provided for @memberOtherFeesMethodsNagad.
+  ///
+  /// In bn, this message translates to:
+  /// **'নগদ (Nagad)'**
+  String get memberOtherFeesMethodsNagad;
+
+  /// No description provided for @memberOtherFeesMethodsBankTransfer.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক ট্রান্সফার'**
+  String get memberOtherFeesMethodsBankTransfer;
+
+  /// No description provided for @memberOtherFeesMethodsOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get memberOtherFeesMethodsOther;
+
+  /// No description provided for @membershipGovEventsDocumentsUploaded.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাগজ জমা দেওয়া হয়েছে'**
+  String get membershipGovEventsDocumentsUploaded;
+
+  /// No description provided for @membershipReviewDocumentProvided.
+  ///
+  /// In bn, this message translates to:
+  /// **'দেওয়া হয়েছে'**
+  String get membershipReviewDocumentProvided;
+
+  /// No description provided for @membershipReviewApproveConfirmTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদন অনুমোদন করবেন?'**
+  String get membershipReviewApproveConfirmTitle;
+
+  /// No description provided for @membershipReviewApproveConfirmMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'{name} (আবেদন নম্বর {no}) সাধারণ সদস্য হিসেবে অনুমোদিত হবেন।'**
+  String membershipReviewApproveConfirmMessage(Object name, Object no);
+
+  /// No description provided for @membershipGovernanceDecideTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'{action} করবেন?'**
+  String membershipGovernanceDecideTitle(Object action);
+
+  /// No description provided for @membershipGovernanceDecideMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'{member}-এর আবেদনের এই সিদ্ধান্ত পরে আর বদলানো যাবে না।'**
+  String membershipGovernanceDecideMessage(Object member);
+
+  /// No description provided for @membershipGovernanceActionsNoticeNoEmail.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ নথিভুক্ত হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। সদস্যকে অন্যভাবে জানান।'**
+  String get membershipGovernanceActionsNoticeNoEmail;
+
+  /// No description provided for @membershipGovernanceActionsTerminateConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সদস্যের বহিষ্কার নিশ্চিত করতে চান? সিদ্ধান্তটি নথিতে থাকবে, সদস্যকে ইমেইলে জানানো হবে এবং তিনি আপিল করতে পারবেন।'**
+  String get membershipGovernanceActionsTerminateConfirm;
+
+  /// No description provided for @membershipGovernanceActionsNoticeConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{member}-কে ইমেইলে লিখিত নোটিশ পাঠানো হবে এবং জবাব দেওয়ার সময় গণনা শুরু হবে।'**
+  String membershipGovernanceActionsNoticeConfirm(Object member);
+
+  /// No description provided for @membershipGovernanceActionsConfirmTerminate.
+  ///
+  /// In bn, this message translates to:
+  /// **'বহিষ্কার নিশ্চিত'**
+  String get membershipGovernanceActionsConfirmTerminate;
+
+  /// No description provided for @membershipGovernanceActionsDropConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{member}-এর বিরুদ্ধে পদক্ষেপটি বন্ধ হবে এবং সদস্যকে ইমেইলে জানানো হবে।'**
+  String membershipGovernanceActionsDropConfirm(Object member);
+
+  /// No description provided for @membershipGovernanceActionsCancelConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{member}-এর বিরুদ্ধে খসড়া পদক্ষেপটি বাতিল হবে। এটি আর ফেরানো যাবে না।'**
+  String membershipGovernanceActionsCancelConfirm(Object member);
+
+  /// No description provided for @membershipGovernanceCorrectionsApplyConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{member}-এর অনুরোধটি প্রয়োগ করা হয়েছে বলে চিহ্নিত হবে। সদস্যের তথ্য নিজে থেকে বদলাবে না।'**
+  String membershipGovernanceCorrectionsApplyConfirm(Object member);
+
+  /// No description provided for @adminFinanceManagementErrorsSecondApproverSame.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রথম অনুমোদনকারী দ্বিতীয় অনুমোদন দিতে পারেন না — কমিটির অন্য একজন সদস্যকে অনুমোদন দিতে হবে।'**
+  String get adminFinanceManagementErrorsSecondApproverSame;
+
+  /// No description provided for @paymentAccountsFormQrNotKept.
+  ///
+  /// In bn, this message translates to:
+  /// **'অ্যাকাউন্ট সংরক্ষিত হয়েছে, কিন্তু সার্ভার QR ছবিটি যুক্ত করেনি।'**
+  String get paymentAccountsFormQrNotKept;
+
+  /// No description provided for @paymentAccountsErrorsAccountNumberLength.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব নম্বর ৬ থেকে ২৪ সংখ্যার হতে হবে।'**
+  String get paymentAccountsErrorsAccountNumberLength;
+
+  /// No description provided for @memberFeesTypesInstallmentLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কিস্তি ফি'**
+  String get memberFeesTypesInstallmentLabel;
+
+  /// No description provided for @memberFeesTypesPicnicLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'পিকনিক ফি'**
+  String get memberFeesTypesPicnicLabel;
+
+  /// No description provided for @memberFeesTypesMaintenanceLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'রক্ষণাবেক্ষণ ফি'**
+  String get memberFeesTypesMaintenanceLabel;
+
+  /// No description provided for @memberFeesTypesDevelopmentLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'উন্নয়ন ফি'**
+  String get memberFeesTypesDevelopmentLabel;
+
+  /// No description provided for @memberFeesTypesDonationLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুদান'**
+  String get memberFeesTypesDonationLabel;
+
+  /// No description provided for @memberFeesTypesExtraLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অতিরিক্ত ফি'**
+  String get memberFeesTypesExtraLabel;
+
+  /// No description provided for @plotBoundariesSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের আঁকা প্লট সীমানা পর্যালোচনা করুন'**
+  String get plotBoundariesSubtitle;
+
+  /// No description provided for @plotBoundariesDisputesSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটির উপর আরেকটি পড়া সীমানার মতবিরোধ'**
+  String get plotBoundariesDisputesSubtitle;
+
+  /// No description provided for @plotBoundariesTabQueue.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনার তালিকা'**
+  String get plotBoundariesTabQueue;
+
+  /// No description provided for @plotBoundariesTabDisputes.
+  ///
+  /// In bn, this message translates to:
+  /// **'মতবিরোধ'**
+  String get plotBoundariesTabDisputes;
+
+  /// No description provided for @plotBoundariesSearch.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাগ বা সদস্যের নাম দিয়ে খুঁজুন'**
+  String get plotBoundariesSearch;
+
+  /// No description provided for @plotBoundariesCount.
+  ///
+  /// In bn, this message translates to:
+  /// **'{count} টি পাওয়া গেছে'**
+  String plotBoundariesCount(String count);
+
+  /// No description provided for @plotBoundariesEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফিল্টারে কোনো সীমানা পাওয়া যায়নি।'**
+  String get plotBoundariesEmpty;
+
+  /// No description provided for @plotBoundariesLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা লোড করা যায়নি।'**
+  String get plotBoundariesLoadFailed;
+
+  /// No description provided for @plotBoundariesVersionNo.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংস্করণ {version}'**
+  String plotBoundariesVersionNo(String version);
+
+  /// No description provided for @plotBoundariesSqm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{area} বর্গমিটার'**
+  String plotBoundariesSqm(String area);
+
+  /// No description provided for @plotBoundariesBackToList.
+  ///
+  /// In bn, this message translates to:
+  /// **'তালিকায় ফিরুন'**
+  String get plotBoundariesBackToList;
+
+  /// No description provided for @plotBoundariesPreviewTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা'**
+  String get plotBoundariesPreviewTitle;
+
+  /// No description provided for @plotBoundariesNoGeometry.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সীমানার জন্য এখনো কোনো আকৃতি আঁকা হয়নি।'**
+  String get plotBoundariesNoGeometry;
+
+  /// No description provided for @plotBoundariesPendingNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটি সদস্যের জমা যাচাইয়ের অপেক্ষায় আছে; সিদ্ধান্তের আগ পর্যন্ত অনুমোদিত সীমানা অন্যদের কাছে প্রদর্শিত থাকবে।'**
+  String get plotBoundariesPendingNotice;
+
+  /// No description provided for @plotBoundariesRejectionNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিলের নোট'**
+  String get plotBoundariesRejectionNote;
+
+  /// No description provided for @plotBoundariesDeletedReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে ফেলার কারণ'**
+  String get plotBoundariesDeletedReason;
+
+  /// No description provided for @plotBoundariesMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য'**
+  String get plotBoundariesMember;
+
+  /// No description provided for @plotBoundariesKhatian.
+  ///
+  /// In bn, this message translates to:
+  /// **'খতিয়ান'**
+  String get plotBoundariesKhatian;
+
+  /// No description provided for @plotBoundariesDag.
+  ///
+  /// In bn, this message translates to:
+  /// **'দাগ'**
+  String get plotBoundariesDag;
+
+  /// No description provided for @plotBoundariesProperty.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রপার্টি'**
+  String get plotBoundariesProperty;
+
+  /// No description provided for @plotBoundariesRsMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'RS দাগ মিল'**
+  String get plotBoundariesRsMatch;
+
+  /// No description provided for @plotBoundariesRsMatchValue.
+  ///
+  /// In bn, this message translates to:
+  /// **'RS দাগ নং {dag} · {percent}% মিল'**
+  String plotBoundariesRsMatchValue(String dag, String percent);
+
+  /// No description provided for @plotBoundariesRsNoMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো RS দাগের সাথে এই আকৃতি মিলছে না'**
+  String get plotBoundariesRsNoMatch;
+
+  /// No description provided for @plotBoundariesApprove.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদন'**
+  String get plotBoundariesApprove;
+
+  /// No description provided for @plotBoundariesReject.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করুন'**
+  String get plotBoundariesReject;
+
+  /// No description provided for @plotBoundariesAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা যোগ করুন'**
+  String get plotBoundariesAdd;
+
+  /// No description provided for @plotBoundariesEdit.
+  ///
+  /// In bn, this message translates to:
+  /// **'আকার সম্পাদনা'**
+  String get plotBoundariesEdit;
+
+  /// No description provided for @plotBoundariesDelete.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা মুছুন'**
+  String get plotBoundariesDelete;
+
+  /// No description provided for @plotBoundariesVersions.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংস্করণ ইতিহাস'**
+  String get plotBoundariesVersions;
+
+  /// No description provided for @plotBoundariesVersionsEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো কোনো সংস্করণ নেই।'**
+  String get plotBoundariesVersionsEmpty;
+
+  /// No description provided for @plotBoundariesEvidence.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রমাণ ডাউনলোড'**
+  String get plotBoundariesEvidence;
+
+  /// No description provided for @plotBoundariesChangeCreate.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন আঁকা'**
+  String get plotBoundariesChangeCreate;
+
+  /// No description provided for @plotBoundariesChangeEdit.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পাদনা'**
+  String get plotBoundariesChangeEdit;
+
+  /// No description provided for @plotBoundariesChangeDelete.
+  ///
+  /// In bn, this message translates to:
+  /// **'মুছে ফেলা'**
+  String get plotBoundariesChangeDelete;
+
+  /// No description provided for @plotBoundariesByAdmin.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি #{id}'**
+  String plotBoundariesByAdmin(String id);
+
+  /// No description provided for @plotBoundariesByMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য #{id}'**
+  String plotBoundariesByMember(String id);
+
+  /// No description provided for @plotBoundariesNoteOptional.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোট (ঐচ্ছিক)'**
+  String get plotBoundariesNoteOptional;
+
+  /// No description provided for @plotBoundariesNoteRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোট (আবশ্যক)'**
+  String get plotBoundariesNoteRequired;
+
+  /// No description provided for @plotBoundariesNoteNeeded.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করতে নোট দেওয়া আবশ্যক।'**
+  String get plotBoundariesNoteNeeded;
+
+  /// No description provided for @plotBoundariesNoteShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমপক্ষে ৫ অক্ষরের নোট লিখুন।'**
+  String get plotBoundariesNoteShort;
+
+  /// No description provided for @plotBoundariesReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ (আবশ্যক)'**
+  String get plotBoundariesReasonRequired;
+
+  /// No description provided for @plotBoundariesReasonShort.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমপক্ষে ৩ অক্ষরের কারণ লিখুন।'**
+  String get plotBoundariesReasonShort;
+
+  /// No description provided for @plotBoundariesDeleteWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য সাথে সাথে এই সীমানা আর দেখতে পাবেন না, তবে প্রমাণ হিসেবে সংস্করণ ইতিহাস থেকে যাবে।'**
+  String get plotBoundariesDeleteWarning;
+
+  /// No description provided for @plotBoundariesApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা অনুমোদিত হয়েছে।'**
+  String get plotBoundariesApproved;
+
+  /// No description provided for @plotBoundariesRejected.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা বাতিল করা হয়েছে।'**
+  String get plotBoundariesRejected;
+
+  /// No description provided for @plotBoundariesDeleted.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা মুছে ফেলা হয়েছে।'**
+  String get plotBoundariesDeleted;
+
+  /// No description provided for @plotBoundariesSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সীমানা সংরক্ষিত হয়েছে।'**
+  String get plotBoundariesSaved;
+
+  /// No description provided for @plotBoundariesDisputeClosed.
+  ///
+  /// In bn, this message translates to:
+  /// **'মতবিরোধের সিদ্ধান্ত সংরক্ষিত হয়েছে।'**
+  String get plotBoundariesDisputeClosed;
+
+  /// No description provided for @plotBoundariesActionFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।'**
+  String get plotBoundariesActionFailed;
+
+  /// No description provided for @plotBoundariesForbidden.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কাজের অনুমতি আপনার নেই।'**
+  String get plotBoundariesForbidden;
+
+  /// No description provided for @plotBoundariesNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সীমানা, সদস্য বা প্রপার্টি পাওয়া যায়নি।'**
+  String get plotBoundariesNotFound;
+
+  /// No description provided for @plotBoundariesAlreadyDecided.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্য কেউ এর মধ্যে সিদ্ধান্ত নিয়েছেন। তালিকা নতুন করে আনা হয়েছে।'**
+  String get plotBoundariesAlreadyDecided;
+
+  /// No description provided for @plotBoundariesWrongProperty.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রপার্টিটি এই সদস্যের নয়।'**
+  String get plotBoundariesWrongProperty;
+
+  /// No description provided for @plotBoundariesOverlapConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই আকারটি অনুমোদিত সীমানার উপর পড়েছে। সংরক্ষণ করে মতবিরোধ খুলতে নিচে নিশ্চিত করুন।'**
+  String get plotBoundariesOverlapConfirm;
+
+  /// No description provided for @plotBoundariesOverlapAccept.
+  ///
+  /// In bn, this message translates to:
+  /// **'তবুও সংরক্ষণ করে মতবিরোধ খুলুন'**
+  String get plotBoundariesOverlapAccept;
+
+  /// No description provided for @plotBoundariesOverlapArea.
+  ///
+  /// In bn, this message translates to:
+  /// **'একটির উপর আরেকটি'**
+  String get plotBoundariesOverlapArea;
+
+  /// No description provided for @plotBoundariesMemberId.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য আইডি (নম্বর)'**
+  String get plotBoundariesMemberId;
+
+  /// No description provided for @plotBoundariesPropertyId.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রপার্টি আইডি (নম্বর)'**
+  String get plotBoundariesPropertyId;
+
+  /// No description provided for @plotBoundariesDrawHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'পয়েন্ট বসাতে ম্যাপে ট্যাপ করুন, সরাতে টানুন, মুছতে চেপে ধরে রাখুন।'**
+  String get plotBoundariesDrawHint;
+
+  /// No description provided for @plotBoundariesDrawAgain.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার আঁকুন'**
+  String get plotBoundariesDrawAgain;
+
+  /// No description provided for @plotBoundariesDisputesEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফিল্টারে কোনো মতবিরোধ নেই।'**
+  String get plotBoundariesDisputesEmpty;
+
+  /// No description provided for @plotBoundariesDisputeOpen.
+  ///
+  /// In bn, this message translates to:
+  /// **'খোলা'**
+  String get plotBoundariesDisputeOpen;
+
+  /// No description provided for @plotBoundariesDisputeResolved.
+  ///
+  /// In bn, this message translates to:
+  /// **'মীমাংসা হয়েছে'**
+  String get plotBoundariesDisputeResolved;
+
+  /// No description provided for @plotBoundariesDisputeDismissed.
+  ///
+  /// In bn, this message translates to:
+  /// **'উপেক্ষা করা হয়েছে'**
+  String get plotBoundariesDisputeDismissed;
+
+  /// No description provided for @plotBoundariesResolve.
+  ///
+  /// In bn, this message translates to:
+  /// **'মীমাংসা করুন'**
+  String get plotBoundariesResolve;
+
+  /// No description provided for @plotBoundariesDismiss.
+  ///
+  /// In bn, this message translates to:
+  /// **'উপেক্ষা করুন'**
+  String get plotBoundariesDismiss;
+
+  /// No description provided for @plotBoundariesResolutionNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত'**
+  String get plotBoundariesResolutionNote;
+
+  /// No description provided for @complaintsAdminAssigneeNotFound.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই আইডির কোনো অ্যাডমিন পাওয়া যায়নি। আইডিটি আবার দেখে নিন।'**
+  String get complaintsAdminAssigneeNotFound;
+
+  /// No description provided for @complaintsAdminAssigneeAccused.
+  ///
+  /// In bn, this message translates to:
+  /// **'যাঁর বিরুদ্ধে অভিযোগ, তাঁকে এই দায়িত্ব দেওয়া যাবে না।'**
+  String get complaintsAdminAssigneeAccused;
+
+  /// No description provided for @complaintsAdminResolveWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'অভিযোগকারী এই লেখা দেখতে পাবেন। নিষ্পত্তির পর আর আপডেট পাঠানো যাবে না।'**
+  String get complaintsAdminResolveWarning;
+
+  /// No description provided for @complaintsAdminCloseWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'বন্ধ করলে অভিযোগটি আর চালু করা যাবে না। বন্ধ করবেন?'**
+  String get complaintsAdminCloseWarning;
+
+  /// No description provided for @electionsAdminDecisionWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই সিদ্ধান্ত পরে আর বদলানো যাবে না।'**
+  String get electionsAdminDecisionWarning;
+
+  /// No description provided for @electionsAdminStepWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ধাপ শুরু হলে আগের ধাপে আর ফেরা যাবে না। নিশ্চিত?'**
+  String get electionsAdminStepWarning;
+
+  /// No description provided for @electionsAdminTabulateWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'গণনা শুরু করলে ভোটগ্রহণ তখনই শেষ হবে, আর কেউ ভোট দিতে পারবেন না। নিশ্চিত?'**
+  String get electionsAdminTabulateWarning;
+
+  /// No description provided for @amendmentsMeetingsUnavailable.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভার তালিকা আনা যায়নি বা কোনো সভা নেই। পাতাটি টেনে নতুন করে দেখুন।'**
+  String get amendmentsMeetingsUnavailable;
+
+  /// No description provided for @amendmentsDecideWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভোটে পাস হলে সঙ্গে সঙ্গে গঠনতন্ত্রের নতুন সংস্করণ হবে ও নোটিশ প্রকাশ হবে। পরে আর ফেরানো যাবে না।'**
+  String get amendmentsDecideWarning;
+
+  /// No description provided for @amendmentsRejectWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল করা প্রস্তাব আর চালু করা যাবে না।'**
+  String get amendmentsRejectWarning;
+
+  /// No description provided for @registersRetry.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবার চেষ্টা করুন'**
+  String get registersRetry;
+
+  /// No description provided for @registersLoadFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'তথ্য আনা যায়নি। আবার চেষ্টা করুন।'**
+  String get registersLoadFailed;
+
+  /// No description provided for @registersRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ঘরটি পূরণ করুন'**
+  String get registersRequired;
+
+  /// No description provided for @registersSaved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষিত হয়েছে'**
+  String get registersSaved;
+
+  /// No description provided for @registersReasonLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কারণ'**
+  String get registersReasonLabel;
+
+  /// No description provided for @registersAssetTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ রেজিস্টার'**
+  String get registersAssetTitle;
+
+  /// No description provided for @registersAssetSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সোসাইটির সকল স্থাবর/অস্থাবর সম্পদের হিসাব।'**
+  String get registersAssetSubtitle;
+
+  /// No description provided for @registersAssetPdf.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেজিস্টার (PDF)'**
+  String get registersAssetPdf;
+
+  /// No description provided for @registersAssetAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন সম্পদ'**
+  String get registersAssetAdd;
+
+  /// No description provided for @registersAssetAddTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ যোগ করুন'**
+  String get registersAssetAddTitle;
+
+  /// No description provided for @registersAssetEditTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ সম্পাদনা'**
+  String get registersAssetEditTitle;
+
+  /// No description provided for @registersAssetSearch.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম/কোড/খাত দিয়ে খুঁজুন…'**
+  String get registersAssetSearch;
+
+  /// No description provided for @registersAssetIncludeInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল সম্পদও দেখান'**
+  String get registersAssetIncludeInactive;
+
+  /// No description provided for @registersAssetEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ রেজিস্টার খালি।'**
+  String get registersAssetEmpty;
+
+  /// No description provided for @registersAssetCode.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোড'**
+  String get registersAssetCode;
+
+  /// No description provided for @registersAssetName.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদের নাম'**
+  String get registersAssetName;
+
+  /// No description provided for @registersAssetCategory.
+  ///
+  /// In bn, this message translates to:
+  /// **'খাত'**
+  String get registersAssetCategory;
+
+  /// No description provided for @registersAssetAcquired.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্জনের তারিখ'**
+  String get registersAssetAcquired;
+
+  /// No description provided for @registersAssetValue.
+  ///
+  /// In bn, this message translates to:
+  /// **'মূল্য (টাকা)'**
+  String get registersAssetValue;
+
+  /// No description provided for @registersAssetCondition.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থা'**
+  String get registersAssetCondition;
+
+  /// No description provided for @registersAssetInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাতিল'**
+  String get registersAssetInactive;
+
+  /// No description provided for @registersAssetLocation.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থান'**
+  String get registersAssetLocation;
+
+  /// No description provided for @registersAssetDescription.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিবরণ'**
+  String get registersAssetDescription;
+
+  /// No description provided for @registersAssetDeactivateReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'রেজিস্টার থেকে বাদ দেওয়ার কারণ:'**
+  String get registersAssetDeactivateReason;
+
+  /// No description provided for @registersAssetLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদ লোড করা যায়নি।'**
+  String get registersAssetLoadError;
+
+  /// No description provided for @registersAssetFormSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পদের সঠিক তথ্য পূরণ করুন।'**
+  String get registersAssetFormSubtitle;
+
+  /// No description provided for @registersAssetValueInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক মূল্য লিখুন'**
+  String get registersAssetValueInvalid;
+
+  /// No description provided for @registersConditionGood.
+  ///
+  /// In bn, this message translates to:
+  /// **'ভালো'**
+  String get registersConditionGood;
+
+  /// No description provided for @registersConditionFair.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোটামুটি'**
+  String get registersConditionFair;
+
+  /// No description provided for @registersConditionPoor.
+  ///
+  /// In bn, this message translates to:
+  /// **'নষ্টপ্রায়'**
+  String get registersConditionPoor;
+
+  /// No description provided for @registersConditionLost.
+  ///
+  /// In bn, this message translates to:
+  /// **'হারানো'**
+  String get registersConditionLost;
+
+  /// No description provided for @registersActTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণমূলক কার্যক্রম'**
+  String get registersActTitle;
+
+  /// No description provided for @registersActSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশিক্ষণ, কল্যাণ ও অন্যান্য কার্যক্রমের রেকর্ড।'**
+  String get registersActSubtitle;
+
+  /// No description provided for @registersActPdf.
+  ///
+  /// In bn, this message translates to:
+  /// **'তালিকা (PDF)'**
+  String get registersActPdf;
+
+  /// No description provided for @registersActAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন কার্যক্রম'**
+  String get registersActAdd;
+
+  /// No description provided for @registersActAddTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রম যোগ করুন'**
+  String get registersActAddTitle;
+
+  /// No description provided for @registersActEditTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রম সম্পাদনা'**
+  String get registersActEditTitle;
+
+  /// No description provided for @registersActFormHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রমের তথ্য কল্যাণমূলক রেকর্ডে দেখা যাবে।'**
+  String get registersActFormHint;
+
+  /// No description provided for @registersActAllTypes.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব ধরন'**
+  String get registersActAllTypes;
+
+  /// No description provided for @registersActType.
+  ///
+  /// In bn, this message translates to:
+  /// **'ধরন'**
+  String get registersActType;
+
+  /// No description provided for @registersActTitleLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রমের শিরোনাম'**
+  String get registersActTitleLabel;
+
+  /// No description provided for @registersActDate.
+  ///
+  /// In bn, this message translates to:
+  /// **'তারিখ'**
+  String get registersActDate;
+
+  /// No description provided for @registersActParticipantsLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অংশগ্রহণকারীর সংখ্যা'**
+  String get registersActParticipantsLabel;
+
+  /// No description provided for @registersActParticipants.
+  ///
+  /// In bn, this message translates to:
+  /// **'অংশগ্রহণকারী: {count} জন'**
+  String registersActParticipants(String count);
+
+  /// No description provided for @registersActOrganizer.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়োজক'**
+  String get registersActOrganizer;
+
+  /// No description provided for @registersActOutcome.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফলাফল'**
+  String get registersActOutcome;
+
+  /// No description provided for @registersActEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো কার্যক্রম নিবন্ধিত হয়নি।'**
+  String get registersActEmpty;
+
+  /// No description provided for @registersActLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যক্রম লোড করা যায়নি।'**
+  String get registersActLoadError;
+
+  /// No description provided for @registersActDeleteConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই কার্যক্রমটি মুছে ফেলবেন?'**
+  String get registersActDeleteConfirm;
+
+  /// No description provided for @registersActCountInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'০ বা তার বেশি সংখ্যা লিখুন'**
+  String get registersActCountInvalid;
+
+  /// No description provided for @registersActivityTypeTraining.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রশিক্ষণ'**
+  String get registersActivityTypeTraining;
+
+  /// No description provided for @registersActivityTypeWelfare.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণমূলক'**
+  String get registersActivityTypeWelfare;
+
+  /// No description provided for @registersActivityTypeOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get registersActivityTypeOther;
+
+  /// No description provided for @fundControlsTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'তহবিল নিয়ন্ত্রণ ও অডিট'**
+  String get fundControlsTitle;
+
+  /// No description provided for @fundControlsSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের উৎস, বড় ব্যয়ের দ্বৈত অনুমোদন, ব্যাংক স্বাক্ষরকারী ও বার্ষিক অডিট — সবকিছু এক জায়গায়।'**
+  String get fundControlsSubtitle;
+
+  /// No description provided for @fundControlsTabIncomePolicy.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের নীতি'**
+  String get fundControlsTabIncomePolicy;
+
+  /// No description provided for @fundControlsTabThreshold.
+  ///
+  /// In bn, this message translates to:
+  /// **'দ্বৈত অনুমোদন সীমা'**
+  String get fundControlsTabThreshold;
+
+  /// No description provided for @fundControlsTabSignatories.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক স্বাক্ষরকারী'**
+  String get fundControlsTabSignatories;
+
+  /// No description provided for @fundControlsTabAudit.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক অডিট'**
+  String get fundControlsTabAudit;
+
+  /// No description provided for @fundControlsTabWelfare.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণ তহবিলের আবেদন'**
+  String get fundControlsTabWelfare;
+
+  /// No description provided for @fundControlsReminderTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বার্ষিক অডিট রিপোর্ট প্রস্তুত করুন (অর্থবছর {fy})'**
+  String fundControlsReminderTitle(String fy);
+
+  /// No description provided for @fundControlsReminderBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্থবছর শেষ হয়েছে কিন্তু এই বছরের অডিট রিপোর্ট এখনো জমা পড়েনি। জুন মাস থেকে এই তাগাদ দেখানো হয়।'**
+  String get fundControlsReminderBody;
+
+  /// No description provided for @fundControlsIncomeTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আয়ের উৎস নীতি'**
+  String get fundControlsIncomeTitle;
+
+  /// No description provided for @fundControlsIncomeHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'গঠনতন্ত্র অনুযায়ী সোসাইটির আয় শুধু নিচের উৎসগুলো থেকে হতে পারে। \'অন্যান্য\' উৎসের জন্য লিখিত যুক্তি দিতে হয়।'**
+  String get fundControlsIncomeHint;
+
+  /// No description provided for @fundControlsNeedsJustification.
+  ///
+  /// In bn, this message translates to:
+  /// **'যুক্তি আবশ্যক'**
+  String get fundControlsNeedsJustification;
+
+  /// No description provided for @fundControlsForeignTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিদেশি অর্থায়ন'**
+  String get fundControlsForeignTitle;
+
+  /// No description provided for @fundControlsForeignBody.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিদেশি অর্থায়ন সরকার অনুমোদন ছাড়া গ্রহণযোগ্য নয় — সরকারি অনুমোদনের রেফারেন্স ছাড়া সিস্টেম এই ধরনের লেনদেন গ্রহণ করবে না।'**
+  String get fundControlsForeignBody;
+
+  /// No description provided for @fundControlsThresholdTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড় ব্যয়ে দ্বিতীয় অনুমোদনের সীমা'**
+  String get fundControlsThresholdTitle;
+
+  /// No description provided for @fundControlsThresholdHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই পরিমাণের বেশি ব্যয় অনুমোদনে দুইজনের সই লাগবে — দ্বিতীয় সইদাতা হবেন fund.approve_secondary অনুমতির অন্য এক কর্তাপক্ষ।'**
+  String get fundControlsThresholdHint;
+
+  /// No description provided for @fundControlsDefaultTag.
+  ///
+  /// In bn, this message translates to:
+  /// **'নীতি-নির্ধারিত ডিফল্ট'**
+  String get fundControlsDefaultTag;
+
+  /// No description provided for @fundControlsNewThreshold.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন সীমা (টাকা)'**
+  String get fundControlsNewThreshold;
+
+  /// No description provided for @fundControlsThresholdSave.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ করুন'**
+  String get fundControlsThresholdSave;
+
+  /// No description provided for @fundControlsAmountInvalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'সঠিক পরিমাণ লিখুন'**
+  String get fundControlsAmountInvalid;
+
+  /// No description provided for @fundControlsSgTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক স্বাক্ষরকারী ব্যক্তিবর্গ'**
+  String get fundControlsSgTitle;
+
+  /// No description provided for @fundControlsSgBankLetter.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক চিঠি (PDF)'**
+  String get fundControlsSgBankLetter;
+
+  /// No description provided for @fundControlsSgAdd.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন স্বাক্ষরকারী'**
+  String get fundControlsSgAdd;
+
+  /// No description provided for @fundControlsSgEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো স্বাক্ষরকারী নিবন্ধিত নেই।'**
+  String get fundControlsSgEmpty;
+
+  /// No description provided for @fundControlsSgMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য'**
+  String get fundControlsSgMember;
+
+  /// No description provided for @fundControlsSgBank.
+  ///
+  /// In bn, this message translates to:
+  /// **'ব্যাংক'**
+  String get fundControlsSgBank;
+
+  /// No description provided for @fundControlsSgBranch.
+  ///
+  /// In bn, this message translates to:
+  /// **'শাখা'**
+  String get fundControlsSgBranch;
+
+  /// No description provided for @fundControlsSgAccountName.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাবের নাম'**
+  String get fundControlsSgAccountName;
+
+  /// No description provided for @fundControlsSgValidity.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ'**
+  String get fundControlsSgValidity;
+
+  /// No description provided for @fundControlsSgInactive.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয়'**
+  String get fundControlsSgInactive;
+
+  /// No description provided for @fundControlsSgAddTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাক্ষরকারী যোগ করুন'**
+  String get fundControlsSgAddTitle;
+
+  /// No description provided for @fundControlsSgEditTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাক্ষরকারী সম্পাদনা'**
+  String get fundControlsSgEditTitle;
+
+  /// No description provided for @fundControlsSgLast4.
+  ///
+  /// In bn, this message translates to:
+  /// **'হিসাব নম্বরের শেষ ৪ ডিজিট'**
+  String get fundControlsSgLast4;
+
+  /// No description provided for @fundControlsSgLast4Hint.
+  ///
+  /// In bn, this message translates to:
+  /// **'পুরো হিসাব নম্বর কখনো সংরক্ষণ করা হয় না — শুধু শেষ ৪ ডিজিট রাখা হয়।'**
+  String get fundControlsSgLast4Hint;
+
+  /// No description provided for @fundControlsSgLast4Invalid.
+  ///
+  /// In bn, this message translates to:
+  /// **'ঠিক ৪টি ডিজিট লিখুন'**
+  String get fundControlsSgLast4Invalid;
+
+  /// No description provided for @fundControlsSgScope.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বাক্ষরের ক্ষমতা (যৌথ/একক ইত্যাদি)'**
+  String get fundControlsSgScope;
+
+  /// No description provided for @fundControlsSgTermId.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি মেয়াদের আইডি (ঐচ্ছিক)'**
+  String get fundControlsSgTermId;
+
+  /// No description provided for @fundControlsSgValidFrom.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ শুরু'**
+  String get fundControlsSgValidFrom;
+
+  /// No description provided for @fundControlsSgValidTo.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ শেষ (ঐচ্ছিক)'**
+  String get fundControlsSgValidTo;
+
+  /// No description provided for @fundControlsSgMemberRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'একজন সদস্য নির্বাচন করুন।'**
+  String get fundControlsSgMemberRequired;
+
+  /// No description provided for @fundControlsSgDeactivateReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'নিষ্ক্রিয় করার কারণ লিখুন:'**
+  String get fundControlsSgDeactivateReason;
+
+  /// No description provided for @fundControlsAuUploadTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অডিট রিপোর্ট আপলোড'**
+  String get fundControlsAuUploadTitle;
+
+  /// No description provided for @fundControlsAuFiscalYear.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্থবছর (যেমন 2025-26)'**
+  String get fundControlsAuFiscalYear;
+
+  /// No description provided for @fundControlsAuReportDate.
+  ///
+  /// In bn, this message translates to:
+  /// **'রিপোর্টের তারিখ'**
+  String get fundControlsAuReportDate;
+
+  /// No description provided for @fundControlsAuFile.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল (PDF/ছবি)'**
+  String get fundControlsAuFile;
+
+  /// No description provided for @fundControlsAuPickFile.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল বাছুন'**
+  String get fundControlsAuPickFile;
+
+  /// No description provided for @fundControlsAuSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ'**
+  String get fundControlsAuSummary;
+
+  /// No description provided for @fundControlsAuUpload.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপলোড করুন'**
+  String get fundControlsAuUpload;
+
+  /// No description provided for @fundControlsAuListTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'অডিট রিপোর্টসমূহ'**
+  String get fundControlsAuListTitle;
+
+  /// No description provided for @fundControlsAuEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো অডিট রিপোর্ট জমা পড়েনি।'**
+  String get fundControlsAuEmpty;
+
+  /// No description provided for @fundControlsAuFyLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অর্থবছর {fy}'**
+  String fundControlsAuFyLabel(String fy);
+
+  /// No description provided for @fundControlsAuPublished.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রকাশিত'**
+  String get fundControlsAuPublished;
+
+  /// No description provided for @fundControlsAuUnpublished.
+  ///
+  /// In bn, this message translates to:
+  /// **'প্রকাশিত হয়নি'**
+  String get fundControlsAuUnpublished;
+
+  /// No description provided for @fundControlsAuNoSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ লেখা হয়নি।'**
+  String get fundControlsAuNoSummary;
+
+  /// No description provided for @fundControlsAuEditSummary.
+  ///
+  /// In bn, this message translates to:
+  /// **'সারসংক্ষেপ সম্পাদনা'**
+  String get fundControlsAuEditSummary;
+
+  /// No description provided for @fundControlsAuDownload.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফাইল ডাউনলোড'**
+  String get fundControlsAuDownload;
+
+  /// No description provided for @fundControlsAuPublish.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যদের জন্য প্রকাশ করুন'**
+  String get fundControlsAuPublish;
+
+  /// No description provided for @fundControlsWfAdminTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কল্যাণ তহবিলের আবেদন পর্যালোচনা'**
+  String get fundControlsWfAdminTitle;
+
+  /// No description provided for @fundControlsWfNoAutoApproval.
+  ///
+  /// In bn, this message translates to:
+  /// **'মনে রাখুন: কোনো আবেদন স্বয়ংক্রিয়ভাবে অনুমোদিত হয় না; কমিটির লিখিত সিদ্ধান্তই চূড়ান্ত।'**
+  String get fundControlsWfNoAutoApproval;
+
+  /// No description provided for @fundControlsWfStatusLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অবস্থা'**
+  String get fundControlsWfStatusLabel;
+
+  /// No description provided for @fundControlsWfAllStatuses.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব অবস্থা'**
+  String get fundControlsWfAllStatuses;
+
+  /// No description provided for @fundControlsWfEmpty.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো আবেদন নেই।'**
+  String get fundControlsWfEmpty;
+
+  /// No description provided for @fundControlsWfStartReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনা শুরু'**
+  String get fundControlsWfStartReview;
+
+  /// No description provided for @fundControlsWfDecide.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত নিন'**
+  String get fundControlsWfDecide;
+
+  /// No description provided for @fundControlsWfDisburse.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধিত করুন'**
+  String get fundControlsWfDisburse;
+
+  /// No description provided for @fundControlsWfDecideTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত: {no}'**
+  String fundControlsWfDecideTitle(String no);
+
+  /// No description provided for @fundControlsWfRequested.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদনকৃত পরিমাণ: {amount}'**
+  String fundControlsWfRequested(String amount);
+
+  /// No description provided for @fundControlsWfApproved.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত: {amount}'**
+  String fundControlsWfApproved(String amount);
+
+  /// No description provided for @fundControlsWfApprovedAmount.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত পরিমাণ (টাকা)'**
+  String get fundControlsWfApprovedAmount;
+
+  /// No description provided for @fundControlsWfCommitteeReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটির কারণ (আবশ্যক — অনুমোদন ও প্রত্যাখ্যান দুই ক্ষেত্রেই)'**
+  String get fundControlsWfCommitteeReason;
+
+  /// No description provided for @fundControlsWfReasonRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের কারণ লেখা আবশ্যক।'**
+  String get fundControlsWfReasonRequired;
+
+  /// No description provided for @fundControlsWfAmountRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুমোদিত পরিমাণ লিখুন।'**
+  String get fundControlsWfAmountRequired;
+
+  /// No description provided for @fundControlsWfRequestedReason.
+  ///
+  /// In bn, this message translates to:
+  /// **'আবেদনের কারণ'**
+  String get fundControlsWfRequestedReason;
+
+  /// No description provided for @fundControlsWfStatusSubmitted.
+  ///
+  /// In bn, this message translates to:
+  /// **'জমা হয়েছে'**
+  String get fundControlsWfStatusSubmitted;
+
+  /// No description provided for @fundControlsWfStatusUnderReview.
+  ///
+  /// In bn, this message translates to:
+  /// **'পর্যালোচনাধীন'**
+  String get fundControlsWfStatusUnderReview;
+
+  /// No description provided for @fundControlsWfStatusDisbursed.
+  ///
+  /// In bn, this message translates to:
+  /// **'পরিশোধিত'**
+  String get fundControlsWfStatusDisbursed;
+
+  /// No description provided for @fundControlsWfTypeMedical.
+  ///
+  /// In bn, this message translates to:
+  /// **'চিকিৎসা'**
+  String get fundControlsWfTypeMedical;
+
+  /// No description provided for @fundControlsWfTypeEmergency.
+  ///
+  /// In bn, this message translates to:
+  /// **'জরুরি'**
+  String get fundControlsWfTypeEmergency;
+
+  /// No description provided for @fundControlsWfTypeEducation.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিক্ষা'**
+  String get fundControlsWfTypeEducation;
+
+  /// No description provided for @fundControlsWfTypeOther.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্যান্য'**
+  String get fundControlsWfTypeOther;
+
+  /// No description provided for @committeeRegistryTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নির্বাচিত কমিটি'**
+  String get committeeRegistryTitle;
+
+  /// No description provided for @committeeRegistrySubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'১১ পদের পরিষদের দায়িত্বে থাকা সদস্য, মেয়াদ ও শূন্যপদের হিসাব।'**
+  String get committeeRegistrySubtitle;
+
+  /// No description provided for @committeeRegistryExpiredWarning.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদোত্তীর্ণ পরিষদ শুধু নিয়মিত কাজ করতে পারে'**
+  String get committeeRegistryExpiredWarning;
+
+  /// No description provided for @committeeRegistryHolder.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বে'**
+  String get committeeRegistryHolder;
+
+  /// No description provided for @committeeRegistryTermStart.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ শুরু'**
+  String get committeeRegistryTermStart;
+
+  /// No description provided for @committeeRegistryTermEnd.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ শেষ'**
+  String get committeeRegistryTermEnd;
+
+  /// No description provided for @committeeRegistryTermEndHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'খালি রাখলে শুরুর তারিখ থেকে ৩ বছর ধরে হিসাব হবে।'**
+  String get committeeRegistryTermEndHint;
+
+  /// No description provided for @committeeRegistryHistory.
+  ///
+  /// In bn, this message translates to:
+  /// **'ইতিহাস'**
+  String get committeeRegistryHistory;
+
+  /// No description provided for @committeeRegistryOngoing.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান'**
+  String get committeeRegistryOngoing;
+
+  /// No description provided for @committeeRegistryEmptyHistory.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই পদে এখনো কোনো মেয়াদের রেকর্ড নেই।'**
+  String get committeeRegistryEmptyHistory;
+
+  /// No description provided for @committeeRegistryEmptyVacancies.
+  ///
+  /// In bn, this message translates to:
+  /// **'কোনো শূন্যপদ বা পদত্যাগের মামলা নেই।'**
+  String get committeeRegistryEmptyVacancies;
+
+  /// No description provided for @committeeRegistryEmptyVacanciesHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'উপরের রেজিস্ট্রি থেকে পদত্যাগ বা অপসারণ নথিভুক্ত হলে সেই মামলা ও জবাবের সময়সীমা এখানে দেখা যাবে।'**
+  String get committeeRegistryEmptyVacanciesHint;
+
+  /// No description provided for @committeeRegistryFilterNoMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফিল্টারে কোনো মামলা নেই।'**
+  String get committeeRegistryFilterNoMatch;
+
+  /// No description provided for @committeeRegistryEditTerm.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ সম্পাদনা'**
+  String get committeeRegistryEditTerm;
+
+  /// No description provided for @committeeRegistryCreateTermTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'নতুন মেয়াদ তৈরি'**
+  String get committeeRegistryCreateTermTitle;
+
+  /// No description provided for @committeeRegistrySaveTerm.
+  ///
+  /// In bn, this message translates to:
+  /// **'মেয়াদ সংরক্ষণ'**
+  String get committeeRegistrySaveTerm;
+
+  /// No description provided for @committeeRegistryMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য'**
+  String get committeeRegistryMember;
+
+  /// No description provided for @committeeRegistryMemberRequired.
+  ///
+  /// In bn, this message translates to:
+  /// **'একজন সদস্য নির্বাচন করুন।'**
+  String get committeeRegistryMemberRequired;
+
+  /// No description provided for @committeeRegistryCaretaker.
+  ///
+  /// In bn, this message translates to:
+  /// **'তত্ত্বাবধায়ক মেয়াদ'**
+  String get committeeRegistryCaretaker;
+
+  /// No description provided for @committeeRegistryNotes.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোট (ঐচ্ছিক)'**
+  String get committeeRegistryNotes;
+
+  /// No description provided for @committeeRegistryVacanciesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ, পদত্যাগ ও অপসারণ'**
+  String get committeeRegistryVacanciesTitle;
+
+  /// No description provided for @committeeRegistryVacanciesSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদত্যাগ ও অপসারণের মামলা — জবাবের শেষ তারিখ, সদস্যের জবাব ও চূড়ান্ত সিদ্ধান্তসহ।'**
+  String get committeeRegistryVacanciesSubtitle;
+
+  /// No description provided for @committeeRegistryResponseDeadline.
+  ///
+  /// In bn, this message translates to:
+  /// **'জবাবের শেষ তারিখ'**
+  String get committeeRegistryResponseDeadline;
+
+  /// No description provided for @committeeRegistryMemberResponse.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্যের জবাব'**
+  String get committeeRegistryMemberResponse;
+
+  /// No description provided for @committeeRegistryAcknowledge.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদত্যাগ স্বীকার করুন'**
+  String get committeeRegistryAcknowledge;
+
+  /// No description provided for @committeeRegistryRemovalNotice.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপসারণ নোটিশ'**
+  String get committeeRegistryRemovalNotice;
+
+  /// No description provided for @committeeRegistryInvestigationNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'তদন্তের নোট'**
+  String get committeeRegistryInvestigationNote;
+
+  /// No description provided for @committeeRegistryRemovalWindowHint.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ দিলে সদস্য ১৫ কার্যদিবসের মধ্যে লিখিত জবাব দিতে পারবেন।'**
+  String get committeeRegistryRemovalWindowHint;
+
+  /// No description provided for @committeeRegistryIssueRemoval.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপসারণ প্রক্রিয়া শুরু করুন'**
+  String get committeeRegistryIssueRemoval;
+
+  /// No description provided for @committeeRegistryDecisionNote.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্তের নোট'**
+  String get committeeRegistryDecisionNote;
+
+  /// No description provided for @committeeRegistryDecideTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'চূড়ান্ত সিদ্ধান্ত'**
+  String get committeeRegistryDecideTitle;
+
+  /// No description provided for @committeeRegistryDecideRemoved.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদ থেকে অপসারণ'**
+  String get committeeRegistryDecideRemoved;
+
+  /// No description provided for @committeeRegistryDecideRetained.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বে বহাল'**
+  String get committeeRegistryDecideRetained;
+
+  /// No description provided for @committeeRegistryDecideRemovedConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{m}-কে পদ থেকে অপসারণ করা হবে এবং মেয়াদ শেষ করা হবে। নিশ্চিত?'**
+  String committeeRegistryDecideRemovedConfirm(String m);
+
+  /// No description provided for @committeeRegistryDecideRetainedConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{m} দায়িত্বে বহাল থাকবেন। নিশ্চিত?'**
+  String committeeRegistryDecideRetainedConfirm(String m);
+
+  /// No description provided for @committeeRegistryRecordResignation.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদত্যাগ রেকর্ড করুন'**
+  String get committeeRegistryRecordResignation;
+
+  /// No description provided for @committeeRegistryResignConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'{post} পদের দায়িত্বে থাকা সদস্যের পদত্যাগ রেকর্ড করা হবে (স্বীকৃতির অপেক্ষায় যাবে)।'**
+  String committeeRegistryResignConfirm(String post);
+
+  /// No description provided for @committeeRegistryOpenVacancy.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ চলছে'**
+  String get committeeRegistryOpenVacancy;
+
+  /// No description provided for @committeeRegistryLoadError.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমিটি রেজিস্ট্রি লোড করা যায়নি।'**
+  String get committeeRegistryLoadError;
+
+  /// No description provided for @committeeRegistryActionError.
+  ///
+  /// In bn, this message translates to:
+  /// **'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।'**
+  String get committeeRegistryActionError;
+
+  /// No description provided for @committeeRegistryVacant.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ'**
+  String get committeeRegistryVacant;
+
+  /// No description provided for @committeeRegistryDaysLeft.
+  ///
+  /// In bn, this message translates to:
+  /// **'{n} দিন বাকি'**
+  String committeeRegistryDaysLeft(String n);
+
+  /// No description provided for @committeeRegistryDaysOverdue.
+  ///
+  /// In bn, this message translates to:
+  /// **'{n} দিন অতিবাহিত'**
+  String committeeRegistryDaysOverdue(String n);
+
+  /// No description provided for @committeeRegistryFilterAll.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব'**
+  String get committeeRegistryFilterAll;
+
+  /// No description provided for @committeeRegistryFilterPending.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃতির অপেক্ষায়'**
+  String get committeeRegistryFilterPending;
+
+  /// No description provided for @committeeRegistryFilterProgress.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান'**
+  String get committeeRegistryFilterProgress;
+
+  /// No description provided for @committeeRegistryFilterDecided.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত হয়েছে'**
+  String get committeeRegistryFilterDecided;
+
+  /// No description provided for @committeeRegistryTermStatusActive.
+  ///
+  /// In bn, this message translates to:
+  /// **'চলমান'**
+  String get committeeRegistryTermStatusActive;
+
+  /// No description provided for @committeeRegistryTermStatusExpired.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময়সীমা উত্তীর্ণ'**
+  String get committeeRegistryTermStatusExpired;
+
+  /// No description provided for @committeeRegistryTermStatusCaretaker.
+  ///
+  /// In bn, this message translates to:
+  /// **'তত্ত্বাবধায়ক'**
+  String get committeeRegistryTermStatusCaretaker;
+
+  /// No description provided for @committeeRegistryTermStatusVacant.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ'**
+  String get committeeRegistryTermStatusVacant;
+
+  /// No description provided for @committeeRegistryVacancyTypeResignation.
+  ///
+  /// In bn, this message translates to:
+  /// **'পদত্যাগ'**
+  String get committeeRegistryVacancyTypeResignation;
+
+  /// No description provided for @committeeRegistryVacancyTypeRemoval.
+  ///
+  /// In bn, this message translates to:
+  /// **'অপসারণ প্রক্রিয়া'**
+  String get committeeRegistryVacancyTypeRemoval;
+
+  /// No description provided for @committeeRegistryVacancyStatusPendingAcknowledgement.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃতির অপেক্ষায়'**
+  String get committeeRegistryVacancyStatusPendingAcknowledgement;
+
+  /// No description provided for @committeeRegistryVacancyStatusInvestigation.
+  ///
+  /// In bn, this message translates to:
+  /// **'তদন্ত চলছে'**
+  String get committeeRegistryVacancyStatusInvestigation;
+
+  /// No description provided for @committeeRegistryVacancyStatusAcknowledged.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্বীকৃত'**
+  String get committeeRegistryVacancyStatusAcknowledged;
+
+  /// No description provided for @committeeRegistryVacancyStatusDecided.
+  ///
+  /// In bn, this message translates to:
+  /// **'সিদ্ধান্ত হয়েছে'**
+  String get committeeRegistryVacancyStatusDecided;
+
+  /// No description provided for @committeeRegistrySlaOnTrack.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময়ে আছে'**
+  String get committeeRegistrySlaOnTrack;
+
+  /// No description provided for @committeeRegistrySlaDueSoon.
+  ///
+  /// In bn, this message translates to:
+  /// **'শিগগির শেষ'**
+  String get committeeRegistrySlaDueSoon;
+
+  /// No description provided for @committeeRegistrySlaOverdue.
+  ///
+  /// In bn, this message translates to:
+  /// **'সময় পেরিয়েছে'**
+  String get committeeRegistrySlaOverdue;
+
+  /// No description provided for @committeeRegistrySlaMet.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পন্ন'**
+  String get committeeRegistrySlaMet;
+
+  /// No description provided for @profileDisplayTheme.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্ক্রিনের রং'**
+  String get profileDisplayTheme;
+
+  /// No description provided for @profileDisplayTextSizeLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'লেখার আকার'**
+  String get profileDisplayTextSizeLabel;
+
+  /// No description provided for @profileDisplayTextSizeSm.
+  ///
+  /// In bn, this message translates to:
+  /// **'ছোট'**
+  String get profileDisplayTextSizeSm;
+
+  /// No description provided for @profileDisplayTextSizeMd.
+  ///
+  /// In bn, this message translates to:
+  /// **'মাঝারি'**
+  String get profileDisplayTextSizeMd;
+
+  /// No description provided for @profileDisplayTextSizeLg.
+  ///
+  /// In bn, this message translates to:
+  /// **'বড়'**
+  String get profileDisplayTextSizeLg;
+
+  /// No description provided for @langBn.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাংলা'**
+  String get langBn;
+
+  /// No description provided for @langEn.
+  ///
+  /// In bn, this message translates to:
+  /// **'English'**
+  String get langEn;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In bn, this message translates to:
+  /// **'হালকা'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In bn, this message translates to:
+  /// **'গাঢ়'**
+  String get themeDark;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোনের মতো'**
+  String get themeSystem;
+
+  /// No description provided for @rbFormSavedFilesLeft.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভাটি সংরক্ষিত হয়েছে। এখন শুধু নিচের ফাইলগুলো পাঠানো বাকি।'**
+  String get rbFormSavedFilesLeft;
+
+  /// No description provided for @rbFormOpenMeeting.
+  ///
+  /// In bn, this message translates to:
+  /// **'সভাটি দেখুন'**
+  String get rbFormOpenMeeting;
+
+  /// No description provided for @regPayAccountQr.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই হিসাবের QR কোড'**
+  String get regPayAccountQr;
+
+  /// No description provided for @plotBoundariesDiscardTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'আঁকা সীমানা বাদ দেবেন?'**
+  String get plotBoundariesDiscardTitle;
+
+  /// No description provided for @plotBoundariesDiscardConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'বাদ দিন'**
+  String get plotBoundariesDiscardConfirm;
+
+  /// No description provided for @plotBoundariesDiscardMessage.
+  ///
+  /// In bn, this message translates to:
+  /// **'সংরক্ষণ না করা বিন্দুগুলো মুছে যাবে।'**
+  String get plotBoundariesDiscardMessage;
+
+  /// No description provided for @noticesSearchLabel.
+  ///
+  /// In bn, this message translates to:
+  /// **'অনুসন্ধান'**
+  String get noticesSearchLabel;
+
+  /// No description provided for @noticesSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'নোটিশ খুঁজুন…'**
+  String get noticesSearchPlaceholder;
+
+  /// No description provided for @noticesNoMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'আপনার খোঁজার সাথে মেলে এমন কোনো নোটিশ নেই'**
+  String get noticesNoMatch;
+
+  /// No description provided for @noticesLoadMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও দেখুন'**
+  String get noticesLoadMore;
+
+  /// No description provided for @noticesReadMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'বিস্তারিত'**
+  String get noticesReadMore;
+
+  /// No description provided for @noticesCopyLink.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিংক কপি করুন'**
+  String get noticesCopyLink;
+
+  /// No description provided for @noticesLinkCopied.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিংক কপি হয়েছে'**
+  String get noticesLinkCopied;
+
+  /// No description provided for @noticesCopyFailed.
+  ///
+  /// In bn, this message translates to:
+  /// **'লিংক কপি করা যায়নি'**
+  String get noticesCopyFailed;
+
+  /// No description provided for @noticesMoreNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'আরও নোটিশ'**
+  String get noticesMoreNotices;
+
+  /// No description provided for @eventsDone.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পন্ন'**
+  String get eventsDone;
+
+  /// No description provided for @homeLandingHowTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কীভাবে কাজ করে'**
+  String get homeLandingHowTitle;
+
+  /// No description provided for @homeLandingLatestNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বশেষ নোটিশ'**
+  String get homeLandingLatestNotices;
+
+  /// No description provided for @homeLandingAllNotices.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব নোটিশ দেখুন'**
+  String get homeLandingAllNotices;
+
+  /// No description provided for @homeLandingUpcomingEvents.
+  ///
+  /// In bn, this message translates to:
+  /// **'আসন্ন অনুষ্ঠান'**
+  String get homeLandingUpcomingEvents;
+
+  /// No description provided for @homeLandingAllEvents.
+  ///
+  /// In bn, this message translates to:
+  /// **'সব অনুষ্ঠান দেখুন'**
+  String get homeLandingAllEvents;
+
+  /// No description provided for @homeLandingHelpSubtitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'ফোন বা হোয়াটসঅ্যাপে অফিসের সাথে কথা বলুন'**
+  String get homeLandingHelpSubtitle;
+
+  /// No description provided for @authPasswordRulesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'পাসওয়ার্ডের শর্ত'**
+  String get authPasswordRulesTitle;
+
+  /// No description provided for @authPasswordRulesMinLength.
+  ///
+  /// In bn, this message translates to:
+  /// **'কমপক্ষে ৮ অক্ষর'**
+  String get authPasswordRulesMinLength;
+
+  /// No description provided for @authPasswordRulesHasDigit.
+  ///
+  /// In bn, this message translates to:
+  /// **'অন্তত একটি সংখ্যা'**
+  String get authPasswordRulesHasDigit;
+
+  /// No description provided for @authPasswordRulesMatches.
+  ///
+  /// In bn, this message translates to:
+  /// **'দুটি পাসওয়ার্ড মিলেছে'**
+  String get authPasswordRulesMatches;
+
+  /// No description provided for @authPasswordRulesMet.
+  ///
+  /// In bn, this message translates to:
+  /// **'পূরণ হয়েছে'**
+  String get authPasswordRulesMet;
+
+  /// No description provided for @authPasswordRulesUnmet.
+  ///
+  /// In bn, this message translates to:
+  /// **'এখনো হয়নি'**
+  String get authPasswordRulesUnmet;
+
+  /// No description provided for @regRemovePropertyConfirm.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি #{n}-এ তথ্য দেওয়া আছে। তবুও বাদ দিতে চান?'**
+  String regRemovePropertyConfirm(Object n);
+
+  /// No description provided for @regPropertyAdded.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি #{n} যোগ করা হয়েছে'**
+  String regPropertyAdded(Object n);
+
+  /// No description provided for @regPropertyRemoved.
+  ///
+  /// In bn, this message translates to:
+  /// **'সম্পত্তি #{n} বাদ দেওয়া হয়েছে'**
+  String regPropertyRemoved(Object n);
+
+  /// No description provided for @regPropertyMax.
+  ///
+  /// In bn, this message translates to:
+  /// **'সর্বোচ্চ {max}টি সম্পত্তি যোগ করা যাবে।'**
+  String regPropertyMax(Object max);
+
+  /// No description provided for @mpayDuesTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'বকেয়া'**
+  String get mpayDuesTitle;
+
+  /// No description provided for @mpayDueBy.
+  ///
+  /// In bn, this message translates to:
+  /// **'শেষ তারিখ {date}'**
+  String mpayDueBy(Object date);
+
+  /// No description provided for @memberRoadmapImageMore.
+  ///
+  /// In bn, this message translates to:
+  /// **'+ {n}টি আরও'**
+  String memberRoadmapImageMore(Object n);
+
+  /// No description provided for @committeeBoardTitle.
+  ///
+  /// In bn, this message translates to:
+  /// **'কার্যনির্বাহী পরিষদ'**
+  String get committeeBoardTitle;
+
+  /// No description provided for @committeeBoardStandingCouncil.
+  ///
+  /// In bn, this message translates to:
+  /// **'স্থায়ী পরিষদ'**
+  String get committeeBoardStandingCouncil;
+
+  /// No description provided for @committeeBoardMemberId.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য নং'**
+  String get committeeBoardMemberId;
+
+  /// No description provided for @committeeBoardStatPosts.
+  ///
+  /// In bn, this message translates to:
+  /// **'মোট পদ'**
+  String get committeeBoardStatPosts;
+
+  /// No description provided for @committeeBoardStatFilled.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বে'**
+  String get committeeBoardStatFilled;
+
+  /// No description provided for @committeeBoardStatVacant.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ'**
+  String get committeeBoardStatVacant;
+
+  /// No description provided for @committeeBoardStatAttention.
+  ///
+  /// In bn, this message translates to:
+  /// **'সতর্কতা প্রয়োজন'**
+  String get committeeBoardStatAttention;
+
+  /// No description provided for @committeeBoardFilterFilled.
+  ///
+  /// In bn, this message translates to:
+  /// **'দায়িত্বে'**
+  String get committeeBoardFilterFilled;
+
+  /// No description provided for @committeeBoardFilterVacant.
+  ///
+  /// In bn, this message translates to:
+  /// **'শূন্যপদ'**
+  String get committeeBoardFilterVacant;
+
+  /// No description provided for @committeeBoardSearchPlaceholder.
+  ///
+  /// In bn, this message translates to:
+  /// **'নাম বা পদ খুঁজুন…'**
+  String get committeeBoardSearchPlaceholder;
+
+  /// No description provided for @committeeBoardNoMatch.
+  ///
+  /// In bn, this message translates to:
+  /// **'এই ফিল্টারে কোনো পদ নেই।'**
+  String get committeeBoardNoMatch;
+
+  /// No description provided for @committeeBoardAssignMember.
+  ///
+  /// In bn, this message translates to:
+  /// **'সদস্য যোগ করুন'**
+  String get committeeBoardAssignMember;
 }
 
 class _AppLocalizationsDelegate

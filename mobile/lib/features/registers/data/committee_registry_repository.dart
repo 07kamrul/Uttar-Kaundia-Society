@@ -122,6 +122,16 @@ class CommitteeRegistryRepository {
         en: jsonStr(m['en']),
         council: jsonStr(m['council']),
         holder: _brief(m['holder']),
+        holders: [
+          for (final h in jsonList(m['holders']).map(jsonMap))
+            SeatHolder(
+              id: jsonInt(h['id']),
+              fullName: jsonStr(h['full_name']),
+              memberId: jsonStrN(h['member_id']),
+              photoPath: jsonStrN(h['photo_path']),
+              status: jsonStr(h['status']),
+            ),
+        ],
         term: _termN(m['term']),
         status: jsonStr(m['status']),
         routineWorkOnly: m['routine_work_only'] == true,

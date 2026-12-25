@@ -15,25 +15,53 @@ class _MockPrefs extends Mock implements AppPreferences {}
 void main() {
   final bn = AppLocalizationsBn();
 
-  testWidgets(
-      'theme toggle lives in the profile display card and cycles the mode',
-      (tester) async {
+  late _MockPrefs prefs;
+
+  Future<void> open(WidgetTester tester) async {
     await sl.reset();
-    final prefs = _MockPrefs();
+    prefs = _MockPrefs();
     when(() => prefs.themeMode).thenReturn('system');
     when(() => prefs.language).thenReturn('bn');
     when(() => prefs.setThemeMode(any())).thenAnswer((_) async {});
+    when(() => prefs.setLanguage(any())).thenAnswer((_) async {});
     sl.registerSingleton<AppPreferences>(prefs);
     addTearDown(sl.reset);
+    await pumpBn(tester, BlocProvider(create: (_) => SettingsBloc(), child: const DisplaySettingsCard()));
+  }
 
-    await pumpBn(
-        tester,
-        BlocProvider(
-            create: (_) => SettingsBloc(), child: const DisplaySettingsCard()));
+  Set<String> selected(WidgetTester tester, String label) => tester
+      .widget<SegmentedButton<String>>(
+          find.ancestor(of: find.text(label), matching: find.byType(SegmentedButton<String>)))
+      .selected;
 
+  testWidgets('shows which theme is on and switches straight to another', (tester) async {
+    await open(tester);
     expect(find.text(bn.profileDisplay), findsOneWidget);
-    await tester.tap(find.byKey(const Key('themeToggle')));
+    expect(selected(tester, bn.themeSystem), {'system'});
+
+    await tester.tap(find.text(bn.themeDark));
     await tester.pumpAndSettle();
+
     verify(() => prefs.setThemeMode('dark')).called(1);
+    expect(selected(tester, bn.themeSystem), {'dark'});
+  });
+
+  testWidgets('switches the language', (tester) async {
+    await open(tester);
+    expect(selected(tester, bn.langBn), {'bn'});
+
+    await tester.tap(find.text(bn.langEn));
+    await tester.pumpAndSettle();
+
+    verify(() => prefs.setLanguage('en')).called(1);
+  });
+
+  testWidgets('fits a narrow phone with large text', (tester) async {
+    await open(tester);
+    useTallViewport(tester, width: 320, height: 900);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

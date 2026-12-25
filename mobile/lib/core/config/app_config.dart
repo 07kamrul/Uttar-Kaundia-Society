@@ -23,6 +23,11 @@ class AppConfig {
     }
   }
 
+  /// Address of the public website (e.g. `https://example.org`), used for links
+  /// people share. The API runs on another host, so it cannot be derived; while
+  /// it is empty the app offers no "copy link".
+  static const String webBaseUrl = String.fromEnvironment('WEB_BASE_URL');
+
   /// Flavor: dev | prod. Drives logging verbosity etc.
   static const String flavor = String.fromEnvironment('APP_FLAVOR', defaultValue: 'dev');
 
@@ -31,10 +36,14 @@ class AppConfig {
   static String get uploadsBaseUrl =>
       apiBaseUrl.endsWith('/api') ? apiBaseUrl.substring(0, apiBaseUrl.length - 4) : apiBaseUrl;
 
+  static const _uploadsPrefix = '/uploads/';
+
   /// Mirrors Angular toFileUrl(): percent-encodes each path segment separately
-  /// (Bengali upload paths), preserving slashes.
+  /// (Bengali upload paths), preserving slashes. The server stores paths such as
+  /// `photos/member_7/x.jpg` and serves them under /uploads.
   static String fileUrl(String rawPath) {
-    final path = rawPath.startsWith('/') ? rawPath : '/$rawPath';
+    final rooted = rawPath.startsWith('/') ? rawPath : '/$rawPath';
+    final path = rooted.startsWith(_uploadsPrefix) ? rooted : '$_uploadsPrefix${rooted.substring(1)}';
     final encoded = path
         .split('/')
         .map((seg) => seg.isEmpty ? seg : Uri.encodeComponent(seg))

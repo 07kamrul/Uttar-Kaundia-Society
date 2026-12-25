@@ -34,7 +34,7 @@ void main() {
           .thenThrow(e);
 
   blocTest<NeighboursBloc, NeighboursState>(
-    'load success emits [loading, loaded] with server dag type + selection',
+    'load success emits [loading, loaded] with server dag type',
     setUp: () => answer(full),
     build: build,
     act: (b) => b.add(const NeighboursLoadRequested()),
@@ -44,7 +44,6 @@ void main() {
         status: NeighboursStatus.loaded,
         directory: full,
         dagType: DagType.rs,
-        selectedPropertyId: '12',
       ),
     ],
     verify: (_) => verify(() => repo.getNeighbours(dagType: null)).called(1),
@@ -58,22 +57,19 @@ void main() {
     skip: 1,
     expect: () => [
       isA<NeighboursState>()
-          .having((s) => s.status, 'status', NeighboursStatus.empty)
-          .having((s) => s.selectedPropertyId, 'selected', '12'),
+          .having((s) => s.status, 'status', NeighboursStatus.empty),
     ],
   );
 
   blocTest<NeighboursBloc, NeighboursState>(
-    'no properties -> empty with no selection',
+    'no properties -> empty',
     setUp: () => answer(directory(const [])),
     build: build,
     act: (b) => b.add(const NeighboursLoadRequested()),
     skip: 1,
     expect: () => [
       isA<NeighboursState>()
-          .having((s) => s.status, 'status', NeighboursStatus.empty)
-          .having((s) => s.selectedPropertyId, 'selected', isNull)
-          .having((s) => s.selectedGroup, 'group', isNull),
+          .having((s) => s.status, 'status', NeighboursStatus.empty),
     ],
   );
 
@@ -127,7 +123,6 @@ void main() {
       status: NeighboursStatus.loaded,
       directory: full,
       dagType: DagType.rs,
-      selectedPropertyId: '12',
     ),
     act: (b) => b.add(const NeighboursDagTypeChanged(DagType.cs)),
     expect: () => [
@@ -151,25 +146,6 @@ void main() {
         status: NeighboursStatus.loaded, directory: full, dagType: DagType.rs),
     act: (b) => b.add(const NeighboursDagTypeChanged(DagType.rs)),
     expect: () => const <NeighboursState>[],
-  );
-
-  blocTest<NeighboursBloc, NeighboursState>(
-    'defaults selection to the first group with owners; PropertySelected switches',
-    setUp: () => answer(multi),
-    build: build,
-    act: (b) async {
-      b.add(const NeighboursLoadRequested());
-      await b.stream.firstWhere((s) => s.status != NeighboursStatus.loading);
-      b.add(const NeighboursPropertySelected('12'));
-      b.add(const NeighboursPropertySelected('999'));
-    },
-    skip: 1,
-    expect: () => [
-      isA<NeighboursState>().having((s) => s.selectedPropertyId, 'sel', '13'),
-      isA<NeighboursState>()
-          .having((s) => s.selectedPropertyId, 'sel', '12')
-          .having((s) => s.selectedGroup?.own.hasDag, 'noDag', isFalse),
-    ],
   );
 
   blocTest<NeighboursBloc, NeighboursState>(

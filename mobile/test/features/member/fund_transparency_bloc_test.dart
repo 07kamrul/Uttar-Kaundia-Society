@@ -37,6 +37,13 @@ FinanceLedgerPage _ledger({int total = 60}) =>
 
 const _network = ApiException(type: ApiExceptionType.network);
 
+/// Sends [event] and waits for the state it ends in: saving a file takes longer on a busy computer.
+Future<void> _until(FundTransparencyBloc bloc, bool Function(FundTransparencyState) done, FundTransparencyEvent event) {
+  final settled = bloc.stream.firstWhere(done);
+  bloc.add(event);
+  return settled;
+}
+
 void main() {
   late _MockRepo repo;
   late Directory tmp;
@@ -282,8 +289,7 @@ void main() {
             )).thenAnswer((_) async => [1, 2]);
         return FundTransparencyBloc(repository: repo);
       },
-      act: (b) => b.add(const FundReportDownloaded()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) => _until(b, (s) => !s.pdfDownloading, const FundReportDownloaded()),
       expect: () => [
         predicate<FundTransparencyState>((s) => s.pdfDownloading),
         predicate<FundTransparencyState>((s) =>
@@ -308,8 +314,7 @@ void main() {
         ledgerDateFrom: '2026-01-01',
         ledgerDateTo: '2026-01-31',
       ),
-      act: (b) => b.add(const FundReportDownloaded()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) => _until(b, (s) => !s.pdfDownloading, const FundReportDownloaded()),
       verify: (_) => verify(() => repo.downloadReport(
             period: FinancePeriod.custom,
             filters: any(named: 'filters'),
@@ -354,5 +359,165 @@ void main() {
         predicate<FundTransparencyState>((s) => s.pdfSavedPath == null),
       ],
     );
+  });
+
+  group('all filters', () {
+    FinanceLedgerFilters sent() =>
+        verify(() => repo.getTransactions(captureAny())).captured.last as FinanceLedgerFilters;
+
+    blocTest<FundTransparencyBloc, FundTransparencyState>(
+      'sends every filter, reading Bangla digits',
+      build: () {
+        stubLedger();
+        return FundTransparencyBloc(repository: repo);
+      },
+      act: (b) => b.add(const FundLedgerFiltersChanged(
+        categoryId: '4',
+        minAmount: '৫০০.৫',
+        maxAmount: '1000',
+        reference: ' R-1 ',
+        approvedByName: 'করিম',
+        dateFrom: '2026-01-02',
+        dateTo: '2026-01-09',
+      )),
+      verify: (b) {
+        expect(sent().toQuery(), {
+          'category_id': '4',
+          'min_amount': '500.5',
+          'max_amount': '1000',
+          'reference': 'R-1',
+          'approved_by_name': 'করিম',
+          'date_from': '2026-01-02',
+          'date_to': '2026-01-09',
+          'limit': '25',
+          'offset': '0',
+        });
+      },
+    );
+
+    blocTest<FundTransparencyBloc, FundTransparencyState>(
+      'keeps the dates when they are not given and drops them when empty',
+      build: () {
+        stubLedger();
+        return FundTransparencyBloc(repository: repo);
+      },
+      seed: () => const FundTransparencyState(ledgerDateFrom: '2026-01-01', ledgerDateTo: '2026-01-31'),
+      act: (b) => b.add(const FundLedgerFiltersChanged(dateTo: '')),
+      verify: (b) {
+        final q = sent().toQuery();
+        expect(q['date_from'], '2026-01-01');
+        expect(q.containsKey('date_to'), isFalse);
+      },
+    );
+
+    blocTest<FundTransparencyBloc, FundTransparencyState>(
+      'the all-time period drops the previous period dates',
+      build: () {
+        stubSummary();
+        stubLedger();
+        return FundTransparencyBloc(repository: repo);
+      },
+      seed: () => const FundTransparencyState(ledgerDateFrom: '2026-01-01', ledgerDateTo: '2026-01-31'),
+      act: (b) => b.add(const FundPeriodChanged(FinancePeriod.all)),
+      verify: (_) {
+        final q = sent().toQuery();
+        expect(q.containsKey('date_from'), isFalse);
+        expect(q.containsKey('date_to'), isFalse);
+      },
+    );
+
+    blocTest<FundTransparencyBloc, FundTransparencyState>(
+      'clear all empties the filters and restores the period dates',
+      build: () {
+        stubLedger();
+        return FundTransparencyBloc(repository: repo);
+      },
+      seed: () => FundTransparencyState(
+        summary: _summary(from: '2026-01-01', to: '2026-01-31'),
+        typeFilter: FinanceType.income,
+        search: 'x',
+        categoryId: '4',
+        minAmount: '5',
+        maxAmount: '6',
+        reference: 'r',
+        approvedByName: 'a',
+        ledgerDateFrom: '2026-01-05',
+        ledgerDateTo: '',
+        page: 2,
+      ),
+      act: (b) => b.add(const FundLedgerFiltersCleared()),
+      verify: (b) {
+        expect(b.state.hasFilters, isFalse);
+        expect(sent().toQuery(), {
+          'date_from': '2026-01-01',
+          'date_to': '2026-01-31',
+          'limit': '25',
+          'offset': '0',
+        });
+      },
+    );
+
+    blocTest<FundTransparencyBloc, FundTransparencyState>(
+      'a new page size starts again at page one',
+      build: () {
+        stubLedger();
+        return FundTransparencyBloc(repository: repo);
+      },
+      seed: () => FundTransparencyState(ledger: _ledger(), page: 3),
+      act: (b) => b.add(const FundLedgerPageSizeChanged(50)),
+      verify: (b) {
+        expect(b.state.page, 1);
+        expect(b.state.totalPages, 2);
+        expect(sent().toQuery(), {'limit': '50', 'offset': '0'});
+      },
+    );
+
+    test('typing loads the list once, after the pause', () async {
+      stubLedger();
+      final bloc = FundTransparencyBloc(repository: repo);
+      const pause = Duration(milliseconds: 30);
+      bloc.add(const FundLedgerFiltersChanged(search: 'r', wait: pause));
+      bloc.add(const FundLedgerFiltersChanged(search: 'ro', wait: pause));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      expect(bloc.state.search, 'ro');
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(sent().search, 'ro');
+      verifyNoMoreInteractions(repo);
+      await bloc.close();
+    });
+  });
+
+  test('a slow summary of an earlier period never replaces the newer one', () async {
+    final slow = Completer<FinanceSummary>();
+    when(() => repo.getSummary(FinancePeriod.month,
+        dateFrom: any(named: 'dateFrom'),
+        dateTo: any(named: 'dateTo'))).thenAnswer((_) => slow.future);
+    when(() => repo.getSummary(FinancePeriod.all,
+        dateFrom: any(named: 'dateFrom'),
+        dateTo: any(named: 'dateTo'))).thenAnswer((_) async => _summary(count: 9));
+    stubLedger();
+    final bloc = FundTransparencyBloc(repository: repo)
+      ..add(const FundPeriodChanged(FinancePeriod.month))
+      ..add(const FundPeriodChanged(FinancePeriod.all));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    slow.complete(_summary(count: 1));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(bloc.state.summary?.transactionCount, 9);
+    await bloc.close();
+  });
+
+  test('reload repeats a custom period with its own dates', () async {
+    stubSummary(summary: _summary(from: '2026-01-01', to: '2026-02-01'));
+    stubLedger();
+    final bloc = FundTransparencyBloc(repository: repo)
+      ..add(const FundPeriodChanged(FinancePeriod.custom, dateFrom: '2026-01-01', dateTo: '2026-02-01'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const FundLedgerFiltersChanged(dateFrom: '2026-01-20'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    bloc.add(const FundReloaded());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    verify(() => repo.getSummary(FinancePeriod.custom,
+        dateFrom: '2026-01-01', dateTo: '2026-02-01')).called(2);
+    await bloc.close();
   });
 }

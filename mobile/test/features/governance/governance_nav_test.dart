@@ -105,7 +105,7 @@ void main() {
   testWidgets('organisation hub tile opens the new page', (tester) async {
     useTallViewport(tester);
     final router = GoRouter(routes: [
-      GoRoute(path: '/', builder: (_, __) => Scaffold(body: OrganisationHubPage(can: _all))),
+      GoRoute(path: '/', builder: (_, __) => Scaffold(body: OrganisationHubPage(can: _all, loadElections: () async => const []))),
       for (final r in _newRoutes) GoRoute(path: r, builder: (_, __) => Text('page:$r')),
     ]);
     await tester.pumpWidget(MaterialApp.router(

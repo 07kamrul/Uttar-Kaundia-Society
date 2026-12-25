@@ -1,9 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/document_picker.dart';
+import '../../../shared/utils/file_utils.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../member/presentation/widgets/member_ui.dart';
 import '../data/governance_repository.dart';
@@ -16,12 +17,13 @@ import 'governance_widgets.dart';
 /// Land-protection complaint (Annex 3): complainant, land, incident, evidence
 /// and consent. Sent as JSON `form_data` plus an optional evidence file.
 class LandComplaintPage extends StatelessWidget {
-  const LandComplaintPage({super.key, this.repository, this.onDone});
+  const LandComplaintPage({super.key, this.repository, this.onDone, this.pickFile = pickDocument});
 
   final GovernanceRepository? repository;
 
   /// Called after a successful submit; defaults to opening the complaints list.
   final VoidCallback? onDone;
+  final DocumentPicker pickFile;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,7 @@ class LandComplaintPage extends StatelessWidget {
             constants: constants,
             state: state,
             onDone: onDone ?? () => context.go('/complaints'),
+            pickFile: pickFile,
           ),
         ],
       ),
@@ -45,11 +48,12 @@ class LandComplaintPage extends StatelessWidget {
 }
 
 class _LandForm extends StatefulWidget {
-  const _LandForm({required this.constants, required this.state, required this.onDone});
+  const _LandForm({required this.constants, required this.state, required this.onDone, required this.pickFile});
 
   final ComplaintConstants constants;
   final ListFormState<ComplaintConstants> state;
   final VoidCallback onDone;
+  final DocumentPicker pickFile;
 
   @override
   State<_LandForm> createState() => _LandFormState();
@@ -70,8 +74,8 @@ class _LandFormState extends State<_LandForm> {
   bool _disclaimer = false;
   bool _consent = false;
   final _evidence = <String>{};
-  String? _filePath;
-  String? _fileName;
+  AttachedFile? _file;
+  bool _fileTooLarge = false;
 
   @override
   void dispose() {
@@ -84,16 +88,13 @@ class _LandFormState extends State<_LandForm> {
   String _t(String key) => _c[key]!.text.trim();
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
-    );
-    final file = result?.files.single;
-    if (file?.path == null) return;
-    setState(() {
-      _filePath = file!.path;
-      _fileName = file.name;
-    });
+    setState(() => _fileTooLarge = false);
+    try {
+      final file = await widget.pickFile();
+      if (file != null && mounted) setState(() => _file = file);
+    } on FileTooLargeError {
+      if (mounted) setState(() => _fileTooLarge = true);
+    }
   }
 
   Future<void> _submit() async {
@@ -117,8 +118,8 @@ class _LandFormState extends State<_LandForm> {
         'emergency_danger': _danger,
         'evidence_checklist': _evidence.toList(),
       },
-      evidencePath: _filePath,
-      evidenceName: _fileName,
+      evidencePath: _file?.path,
+      evidenceName: _file?.fileName,
     );
     if (!ok || !mounted) return;
     showAppToast(context, AppLocalizations.of(context).govComplaintsSuccess);
@@ -196,9 +197,11 @@ class _LandFormState extends State<_LandForm> {
               key: const Key('landPickFile'),
               onPressed: _pickFile,
               icon: const Icon(Icons.attach_file),
-              label: Text(_fileName ?? l10n.govLandPickFile, overflow: TextOverflow.ellipsis),
+              label: Text(_file?.fileName ?? l10n.govLandPickFile, overflow: TextOverflow.ellipsis),
             ),
           ),
+          if (_fileTooLarge)
+            NoticeBanner(tone: NoticeTone.error, margin: EdgeInsets.zero, message: l10n.apiErrorFileTooLarge),
         ]),
         GovCard(title: l10n.govLandSectionConsent, children: [
           GovField(key: const Key('landSignature'), controller: _c['signature']!, label: l10n.govLandSignatureName),

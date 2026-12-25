@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
@@ -78,7 +79,7 @@ class _NoticesManagementPageState extends State<NoticesManagementPage> {
         onRefresh: () => reloadAndWait<NoticesEvent, ContentListState<Notice>>(
           bloc,
           const NoticesLoadRequested(),
-          (s) => s.loading,
+          whileLoading: (s) => s.loading,
         ),
         children: [
           PageHeader(
@@ -151,7 +152,7 @@ class _NoticesManagementPageState extends State<NoticesManagementPage> {
   Widget _card(BuildContext context, ContentListState<Notice> state,
       NoticesBloc bloc, Notice n) {
     final loc = AppLocalizations.of(context);
-    final (date, time) = datetimeParts(n.publishAt);
+    final publishAt = DateTime.tryParse(n.publishAt ?? '');
     return ContentItemCard(
       key: ValueKey(n.id),
       title: n.title,
@@ -160,7 +161,7 @@ class _NoticesManagementPageState extends State<NoticesManagementPage> {
       published: n.isPublished,
       metas: [
         (Icons.sell_outlined, contentCategoryLabel(state.categories, n.categoryId)),
-        if (date.isNotEmpty) (Icons.schedule_rounded, '$date $time'),
+        if (publishAt != null) (Icons.schedule_rounded, bnDateTime(publishAt.toLocal(), locale: loc.localeName)),
       ],
       membersOnlyLabel: n.isMembersOnly ? loc.adminNoticesMembersOnlyBadge : null,
       publishLabel: n.isPublished ? loc.adminNoticesUnpublish : loc.adminNoticesPublish,
@@ -214,6 +215,7 @@ class _NoticeFormState extends State<_NoticeForm> {
   late bool _published = widget.editing?.isPublished ?? false;
   late bool _membersOnly = widget.editing?.isMembersOnly ?? false;
   bool _saving = false;
+  bool _isSaveFailed = false;
 
   bool get _canSave =>
       _title.text.trim().isNotEmpty && _body.text.trim().isNotEmpty;
@@ -230,6 +232,7 @@ class _NoticeFormState extends State<_NoticeForm> {
     final loc = AppLocalizations.of(context);
     final categories = widget.bloc.state.categories;
     return FormSheet(
+      error: _isSaveFailed ? loc.adminNoticesErrorsSaveFailed : null,
       icon: Icons.campaign_outlined,
       title: widget.editing == null
           ? loc.adminNoticesFormCreateTitle
@@ -294,7 +297,10 @@ class _NoticeFormState extends State<_NoticeForm> {
   }
 
   Future<void> _save() async {
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _isSaveFailed = false;
+    });
     final publishAt =
         _publishDate.isEmpty ? null : isoFromParts(_publishDate, _publishTime);
     final ok = await dispatchForBool(
@@ -313,7 +319,10 @@ class _NoticeFormState extends State<_NoticeForm> {
       ),
     );
     if (!mounted) return;
-    setState(() => _saving = false);
+    setState(() {
+      _saving = false;
+      _isSaveFailed = !ok;
+    });
     if (ok) Navigator.of(context).pop(true);
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/enums/enums.dart';
@@ -65,7 +65,7 @@ class _PropertyRequestsView extends StatelessWidget {
         final bloc = context.read<PropertyRequestsBloc>();
         return PageBody(
           onRefresh: () => reloadAndWait(
-              bloc, const PropertyRequestsLoadRequested(), (s) => s.loading),
+              bloc, const PropertyRequestsLoadRequested(), whileLoading: (s) => s.loading),
           children: [
             PageHeader(
               icon: Icons.home_work_outlined,
@@ -222,7 +222,7 @@ class _RequestCardState extends State<_RequestCard> {
         InfoRow(
           label: loc.adminPropertyRequestsTableHeadersDate,
           value:
-              date == null ? r.createdAt : DateFormat('yyyy-MM-dd').format(date),
+              date == null ? r.createdAt : bnDate(date, locale: loc.localeName),
         ),
         if (r.action == PropertyRequestAction.delete)
           Padding(

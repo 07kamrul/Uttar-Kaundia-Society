@@ -24,21 +24,21 @@ class InstallmentsMgmtState extends Equatable {
   InstallmentsMgmtState copyWith({
     List<Member>? members,
     bool? loadingMembers,
-    String? Function() selectedMemberId = _same,
+    String? Function()? selectedMemberId,
     List<Installment>? installments,
     bool? loadingInstallments,
-    String? Function() markingId = _same,
+    String? Function()? markingId,
     Object? Function()? error,
   }) =>
       InstallmentsMgmtState(
         members: members ?? this.members,
         loadingMembers: loadingMembers ?? this.loadingMembers,
-        selectedMemberId: selectedMemberId == _same
+        selectedMemberId: selectedMemberId == null
             ? this.selectedMemberId
             : selectedMemberId(),
         installments: installments ?? this.installments,
         loadingInstallments: loadingInstallments ?? this.loadingInstallments,
-        markingId: markingId == _same ? this.markingId : markingId(),
+        markingId: markingId == null ? this.markingId : markingId(),
         error: error == null ? this.error : error(),
       );
 

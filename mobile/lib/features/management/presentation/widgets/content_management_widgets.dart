@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/admin_entities.dart';
@@ -215,12 +216,21 @@ class TimeField extends StatefulWidget {
 }
 
 class _TimeFieldState extends State<TimeField> {
-  late final _controller = TextEditingController(text: widget.value);
+  final _controller = TextEditingController();
+
+  void _showValue() =>
+      _controller.text = bnNumber(widget.value, locale: AppLocalizations.of(context).localeName);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showValue();
+  }
 
   @override
   void didUpdateWidget(TimeField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) _controller.text = widget.value;
+    if (widget.value != oldWidget.value) _showValue();
   }
 
   @override

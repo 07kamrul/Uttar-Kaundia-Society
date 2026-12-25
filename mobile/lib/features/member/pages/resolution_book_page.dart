@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/di/injector.dart';
+import '../../../core/format/bn_format.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
@@ -18,25 +19,32 @@ import '../presentation/widgets/member_ui.dart';
 /// paginated meeting list. The add/edit entry only appears with
 /// manage_resolution_book.
 class ResolutionBookPage extends StatelessWidget {
-  final String? id;
-  final String? propertyId;
-  final String? returnUrl;
+  const ResolutionBookPage({super.key, this.repository, this.canManage});
 
-  const ResolutionBookPage({super.key, this.id, this.propertyId, this.returnUrl});
+  /// Injected in tests; defaults to the shared [ApiClient].
+  final ResolutionBookRepository? repository;
+
+  /// Normally read from the session; passed in tests.
+  final bool? canManage;
 
   @override
   Widget build(BuildContext context) {
+    final manage = canManage ??
+        sl<SessionManager>().session?.can(AppPermissions.resolutionBookManage) ??
+        false;
     return BlocProvider(
       create: (_) => ResolutionBookBloc(
-        repository: ResolutionBookRepository(apiClient: sl<ApiClient>()),
+        repository: repository ?? ResolutionBookRepository(apiClient: sl<ApiClient>()),
       )..add(const ResolutionBookLoaded()),
-      child: const _ResolutionBookView(),
+      child: _ResolutionBookView(canManage: manage),
     );
   }
 }
 
 class _ResolutionBookView extends StatefulWidget {
-  const _ResolutionBookView();
+  const _ResolutionBookView({required this.canManage});
+
+  final bool canManage;
 
   @override
   State<_ResolutionBookView> createState() => _ResolutionBookViewState();
@@ -54,7 +62,7 @@ class _ResolutionBookViewState extends State<_ResolutionBookView> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final canManage = sl<SessionManager>().session?.can(AppPermissions.resolutionBookManage) ?? false;
+    final canManage = widget.canManage;
     return Scaffold(
       floatingActionButton: canManage
           ? FloatingActionButton.extended(
@@ -96,7 +104,13 @@ class _ResolutionBookViewState extends State<_ResolutionBookView> {
                     child: Text(loc.commonRetry),
                   ),
                 ),
-              if (state.summary != null) Gutter(vertical: 6, child: _SummaryGrid(summary: state.summary!)),
+              if (state.summary != null)
+                Gutter(vertical: 6, child: _SummaryGrid(summary: state.summary!)),
+              if ((state.summary?.upcomingMeetingDate ?? '').isNotEmpty)
+                Gutter(
+                  vertical: 6,
+                  child: _UpcomingCard(date: state.summary!.upcomingMeetingDate!),
+                ),
               _Filters(state: state, bloc: bloc, search: _search),
               SectionTitle(loc.rbListTitle),
               ..._list(context, state, loc, bloc),
@@ -132,7 +146,7 @@ class _ResolutionBookViewState extends State<_ResolutionBookView> {
       ),
       if (state.totalPages > 1)
         PagerBar(
-          label: '${state.page + 1} / ${state.totalPages}',
+          label: '${bnNumber(state.page + 1, locale: _lang(context))} / ${bnNumber(state.totalPages, locale: _lang(context))}',
           previousTooltip: loc.rbNavPrevious,
           nextTooltip: loc.rbNavNext,
           onPrevious: state.page > 0 ? () => bloc.add(ResolutionBookPageChanged(state.page - 1)) : null,
@@ -158,23 +172,23 @@ class _SummaryGrid extends StatelessWidget {
       children: [
         StatTile(
           label: loc.rbSummaryTotalMeetings,
-          value: '${summary.totalMeetings}',
+          value: bnNumber(summary.totalMeetings, locale: _lang(context)),
           icon: Icons.event_note_outlined,
         ),
         StatTile(
           label: loc.rbSummaryThisYear,
-          value: '${summary.meetingsThisYear}',
+          value: bnNumber(summary.meetingsThisYear, locale: _lang(context)),
           icon: Icons.calendar_today_outlined,
-          accent: AppColors.gold,
+          accent: AppTones.of(context).gold,
         ),
         StatTile(
           label: loc.rbSummaryAvgAttendance,
-          value: '${summary.averageAttendancePercent.toStringAsFixed(0)}%',
+          value: '${bnNumber(summary.averageAttendancePercent.toStringAsFixed(1), locale: _lang(context))}%',
           icon: Icons.groups_outlined,
         ),
         StatTile(
           label: loc.rbSummaryOpenActions,
-          value: '${summary.openActionItems}',
+          value: bnNumber(summary.openActionItems, locale: _lang(context)),
           icon: Icons.pending_actions_outlined,
           accent: Theme.of(context).colorScheme.error,
         ),
@@ -230,6 +244,20 @@ class _Filters extends StatelessWidget {
                 ],
                 onChanged: (v) => bloc.add(ResolutionBookFiltersChanged(meetingType: v ?? '')),
               ),
+              DatePickerField(
+                key: const Key('rbDateFrom'),
+                label: loc.rbFiltersDateFrom,
+                value: state.dateFrom,
+                lastDate: DateTime.tryParse(state.dateTo),
+                onPicked: (v) => bloc.add(ResolutionBookFiltersChanged(dateFrom: v)),
+              ),
+              DatePickerField(
+                key: const Key('rbDateTo'),
+                label: loc.rbFiltersDateTo,
+                value: state.dateTo,
+                firstDate: DateTime.tryParse(state.dateFrom),
+                onPicked: (v) => bloc.add(ResolutionBookFiltersChanged(dateTo: v)),
+              ),
               DropdownButtonFormField<String>(
                 key: ValueKey('status-${state.meetingStatus}'),
                 initialValue: state.meetingStatus,
@@ -276,7 +304,12 @@ class _MeetingCard extends StatelessWidget {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final online = meeting.meetingType == MeetingType.online;
-    final when = [meeting.date, if ((meeting.time ?? '').isNotEmpty) meeting.time!].join(' · ');
+    final lang = _lang(context);
+    final date = DateTime.tryParse(meeting.date);
+    final when = [
+      date == null ? meeting.date : bnDate(date, locale: lang),
+      if ((meeting.time ?? '').isNotEmpty) meeting.time!,
+    ].join(' · ');
     return AppCard(
       margin: EdgeInsets.zero,
       onTap: () => context.go('/resolution-book/meeting/${meeting.id}'),
@@ -311,10 +344,16 @@ class _MeetingCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               MetaChip(icon: Icons.wifi_tethering, text: online ? loc.rbTypeOnline : loc.rbTypeOffline),
-              MetaChip(icon: Icons.gavel_outlined, text: loc.rbListResolutions(meeting.resolutionCount)),
+              MetaChip(
+                icon: Icons.gavel_outlined,
+                text: loc.rbListResolutions(bnNumber(meeting.resolutionCount, locale: lang)),
+              ),
               MetaChip(
                 icon: Icons.how_to_reg_outlined,
-                text: loc.rbListAttendance(meeting.attendancePresent, meeting.attendanceTotal),
+                text: loc.rbListAttendance(
+                  bnNumber(meeting.attendancePresent, locale: lang),
+                  bnNumber(meeting.attendanceTotal, locale: lang),
+                ),
               ),
               if (meeting.chairperson.isNotEmpty)
                 MetaChip(icon: Icons.person_outline, text: meeting.chairperson),
@@ -333,5 +372,35 @@ class _MeetingCard extends StatelessWidget {
       MeetingStatus.unknown => (StatusKind.neutral, ''),
     };
     return StatusBadge(kind: kind, label: label);
+  }
+}
+
+String _lang(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'bn' ? 'bn' : 'en';
+
+/// "পরবর্তী সভা" strip under the summary (web rb-upcoming).
+class _UpcomingCard extends StatelessWidget {
+  const _UpcomingCard({required this.date});
+
+  final String date;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final parsed = DateTime.tryParse(date);
+    final text = parsed == null ? date : bnDate(parsed, locale: _lang(context));
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Icon(Icons.event_outlined, color: theme.colorScheme.primary),
+          const SizedBox(width: 12),
+          Text(loc.rbUpcomingLabel, style: theme.textTheme.bodySmall),
+          const SizedBox(width: 8),
+          Text(text, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
   }
 }

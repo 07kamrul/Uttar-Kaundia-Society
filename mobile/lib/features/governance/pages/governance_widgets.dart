@@ -26,6 +26,15 @@ String govDate(BuildContext context, String? iso) {
   return date == null ? iso : bnDate(date, locale: govLang(context));
 }
 
+/// [govDate] with the clock time, in the phone's own time zone.
+String govDateTime(BuildContext context, String? iso) {
+  final time = DateTime.tryParse(iso ?? '')?.toLocal();
+  if (time == null) return govDate(context, iso);
+  String two(int n) => '$n'.padLeft(2, '0');
+  final clock = bnNumber('${two(time.hour)}:${two(time.minute)}', locale: govLang(context));
+  return '${bnDate(time, locale: govLang(context))}, $clock';
+}
+
 String govNumber(BuildContext context, Object value) => bnNumber(value, locale: govLang(context));
 
 /// Shared page frame: header, skeleton while loading, retry on a failed first

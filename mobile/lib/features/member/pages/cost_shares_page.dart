@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
-import '../domain/finance_entities.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/payment_repository.dart';
 import '../domain/payment_entities.dart';
@@ -19,13 +19,16 @@ class CostSharesPage extends StatelessWidget {
   final String? propertyId;
   final String? returnUrl;
 
-  const CostSharesPage({super.key, this.id, this.propertyId, this.returnUrl});
+  const CostSharesPage({super.key, this.id, this.propertyId, this.returnUrl, this.repository});
+
+  /// Injected in tests; defaults to the app ApiClient.
+  final MemberPaymentRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          CostSharesBloc(repository: MemberPaymentRepository(apiClient: sl<ApiClient>()))
+          CostSharesBloc(repository: repository ?? MemberPaymentRepository(apiClient: sl<ApiClient>()))
             ..add(const CostSharesLoadRequested()),
       child: const _CostSharesView(),
     );
@@ -69,7 +72,7 @@ class _CostSharesView extends StatelessWidget {
                   vertical: 6,
                   child: StatTile(
                     label: loc.memberCostSharesTotalOutstanding,
-                    value: formatTaka(state.outstandingTotal, 'en'),
+                    value: taka(state.outstandingTotal, locale: loc.localeName),
                     icon: Icons.account_balance_wallet_outlined,
                     accent: Theme.of(context).colorScheme.error,
                   ),
@@ -78,6 +81,11 @@ class _CostSharesView extends StatelessWidget {
                 EmptyState(
                   message: loc.memberCostSharesEmptyState,
                   icon: Icons.check_circle_outline,
+                  action: Text(
+                    loc.memberCostSharesEmptyHint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 )
               else ...[
                 SectionTitle(loc.memberCostSharesTableCost),
@@ -142,14 +150,14 @@ class _ShareCard extends StatelessWidget {
               Expanded(
                 child: _Amount(
                   label: loc.memberCostSharesTableDue,
-                  value: formatTaka(share.amountDue, 'en'),
+                  value: taka(share.amountDue, locale: loc.localeName),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _Amount(
                   label: loc.memberCostSharesTablePaid,
-                  value: formatTaka(share.amountPaid, 'en'),
+                  value: taka(share.amountPaid, locale: loc.localeName),
                   color: theme.colorScheme.primary,
                 ),
               ),

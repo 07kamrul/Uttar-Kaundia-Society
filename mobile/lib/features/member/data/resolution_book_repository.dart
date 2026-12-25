@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../../core/network/api_client.dart';
 import '../domain/resolution_book_entities.dart';
 
@@ -23,6 +25,17 @@ Resolution resolutionFromApi(Map<dynamic, dynamic> api) => Resolution(
       dueDate: _s(api['due_date']),
       status: ResolutionStatusX.fromName(_s(api['status'])),
       updatedAt: _s(api['updated_at']),
+      voteMode: VoteMode.fromName(_s(api['vote_mode'])),
+      castingVote: VoteChoice.fromName(_s(api['casting_vote'])),
+      castingNote: _s(api['casting_note']),
+      openChoices: [
+        for (final c in (api['open_choices'] as List<dynamic>? ?? const []).whereType<Map<dynamic, dynamic>>())
+          if (c['member'] is Map && VoteChoice.fromName(_s(c['choice'])) != null)
+            OpenChoice(
+              member: _memberRef(c['member'] as Map<dynamic, dynamic>)!,
+              choice: VoteChoice.fromName(_s(c['choice']))!,
+            ),
+      ],
     );
 
 Recording _recording(Map<dynamic, dynamic> api) => Recording(
@@ -86,6 +99,12 @@ MeetingDetail meetingDetailFromApi(Map<dynamic, dynamic> api) {
       for (final r in (api['recordings'] as List<dynamic>? ?? const []))
         _recording(r as Map<dynamic, dynamic>),
     ],
+    councilType: CouncilType.fromName(_s(api['council_type'])),
+    noticePublishedAt: _s(api['notice_published_at']),
+    scheduledStartAt: _s(api['scheduled_start_at']),
+    quorumPresent: (api['quorum_present'] as num?)?.toInt(),
+    quorumRequired: (api['quorum_required'] as num?)?.toInt(),
+    quorumAcknowledged: api['quorum_acknowledged'] == true,
   );
 }
 
@@ -95,6 +114,8 @@ class ResolutionBookRepository {
   ResolutionBookRepository({required ApiClient apiClient}) : _api = apiClient;
 
   final ApiClient _api;
+  static const _meetings = '/resolution-book/meetings';
+  static const _defaultCouncilSize = 11;
 
   Future<MeetingPage> listMeetings({
     String? q,
@@ -145,38 +166,71 @@ class ResolutionBookRepository {
   }
 
   Future<MeetingDetail> createMeeting(MeetingCreateInput input) async {
-    final data = await _api.post('/resolution-book/meetings', _meetingBody(input))
+    final data = await _api.post(_meetings, _createBody(input))
         as Map<dynamic, dynamic>;
     return meetingDetailFromApi(data);
   }
 
   Future<MeetingDetail> updateMeeting(String id, MeetingCreateInput input) async {
-    final data = await _api.put('/resolution-book/meetings/$id', _meetingBody(input))
+    final data = await _api.put('/resolution-book/meetings/$id', _updateBody(input))
         as Map<dynamic, dynamic>;
     return meetingDetailFromApi(data);
   }
 
-  Future<Resolution> updateResolutionStatus(String id, ResolutionStatus status) async {
-    final data = await _api.put('/resolution-book/resolutions/$id',
-        {'status': status.apiName}) as Map<dynamic, dynamic>;
+  Future<Resolution> updateResolutionStatus(String id, ResolutionStatus status) =>
+      _updateResolution(id, {'status': status.apiName});
+
+  /// Null goes back to the plain counted tally.
+  Future<Resolution> updateVoteMode(String id, VoteMode? mode) => _updateResolution(id, {'vote_mode': mode?.name});
+
+  Future<Resolution> updateCastingVote(String id, VoteChoice? vote) =>
+      _updateResolution(id, {'casting_vote': vote?.apiName});
+
+  Future<Resolution> _updateResolution(String id, Map<String, dynamic> changes) async {
+    final data = await _api.put('/resolution-book/resolutions/$id', changes) as Map<dynamic, dynamic>;
     return resolutionFromApi((data['resolution'] as Map<dynamic, dynamic>? ?? data));
+  }
+
+  /// Publishes the sitting notice (meeting.manage). Too late for the notice
+  /// period answers 409 unless [override] is set, which is audited.
+  Future<MeetingDetail> publishNotice(String id, {required bool override}) async =>
+      meetingDetailFromApi(await _api.post('$_meetings/$id/publish-notice', {'override': override}) as Map);
+
+  /// Completes a scheduled sitting (meeting.manage). Below quorum answers 409
+  /// unless [acknowledgeNoQuorum] is set.
+  Future<MeetingDetail> completeMeeting(String id, {required bool acknowledgeNoQuorum}) async => meetingDetailFromApi(
+      await _api.post('$_meetings/$id/complete', {'acknowledge_no_quorum': acknowledgeNoQuorum}) as Map);
+
+  /// Recordings go up to 100 MB, which a slow phone line needs minutes for.
+  static const _recordingTimeout = Duration(minutes: 20);
+
+  Future<Recording> uploadRecording(String meetingId, MeetingFile file) async {
+    final form = FormData.fromMap({'file': await MultipartFile.fromFile(file.path, filename: file.name)});
+    return _recording(
+        await _api.postMultipart('$_meetings/$meetingId/recordings', form, sendTimeout: _recordingTimeout) as Map);
+  }
+
+  /// How many must be present at a council sitting. A general meeting's number
+  /// depends on the member count and is only known to the server.
+  Future<int> councilQuorum() async {
+    final data = await _api.getUri('/governance/constants') as Map;
+    final executive = (data['quorum'] as Map?)?['executive'] as num?;
+    final size = (data['council_size'] as num?)?.toInt() ?? _defaultCouncilSize;
+    return executive?.toInt() ?? size ~/ 2 + 1;
   }
 
   /// Server-rendered official minutes (GET .../export.pdf).
   Future<List<int>> downloadPdf(String meetingId) =>
       _api.downloadBytes('/resolution-book/meetings/$meetingId/export.pdf');
 
-  Map<String, dynamic> _meetingBody(MeetingCreateInput input) => {
-        'meeting_no': (input.meetingNo ?? '').isEmpty ? null : input.meetingNo,
-        'date': input.date,
-        'time': (input.time ?? '').isEmpty ? null : input.time,
-        'meeting_type': input.meetingType.apiName,
-        'chairperson': input.chairperson,
-        'chairperson_member_id': null,
-        'agenda': input.agenda,
-        'summary': (input.summary ?? '').isEmpty ? null : input.summary,
-        'next_meeting_date': (input.nextMeetingDate ?? '').isEmpty ? null : input.nextMeetingDate,
-        'status': (input.status ?? MeetingStatus.completed).apiName,
+  static String? _orNull(String? value) => (value ?? '').isEmpty ? null : value;
+
+  Map<String, dynamic> _createBody(MeetingCreateInput input) => {
+        'meeting_no': _orNull(input.meetingNo),
+        ..._commonBody(input),
+        'chairperson_member_id': _orNull(input.chairpersonMemberId),
+        'scheduled_start_at': input.scheduledStartAt,
+        'acknowledge_no_quorum': input.acknowledgeNoQuorum,
         'resolutions': [
           for (final r in input.resolutions)
             {
@@ -184,18 +238,46 @@ class ResolutionBookRepository {
               'vote_for': r.voteFor,
               'vote_against': r.voteAgainst,
               'vote_neutral': r.voteNeutral,
-              'assigned_to_member_id': (r.assignedToMemberId ?? '').isEmpty ? null : r.assignedToMemberId,
-              'task': (r.task ?? '').isEmpty ? null : r.task,
-              'due_date': (r.dueDate ?? '').isEmpty ? null : r.dueDate,
+              'assigned_to_member_id': _orNull(r.assignedToMemberId),
+              'task': _orNull(r.task),
+              'due_date': _orNull(r.dueDate),
               'status': (r.status ?? ResolutionStatus.pending).apiName,
+              'vote_mode': r.voteMode?.name,
+              'casting_vote': r.castingVote?.apiName,
+              'casting_note': _orNull(r.castingNote),
             },
         ],
         'attendance': [
-          for (final a in input.attendance)
-            {'member_id': a.memberId, 'status': a.status.apiName},
+          for (final a in input.attendance) {'member_id': a.memberId, 'status': a.status.apiName},
         ],
         'notify': input.notify,
       };
+
+  /// Attendance and resolutions are not part of an update: the server would
+  /// ignore them. Absent keys keep what is stored.
+  Map<String, dynamic> _updateBody(MeetingCreateInput input) => {
+        ..._commonBody(input),
+        if (_orNull(input.chairpersonMemberId) != null) 'chairperson_member_id': input.chairpersonMemberId,
+        if (input.scheduledStartAt != null) 'scheduled_start_at': input.scheduledStartAt,
+        if (input.acknowledgeNoQuorum) 'acknowledge_no_quorum': true,
+      };
+
+  Map<String, dynamic> _commonBody(MeetingCreateInput input) => {
+        'date': input.date,
+        'time': _orNull(input.time),
+        'meeting_type': input.meetingType.apiName,
+        'chairperson': input.chairperson,
+        'agenda': input.agenda,
+        'summary': _orNull(input.summary),
+        'next_meeting_date': _orNull(input.nextMeetingDate),
+        'status': (input.status ?? MeetingStatus.completed).apiName,
+        'council_type': input.councilType.apiName,
+      };
+
+  /// Recording bytes (GET /resolution-book/recordings/{id}/download).
+  Future<List<int>> downloadRecording(String recordingId) =>
+      _api.downloadBytes('/resolution-book/recordings/$recordingId/download');
+
 }
 
 MeetingSummary meetingSummaryFromApi(Map<dynamic, dynamic> api) => MeetingSummary(

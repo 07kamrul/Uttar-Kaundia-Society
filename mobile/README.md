@@ -14,6 +14,12 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api --dart-define=AP
 
 Prod: `--dart-define=API_BASE_URL=https://kaundiaapi.anshintech.dpdns.org/api --dart-define=APP_FLAVOR=prod`
 
+Add `--dart-define=WEB_BASE_URL=https://<website address>` so "copy link" on public notices and
+events copies an address that opens in a browser.
+
+Android builds need Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20 (set in `android/`);
+Flutter 3.50 refuses older versions.
+
 ## Verify
 
 ```bash

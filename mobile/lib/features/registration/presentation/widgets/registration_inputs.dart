@@ -360,7 +360,8 @@ class RegDropdown extends StatelessWidget {
               enabled: false,
               child: Text(l10n.registrationAddressInfoSelectPlaceholder),
             ),
-            for (final item in items)
+            // A stored name may have left the list since; it must stay readable.
+            for (final item in [if (value.isNotEmpty && !items.contains(value)) value, ...items])
               DropdownMenuItem<String>(
                 value: item,
                 child: Text(itemLabel?.call(item) ?? item, overflow: TextOverflow.ellipsis),

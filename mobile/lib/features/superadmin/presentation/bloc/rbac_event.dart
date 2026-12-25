@@ -10,7 +10,7 @@ final class RbacStarted extends RbacEvent {
   const RbacStarted();
 }
 
-/// Selects the role whose permission matrix is being edited and resets the draft.
+/// Selects the role whose permissions are shown; unsaved changes stay.
 final class RbacRoleSelected extends RbacEvent {
   const RbacRoleSelected(this.roleId);
   final String roleId;
@@ -87,4 +87,18 @@ final class RbacOverrideRemoved extends RbacEvent {
   final String permissionKey;
   @override
   List<Object?> get props => [permissionKey];
+}
+
+/// Switches several permissions of the selected role on or off at once.
+final class RbacPermissionsSet extends RbacEvent {
+  const RbacPermissionsSet(this.permissionKeys, {required this.isEnabled});
+  final List<String> permissionKeys;
+  final bool isEnabled;
+  @override
+  List<Object?> get props => [permissionKeys, isEnabled];
+}
+
+/// Throws away the unsaved permission changes of every role.
+final class RbacDraftsDiscarded extends RbacEvent {
+  const RbacDraftsDiscarded();
 }

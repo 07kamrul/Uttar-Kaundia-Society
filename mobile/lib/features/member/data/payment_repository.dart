@@ -88,13 +88,7 @@ class MemberPaymentRepository {
           id.toString(),
       },
       totalDue: _num(api['total_due']),
-      accounts: [
-        for (final a in (api['accounts'] as List<dynamic>? ?? const []))
-          PaymentAccount(
-            method: _str((a as Map<dynamic, dynamic>)['method']),
-            details: _str(a['details']),
-          ),
-      ],
+      accounts: PaymentAccount.listFromApi(api['accounts']),
       payments: [
         for (final p in (api['payments'] as List<dynamic>? ?? const []))
           installmentPaymentFromApi(p as Map<dynamic, dynamic>),
@@ -109,6 +103,8 @@ class MemberPaymentRepository {
     form.fields.add(MapEntry('method', payload.method));
     form.fields.add(MapEntry('transaction_ref', payload.transactionRef.trim()));
     form.fields.add(MapEntry('paid_on', payload.paidOn));
+    final accountId = payload.paymentAccountId;
+    if (accountId != null) form.fields.add(MapEntry('payment_account_id', '$accountId'));
     final sender = payload.senderAccount?.trim();
     if (sender != null && sender.isNotEmpty) {
       form.fields.add(MapEntry('sender_account', sender));

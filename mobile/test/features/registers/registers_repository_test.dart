@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/network/api_client.dart';
-import 'package:kaundia_app/core/network/api_exception.dart';
 import 'package:kaundia_app/features/registers/data/committee_registry_repository.dart';
 import 'package:kaundia_app/features/registers/data/fund_controls_repository.dart';
 import 'package:kaundia_app/features/registers/data/registers_repository.dart';
@@ -11,8 +10,6 @@ import 'package:kaundia_app/features/registers/domain/registers_entities.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockApiClient extends Mock implements ApiClient {}
-
-class _MockDio extends Mock implements Dio {}
 
 Map<String, dynamic> _term({int id = 4, String status = 'active'}) => {
       'id': id,
@@ -97,6 +94,10 @@ void main() {
                 'en': 'President',
                 'council': 'executive',
                 'holder': {'id': 9, 'full_name': 'রহিম', 'member_id': 'UK-9'},
+                'holders': [
+                  {'id': 9, 'full_name': 'রহিম', 'member_id': 'UK-9', 'photo_path': '/uploads/a.jpg', 'status': 'active'},
+                  {'id': 10, 'full_name': 'করিম', 'member_id': null, 'photo_path': null, 'status': 'expired'},
+                ],
                 'term': _term(),
                 'status': 'active',
                 'routine_work_only': false,
@@ -110,6 +111,8 @@ void main() {
       final o = await repo.overview();
       expect(o.posts.single.label('bn'), 'সভাপতি');
       expect(o.posts.single.holder?.fullName, 'রহিম');
+      expect(o.posts.single.holders.map((h) => (h.fullName, h.photoPath, h.status)),
+          [('রহিম', '/uploads/a.jpg', 'active'), ('করিম', null, 'expired')]);
       expect(o.posts.single.term?.memberId, 9);
       expect(o.posts.single.openVacancy, isTrue);
       expect(o.openVacancies.single.responseSla?.state, 'due_soon');
@@ -247,21 +250,10 @@ void main() {
       expect(body['bank_name'], 'B');
     });
 
-    test('deactivate sends DELETE with the reason body and maps dio errors', () async {
-      final dio = _MockDio();
-      when(() => api.dio).thenReturn(dio);
-      when(() => dio.delete<dynamic>(any(), data: any(named: 'data'))).thenAnswer(
-          (_) async => Response<dynamic>(requestOptions: RequestOptions(path: ''), statusCode: 204));
+    test('deactivate sends DELETE with the reason body', () async {
+      when(() => api.delete(any(), any())).thenAnswer((_) async => null);
       await repo.deactivateSignatory(3, 'মেয়াদ শেষ');
-      verify(() => dio.delete<dynamic>('/admin/fund-controls/signatories/3', data: {'reason': 'মেয়াদ শেষ'}))
-          .called(1);
-
-      when(() => dio.delete<dynamic>(any(), data: any(named: 'data'))).thenThrow(DioException(
-        requestOptions: RequestOptions(path: ''),
-        type: DioExceptionType.badResponse,
-        response: Response(requestOptions: RequestOptions(path: ''), statusCode: 500),
-      ));
-      expect(() => repo.deactivateSignatory(3, 'x'), throwsA(isA<ApiException>()));
+      verify(() => api.delete('/admin/fund-controls/signatories/3', {'reason': 'মেয়াদ শেষ'})).called(1);
     });
 
     test('audit reports, reminder, summary, publish', () async {
@@ -357,10 +349,7 @@ void main() {
     test('create, update and deactivate an asset', () async {
       when(() => api.post(any(), any())).thenAnswer((_) async => asset);
       when(() => api.patch(any(), any())).thenAnswer((_) async => asset);
-      final dio = _MockDio();
-      when(() => api.dio).thenReturn(dio);
-      when(() => dio.delete<dynamic>(any(), data: any(named: 'data'))).thenAnswer(
-          (_) async => Response<dynamic>(requestOptions: RequestOptions(path: ''), statusCode: 204));
+      when(() => api.delete(any(), any())).thenAnswer((_) async => null);
       const input = AssetInput(
         name: 'প্রজেক্টর',
         category: 'ইলেকট্রনিক্স',
@@ -373,7 +362,7 @@ void main() {
       await repo.deactivateAsset(1, 'নষ্ট');
       verify(() => api.post('/admin/assets', input.toJson())).called(1);
       verify(() => api.patch('/admin/assets/1', input.toJson())).called(1);
-      verify(() => dio.delete<dynamic>('/admin/assets/1', data: {'reason': 'নষ্ট'})).called(1);
+      verify(() => api.delete('/admin/assets/1', {'reason': 'নষ্ট'})).called(1);
     });
 
     test('activities filter by type; CRUD and pdf paths', () async {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/di/injector.dart';
 import '../../core/layout/responsive.dart';
@@ -10,25 +9,41 @@ import 'data/content_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/widgets.dart';
 import 'bloc/notices_bloc.dart';
+import 'content_feed_widgets.dart';
 import 'domain/content_entities.dart';
+import 'domain/content_search.dart';
 import 'public_content_widgets.dart';
 
 /// Port of Angular `notices-page.component.*`: published notices feed with
 /// loading skeleton, empty state, error-with-retry and pull-to-refresh.
-/// Category chips are omitted (the config-list service they come from is not
-/// ported yet).
-class NoticesPage extends StatelessWidget {
+/// Search runs over the loaded list, ten notices at a time.
+class NoticesPage extends StatefulWidget {
   final String? id;
   final String? propertyId;
   final String? returnUrl;
   const NoticesPage({super.key, this.id, this.propertyId, this.returnUrl});
 
   @override
+  State<NoticesPage> createState() => _NoticesPageState();
+}
+
+class _NoticesPageState extends State<NoticesPage> {
+  static const _pageSize = 10;
+
+  String _query = '';
+  int _visible = _pageSize;
+
+  void _search(String value) => setState(() {
+        _query = value;
+        _visible = _pageSize;
+      });
+
+  @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return BlocProvider(
       create: (_) =>
-          NoticesBloc(repository: ContentRepository(apiClient: sl<ApiClient>()))
+          NoticesBloc(repository: ContentRepository(apiClient: sl<ApiClient>()), withEvents: true)
             ..add(const NoticesRequested()),
       child: Scaffold(
         appBar: publicAppBar(
@@ -44,8 +59,21 @@ class NoticesPage extends StatelessWidget {
             onRefresh: () => _refresh(context),
             children: [
               PublicIntro(text: loc.noticesSubtitle, icon: Icons.campaign_outlined),
-              const SizedBox(height: 8),
+              const ContentTabs(active: ContentTab.notices),
+              Padding(
+                padding: EdgeInsets.fromLTRB(context.pageGutter, 12, context.pageGutter, 12),
+                child: TextField(
+                  textInputAction: TextInputAction.search,
+                  onChanged: _search,
+                  decoration: InputDecoration(
+                    labelText: loc.noticesSearchLabel,
+                    hintText: loc.noticesSearchPlaceholder,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                ),
+              ),
               _content(context, loc, state),
+              if (state case NoticesLoaded(:final events?)) UpcomingEventsCard(events: events),
             ],
           ),
         ),
@@ -69,41 +97,63 @@ class NoticesPage extends StatelessWidget {
           message: loc.noticesEmpty,
           icon: Icons.campaign_outlined,
         ),
-      NoticesLoaded(:final notices) => Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
-          child: ResponsiveGrid(
-            minItemWidth: 340,
-            maxColumns: 3,
-            children: [for (final notice in notices) _NoticeCard(notice: notice)],
-          ),
-        ),
+      NoticesLoaded(:final notices, :final categories) => _list(context, loc, notices, categories),
       _ => const SkeletonLoader(lines: 5, height: 96),
     };
   }
+
+  Widget _list(
+    BuildContext context,
+    AppLocalizations loc,
+    List<Notice> notices,
+    Map<String, String> categories,
+  ) {
+    final found = notices.where((n) => matchesQuery(_query, [n.title, n.body])).toList();
+    if (found.isEmpty) return EmptyState(message: loc.noticesNoMatch, icon: Icons.search_off_rounded);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
+      child: Column(
+        children: [
+          ResponsiveGrid(
+            minItemWidth: 340,
+            maxColumns: 3,
+            children: [
+              for (final notice in found.take(_visible))
+                NoticeCard(notice: notice, category: categories[notice.categoryId]),
+            ],
+          ),
+          if (found.length > _visible) ...[
+            const SizedBox(height: 12),
+            AppButton(
+              label: loc.noticesLoadMore,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => setState(() => _visible += _pageSize),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
-class _NoticeCard extends StatelessWidget {
-  const _NoticeCard({required this.notice});
+/// One notice in a list: date, category, title, the first lines and "details".
+class NoticeCard extends StatelessWidget {
+  const NoticeCard({super.key, required this.notice, this.category});
 
   final Notice notice;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final date = DateTime.tryParse(notice.publishAt ?? notice.createdAt);
     return AppCard(
       margin: EdgeInsets.zero,
       onTap: () => context.go('/notices/${notice.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (date != null) ...[
-            MetaLine(
-              icon: Icons.calendar_today_outlined,
-              text: DateFormat.yMMMd().format(date.toLocal()),
-            ),
-            const SizedBox(height: 6),
-          ],
+          NoticeMeta(notice: notice, category: category),
+          const SizedBox(height: 6),
           Text(
             notice.title,
             maxLines: 2,
@@ -120,7 +170,7 @@ class _NoticeCard extends StatelessWidget {
           const SizedBox(height: 8),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: Icon(Icons.arrow_forward, size: 18, color: theme.colorScheme.primary),
+            child: ReadMore(label: AppLocalizations.of(context).noticesReadMore),
           ),
         ],
       ),

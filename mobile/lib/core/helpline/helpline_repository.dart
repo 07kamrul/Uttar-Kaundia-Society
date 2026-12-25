@@ -50,6 +50,21 @@ class HelplineRepository {
     }
   }
 
+  /// Always asks the server and lets errors through: the admin form must not
+  /// mistake a failed read for an empty helpline.
+  Future<Helpline> loadForAdmin() async => _store(await _api.getUri('/public/helpline'));
+
+  /// Saves the numbers (manage_system_config). The answer is the stored value,
+  /// so the help buttons show it straight away.
+  Future<Helpline> save({required String phone, required String whatsapp, required String hoursText}) async =>
+      _store(await _api.put('/admin/helpline', {
+        'phone': phone.trim(),
+        'whatsapp': whatsapp.trim(),
+        'hours_text': hoursText.trim(),
+      }));
+
+  Helpline _store(Object? raw) => _cached = Helpline.fromApi(raw as Map);
+
   /// Drops the cache (after the admin edits the numbers).
   void invalidate() => _cached = null;
 }

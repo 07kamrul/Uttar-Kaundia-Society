@@ -66,6 +66,56 @@ extension RecordingTypeX on RecordingType {
       };
 }
 
+/// Which body sits; it decides the notice period and the quorum.
+enum CouncilType {
+  executive('executive'),
+  standing('standing'),
+  agm('agm'),
+  emergency('emergency');
+
+  const CouncilType(this.apiName);
+
+  final String apiName;
+
+  static CouncilType fromName(String? name) =>
+      values.where((t) => t.apiName == name).firstOrNull ?? CouncilType.executive;
+}
+
+/// Null (no mode) means a plain counted tally.
+enum VoteMode {
+  open,
+  secret;
+
+  static VoteMode? fromName(String? name) => values.where((m) => m.name == name).firstOrNull;
+}
+
+/// A member's open vote, and the chair's casting vote on a tie.
+enum VoteChoice {
+  inFavour('for'),
+  against('against'),
+  neutral('neutral');
+
+  const VoteChoice(this.apiName);
+
+  final String apiName;
+
+  /// Null for anything else, including the stored casting vote `none`.
+  static VoteChoice? fromName(String? name) => values.where((c) => c.apiName == name).firstOrNull;
+}
+
+class OpenChoice extends Equatable {
+  const OpenChoice({required this.member, required this.choice});
+
+  final MemberRef member;
+  final VoteChoice choice;
+
+  @override
+  List<Object?> get props => [member, choice];
+}
+
+/// A tie with votes cast needs the chair's casting vote.
+bool isTiedVote(int inFavour, int against) => inFavour == against && inFavour > 0;
+
 class MemberRef extends Equatable {
   const MemberRef({required this.id, required this.fullName, required this.memberId});
 
@@ -91,6 +141,10 @@ class Resolution extends Equatable {
     required this.dueDate,
     required this.status,
     required this.updatedAt,
+    this.voteMode,
+    this.castingVote,
+    this.castingNote,
+    this.openChoices = const [],
   });
 
   final String id;
@@ -105,11 +159,20 @@ class Resolution extends Equatable {
   final String? dueDate;
   final ResolutionStatus status;
   final String? updatedAt;
+  final VoteMode? voteMode;
+  final VoteChoice? castingVote;
+  final String? castingNote;
+
+  /// Who voted for what; only ever filled for open votes.
+  final List<OpenChoice> openChoices;
+
+  bool get isTied => isTiedVote(voteFor, voteAgainst);
 
   @override
   List<Object?> get props => [
         id, meetingId, resolutionNo, decision, voteFor, voteAgainst,
         voteNeutral, assignedTo, task, dueDate, status, updatedAt,
+        voteMode, castingVote, castingNote, openChoices,
       ];
 }
 
@@ -206,6 +269,12 @@ class MeetingDetail extends Equatable {
     required this.resolutions,
     required this.attendance,
     required this.recordings,
+    this.councilType = CouncilType.executive,
+    this.noticePublishedAt,
+    this.scheduledStartAt,
+    this.quorumPresent,
+    this.quorumRequired,
+    this.quorumAcknowledged = false,
   });
 
   final String id;
@@ -227,14 +296,70 @@ class MeetingDetail extends Equatable {
   final List<Resolution> resolutions;
   final List<AttendanceEntry> attendance;
   final List<Recording> recordings;
+  final CouncilType councilType;
+  final String? noticePublishedAt;
+  final String? scheduledStartAt;
+
+  /// Recorded when the sitting was completed.
+  final int? quorumPresent;
+  final int? quorumRequired;
+
+  /// Completed below quorum, knowingly.
+  final bool quorumAcknowledged;
+
+  MeetingDetail copyWith({List<Resolution>? resolutions, List<Recording>? recordings}) => MeetingDetail(
+        id: id,
+        meetingNo: meetingNo,
+        date: date,
+        time: time,
+        meetingType: meetingType,
+        chairperson: chairperson,
+        nextMeetingDate: nextMeetingDate,
+        status: status,
+        resolutionCount: resolutionCount,
+        attendancePresent: attendancePresent,
+        attendanceTotal: attendanceTotal,
+        attendancePercent: attendancePercent,
+        agenda: agenda,
+        summary: summary,
+        createdBy: createdBy,
+        updatedAt: updatedAt,
+        resolutions: resolutions ?? this.resolutions,
+        attendance: attendance,
+        recordings: recordings ?? this.recordings,
+        councilType: councilType,
+        noticePublishedAt: noticePublishedAt,
+        scheduledStartAt: scheduledStartAt,
+        quorumPresent: quorumPresent,
+        quorumRequired: quorumRequired,
+        quorumAcknowledged: quorumAcknowledged,
+      );
 
   @override
   List<Object?> get props => [
         id, meetingNo, date, time, meetingType, chairperson, nextMeetingDate,
         status, resolutionCount, attendancePresent, attendanceTotal,
         attendancePercent, agenda, summary, createdBy, updatedAt, resolutions,
-        attendance, recordings,
+        attendance, recordings, councilType, noticePublishedAt,
+        scheduledStartAt, quorumPresent, quorumRequired, quorumAcknowledged,
       ];
+}
+
+/// A file chosen on the phone for a meeting.
+class MeetingFile extends Equatable {
+  const MeetingFile({required this.path, required this.name, required this.size});
+
+  /// The server's limit per file.
+  static const maxBytes = 100 * 1024 * 1024;
+
+  final String path;
+  final String name;
+  final int size;
+
+  bool get isTooLarge => size > maxBytes;
+
+  @override
+  List<Object?> get props => [path, name, size];
 }
 
 class MeetingPage extends Equatable {
@@ -281,6 +406,9 @@ class ResolutionInput extends Equatable {
     this.task,
     this.dueDate,
     this.status,
+    this.voteMode,
+    this.castingVote,
+    this.castingNote,
   });
 
   final String decision;
@@ -291,11 +419,14 @@ class ResolutionInput extends Equatable {
   final String? task;
   final String? dueDate;
   final ResolutionStatus? status;
+  final VoteMode? voteMode;
+  final VoteChoice? castingVote;
+  final String? castingNote;
 
   @override
   List<Object?> get props => [
         decision, voteFor, voteAgainst, voteNeutral, assignedToMemberId, task,
-        dueDate, status,
+        dueDate, status, voteMode, castingVote, castingNote,
       ];
 }
 
@@ -323,6 +454,10 @@ class MeetingCreateInput extends Equatable {
     required this.resolutions,
     required this.attendance,
     this.notify = true,
+    this.chairpersonMemberId,
+    this.councilType = CouncilType.executive,
+    this.scheduledStartAt,
+    this.acknowledgeNoQuorum = false,
   });
 
   final String? meetingNo;
@@ -337,10 +472,17 @@ class MeetingCreateInput extends Equatable {
   final List<ResolutionInput> resolutions;
   final List<AttendanceInput> attendance;
   final bool notify;
+  final String? chairpersonMemberId;
+  final CouncilType councilType;
+
+  /// UTC moment; null leaves a stored start untouched when editing.
+  final String? scheduledStartAt;
+  final bool acknowledgeNoQuorum;
 
   @override
   List<Object?> get props => [
         meetingNo, date, time, meetingType, chairperson, agenda, summary,
         nextMeetingDate, status, resolutions, attendance, notify,
+        chairpersonMemberId, councilType, scheduledStartAt, acknowledgeNoQuorum,
       ];
 }

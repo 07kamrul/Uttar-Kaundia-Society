@@ -1,3 +1,5 @@
+import '../../governance/domain/membership_entities.dart' show ArrearItem;
+import '../../registers/domain/fund_controls_entities.dart' show IncomeSource;
 import 'admin_mappers.dart' show fileUrlOf;
 import 'finance_entities.dart';
 
@@ -45,6 +47,13 @@ extension FinanceTransactionApiX on Map<String, dynamic> {
         linkedPaymentId: _iN(this, 'linked_payment_id'),
         createdByName: _s(this, 'created_by_name'),
         isActive: this['is_active'] as bool? ?? true,
+        requiresSecondary: this['requires_secondary'] == true,
+        secondApprovedByName: _s(this, 'second_approved_by_name'),
+        secondApprovedAt: _s(this, 'second_approved_at'),
+        incomeSource: _s(this, 'income_source'),
+        incomeJustification: _s(this, 'income_justification'),
+        isForeignFunding: this['is_foreign_funding'] == true,
+        governmentApprovalRef: _s(this, 'government_approval_ref'),
       );
 }
 
@@ -129,9 +138,31 @@ extension AdminInstallmentPaymentApiX on Map<String, dynamic> {
       memberId: _i(this, 'member_id'),
       memberName: _s(this, 'member_name'),
       memberDisplayId: _s(this, 'member_display_id'),
+      accountSnapshot: _s(this, 'payment_account_snapshot'),
       installments: installments,
     );
   }
+}
+
+extension IncomeSourceApiX on Map<String, dynamic> {
+  IncomeSource toIncomeSourceEntity() => IncomeSource(
+        key: _sOr(this, 'key'),
+        bn: _sOr(this, 'bn'),
+        en: _sOr(this, 'en'),
+        requiresJustification: this['requires_justification'] == true,
+      );
+}
+
+extension ArrearItemApiX on Map<String, dynamic> {
+  ArrearItem toArrearItemEntity() => ArrearItem(
+        memberId: _i(this, 'member_id'),
+        fullName: _sOr(this, 'full_name'),
+        monthsExpected: _i(this, 'months_expected'),
+        expectedAmount: _nOr(this, 'expected_amount'),
+        paidAmount: _nOr(this, 'paid_amount'),
+        arrearsAmount: _nOr(this, 'arrears_amount'),
+        inArrears: this['in_arrears'] == true,
+      );
 }
 
 // ----- Roadmap -----

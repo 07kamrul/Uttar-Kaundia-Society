@@ -68,8 +68,8 @@ void main() {
     land = _MockLand();
     when(repo.getMyProperties).thenAnswer((_) async => const [
           OwnProperty(
-              propertyId: 'p1', rsDag: '120', csDag: '55', landQuantity: '3'),
-          OwnProperty(propertyId: 'p2', rsDag: '121', landQuantity: '40'),
+              propertyId: 'p1', rsDag: '120', csDag: '55', landQuantity: '9000'),
+          OwnProperty(propertyId: 'p2', rsDag: '121', landQuantity: '9000'),
           OwnProperty(propertyId: 'p3'),
         ]);
     when(repo.getMyBoundaries).thenAnswer((_) async => const []);
@@ -165,7 +165,7 @@ void main() {
     await _settle(tester);
     expect(find.textContaining('Points: 4'), findsOneWidget);
 
-    expect(find.text('Declared land: 3 shotangsho'), findsOneWidget);
+    expect(find.text('Declared land: 9000 shotangsho'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Next'));
     await _settle(tester);
 

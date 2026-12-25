@@ -30,6 +30,7 @@ dependencies:
   latlong2: ^0.9.1
   geolocator: ^13.0.1
   phone_numbers_parser: ^9.0.28
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:
@@ -45,3 +46,12 @@ flutter:
   generate: true
   assets:
     - assets/images/logo.jpeg
+  # Hind Siliguri, SIL Open Font License (assets/fonts/OFL.txt).
+  fonts:
+    - family: HindSiliguri
+      fonts:
+        - asset: assets/fonts/HindSiliguri-Regular.ttf
+        - asset: assets/fonts/HindSiliguri-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/HindSiliguri-Bold.ttf
+          weight: 700

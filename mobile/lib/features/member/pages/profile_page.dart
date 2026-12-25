@@ -10,13 +10,17 @@ import '../../../core/feature_flags/feature_flag.dart';
 import '../../../core/feature_flags/feature_flag_builder.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../auth/sign_out.dart';
+import '../../governance/pages/my_data_card.dart';
 import '../data/member_repository.dart';
 import '../domain/member_entities.dart';
 import '../presentation/bloc/profile_bloc.dart';
 import '../presentation/widgets/member_ui.dart';
 import '../presentation/widgets/display_settings_card.dart';
 import '../presentation/widgets/profile_edit_view.dart';
+import '../presentation/widgets/profile_links_card.dart';
 import '../presentation/widgets/profile_sections.dart';
+import 'id_card_page.dart';
 
 /// Port of Angular ProfileComponent: view mode (personal/contact/address/
 /// payment/property/nominee sections), edit mode with the re-approval warning
@@ -128,10 +132,12 @@ class _ProfileView extends StatelessWidget {
           profile: profile,
           status: _statusBadge(profile.memberStatus, loc),
           onEdit: () => bloc.add(const ProfileEditStarted()),
+          onPay: () => context.go('/installments?pay=1'),
+          onIdCard: profile.memberStatus == MemberStatus.approved ? () => openIdCard(context) : null,
         ),
         FeatureFlagBuilder(
           flag: FeatureFlag.navFiveAreas,
-          builder: (_, on) => on ? const DisplaySettingsCard() : const SizedBox.shrink(),
+          builder: (context, on) => on ? _settings(context) : const SizedBox.shrink(),
         ),
         Gutter(
           vertical: 6,
@@ -152,8 +158,22 @@ class _ProfileView extends StatelessWidget {
           actionLabel: (a) => requestActionLabel(a, loc),
           statusLabel: (s) => requestStatusLabel(s, loc),
         ),
+        const MyDataCard(),
       ],
     );
+  }
+
+  Widget _settings(BuildContext context) {
+    final session = sl<SessionManager>().session;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const DisplaySettingsCard(),
+      ProfileLinksCard(
+        can: session?.can ?? (_) => false,
+        isMember: session?.isMemberTier ?? false,
+        onOpen: (route) => context.go(route),
+        onLogout: () => signOut(context),
+      ),
+    ]);
   }
 
   List<Widget> _infoCards(BuildContext context, MemberProfile p, AppLocalizations loc) {

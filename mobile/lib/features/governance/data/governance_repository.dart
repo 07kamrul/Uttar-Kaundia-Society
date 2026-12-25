@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
 import '../domain/governance_entities.dart';
+import 'governance_mappers.dart';
 
 String _s(dynamic v) => v?.toString() ?? '';
 String? _sn(dynamic v) => v?.toString();
@@ -11,37 +12,6 @@ int _i(dynamic v) => v is num ? v.toInt() : int.tryParse(_s(v)) ?? 0;
 num _n(dynamic v) => v is num ? v : num.tryParse(_s(v)) ?? 0;
 Map<dynamic, dynamic> _m(dynamic v) => v is Map ? v : const {};
 List<dynamic> _l(dynamic v) => v is List ? v : const [];
-
-SlaInfo _sla(dynamic v) => SlaInfo(state: _s(_m(v)['state']), daysRemaining: _i(_m(v)['days_remaining']));
-
-Complaint _complaint(dynamic raw) {
-  final a = _m(raw);
-  return Complaint(
-    id: _i(a['id']),
-    complaintNo: _s(a['complaint_no']),
-    category: _s(a['category']),
-    subject: _s(a['subject']),
-    details: _s(a['details']),
-    isLandProtection: a['is_land_protection'] == true,
-    status: _s(a['status']),
-    slaAck: _sla(a['sla_ack']),
-    slaUpdate: _sla(a['sla_update']),
-    resolutionNote: _sn(a['resolution_note']),
-    timeline: [
-      for (final t in _l(a['timeline'])) TimelineEvent(event: _s(_m(t)['event']), at: _s(_m(t)['at'])),
-    ],
-  );
-}
-
-Election _election(Map<dynamic, dynamic> a) => Election(
-      id: _i(a['id']),
-      title: _s(a['title']),
-      nominationStart: _s(a['nomination_start']),
-      nominationEnd: _s(a['nomination_end']),
-      votingStart: _s(a['voting_start']),
-      votingEnd: _s(a['voting_end']),
-      status: _s(a['status']),
-    );
 
 Petition _petition(dynamic raw) {
   final a = _m(raw);
@@ -54,7 +24,7 @@ Petition _petition(dynamic raw) {
     requiredCount: _i(a['required_count']),
     status: _s(a['status']),
     responseDue: _sn(a['response_due']),
-    sla: a['sla'] == null ? null : _sla(a['sla']),
+    sla: a['sla'] == null ? null : slaFromApi(a['sla']),
     committeeResponse: _sn(a['committee_response']),
   );
 }
@@ -73,21 +43,6 @@ WelfareRequest _welfare(dynamic raw) {
   );
 }
 
-AmendmentProposal _proposal(dynamic raw) {
-  final a = _m(raw);
-  return AmendmentProposal(
-    id: _i(a['id']),
-    proposalNo: _s(a['proposal_no']),
-    title: _s(a['title']),
-    rationale: _s(a['rationale']),
-    proposedText: _s(a['proposed_text']),
-    status: _s(a['status']),
-    isDissolution: a['is_dissolution'] == true,
-    adoptedVersionNo: a['adopted_version_no'] == null ? null : _i(a['adopted_version_no']),
-    decisionNote: _sn(a['decision_note']),
-  );
-}
-
 /// Every member-side governance endpoint the Angular services call
 /// (governance, elections, petitions, fund-controls, amendments).
 class GovernanceRepository {
@@ -97,24 +52,12 @@ class GovernanceRepository {
 
   // ---- complaints and service standard -----------------------------------
 
-  Future<ComplaintConstants> complaintConstants() async {
-    final a = _m(await _api.getUri('/complaints/constants'));
-    return ComplaintConstants(
-      antiRetaliationNotice: _s(a['anti_retaliation_notice']),
-      landEvidenceChecklist: [for (final e in _l(a['land_evidence_checklist'])) _s(e)],
-      emergencyContacts: [
-        for (final c in _l(a['emergency_contacts']))
-          EmergencyContact(key: _s(_m(c)['key']), number: _s(_m(c)['number']), label: _s(_m(c)['bn'])),
-      ],
-      categories: [
-        for (final c in _l(a['categories'])) ComplaintCategory(key: _s(_m(c)['key']), label: _s(_m(c)['bn'])),
-      ],
-    );
-  }
+  Future<ComplaintConstants> complaintConstants() async =>
+      complaintConstantsFromApi(await _api.getUri('/complaints/constants'));
 
   Future<List<Complaint>> myComplaints() async {
     final data = await _api.getUri('/member/complaints');
-    return [for (final c in _l(data)) _complaint(c)];
+    return [for (final c in _l(data)) complaintFromApi(c)];
   }
 
   Future<Complaint> createComplaint({
@@ -122,7 +65,7 @@ class GovernanceRepository {
     required String subject,
     required String details,
   }) async =>
-      _complaint(await _api.post('/member/complaints', {
+      complaintFromApi(await _api.post('/member/complaints', {
         'category': category,
         'subject': subject,
         'details': details,
@@ -139,8 +82,11 @@ class GovernanceRepository {
     if (evidencePath != null) {
       form.files.add(MapEntry('evidence', await MultipartFile.fromFile(evidencePath, filename: evidenceName)));
     }
-    return _complaint(await _api.postMultipart('/member/complaints/land-protection', form));
+    return complaintFromApi(await _api.postMultipart('/member/complaints/land-protection', form));
   }
+
+  /// The filled-in land-protection form (Annex 3) as a PDF.
+  Future<List<int>> landFormPdf(int complaintId) => _api.downloadBytes('/member/complaints/$complaintId/land-form.pdf');
 
   Future<ServiceStandardData> serviceStandard() async {
     final a = _m(await _api.getUri('/governance/service-standard'));
@@ -184,7 +130,7 @@ class GovernanceRepository {
     final a = _m(await _api.getUri('/elections'));
     return [
       for (final e in _l(a['items']))
-        if (_s(_m(e)['status']) != 'draft' && _s(_m(e)['status']) != 'cancelled') _election(_m(e)),
+        if (_s(_m(e)['status']) != 'draft' && _s(_m(e)['status']) != 'cancelled') electionFromApi(_m(e)),
     ];
   }
 
@@ -192,7 +138,7 @@ class GovernanceRepository {
     final a = _m(await _api.getUri('/elections/$id/me'));
     final results = a['results'];
     return MyElection(
-      election: _election(a),
+      election: electionFromApi(a),
       today: _s(a['today']),
       eligible: a['eligible'] == true,
       fromSnapshot: a['eligibility_source'] == 'snapshot',
@@ -214,24 +160,7 @@ class GovernanceRepository {
                     ),
                 ]),
             ],
-      results: results is Map
-          ? [
-              for (final e in results.entries)
-                PostCounts(
-                  postKey: _s(e.key),
-                  votesTotal: _i(_m(e.value)['votes_total']),
-                  candidates: [
-                    for (final c in _l(_m(e.value)['candidates']))
-                      CountCandidate(
-                        nominationId: _i(_m(c)['nomination_id']),
-                        memberId: _i(_m(c)['member_id']),
-                        votes: _i(_m(c)['votes']),
-                        name: _sn(_m(c)['name']),
-                      ),
-                  ],
-                ),
-            ]
-          : null,
+      results: results == null ? null : postCountsFromApi(results),
     );
   }
 
@@ -243,6 +172,18 @@ class GovernanceRepository {
 
   Future<void> castVote(int electionId, String postKey, int nominationId) =>
       _api.post('/elections/$electionId/vote', {'post_key': postKey, 'nomination_id': nominationId});
+
+  Future<void> fileElectionComplaint(
+    int electionId, {
+    required String subject,
+    required String details,
+    required String against,
+  }) =>
+      _api.post('/elections/$electionId/complaints', {
+        'subject': subject,
+        'details': details,
+        'against': against.isEmpty ? null : against,
+      });
 
   // ---- petitions -----------------------------------------------------------
 
@@ -274,25 +215,20 @@ class GovernanceRepository {
         'reason': reason,
       }));
 
+  /// The committee's decision on a request as a PDF letter.
+  Future<List<int>> welfareLetter(int requestId) =>
+      _api.downloadBytes('/member/welfare-fund/requests/$requestId/decision-letter.pdf');
+
   // ---- constitution amendments ---------------------------------------------
 
   Future<List<ConstitutionVersion>> amendmentVersions() async {
     final data = await _api.getUri('/amendments/versions');
-    return [
-      for (final v in _l(data))
-        ConstitutionVersion(
-          id: _i(_m(v)['id']),
-          versionNo: _i(_m(v)['version_no']),
-          fullText: _s(_m(v)['full_text']),
-          changesSummary: _sn(_m(v)['changes_summary']),
-          isCurrent: _m(v)['is_current'] == true,
-        ),
-    ];
+    return [for (final v in _l(data)) constitutionVersionFromApi(v)];
   }
 
   Future<List<AmendmentProposal>> myProposals() async {
     final data = await _api.getUri('/member/amendments/proposals');
-    return [for (final p in _l(data)) _proposal(p)];
+    return [for (final p in _l(data)) amendmentProposalFromApi(p)];
   }
 
   Future<AmendmentProposal> createProposal({
@@ -301,7 +237,7 @@ class GovernanceRepository {
     required String proposedText,
     required bool isDissolution,
   }) async =>
-      _proposal(await _api.post('/member/amendments/proposals', {
+      amendmentProposalFromApi(await _api.post('/member/amendments/proposals', {
         'title': title,
         'rationale': rationale,
         'proposed_text': proposedText,
@@ -309,5 +245,5 @@ class GovernanceRepository {
       }));
 
   Future<AmendmentProposal> withdrawProposal(int id) async =>
-      _proposal(await _api.post('/member/amendments/proposals/$id/withdraw', {}));
+      amendmentProposalFromApi(await _api.post('/member/amendments/proposals/$id/withdraw', {}));
 }

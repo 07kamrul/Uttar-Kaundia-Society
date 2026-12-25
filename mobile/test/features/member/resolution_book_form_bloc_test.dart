@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/network/api_exception.dart';
@@ -59,10 +61,16 @@ const _validState = ResolutionBookFormState(
   resolutions: [
     FormResolutionRow(decision: ' ok ', voteFor: 2, task: ' do it '),
   ],
+  attendance: [
+    AttendanceEntry(member: MemberRef(id: '1', fullName: 'A', memberId: null), status: AttendanceStatus.present),
+    AttendanceEntry(member: MemberRef(id: '2', fullName: 'B', memberId: null), status: AttendanceStatus.present),
+  ],
 );
 
 const _business = ApiException(
     type: ApiExceptionType.business, businessMessage: 'meeting no taken');
+
+const _offline = ApiException(type: ApiExceptionType.network);
 
 void main() {
   late _MockRepo repo;
@@ -71,9 +79,26 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
+    // No suggestion and no quorum rule unless a test says so.
+    when(() => repo.suggestMeetingNo(any())).thenThrow(_offline);
+    when(() => repo.councilQuorum()).thenThrow(_offline);
   });
 
   ResolutionBookFormBloc build() => ResolutionBookFormBloc(repository: repo);
+
+  test('a late number suggestion never replaces what was typed or a newer one', () async {
+    final slow = Completer<SuggestedMeetingNo>();
+    var calls = 0;
+    when(() => repo.suggestMeetingNo(any())).thenAnswer((_) => ++calls == 1 ? slow.future : throw _offline);
+    final bloc = build()..add(const ResolutionBookFormSuggestedNoRequested('2026-03-01'));
+    await pumpEventQueue();
+    bloc.add(const ResolutionBookFormChanged(meetingNo: 'MINE'));
+    await pumpEventQueue();
+    slow.complete(const SuggestedMeetingNo(meetingNo: 'LATE', available: true));
+    await pumpEventQueue();
+    expect(bloc.state.meetingNo, 'MINE');
+    await bloc.close();
+  });
 
   test('initial state and validity getters', () {
     final bloc = build();
@@ -118,9 +143,8 @@ void main() {
             s.nextMeetingDate == '' &&
             s.meetingType == MeetingType.online &&
             s.status_ == MeetingStatus.scheduled &&
-            s.resolutions.single.decision == 'approve' &&
-            s.resolutions.single.task == '' &&
-            s.resolutions.single.voteFor == 3 &&
+            // Decisions are not part of an edit: the server ignores them.
+            s.resolutions.isEmpty &&
             s.loadedMeeting?.id == 'm1'),
       ],
     );
@@ -261,6 +285,8 @@ void main() {
         predicate<ResolutionBookFormState>((s) => s.submitAttempted),
         predicate<ResolutionBookFormState>(
             (s) => s.status == ResolutionBookFormStatus.submitting),
+        // The saved meeting is remembered, so a failed upload repeats nothing.
+        predicate<ResolutionBookFormState>((s) => s.createdMeetingId != null),
         predicate<ResolutionBookFormState>(
             (s) => s.status == ResolutionBookFormStatus.success),
       ],
@@ -276,7 +302,7 @@ void main() {
         expect(i.resolutions.single.decision, 'ok');
         expect(i.resolutions.single.task, 'do it');
         expect(i.resolutions.single.status, ResolutionStatus.pending);
-        expect(i.attendance, isEmpty);
+        expect(i.attendance.map((a) => a.memberId), ['1', '2']);
         verifyNever(() => repo.updateMeeting(any(), any()));
       },
     );
@@ -304,7 +330,7 @@ void main() {
     );
 
     blocTest<ResolutionBookFormBloc, ResolutionBookFormState>(
-      'business error surfaces its message and returns to ready',
+      'a refusal is kept for the page to explain, and returns to ready',
       build: () {
         when(() => repo.createMeeting(any())).thenThrow(_business);
         return build();
@@ -313,7 +339,7 @@ void main() {
       act: (b) => b.add(const ResolutionBookFormSubmitted()),
       verify: (b) {
         expect(b.state.status, ResolutionBookFormStatus.ready);
-        expect(b.state.submitError, 'meeting no taken');
+        expect(b.state.submitError, _business);
       },
     );
 
@@ -323,7 +349,7 @@ void main() {
       ApiExceptionType.server,
     ]) {
       blocTest<ResolutionBookFormBloc, ResolutionBookFormState>(
-        'non-business $type falls back to submitError',
+        '$type error is kept for the page to explain',
         build: () {
           when(() => repo.createMeeting(any()))
               .thenThrow(ApiException(type: type));
@@ -333,7 +359,7 @@ void main() {
         act: (b) => b.add(const ResolutionBookFormSubmitted()),
         verify: (b) {
           expect(b.state.status, ResolutionBookFormStatus.ready);
-          expect(b.state.submitError, 'submitError');
+          expect(b.state.submitError, isA<ApiException>().having((e) => e.type, 'type', type));
         },
       );
     }

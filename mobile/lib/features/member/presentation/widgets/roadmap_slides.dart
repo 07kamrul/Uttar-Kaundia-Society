@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
+
 import '../../../../core/layout/responsive.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/roadmap_entities.dart';
@@ -111,7 +113,7 @@ class _OverviewSlide extends StatelessWidget {
                   ),
                   Center(
                     child: Text(
-                      '${totals.percent.round()}%',
+                      '${bnNumber(totals.percent.round(), locale: _lang(context))}%',
                       style: theme.textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.primary,
@@ -123,7 +125,10 @@ class _OverviewSlide extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              loc.memberRoadmapProgressShort(totals.done, totals.total, totals.percent.round()),
+              loc.memberRoadmapProgressShort(
+                  bnNumber(totals.done, locale: _lang(context)),
+                  bnNumber(totals.percent.round(), locale: _lang(context)),
+                  bnNumber(totals.total, locale: _lang(context))),
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
@@ -235,3 +240,6 @@ class _SlideControls extends StatelessWidget {
     );
   }
 }
+
+String _lang(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'bn' ? 'bn' : 'en';

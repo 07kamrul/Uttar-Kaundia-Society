@@ -9,6 +9,7 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error_messages.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/payment_method_widgets.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/payments_repository.dart';
 import '../domain/merged_payment_entities.dart';
@@ -24,6 +25,7 @@ class PaymentsPage extends StatelessWidget {
     this.initialKind,
     this.initialStatus,
     this.initialFee,
+    this.openPayOnLoad = false,
     this.onFiltersChanged,
   });
 
@@ -34,6 +36,9 @@ class PaymentsPage extends StatelessWidget {
   /// `?fee=picnic`: open the pay sheet once, with that fee preselected.
   final String? initialFee;
 
+  /// `?pay=1`: open the pay sheet once, with the dues of [initialKind] ticked.
+  final bool openPayOnLoad;
+
   /// Lets the router keep the filters in the URL.
   final void Function(PaymentKind? kind, PaymentItemStatus? status)? onFiltersChanged;
 
@@ -42,16 +47,30 @@ class PaymentsPage extends StatelessWidget {
     final repo = repository ?? PaymentsRepository(apiClient: sl<ApiClient>());
     return BlocProvider(
       create: (_) => PaymentsCubit(repository: repo, initialKind: initialKind, initialStatus: initialStatus)..load(),
-      child: _PaymentsView(repository: repo, initialFee: initialFee, onFiltersChanged: onFiltersChanged),
+      child: _PaymentsView(
+        repository: repo,
+        initialKind: initialKind,
+        initialFee: initialFee,
+        openPayOnLoad: openPayOnLoad,
+        onFiltersChanged: onFiltersChanged,
+      ),
     );
   }
 }
 
 class _PaymentsView extends StatefulWidget {
-  const _PaymentsView({required this.repository, required this.initialFee, required this.onFiltersChanged});
+  const _PaymentsView({
+    required this.repository,
+    required this.initialKind,
+    required this.initialFee,
+    required this.openPayOnLoad,
+    required this.onFiltersChanged,
+  });
 
   final PaymentsRepository repository;
+  final PaymentKind? initialKind;
   final String? initialFee;
+  final bool openPayOnLoad;
   final void Function(PaymentKind?, PaymentItemStatus?)? onFiltersChanged;
 
   @override
@@ -59,12 +78,18 @@ class _PaymentsView extends StatefulWidget {
 }
 
 class _PaymentsViewState extends State<_PaymentsView> {
-  bool _feeOpened = false;
+  bool _linkOpened = false;
 
-  Future<void> _openSheet(PaymentSummary summary, {String? fee}) async {
+  Future<void> _openSheet(PaymentSummary summary, {PaymentKind? kind, String? fee}) async {
     final cubit = context.read<PaymentsCubit>();
     final l10n = AppLocalizations.of(context);
-    final outcome = await showPayFlowSheet(context, summary: summary, repository: widget.repository, preselectFee: fee);
+    final outcome = await showPayFlowSheet(
+      context,
+      summary: summary,
+      repository: widget.repository,
+      preselectKind: kind,
+      preselectFee: fee,
+    );
     if (!mounted) return;
     if (outcome.anySucceeded) {
       if (outcome.allSucceeded) showAppToast(context, l10n.mpaySubmitted);
@@ -72,13 +97,14 @@ class _PaymentsViewState extends State<_PaymentsView> {
     }
   }
 
-  void _maybeOpenInitialFee(PaymentsState state) {
-    final fee = widget.initialFee;
+  /// A pay link opens the sheet once, not again after it was closed.
+  void _maybeOpenPayLink(PaymentsState state) {
     final summary = state.summary;
-    if (_feeOpened || fee == null || summary == null || state.status != PaymentsStatus.loaded) return;
-    _feeOpened = true;
+    final isPayLink = widget.openPayOnLoad || widget.initialFee != null;
+    if (_linkOpened || !isPayLink || summary == null || state.status != PaymentsStatus.loaded) return;
+    _linkOpened = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _openSheet(summary, fee: fee);
+      if (mounted) _openSheet(summary, kind: widget.initialKind, fee: widget.initialFee);
     });
   }
 
@@ -86,7 +112,7 @@ class _PaymentsViewState extends State<_PaymentsView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return BlocConsumer<PaymentsCubit, PaymentsState>(
-      listener: (context, state) => _maybeOpenInitialFee(state),
+      listener: (context, state) => _maybeOpenPayLink(state),
       builder: (context, state) {
         final cubit = context.read<PaymentsCubit>();
         return PageBody(
@@ -153,6 +179,13 @@ class _Loaded extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 8),
             child: Text(l10n.mpayEmpty, style: theme.textTheme.titleMedium),
           ),
+        if (summary.dues.isNotEmpty) ...[
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 4),
+            child: Text(l10n.mpayDuesTitle, style: theme.textTheme.titleMedium),
+          ),
+          for (final due in summary.dues) _DueRow(due: due),
+        ],
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 8),
           child: FilledButton.icon(
@@ -299,16 +332,76 @@ class _FilterChips extends StatelessWidget {
   }
 }
 
+String _kindLabel(AppLocalizations l10n, PaymentKind kind) => switch (kind) {
+      PaymentKind.installment => l10n.mpayKindInstallment,
+      PaymentKind.otherFee => l10n.mpayKindOtherFee,
+      PaymentKind.costShare => l10n.mpayKindCostShare,
+    };
+
+String _shortDate(AppLocalizations l10n, String iso) {
+  final parsed = DateTime.tryParse(iso);
+  return parsed == null ? iso : bnDate(parsed, locale: l10n.localeName, short: true);
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color)),
+      );
+}
+
+/// One open due: what it is for, until when, and how much.
+class _DueRow extends StatelessWidget {
+  const _DueRow({required this.due});
+
+  final PaymentDue due;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final dueDate = due.dueDate;
+    return ListTile(
+      key: Key('due_${due.key}'),
+      contentPadding: EdgeInsets.symmetric(horizontal: context.pageGutter),
+      title: Text(due.title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text([
+            _kindLabel(l10n, due.kind),
+            if (dueDate != null) l10n.mpayDueBy(_shortDate(l10n, dueDate)),
+          ].join(' • ')),
+          if (due.pending) ...[
+            const SizedBox(height: 4),
+            _Tag(label: l10n.mpayStatusPending, color: theme.colorScheme.tertiary),
+          ],
+        ],
+      ),
+      trailing: Text(taka(due.amount, locale: l10n.localeName), style: theme.textTheme.titleSmall),
+    );
+  }
+}
+
 class _HistoryRow extends StatelessWidget {
   const _HistoryRow({required this.item});
 
   final PaymentHistoryItem item;
 
-  String _kindLabel(AppLocalizations l10n) => switch (item.kind) {
-        PaymentKind.installment => l10n.mpayKindInstallment,
-        PaymentKind.otherFee => l10n.mpayKindOtherFee,
-        PaymentKind.costShare => l10n.mpayKindCostShare,
-      };
+  String _payment(AppLocalizations l10n) => [
+        storedMethodLabel(l10n, item.method ?? ''),
+        item.reference ?? '',
+      ].where((part) => part.isNotEmpty).join(' • ');
 
   /// With pay_verify_other_fees off an other fee is recorded as paid at once,
   /// so it reads "জমা হয়েছে" rather than the approved wording.
@@ -337,8 +430,7 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final parsed = DateTime.tryParse(item.date);
-    final date = parsed == null ? item.date : bnDate(parsed, locale: l10n.localeName, short: true);
+    final date = _shortDate(l10n, item.date);
     final color = _statusColor(theme.colorScheme);
     return ListTile(
       key: Key('historyRow_${item.kind.apiValue}_${item.id}'),
@@ -347,16 +439,10 @@ class _HistoryRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${_kindLabel(l10n)} • $date'),
+          Text('${_kindLabel(l10n, item.kind)} • $date'),
+          if (_payment(l10n) case final payment when payment.isNotEmpty) Text(payment),
           const SizedBox(height: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(_statusLabel(l10n), style: theme.textTheme.labelMedium?.copyWith(color: color)),
-          ),
+          _Tag(label: _statusLabel(l10n), color: color),
         ],
       ),
       trailing: Text(taka(item.amount, locale: l10n.localeName), style: theme.textTheme.titleSmall),

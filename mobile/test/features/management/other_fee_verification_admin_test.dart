@@ -5,10 +5,8 @@ import 'package:kaundia_app/features/management/data/admin_repository.dart';
 import 'package:kaundia_app/features/management/data/cost_share_payment_repository.dart';
 import 'package:kaundia_app/features/management/domain/cost_share_verification_entities.dart';
 import 'package:kaundia_app/features/management/data/other_fee_verification_repository.dart';
-import 'package:kaundia_app/features/management/domain/bulk_entities.dart';
 import 'package:kaundia_app/features/management/domain/other_fee_verification_entities.dart';
 import 'package:kaundia_app/features/management/pages/payment_verifications_page.dart';
-import 'package:kaundia_app/features/management/presentation/bloc/other_fee_verification_cubit.dart';
 import 'package:kaundia_app/l10n/app_localizations_bn.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -122,72 +120,6 @@ void main() {
     });
   });
 
-  group('cubit', () {
-    late _MockRepo repo;
-    setUp(() {
-      repo = _MockRepo();
-      when(() => repo.list(status: any(named: 'status'))).thenAnswer(
-          (_) async => [
-                _row(4, OtherFeeKind.picnic),
-                _row(4, OtherFeeKind.fee, amount: '100.50')
-              ]);
-    });
-
-    test('selection is keyed by kind so overlapping ids stay distinct',
-        () async {
-      final c = OtherFeeVerificationCubit(repository: repo);
-      await c.load();
-      c.toggle('picnic:4');
-      expect(c.state.selected, {'picnic:4'});
-      expect(c.state.selectedTotal, '500.00');
-      c.toggle('fee:4');
-      expect(c.state.selectedTotal, '600.50');
-    });
-
-    test('approve removes the row; reject sends the reason', () async {
-      when(() => repo.approve(any(), any())).thenAnswer((_) async {});
-      when(() => repo.reject(any(), any(), any())).thenAnswer((_) async {});
-      final c = OtherFeeVerificationCubit(repository: repo);
-      await c.load();
-      await c.approve(c.state.rows.first);
-      expect(c.state.rows.map((r) => r.key), ['fee:4']);
-      await c.reject(c.state.rows.first, 'ভুল আইডি');
-      verify(() => repo.reject(OtherFeeKind.fee, 4, 'ভুল আইডি')).called(1);
-      expect(c.state.rows, isEmpty);
-    });
-
-    test('bulk approve sends the stale guard and drops only approved rows',
-        () async {
-      when(() => repo.bulkApprove(any(),
-              expectedCount: any(named: 'expectedCount'),
-              expectedTotal: any(named: 'expectedTotal')))
-          .thenAnswer((_) async => const BulkApproveResult(
-                batchId: 'b',
-                approvedCount: 1,
-                approvedTotal: '500.00',
-                approved: [
-                  BulkApprovedItem(kind: 'other_fee', id: 4, idRef: 'picnic:4')
-                ],
-                failed: [
-                  BulkFailedItem(
-                      kind: 'other_fee',
-                      id: 4,
-                      code: 'NO_LONGER_DUE',
-                      idRef: 'fee:4')
-                ],
-              ));
-      final c = OtherFeeVerificationCubit(repository: repo);
-      await c.load();
-      c.toggle('picnic:4');
-      c.toggle('fee:4');
-      await c.bulkApprove();
-      verify(() => repo.bulkApprove(any(),
-          expectedCount: 2, expectedTotal: '600.50')).called(1);
-      expect(c.state.rows.map((r) => r.key), ['fee:4']);
-      expect(c.state.selected, {'fee:4'}, reason: 'failed rows stay selected');
-    });
-  });
-
   group('page tab', () {
     late _MockInstallments installments;
     late _MockRepo other;
@@ -228,6 +160,9 @@ void main() {
       expect(find.byKey(const Key('otherFeeCard_picnic:4')), findsOneWidget);
       expect(find.text(bn.mpayKindOtherFee), findsWidgets);
       await tester.tap(find.byKey(const Key('otherFeeApprove_picnic:4')));
+      await tester.pumpAndSettle();
+      verifyNever(() => other.approve(any(), any()));
+      await tester.tap(find.text(bn.adminConsoleBulkConfirmYes));
       await tester.pumpAndSettle();
       verify(() => other.approve(OtherFeeKind.picnic, 4)).called(1);
       expect(find.byKey(const Key('otherFeeCard_picnic:4')), findsNothing);

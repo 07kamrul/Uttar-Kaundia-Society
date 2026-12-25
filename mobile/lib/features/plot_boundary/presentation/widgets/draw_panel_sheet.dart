@@ -265,7 +265,7 @@ class _BoundaryCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    dags.isEmpty ? '#${boundary.propertyId}' : 'দাগ $dags',
+                    dags.isEmpty ? '#${boundary.propertyId}' : '${loc.plotBoundariesDag} $dags',
                     style: theme.textTheme.bodyMedium
                         ?.copyWith(fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis,

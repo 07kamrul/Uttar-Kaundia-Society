@@ -12,6 +12,7 @@ class RegistrationStepper extends StatelessWidget {
     super.key,
     required this.currentStep,
     required this.onStepTapped,
+    this.stepsToFix = const {},
   });
 
   static const int stepCount = 6;
@@ -21,6 +22,9 @@ class RegistrationStepper extends StatelessWidget {
 
   final int currentStep;
   final ValueChanged<int> onStepTapped;
+
+  /// Steps holding sections the committee sent back (applicant correction).
+  final Set<int> stepsToFix;
 
   static final shortLabelKeys = <int, String Function(AppLocalizations)>{
     1: (l) => l.registrationStepShortLabelsMemberInfo,
@@ -53,6 +57,7 @@ class RegistrationStepper extends StatelessWidget {
                         currentStep: currentStep,
                         label: shortLabelKeys[step]!(l10n),
                         showLabel: showAllLabels,
+                        needsFix: stepsToFix.contains(step),
                         onTap: () => onStepTapped(step),
                       ),
                     ),
@@ -80,6 +85,7 @@ class _StepColumn extends StatelessWidget {
     required this.currentStep,
     required this.label,
     required this.showLabel,
+    required this.needsFix,
     required this.onTap,
   });
 
@@ -87,6 +93,7 @@ class _StepColumn extends StatelessWidget {
   final int currentStep;
   final String label;
   final bool showLabel;
+  final bool needsFix;
   final VoidCallback onTap;
 
   @override
@@ -104,7 +111,14 @@ class _StepColumn extends StatelessWidget {
         Row(
           children: [
             connector(step > 1, currentStep >= step),
-            _StepDot(step: step, currentStep: currentStep, label: label, onTap: onTap),
+            _StepDot(
+              key: needsFix ? Key('stepNeedsFix_$step') : null,
+              step: step,
+              currentStep: currentStep,
+              label: label,
+              needsFix: needsFix,
+              onTap: onTap,
+            ),
             connector(step < RegistrationStepper.stepCount, currentStep > step),
           ],
         ),
@@ -128,21 +142,24 @@ class _StepColumn extends StatelessWidget {
 
 class _StepDot extends StatelessWidget {
   const _StepDot({
+    super.key,
     required this.step,
     required this.currentStep,
     required this.label,
+    required this.needsFix,
     required this.onTap,
   });
 
   final int step;
   final int currentStep;
   final String label;
+  final bool needsFix;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
+    final primary = needsFix ? theme.colorScheme.error : theme.colorScheme.primary;
     final isCurrent = step == currentStep;
     final isDone = step < currentStep;
     final fill = isCurrent
@@ -155,7 +172,9 @@ class _StepDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: isCurrent,
-      label: '$step. $label',
+      label: needsFix
+          ? '$step. $label, ${AppLocalizations.of(context).applicationStatusNeedsCorrection}'
+          : '$step. $label',
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
@@ -170,7 +189,7 @@ class _StepDot extends StatelessWidget {
               shape: BoxShape.circle,
               color: fill,
               border: Border.all(
-                color: isCurrent || isDone ? primary : theme.colorScheme.outline,
+                color: isCurrent || isDone || needsFix ? primary : theme.colorScheme.outline,
                 width: isCurrent ? 2 : 1.5,
               ),
               boxShadow: isCurrent
@@ -178,7 +197,9 @@ class _StepDot extends StatelessWidget {
                   : null,
             ),
             alignment: Alignment.center,
-            child: isDone
+            child: needsFix
+                ? Icon(Icons.priority_high, size: 18, color: isCurrent ? theme.colorScheme.onError : primary)
+                : isDone
                 ? Icon(Icons.check_rounded, size: 18, color: ink)
                 : Text(
                     '$step',

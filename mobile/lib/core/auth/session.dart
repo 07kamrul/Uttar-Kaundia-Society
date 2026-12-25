@@ -19,10 +19,14 @@ class Session extends Equatable {
 
   bool get isMemberTier => role == 'member';
 
-  /// Mirrors Angular auth.landingTier(): super_admin / management / member.
+  /// Rejected applicant with the limited login: their application only.
+  bool get isApplicant => role == 'applicant';
+
+  /// Mirrors Angular auth.landingTier(): decided by permissions, so custom
+  /// roles land in the right area.
   LandingTier get landingTier {
-    if (role == 'super_admin') return LandingTier.superAdmin;
-    if (role != 'member') return LandingTier.management;
+    if (canAny(AppPermissions.superAdminTier)) return LandingTier.superAdmin;
+    if (canAny(AppPermissions.managementTier)) return LandingTier.management;
     return LandingTier.member;
   }
 
@@ -52,7 +56,41 @@ class AppPermissions {
   static const users = 'manage_users';
   static const auditLog = 'view_audit_log';
   static const resolutionBookManage = 'manage_resolution_book';
+  static const meetingManage = 'meeting.manage';
+  static const boundaryReview = 'boundary.review';
+  static const boundaryManage = 'boundary.manage';
+  static const voteRecordManage = 'vote_record.manage';
   static const neighbourView = 'neighbour.view';
+  static const committeeRegistryManage = 'committee_registry.manage';
+
+  /// Angular SUPER_ADMIN_AREA_PERMISSIONS.
+  static const superAdminTier = <String>[users, roles, auditLog];
+
+  /// Angular MANAGEMENT_AREA_PERMISSIONS.
+  static const managementTier = <String>[
+    membersViewAll,
+    'member.manage',
+    'property.view_all',
+    propertyRequests,
+    submissions,
+    'approve_membership',
+    'complaint.view_all',
+    'complaint.review',
+    contentManagement,
+    'report.view',
+    feeSettings,
+    configLists,
+    'member.register',
+    'member.verify',
+    'document.verify',
+    'complaint.view_assigned',
+    'complaint.process',
+    'report.view_operational',
+    boundaryReview,
+    societyCosts,
+    finance,
+    roadmapManagement,
+  ];
 
   static const superAdminArea = <String>[roles, users];
   static const managementArea = <String>[

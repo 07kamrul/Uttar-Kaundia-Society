@@ -126,6 +126,8 @@ String regErrorMessage(AppLocalizations l10n, RegError e, {RegFlags flags = RegF
       return l10n.registrationPaymentSubscriptionRequired;
     case RegErrorKind.paymentMethodRequired:
       return l10n.registrationPaymentPaymentMethodRequired;
+    case RegErrorKind.paymentAccountRequired:
+      return l10n.paymentAccountsRequired;
     case RegErrorKind.declarationRequired:
       return l10n.registrationDeclarationConsentRequired;
   }
@@ -154,6 +156,12 @@ String submitItemMessage(AppLocalizations l10n, SubmitErrorItem item) {
       return l10n.regValidationAbroadAddress;
     case SubmitErrorKind.proofRequired:
       return l10n.registrationSubmitProofRequired;
+    case SubmitErrorKind.applicationLocked:
+      return l10n.applicationEditLocked;
+    case SubmitErrorKind.duplicateIdentifier:
+      return l10n.applicationEditDuplicate;
+    case SubmitErrorKind.paymentAccountUnavailable:
+      return l10n.paymentAccountsErrorsInactive;
     case SubmitErrorKind.generic:
       final generic = l10n.registrationSubmitGenericError;
       final code = l10n.registrationSubmitErrorCode(item.status ?? 0);

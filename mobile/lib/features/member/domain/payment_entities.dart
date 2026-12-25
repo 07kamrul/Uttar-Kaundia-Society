@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../core/enums/enums.dart';
+import '../../../core/payments/payment_account.dart';
+
+export '../../../core/payments/payment_account.dart';
 
 // ---------------------------------------------------------------------------
 // Installment online payments (installment-payment.service.ts, member half)
@@ -21,16 +24,6 @@ class PayableInstallment extends Equatable {
 
   @override
   List<Object?> get props => [id, year, month, amount];
-}
-
-class PaymentAccount extends Equatable {
-  const PaymentAccount({required this.method, required this.details});
-
-  final String method;
-  final String details;
-
-  @override
-  List<Object?> get props => [method, details];
 }
 
 class InstallmentPayment extends Equatable {
@@ -98,6 +91,7 @@ class PaymentSubmission {
     required this.method,
     required this.transactionRef,
     required this.paidOn,
+    this.paymentAccountId,
     this.senderAccount,
     this.note,
     this.proof,
@@ -107,6 +101,9 @@ class PaymentSubmission {
   final String method;
   final String transactionRef;
   final String paidOn;
+
+  /// Society account paid into; the server requires it for bank and mobile banking.
+  final int? paymentAccountId;
   final String? senderAccount;
   final String? note;
   final ProofFile? proof;

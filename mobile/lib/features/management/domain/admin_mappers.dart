@@ -122,7 +122,10 @@ extension SubmissionDetailApiX on Map<String, dynamic> {
         memberSignature: _s(this, 'member_signature'),
         receiptPhotoUrl: fileUrlOf(_s(this, 'receipt_photo_path')),
         rejectionReason: _s(this, 'rejection_reason'),
+        memberId: _s(this, 'member_id'),
         notificationStatus: _s(this, 'notification_status'),
+        paymentAccountSnapshot: _s(this, 'payment_account_snapshot'),
+        resubmissionCount: (this['resubmission_count'] as num?)?.toInt() ?? 0,
       );
 
   static List<Map<String, dynamic>> _list(Map<String, dynamic> m, String k) =>

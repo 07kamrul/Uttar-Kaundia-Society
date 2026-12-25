@@ -26,7 +26,7 @@ class RbacState extends Equatable {
     this.roles = const [],
     this.users = const [],
     this.selectedRoleId,
-    this.draftKeys = const {},
+    this.roleDrafts = const {},
     this.savingMatrix = false,
     this.matrixSaveError = false,
     this.selectedUserId,
@@ -52,7 +52,9 @@ class RbacState extends Equatable {
 
   // Permission matrix editor.
   final String? selectedRoleId;
-  final Set<String> draftKeys;
+
+  /// Unsaved permission keys per role id; a role without an entry is unchanged.
+  final Map<String, Set<String>> roleDrafts;
   final bool savingMatrix;
   final bool matrixSaveError;
 
@@ -79,14 +81,19 @@ class RbacState extends Equatable {
   AdminUser? get selectedUser =>
       users.where((u) => u.id == selectedUserId)._first;
 
-  /// Groups permissions by their resource prefix for the mobile matrix.
-  Map<String, List<PermissionDef>> get permissionsByResource {
-    final map = <String, List<PermissionDef>>{};
-    for (final p in permissions) {
-      (map[p.resource] ??= []).add(p);
-    }
-    return map;
-  }
+  Set<String> keysOf(RoleDef role) => roleDrafts[role.id] ?? role.permissionKeys.toSet();
+
+  /// What the selected role would have after saving.
+  Set<String> get draftKeys => switch (selectedRole) {
+        null => const {},
+        final role => keysOf(role),
+      };
+
+  /// Everything saving would change, over all roles.
+  List<RoleChange> get changes => [for (final role in roles) ...roleChanges(role, keysOf(role))];
+
+  /// How many administrators have the role; null when the list was not read.
+  int? peopleWith(RoleDef role) => hasUsers ? users.where((u) => u.role == role.name).length : null;
 
   RbacState copyWith({
     RbacStatus? status,
@@ -96,7 +103,7 @@ class RbacState extends Equatable {
     List<RoleDef>? roles,
     List<AdminUser>? users,
     String? selectedRoleId,
-    Set<String>? draftKeys,
+    Map<String, Set<String>>? roleDrafts,
     bool? savingMatrix,
     bool? matrixSaveError,
     String? selectedUserId,
@@ -122,7 +129,7 @@ class RbacState extends Equatable {
       roles: roles ?? this.roles,
       users: users ?? this.users,
       selectedRoleId: selectedRoleId ?? this.selectedRoleId,
-      draftKeys: draftKeys ?? this.draftKeys,
+      roleDrafts: roleDrafts ?? this.roleDrafts,
       savingMatrix: savingMatrix ?? this.savingMatrix,
       matrixSaveError: matrixSaveError ?? this.matrixSaveError,
       selectedUserId: selectedUserId ?? this.selectedUserId,
@@ -150,7 +157,7 @@ class RbacState extends Equatable {
         roles,
         users,
         selectedRoleId,
-        draftKeys,
+        roleDrafts,
         savingMatrix,
         matrixSaveError,
         selectedUserId,

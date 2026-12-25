@@ -2,12 +2,17 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/enums/enums.dart';
 import '../../../../core/network/api_client.dart';
+import '../../applicant/domain/application_review.dart';
+import '../../../../shared/utils/file_utils.dart';
+import '../../governance/domain/membership_entities.dart' show ArrearItem;
+import '../../registers/domain/fund_controls_entities.dart' show IncomeSource;
 import '../domain/admin_entities.dart';
 import '../domain/admin_mappers.dart';
 import '../domain/bulk_entities.dart';
 import '../domain/finance_entities.dart';
 import '../domain/today_entities.dart';
 import '../domain/finance_mappers.dart';
+import 'finance_transaction_body.dart';
 
 /// Admin portal endpoints (mirrors Angular AdminService.ts). All payloads are
 /// snake_case; ids become String client-side.
@@ -94,11 +99,27 @@ class AdminRepository {
     return '${(data as Map)['member_id']}';
   }
 
+  /// Sends the application back; [fields] are the sections to correct.
   /// Returns whether the rejection email was sent.
-  Future<bool> rejectSubmission(String id, String reason) async {
-    final data =
-        await _api.post('$_base/submissions/$id/reject', {'reason': reason});
+  Future<bool> rejectSubmission(String id, String reason, [List<CorrectionField> fields = const []]) async {
+    final data = await _api.post('$_base/submissions/$id/reject', {
+      'reason': reason,
+      'correction_fields': [for (final f in fields) f.apiValue],
+    });
     return (data as Map)['email_sent'] == true;
+  }
+
+  /// Gives a rejected applicant a new temporary password and mails the login
+  /// again. Returns whether that email was sent.
+  Future<bool> resendApplicantLogin(String id) async {
+    final data = await _api.post('$_base/submissions/$id/resend-credentials', {});
+    return (data as Map)['email_sent'] == true;
+  }
+
+  /// Every review round of an application, oldest first.
+  Future<List<ApplicationReview>> reviewHistory(String id) async {
+    final data = await _api.getUri('$_base/submissions/$id/reviews');
+    return _rows((data as Map)['reviews']).map(ApplicationReview.fromApi).toList(growable: false);
   }
 
   Future<bool> resendRejectionNotification(String id) async {
@@ -375,6 +396,9 @@ class EventInput {
 
 // ----- Finance (admin side) -----
 
+/// How many members the "highest dues" list names.
+const kTopDuesCount = 5;
+
 class FinanceRepository {
   FinanceRepository({required ApiClient apiClient}) : _api = apiClient;
 
@@ -434,38 +458,23 @@ class FinanceRepository {
     return Map<String, dynamic>.from(data as Map).toLedgerEntity();
   }
 
-  Map<String, dynamic> _inputBody(FinanceTransactionInput input) => {
-        'txn_date': input.txnDate,
-        'type': input.type.apiName,
-        'category_id': input.categoryId,
-        'amount': input.amount,
-        'description': input.description,
-        'reference_no':
-            (input.referenceNo ?? '').isEmpty ? null : input.referenceNo,
-        'internal_notes':
-            (input.internalNotes ?? '').isEmpty ? null : input.internalNotes,
-        if (input.status != null) 'status': input.status!.apiName,
-        'linked_payment_type': input.linkedPaymentType?.apiName,
-        'linked_payment_id': input.linkedPaymentId,
-      };
-
   Future<FinanceTransaction> createTransaction(
       FinanceTransactionInput input) async {
-    final data = await _api.post('$_admin/transactions', _inputBody(input));
+    final data = await _api.post('$_admin/transactions', financeCreateBody(input));
     return Map<String, dynamic>.from(data as Map).toTransactionEntity();
   }
 
   Future<FinanceTransaction> updateTransaction(
       int id, FinanceTransactionInput changes) async {
     final data =
-        await _api.patch('$_admin/transactions/$id', _inputBody(changes));
+        await _api.patch('$_admin/transactions/$id', financeUpdateBody(changes));
     return Map<String, dynamic>.from(data as Map).toTransactionEntity();
   }
 
   Future<FinanceTransaction> uploadAttachment(int id, String filePath) async {
-    final form =
-        FormData.fromMap({'file': await MultipartFile.fromFile(filePath)});
-    final data = await _api.put('$_admin/transactions/$id/attachment', form);
+    final file = await prepareAnyFile(filePath, filePath.split(RegExp(r'[/\\]')).last);
+    final data = await _api.putMultipart(
+        '$_admin/transactions/$id/attachment', FormData.fromMap({'file': toMultipart(file)}));
     return Map<String, dynamic>.from(data as Map).toTransactionEntity();
   }
 
@@ -476,6 +485,13 @@ class FinanceRepository {
 
   Future<FinanceTransaction> approveTransaction(int id) async {
     final data = await _api.post('$_admin/transactions/$id/approve', {});
+    return Map<String, dynamic>.from(data as Map).toTransactionEntity();
+  }
+
+  /// Second person's approval of an expense over the two-person limit.
+  Future<FinanceTransaction> secondaryApproveTransaction(int id) async {
+    final data = await _api
+        .post('$_admin/transactions/$id/secondary-approve', <String, dynamic>{});
     return Map<String, dynamic>.from(data as Map).toTransactionEntity();
   }
 
@@ -493,7 +509,7 @@ class FinanceRepository {
 
   /// DELETE carries a {reason} body (mirrors Angular HttpClient.request DELETE).
   Future<void> deleteTransaction(int id, String reason) async {
-    await _api.dio.delete('$_admin/transactions/$id', data: {'reason': reason});
+    await _api.delete('$_admin/transactions/$id', {'reason': reason});
   }
 
   Future<List<FinanceCategory>> categories() async {
@@ -507,6 +523,28 @@ class FinanceRepository {
   Future<FinanceOverview> overview() async {
     final data = await _api.getUri('$_admin/overview');
     return Map<String, dynamic>.from(data as Map).toOverviewEntity();
+  }
+
+  /// Where an income may come from; some sources need a written reason.
+  Future<List<IncomeSource>> incomeSources() async {
+    final data = Map<String, dynamic>.from(
+        await _api.getUri('/governance/constants') as Map);
+    return (data['income_sources'] as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => Map<String, dynamic>.from(r).toIncomeSourceEntity())
+        .toList(growable: false);
+  }
+
+  /// The members who owe most, highest first.
+  Future<List<ArrearItem>> topDues() async {
+    final data = Map<String, dynamic>.from(
+        await _api.getUri('/admin/members-arrears') as Map);
+    return (data['items'] as List? ?? const [])
+        .whereType<Map>()
+        .map((r) => Map<String, dynamic>.from(r).toArrearItemEntity())
+        .where((item) => item.inArrears)
+        .take(kTopDuesCount)
+        .toList(growable: false);
   }
 
   Future<List<UnlinkedPayment>> unlinkedPayments({

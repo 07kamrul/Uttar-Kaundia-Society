@@ -45,10 +45,10 @@ MemberProperty _property({String? cs, String? rs}) => MemberProperty(
       applicableDocs: const [],
     );
 
-Notice _notice(String id, String title, String at) => Notice(
+Notice _notice(String id, String title, String at, {String body = ''}) => Notice(
       id: id,
       title: title,
-      body: '',
+      body: body,
       categoryId: null,
       isPublished: true,
       isMembersOnly: false,
@@ -57,11 +57,11 @@ Notice _notice(String id, String title, String at) => Notice(
       updatedAt: at,
     );
 
-EventItem _event(String id, String title, String start) => EventItem(
+EventItem _event(String id, String title, String start, {String? location}) => EventItem(
       id: id,
       title: title,
       description: null,
-      location: null,
+      location: location,
       categoryId: null,
       startAt: start,
       endAt: null,
@@ -98,19 +98,66 @@ void main() {
         ]);
   });
 
-  Future<void> open(WidgetTester tester, {bool merged = true}) => pumpBn(
-        tester,
-        HomeStatusPage(
-          paymentsRepository: payments,
-          memberRepository: member,
-          contentRepository: content,
-          mergedPayments: merged,
-        ),
-      );
+  late List<String> visited;
+  late int idCards;
+
+  Future<void> open(WidgetTester tester, {bool merged = true, bool seesMap = true, int hour = 9}) {
+    visited = [];
+    idCards = 0;
+    return pumpBn(
+      tester,
+      HomeStatusPage(
+        paymentsRepository: payments,
+        memberRepository: member,
+        contentRepository: content,
+        mergedPayments: merged,
+        can: (p) => p != 'boundary.view' || seesMap,
+        now: () => DateTime(2026, 10, 1, hour),
+        onOpen: visited.add,
+        onIdCard: () => idCards++,
+      ),
+    );
+  }
 
   String statusText(WidgetTester tester) => tester.widget<Text>(find.byKey(const Key('homeStatusText'))).data!;
 
+  group('greeting', () {
+    testWidgets('greets the member by name and shows the member id', (tester) async {
+      await open(tester);
+      expect(find.text('${bn.homeGreetingMorning}, রহিম'), findsOneWidget);
+      expect(find.byKey(const Key('homeMemberId')), findsOneWidget);
+    });
+
+    testWidgets('changes at noon and at five', (tester) async {
+      await open(tester, hour: 12);
+      expect(find.textContaining(bn.homeGreetingAfternoon), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, hour: 17);
+      expect(find.textContaining(bn.homeGreetingEvening), findsOneWidget);
+    });
+  });
+
   group('next step', () {
+    testWidgets('never says "all in order" when the profile could not be read', (tester) async {
+      var calls = 0;
+      when(() => member.getProfile()).thenAnswer((_) async {
+        if (calls++ == 0) throw const ApiException(type: ApiExceptionType.network);
+        return _profile(status: MemberStatus.pending);
+      });
+      await open(tester);
+      expect(find.byKey(const Key('homeStatusText')), findsNothing);
+      await tester.tap(find.byKey(const Key('homeRetry_status')));
+      await tester.pumpAndSettle();
+      expect(statusText(tester), bn.homeStatusPending);
+    });
+
+    testWidgets('never says "all in order" when the dues could not be read', (tester) async {
+      when(() => payments.summary()).thenThrow(const ApiException(type: ApiExceptionType.network));
+      await open(tester);
+      expect(find.text(bn.homeStatusAllGood), findsNothing);
+      expect(find.byKey(const Key('homeRetry_status')), findsOneWidget);
+    });
+
     testWidgets('pending application: the office is verifying', (tester) async {
       when(() => member.getProfile()).thenAnswer((_) async => _profile(status: MemberStatus.pending));
       await open(tester);
@@ -151,6 +198,43 @@ void main() {
     });
   });
 
+  group('cards', () {
+    testWidgets('dues show what is paid and lead to all payments', (tester) async {
+      await open(tester);
+      final card = find.byKey(const Key('homeDuesCard'));
+      expect(find.descendant(of: card, matching: find.textContaining(taka(12000))), findsOneWidget);
+      await tester.tap(find.text(bn.homeAllPayments));
+      expect(visited, ['/payments']);
+    });
+
+    testWidgets('the old endpoint does not know what is paid, so nothing is claimed', (tester) async {
+      await open(tester, merged: false);
+      final card = find.byKey(const Key('homeDuesCard'));
+      expect(find.descendant(of: card, matching: find.textContaining(bn.mpayPaid)), findsNothing);
+    });
+
+    testWidgets('the notice shows its date and a plain excerpt', (tester) async {
+      when(() => content.listNotices()).thenAnswer((_) async => [
+            _notice('2', 'নতুন নোটিশ', '2026-09-01T10:00:00Z', body: '<p>সভা   হবে</p>\n<b>শুক্রবার</b>'),
+          ]);
+      await open(tester);
+      expect(find.text('সভা হবে শুক্রবার'), findsOneWidget);
+      expect(find.text(bnDate(DateTime(2026, 9, 1))), findsOneWidget);
+      await tester.tap(find.text(bn.homeDetails));
+      expect(visited, ['/notices/2']);
+    });
+
+    testWidgets('the event shows when and where', (tester) async {
+      when(() => content.listEvents())
+          .thenAnswer((_) async => [_event('3', 'আগামী অনুষ্ঠান', '2099-02-01T10:00:00', location: 'সোসাইটি মাঠ')]);
+      await open(tester);
+      expect(find.textContaining('সোসাইটি মাঠ'), findsOneWidget);
+      expect(find.textContaining('১০:০০'), findsOneWidget);
+      await tester.tap(find.text('আগামী অনুষ্ঠান'));
+      expect(visited, ['/events/3']);
+    });
+  });
+
   group('cards load on their own', () {
     testWidgets('latest notice and next upcoming event', (tester) async {
       await open(tester);
@@ -180,6 +264,15 @@ void main() {
       expect(find.text('নতুন নোটিশ'), findsOneWidget);
     });
 
+    testWidgets('a slow profile does not send loaded cards back to loading', (tester) async {
+      when(() => member.getProfile())
+          .thenAnswer((_) => Future.delayed(const Duration(seconds: 2), () => _profile(properties: [_property(cs: '12')])));
+      await open(tester);
+      expect(find.byKey(const Key('homeDuesSkeleton')), findsNothing);
+      expect(find.text('নতুন নোটিশ'), findsOneWidget);
+      expect(statusText(tester), bn.homeStatusDues(taka(1500)));
+    });
+
     testWidgets('shows skeletons while loading', (tester) async {
       when(() => payments.summary()).thenAnswer((_) => Future.delayed(const Duration(seconds: 5), sampleSummary));
       useTallViewport(tester);
@@ -188,6 +281,7 @@ void main() {
         memberRepository: member,
         contentRepository: content,
         mergedPayments: true,
+        can: (_) => true,
       )));
       await tester.pump();
       expect(find.byKey(const Key('homeDuesSkeleton')), findsOneWidget);
@@ -196,9 +290,26 @@ void main() {
   });
 
   group('grid and pay path', () {
+    final tiles = find.byWidgetPredicate(
+        (w) => w.key is ValueKey && (w.key as ValueKey).value.toString().startsWith('homeTile_'));
+
+    testWidgets('the map tile is only there for members who may see the map', (tester) async {
+      await open(tester, seesMap: false);
+      expect(tiles, findsNWidgets(5));
+      expect(find.byKey(const Key('homeTile_plot-map')), findsNothing);
+    });
+
+    testWidgets('the tiles open the same places as the web shortcuts', (tester) async {
+      await open(tester);
+      for (final name in ['land', 'plot-map', 'complaints', 'resolutions', 'id-card']) {
+        await tester.tap(find.byKey(Key('homeTile_$name')));
+      }
+      expect(visited, ['/my-land', '/plot-map', '/complaints', '/resolution-book']);
+      expect(idCards, 1);
+    });
+
     testWidgets('two-by-three grid of big icon buttons, no tables', (tester) async {
       await open(tester);
-      final tiles = find.byWidgetPredicate((w) => w.key is ValueKey && (w.key as ValueKey).value.toString().startsWith('homeTile_'));
       expect(tiles, findsNWidgets(6));
       expect(find.byType(Table), findsNothing);
       expect(find.byType(DataTable), findsNothing);

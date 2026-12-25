@@ -12,6 +12,13 @@ class FundTransparencyState extends Equatable {
     this.ledgerDateTo,
     this.typeFilter,
     this.search,
+    this.categoryId = '',
+    this.minAmount = '',
+    this.maxAmount = '',
+    this.reference = '',
+    this.approvedByName = '',
+    this.customFrom,
+    this.customTo,
     this.ledger,
     this.ledgerLoading = false,
     this.ledgerError = false,
@@ -30,6 +37,17 @@ class FundTransparencyState extends Equatable {
   final String? ledgerDateTo;
   final FinanceType? typeFilter;
   final String? search;
+  final String categoryId;
+
+  /// Amount bounds as typed (Bangla digits allowed).
+  final String minAmount;
+  final String maxAmount;
+  final String reference;
+  final String approvedByName;
+
+  /// The range behind [FinancePeriod.custom]; the ledger dates may differ.
+  final String? customFrom;
+  final String? customTo;
   final FinanceLedgerPage? ledger;
   final bool ledgerLoading;
   final bool ledgerError;
@@ -49,14 +67,38 @@ class FundTransparencyState extends Equatable {
       summary != null &&
       summary!.transactionCount == 0 &&
       period == FinancePeriod.all &&
-      typeFilter == null &&
-      (search ?? '').isEmpty;
+      !hasFilters;
+
+  num? get minAmountValue => _amount(minAmount);
+  num? get maxAmountValue => _amount(maxAmount);
+
+  static num? _amount(String text) {
+    final value = num.tryParse(toAsciiDigits(text).replaceAll(',', '').trim());
+    return value == null || value <= 0 ? null : value;
+  }
+
+  /// True when the dates were changed away from those of the period.
+  bool get hasDateFilter =>
+      (ledgerDateFrom ?? '') != (summary?.periodDateFrom ?? '') ||
+      (ledgerDateTo ?? '') != (summary?.periodDateTo ?? '');
+
+  bool get hasFilters =>
+      typeFilter != null ||
+      hasDateFilter ||
+      minAmountValue != null ||
+      maxAmountValue != null ||
+      [search ?? '', categoryId, reference, approvedByName].any((t) => t.trim().isNotEmpty);
 
   FinanceLedgerFilters get ledgerFilters => FinanceLedgerFilters(
         type: typeFilter,
         dateFrom: ledgerDateFrom,
         dateTo: ledgerDateTo,
         search: (search ?? '').trim().isEmpty ? null : search!.trim(),
+        categoryId: categoryId,
+        minAmount: minAmountValue,
+        maxAmount: maxAmountValue,
+        reference: reference.trim(),
+        approvedByName: approvedByName.trim(),
         limit: pageSize,
         offset: (page - 1) * pageSize,
       );
@@ -68,17 +110,24 @@ class FundTransparencyState extends Equatable {
     bool? error,
     FinancePeriod? period,
     String? ledgerDateFrom,
-    bool clearLedgerDates = false,
     String? ledgerDateTo,
     FinanceType? typeFilter,
     bool clearTypeFilter = false,
     String? search,
     bool clearSearch = false,
+    String? categoryId,
+    String? minAmount,
+    String? maxAmount,
+    String? reference,
+    String? approvedByName,
+    String? customFrom,
+    String? customTo,
     FinanceLedgerPage? ledger,
     bool? ledgerLoading,
     bool clearLedgerError = false,
     bool? ledgerError,
     int? page,
+    int? pageSize,
     bool? pdfDownloading,
     bool clearPdfError = false,
     bool? pdfError,
@@ -90,16 +139,22 @@ class FundTransparencyState extends Equatable {
       summary: summary ?? this.summary,
       error: clearError ? false : (error ?? this.error),
       period: period ?? this.period,
-      ledgerDateFrom:
-          clearLedgerDates ? null : (ledgerDateFrom ?? this.ledgerDateFrom),
-      ledgerDateTo:
-          clearLedgerDates ? null : (ledgerDateTo ?? this.ledgerDateTo),
+      ledgerDateFrom: ledgerDateFrom ?? this.ledgerDateFrom,
+      ledgerDateTo: ledgerDateTo ?? this.ledgerDateTo,
       typeFilter: clearTypeFilter ? null : (typeFilter ?? this.typeFilter),
       search: clearSearch ? null : (search ?? this.search),
+      categoryId: categoryId ?? this.categoryId,
+      minAmount: minAmount ?? this.minAmount,
+      maxAmount: maxAmount ?? this.maxAmount,
+      reference: reference ?? this.reference,
+      approvedByName: approvedByName ?? this.approvedByName,
+      customFrom: customFrom ?? this.customFrom,
+      customTo: customTo ?? this.customTo,
       ledger: ledger ?? this.ledger,
       ledgerLoading: ledgerLoading ?? this.ledgerLoading,
       ledgerError: clearLedgerError ? false : (ledgerError ?? this.ledgerError),
       page: page ?? this.page,
+      pageSize: pageSize ?? this.pageSize,
       pdfDownloading: pdfDownloading ?? this.pdfDownloading,
       pdfError: clearPdfError ? false : (pdfError ?? this.pdfError),
       pdfSavedPath:
@@ -117,6 +172,13 @@ class FundTransparencyState extends Equatable {
         ledgerDateTo,
         typeFilter,
         search,
+        categoryId,
+        minAmount,
+        maxAmount,
+        reference,
+        approvedByName,
+        customFrom,
+        customTo,
         ledger,
         ledgerLoading,
         ledgerError,

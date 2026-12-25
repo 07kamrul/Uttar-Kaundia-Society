@@ -6,6 +6,7 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/utils/download_utils.dart';
 import '../../data/roadmap_repository.dart';
+import '../../../registers/domain/registers_entities.dart';
 import '../../domain/roadmap_entities.dart';
 
 part 'roadmap_event.dart';
@@ -40,6 +41,14 @@ class RoadmapBloc extends Bloc<RoadmapEvent, RoadmapState> {
           clearError: true));
     } on ApiException {
       emit(state.copyWith(status: RoadmapPageStatus.failure, error: true));
+    }
+    // Recent welfare activities are a read-only extra: never fail the page
+    // for them, and stay hidden when empty.
+    try {
+      final activities = await _repository.memberActivities();
+      if (!isClosed) emit(state.copyWith(activities: activities));
+    } on ApiException {
+      if (!isClosed) emit(state.copyWith(clearActivities: true));
     }
   }
 

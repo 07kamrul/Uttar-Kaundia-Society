@@ -6,9 +6,12 @@ import '../../domain/committee_registry_entities.dart';
 /// every vacancy case, the term form and the resignation / removal / decide
 /// actions. Vacancies and the member list fail soft (empty), like Angular.
 class CommitteeRegistryCubit extends ListFormCubit<CommitteeData> {
-  CommitteeRegistryCubit(this._repository);
+  CommitteeRegistryCubit(this._repository, {this.canManage = true});
 
   final CommitteeRegistryRepository _repository;
+
+  /// False for read-only viewers: the API refuses them the case and member lists.
+  final bool canManage;
   List<MemberOption>? _members;
   CaseFilter _caseFilter = CaseFilter.all;
 
@@ -16,6 +19,10 @@ class CommitteeRegistryCubit extends ListFormCubit<CommitteeData> {
 
   @override
   Future<CommitteeData> fetch() async {
+    if (!canManage) {
+      final overview = await _repository.overview();
+      return CommitteeData(posts: overview.posts, vacancies: const [], members: const []);
+    }
     // The soft futures never throw, so starting them before the overview is safe.
     final vacancies = _softList(_repository.vacancies);
     final cached = _members;

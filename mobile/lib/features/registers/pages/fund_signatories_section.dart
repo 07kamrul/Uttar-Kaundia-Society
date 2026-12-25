@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../shared/widgets/widgets.dart';
 import '../../governance/pages/governance_labels.dart' show GovTone;
 import '../../governance/pages/governance_widgets.dart' show GovBadge, GovField;
@@ -148,7 +149,7 @@ class _SignatoryFormState extends State<_SignatoryForm> {
 
   /// Required on create; on edit empty keeps the stored digits.
   String? _validateLast4(String? v) {
-    final text = (v ?? '').trim();
+    final text = toAsciiDigits(v ?? '').trim();
     if (text.isEmpty && _editing) return null;
     return RegExp(r'^\d{4}$').hasMatch(text) ? null : FundStrings.of(context).sgLast4Invalid;
   }
@@ -161,9 +162,9 @@ class _SignatoryFormState extends State<_SignatoryForm> {
       bankName: _bank.text.trim(),
       branch: _branch.text.trim(),
       accountName: _accountName.text.trim(),
-      accountNumberLast4: _last4.text.trim(),
+      accountNumberLast4: toAsciiDigits(_last4.text).trim(),
       authorityScope: _scope.text,
-      committeeTermId: int.tryParse(_termId.text.trim()),
+      committeeTermId: int.tryParse(toAsciiDigits(_termId.text).trim()),
       validFrom: _validFrom,
       validTo: _validTo,
     );

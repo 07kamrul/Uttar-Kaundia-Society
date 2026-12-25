@@ -10,6 +10,24 @@ class MemberBrief {
   final String? memberId;
 }
 
+/// Someone sitting in a post. A post with two seats has two of them, each with
+/// the state of their own term.
+class SeatHolder extends MemberBrief {
+  const SeatHolder({
+    required super.id,
+    required super.fullName,
+    required this.status,
+    super.memberId,
+    this.photoPath,
+  });
+
+  final String status;
+  final String? photoPath;
+
+  /// Expired and caretaker terms may only do routine work.
+  bool get needsAttention => status == 'expired' || status == 'caretaker';
+}
+
 /// Response-deadline SLA: on_track | due_soon | overdue | met.
 class VacancySla {
   const VacancySla({required this.state, required this.daysRemaining});
@@ -94,6 +112,7 @@ class RegistryPost {
     required this.routineWorkOnly,
     required this.openVacancy,
     this.holder,
+    this.holders = const [],
     this.term,
     this.warning,
   });
@@ -103,6 +122,7 @@ class RegistryPost {
   final String en;
   final String council;
   final MemberBrief? holder;
+  final List<SeatHolder> holders;
   final TermInfo? term;
   final String status;
   final bool routineWorkOnly;
@@ -110,6 +130,53 @@ class RegistryPost {
   final bool openVacancy;
 
   String label(String lang) => lang == 'bn' ? bn : en;
+
+  /// Everyone in the post. Falls back to [holder] for a server without the list.
+  List<SeatHolder> get seats {
+    final single = holder;
+    if (holders.isNotEmpty || single == null) return holders;
+    return [SeatHolder(id: single.id, fullName: single.fullName, memberId: single.memberId, status: status)];
+  }
+
+  bool get isStanding => council == 'standing';
+}
+
+enum BoardFilter { all, filled, vacant }
+
+/// Seat numbers above the board; an empty post counts as one vacant seat.
+class BoardStats {
+  BoardStats(List<RegistryPost> posts)
+      : filled = posts.fold(0, (sum, p) => sum + p.seats.length),
+        vacant = posts.where((p) => p.seats.isEmpty).length,
+        attention = posts.expand((p) => p.seats).where((s) => s.needsAttention).length;
+
+  final int filled;
+  final int vacant;
+  final int attention;
+
+  int get total => filled + vacant;
+}
+
+/// The posts for [filter] whose name, or someone in them, contains [query].
+List<RegistryPost> boardPosts(List<RegistryPost> posts, BoardFilter filter, String query) {
+  final needle = query.trim().toLowerCase();
+  return [
+    for (final post in posts)
+      if (switch (filter) {
+            BoardFilter.all => true,
+            BoardFilter.filled => post.seats.isNotEmpty,
+            BoardFilter.vacant => post.seats.isEmpty,
+          } &&
+          [post.bn, post.en, for (final s in post.seats) '${s.fullName} ${s.memberId ?? ''}']
+              .any((text) => text.toLowerCase().contains(needle)))
+        post,
+  ];
+}
+
+/// The term of the president, else of the first post that has one.
+TermInfo? boardTerm(List<RegistryPost> posts) {
+  final withTerm = posts.where((p) => p.term != null);
+  return (withTerm.where((p) => p.key == 'president').firstOrNull ?? withTerm.firstOrNull)?.term;
 }
 
 class RegistryOverview {

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/format/bn_format.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/download_utils.dart';
+import '../../../shared/widgets/download_button.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/governance_repository.dart';
 import '../domain/governance_entities.dart';
@@ -14,15 +18,17 @@ import 'governance_widgets.dart';
 
 /// Welfare fund: apply for help and follow the committee's decision.
 class WelfareFundPage extends StatelessWidget {
-  const WelfareFundPage({super.key, this.repository});
+  const WelfareFundPage({super.key, this.repository, this.openFile = saveAndOpenFile});
 
   final GovernanceRepository? repository;
+  final FileOpener openFile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final repo = governanceRepo(repository);
     return BlocProvider(
-      create: (_) => WelfareCubit(governanceRepo(repository))..load(),
+      create: (_) => WelfareCubit(repo)..load(),
       child: GovPage<WelfareCubit, List<WelfareRequest>>(
         title: l10n.govWelfareTitle,
         subtitle: l10n.govWelfareSubtitle,
@@ -33,7 +39,8 @@ class WelfareFundPage extends StatelessWidget {
           if (requests.isEmpty)
             EmptyState(message: l10n.govWelfareEmpty, icon: Icons.volunteer_activism_outlined)
           else
-            for (final r in requests) _RequestCard(request: r),
+            for (final r in requests)
+              _RequestCard(request: r, letter: () => repo.welfareLetter(r.id), openFile: openFile),
         ],
       ),
     );
@@ -50,8 +57,6 @@ class _ApplyForm extends StatefulWidget {
 }
 
 class _ApplyFormState extends State<_ApplyForm> {
-  static const _types = ['medical', 'emergency', 'education', 'other'];
-
   final _form = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _reason = TextEditingController();
@@ -66,14 +71,7 @@ class _ApplyFormState extends State<_ApplyForm> {
   }
 
   /// Accepts Bangla or English digits.
-  num? _parseAmount(String text) {
-    const bnDigits = '০১২৩৪৫৬৭৮৯';
-    final ascii = text.trim().split('').map((ch) {
-      final i = bnDigits.indexOf(ch);
-      return i >= 0 ? '$i' : ch;
-    }).join().replaceAll(',', '');
-    return num.tryParse(ascii);
-  }
+  num? _parseAmount(String text) => num.tryParse(toAsciiDigits(text.trim()).replaceAll(',', ''));
 
   String? _validateAmount(String? v) {
     final l10n = AppLocalizations.of(context);
@@ -107,17 +105,10 @@ class _ApplyFormState extends State<_ApplyForm> {
         Form(
           key: _form,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: DropdownButtonFormField<String>(
-                key: const Key('welfareType'),
-                initialValue: _type,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.govWelfareType),
-                items: [for (final t in _types) DropdownMenuItem(value: t, child: Text(welfareTypeLabel(l10n, t)))],
-                onChanged: (v) => setState(() => _type = v ?? _type),
-              ),
-            ),
+            Text(l10n.govWelfareType, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 6),
+            _TypePicker(selected: _type, onPicked: (t) => setState(() => _type = t)),
+            const SizedBox(height: 16),
             GovField(
               key: const Key('welfareAmount'),
               controller: _amount,
@@ -125,7 +116,13 @@ class _ApplyFormState extends State<_ApplyForm> {
               keyboardType: TextInputType.number,
               validator: _validateAmount,
             ),
-            GovField(key: const Key('welfareReason'), controller: _reason, label: l10n.govWelfareReason, lines: 4),
+            GovField(
+              key: const Key('welfareReason'),
+              controller: _reason,
+              label: l10n.govWelfareReason,
+              lines: 4,
+              maxLength: 5000,
+            ),
             if (_mine) GovActionError(error: widget.state.actionError, action: GovAction.welfare),
             AppButton(
               key: const Key('welfareApply'),
@@ -142,10 +139,72 @@ class _ApplyFormState extends State<_ApplyForm> {
   }
 }
 
+/// Tap cards for the kind of help, two per row (Angular's type grid).
+class _TypePicker extends StatelessWidget {
+  const _TypePicker({required this.selected, required this.onPicked});
+
+  static const _types = {
+    'medical': Icons.medical_services_outlined,
+    'emergency': Icons.warning_amber_outlined,
+    'education': Icons.school_outlined,
+    'other': Icons.auto_awesome_outlined,
+  };
+
+  final String selected;
+  final ValueChanged<String> onPicked;
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = [for (final e in _types.entries) Expanded(child: _card(context, e.key, e.value))];
+    return Column(children: [
+      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: cards.sublist(0, 2))),
+      const SizedBox(height: 10),
+      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: cards.sublist(2))),
+    ]);
+  }
+
+  Widget _card(BuildContext context, String type, IconData icon) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final picked = type == selected;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      side: BorderSide(color: picked ? scheme.primary : scheme.outlineVariant, width: picked ? 2 : 1),
+    );
+    return Semantics(
+      selected: picked,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      child: Material(
+        color: picked ? scheme.primaryContainer : scheme.surface,
+        shape: shape,
+        child: InkWell(
+          key: Key('welfareType_$type'),
+          customBorder: shape,
+          onTap: () => onPicked(type),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 6, children: [
+              Icon(picked ? Icons.check_circle : icon, color: scheme.primary),
+              Text(
+                welfareTypeLabel(AppLocalizations.of(context), type),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelLarge,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _RequestCard extends StatelessWidget {
-  const _RequestCard({required this.request});
+  const _RequestCard({required this.request, required this.letter, required this.openFile});
 
   final WelfareRequest request;
+  final Future<List<int>> Function() letter;
+  final FileOpener openFile;
 
   @override
   Widget build(BuildContext context) {
@@ -171,6 +230,17 @@ class _RequestCard extends StatelessWidget {
         Text(r.reason),
         if (r.committeeReason != null && r.committeeReason!.isNotEmpty)
           DetailRow(label: l10n.govWelfareCommitteeReason, value: r.committeeReason!),
+        if (r.isDecided)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: DownloadButton(
+              label: l10n.welfareFundDecisionLetter,
+              fetch: letter,
+              fileName: '${r.requestNo}-decision.pdf',
+              failedMessage: l10n.welfareFundLetterError,
+              openFile: openFile,
+            ),
+          ),
       ]),
     );
   }

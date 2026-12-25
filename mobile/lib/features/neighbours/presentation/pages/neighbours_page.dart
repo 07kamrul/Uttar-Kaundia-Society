@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/format/bn_format.dart' show bnNumber;
 import '../../../../core/layout/responsive.dart';
+import '../../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/external_link_launcher.dart';
 import '../../../../shared/widgets/widgets.dart';
-import '../../../member/domain/finance_entities.dart' show toBanglaDigits;
 import '../../../member/presentation/widgets/member_ui.dart';
 import '../../domain/neighbour_entities.dart';
+import '../../domain/neighbour_search.dart';
 import '../../domain/neighbours_failure.dart';
 import '../../domain/phone_links.dart';
 import '../bloc/neighbours_bloc.dart';
@@ -35,10 +37,18 @@ class NeighboursPage extends StatelessWidget {
   }
 }
 
-class _NeighboursView extends StatelessWidget {
+class _NeighboursView extends StatefulWidget {
   const _NeighboursView({required this.launcher});
 
   final ExternalLinkLauncher launcher;
+
+  @override
+  State<_NeighboursView> createState() => _NeighboursViewState();
+}
+
+class _NeighboursViewState extends State<_NeighboursView> {
+  /// Client-side filter; kept while a dag-type switch reloads.
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -99,16 +109,28 @@ class _NeighboursView extends StatelessWidget {
         ),
       ];
     }
-    final group = state.selectedGroup;
+    final groups = filterNeighbourGroups(directory.properties, _query);
     return [
       _DagTypeToggle(selected: state.dagType ?? directory.dagType),
-      if (directory.properties.length > 1)
-        _PropertySelector(
-          groups: directory.properties,
-          selectedId: group?.own.propertyId,
-          dagType: directory.dagType,
+      Gutter(
+        vertical: 4,
+        child: SyncedTextField(
+          key: const Key('neighbourSearch'),
+          label: loc.memberNeighboursSearchPlaceholder,
+          value: _query,
+          icon: Icons.search,
+          textInputAction: TextInputAction.search,
+          onChanged: (v) => setState(() => _query = v),
         ),
-      if (group != null) ..._group(context, group, directory.dagType, loc),
+      ),
+      if (groups.isEmpty)
+        EmptyState(message: loc.memberNeighboursNoSearchResults, icon: Icons.person_search_outlined),
+      for (final group in groups)
+        Column(
+          key: Key('neighbourGroup_${group.own.propertyId}'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _group(context, group, directory.dagType, loc),
+        ),
     ];
   }
 
@@ -120,17 +142,26 @@ class _NeighboursView extends StatelessWidget {
   ) {
     final own = group.own;
     final dag = own.dagFor(dagType);
+    final otherDag = own.dagFor(dagType.other);
     final land = own.landQuantity;
-    final header = [
-      '${loc.memberNeighboursOwnDag}: ${dag == null ? '—' : _digits(context, dag)}',
-      if (land != null) loc.memberNeighboursLandUnit(_digits(context, land)),
+    final details = [
+      if (otherDag != null) '${_dagLabel(dagType.other, loc)}: ${_digits(context, otherDag)}',
+      if (land != null && land.isNotEmpty) _landText(context, land, loc),
     ].join(' · ');
     return [
-      SectionTitle(header),
+      SectionTitle('${loc.memberNeighboursOwnDag}: ${dag == null ? '—' : _digits(context, dag)}'),
+      if (details.isNotEmpty) Gutter(child: Text(details, style: Theme.of(context).textTheme.bodyMedium)),
       if (!own.hasDag)
         NoticeBanner(
           tone: NoticeTone.warning,
           message: loc.memberNeighboursNoDag(_dagLabel(dagType, loc)),
+          action: otherDag == null
+              ? null
+              : TextButton(
+                  key: Key('switchDag_${own.propertyId}'),
+                  onPressed: () => context.read<NeighboursBloc>().add(NeighboursDagTypeChanged(dagType.other)),
+                  child: Text(_dagLabel(dagType.other, loc)),
+                ),
         )
       else if (!group.hasOwners)
         EmptyState(
@@ -152,6 +183,7 @@ class _NeighboursView extends StatelessWidget {
                 NeighbourOwnerCard(
                   owner: owner,
                   digits: (t) => _digits(context, t),
+                  landText: (t) => _landText(context, t, loc),
                   onCall: () => _open(
                     context,
                     telUri(owner.mobile),
@@ -170,15 +202,19 @@ class _NeighboursView extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context, Uri? uri, String failure) async {
-    final opened = uri != null && await launcher.open(uri);
+    final opened = uri != null && await widget.launcher.open(uri);
     if (!opened && context.mounted) showAppToast(context, failure, error: true);
   }
 }
 
+/// Stored values mix Bangla and ASCII digits; show one set for the language.
 String _digits(BuildContext context, String text) =>
-    Localizations.localeOf(context).languageCode == 'bn'
-        ? toBanglaDigits(text)
-        : text;
+    bnNumber(toAsciiDigits(text), locale: Localizations.localeOf(context).languageCode);
+
+String _landText(BuildContext context, String land, AppLocalizations loc) {
+  final digits = _digits(context, land);
+  return isPlainQuantity(land) ? loc.memberNeighboursLandUnit(digits) : digits;
+}
 
 String _dagLabel(DagType type, AppLocalizations loc) => switch (type) {
       DagType.rs => loc.memberNeighboursDagTypeRs,
@@ -221,43 +257,6 @@ class _DagTypeToggle extends StatelessWidget {
                 .read<NeighboursBloc>()
                 .add(NeighboursDagTypeChanged(s.first)),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PropertySelector extends StatelessWidget {
-  const _PropertySelector({
-    required this.groups,
-    required this.selectedId,
-    required this.dagType,
-  });
-
-  final List<NeighbourGroup> groups;
-  final String? selectedId;
-  final DagType dagType;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    final gutter = context.pageGutter;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.fromLTRB(gutter, 4, gutter, 4),
-      child: Row(
-        children: [
-          for (final g in groups) ...[
-            if (g != groups.first) const SizedBox(width: 8),
-            ChoiceChip(
-              label: Text(
-                  '${loc.memberNeighboursOwnDag} ${_digits(context, g.own.dagFor(dagType) ?? '—')}'),
-              selected: g.own.propertyId == selectedId,
-              onSelected: (_) => context
-                  .read<NeighboursBloc>()
-                  .add(NeighboursPropertySelected(g.own.propertyId)),
-            ),
-          ],
         ],
       ),
     );

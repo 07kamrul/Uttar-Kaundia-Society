@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
@@ -270,11 +271,17 @@ class _MemberPhotoField extends StatelessWidget {
                 child: hasPhoto
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.md - 1),
-                        child: Image.file(
-                          File(state.form.memberPhoto!.path!),
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => _placeholder(context, l10n),
-                        ),
+                        child: state.form.memberPhoto!.hasUpload
+                            ? Image.file(
+                                File(state.form.memberPhoto!.path!),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _placeholder(context, l10n),
+                              )
+                            : Image.network(
+                                AppConfig.fileUrl(state.form.memberPhoto!.storedPath!),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _placeholder(context, l10n),
+                              ),
                       )
                     : _placeholder(context, l10n),
               ),

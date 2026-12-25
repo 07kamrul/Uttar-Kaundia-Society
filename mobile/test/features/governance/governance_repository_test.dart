@@ -121,6 +121,11 @@ void main() {
       expect(form.files, isEmpty);
     });
 
+    test('landFormPdf downloads the form of one complaint', () async {
+      when(() => api.downloadBytes('/member/complaints/7/land-form.pdf')).thenAnswer((_) async => [1, 2]);
+      expect(await repo.landFormPdf(7), [1, 2]);
+    });
+
     test('serviceStandard maps live figures and null live', () async {
       when(() => api.getUri('/governance/service-standard')).thenAnswer((_) async => {
             'anti_retaliation_notice': 'n',
@@ -138,6 +143,25 @@ void main() {
       expect(data.standards.first.live!.metPct, 90);
       expect(data.standards.first.live!.percent, 90);
       expect(data.standards.last.live, isNull);
+    });
+  });
+
+  group('member papers and election complaints', () {
+    test('welfareLetter downloads the decision letter', () async {
+      when(() => api.downloadBytes('/member/welfare-fund/requests/4/decision-letter.pdf'))
+          .thenAnswer((_) async => [9]);
+      expect(await repo.welfareLetter(4), [9]);
+    });
+
+    test('fileElectionComplaint posts the subject, details and an optional name', () async {
+      when(() => api.post(any(), any())).thenAnswer((_) async => {'id': 1, 'status': 'submitted'});
+      await repo.fileElectionComplaint(3, subject: 'ক', details: 'খ', against: 'গ');
+      await repo.fileElectionComplaint(3, subject: 'ক', details: 'খ', against: '');
+      final bodies = verify(() => api.post('/elections/3/complaints', captureAny())).captured;
+      expect(bodies, [
+        {'subject': 'ক', 'details': 'খ', 'against': 'গ'},
+        {'subject': 'ক', 'details': 'খ', 'against': null},
+      ]);
     });
   });
 
@@ -173,6 +197,24 @@ void main() {
       expect(e.results!.single.votesTotal, 4);
       expect(e.votingOpen, isTrue);
       expect(e.nominationsOpen, isFalse);
+    });
+
+    test('myElection reads the results as the server sends them: a list per post', () async {
+      when(() => api.getUri('/elections/3/me')).thenAnswer((_) async => {
+            ..._electionBody(status: 'confirmed'),
+            'results': [
+              {
+                'post_key': 'president',
+                'candidates': [
+                  {'member_id': 9, 'name': 'রহিম', 'votes': 4},
+                ],
+                'votes_total': 4,
+              },
+            ],
+          });
+      final bucket = (await repo.myElection(3)).results!.single;
+      expect((bucket.postKey, bucket.votesTotal), ('president', 4));
+      expect(bucket.candidates.single.name, 'রহিম');
     });
 
     test('nominationsOpen needs status, eligibility and a window that includes today', () async {

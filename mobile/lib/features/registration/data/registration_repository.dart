@@ -35,6 +35,28 @@ class RegistrationRepository {
     required String admissionFee,
     required String subscription,
   }) async {
+    final formData = await buildSubmissionForm(form, admissionFee: admissionFee, subscription: subscription);
+    try {
+      // Raw dio call so a 409 duplicate body ({detail:{code,message}}) and the
+      // 422 detail list stay reachable for precise error mapping.
+      final res = await _apiClient.dio.post('/submissions', data: formData);
+      final data = res.data;
+      return SubmissionResult(
+        id: data is Map && data['id'] != null ? data['id'].toString() : '',
+      );
+    } on DioException catch (e) {
+      throw _mapSubmitError(e);
+    }
+  }
+
+  /// The multipart body shared by a new submission and an applicant's
+  /// correction. Only new files are uploaded; a kept one travels in its slot's
+  /// existing_file_path.
+  Future<FormData> buildSubmissionForm(
+    RegistrationForm form, {
+    required String admissionFee,
+    required String subscription,
+  }) async {
     final payload = buildRegistrationPayload(
       form,
       admissionFee: admissionFee,
@@ -48,13 +70,13 @@ class RegistrationRepository {
 
     // Images were compressed at pick time (prepareImage in the bloc); docs and
     // the receipt pass through the ≤5MB/mime guard here.
-    if (form.memberPhoto?.hasFile ?? false) {
+    if (form.memberPhoto?.hasUpload ?? false) {
       formData.files.add(MapEntry(
         'member_photo',
         toMultipart(await prepareAnyFile(form.memberPhoto!.path!, form.memberPhoto!.fileName ?? 'photo.jpg')),
       ));
     }
-    if (form.receiptFile?.hasFile ?? false) {
+    if (form.receiptFile?.hasUpload ?? false) {
       formData.files.add(MapEntry(
         'receipt_photo',
         toMultipart(await prepareAnyFile(form.receiptFile!.path!, form.receiptFile!.fileName ?? 'receipt.jpg')),
@@ -62,7 +84,7 @@ class RegistrationRepository {
     }
     for (final property in form.properties) {
       for (final doc in property.applicableDocs) {
-        if (doc.hasFile) {
+        if (doc.hasUpload) {
           formData.files.add(MapEntry(
             'doc_files',
             toMultipart(await prepareAnyFile(doc.path!, doc.fileName.isNotEmpty ? doc.fileName : 'document')),
@@ -71,17 +93,7 @@ class RegistrationRepository {
       }
     }
 
-    try {
-      // Raw dio call so a 409 duplicate body ({detail:{code,message}}) and the
-      // 422 detail list stay reachable for precise error mapping.
-      final res = await _apiClient.dio.post('/submissions', data: formData);
-      final data = res.data;
-      return SubmissionResult(
-        id: data is Map && data['id'] != null ? data['id'].toString() : '',
-      );
-    } on DioException catch (e) {
-      throw _mapSubmitError(e);
-    }
+    return formData;
   }
 
   /// Maps a failed submit to the shapes the domain mapper/duplicate handler
@@ -104,11 +116,17 @@ class RegistrationRepository {
       }
     }
 
-    final apiError = ApiException.fromDio(e);
+    return normalizeSubmitError(ApiException.fromDio(e));
+  }
 
-    // Normalize 422 field errors to 'root' / 'root.index' keys so the domain
-    // mapper can localize them (Angular detail.errors shape: {field, code}).
-    if (code == 422 && data is Map) {
+  /// Rewrites 422 field errors to 'root' / 'root.index' keys so the domain
+  /// mapper can localize them (Angular detail.errors shape: {field, code}),
+  /// and surfaces the code of a business 400 (FEE_NOT_CONFIGURED etc.).
+  ApiException normalizeSubmitError(ApiException apiError) {
+    final code = apiError.statusCode;
+    final data = apiError.responseBody;
+    if (data is! Map) return apiError;
+    if (code == 422) {
       final fieldErrors = _extractFieldErrors(data);
       if (fieldErrors.isNotEmpty) {
         return ApiException(
@@ -118,9 +136,7 @@ class RegistrationRepository {
         );
       }
     }
-
-    // Business 400s whose body carries a code (FEE_NOT_CONFIGURED etc.).
-    if (code == 400 && data is Map) {
+    if (code == 400) {
       final detail = data['detail'];
       if (detail is Map && detail['code'] is String) {
         return ApiException(
@@ -130,7 +146,6 @@ class RegistrationRepository {
         );
       }
     }
-
     return apiError;
   }
 

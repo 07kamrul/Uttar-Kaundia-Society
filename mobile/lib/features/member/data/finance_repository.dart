@@ -1,5 +1,7 @@
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
+import '../../registers/data/fund_controls_repository.dart' show auditReportFromApi;
+import '../../registers/domain/fund_controls_entities.dart' show AuditReport;
 import '../domain/finance_entities.dart';
 import '../domain/payment_entities.dart';
 
@@ -137,4 +139,15 @@ class FinanceRepository {
     }
     return _api.downloadBytes('/member/finance/report.pdf', query: query);
   }
+
+  static const _auditReports = '/member/fund-controls/audit-reports';
+
+  /// Annual audit reports, newest fiscal year first.
+  Future<List<AuditReport>> getAuditReports() async {
+    final rows = await _api.getUri(_auditReports) as List<dynamic>? ?? const [];
+    return [for (final row in rows) auditReportFromApi(row as Map<dynamic, dynamic>)]
+      ..sort((a, b) => b.fiscalYear.compareTo(a.fiscalYear));
+  }
+
+  Future<List<int>> auditReportFile(int id) => _api.downloadBytes('$_auditReports/$id/file');
 }

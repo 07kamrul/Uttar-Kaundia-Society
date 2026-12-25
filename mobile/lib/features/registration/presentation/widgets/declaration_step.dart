@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/data_url.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/registration_validators.dart';
@@ -101,11 +102,17 @@ class _SignaturePadState extends State<_SignaturePad> {
   final _boundaryKey = GlobalKey();
   final List<List<Offset>> _strokes = [];
 
+  /// How many strokes the last save included.
+  int _savedStrokes = 0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final hasSignature = context.watch<RegistrationBloc>().state.form.memberSignature.isNotEmpty;
+    final signature = context.watch<RegistrationBloc>().state.form.memberSignature;
+    // New strokes replace the saved signature only once they are saved too.
+    final isSaved = signature.isNotEmpty && (_strokes.isEmpty || _strokes.length == _savedStrokes);
+    final stored = _strokes.isEmpty ? imageDataUrlBytes(signature) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,7 +124,7 @@ class _SignaturePadState extends State<_SignaturePad> {
                     text: widget.optional
                         ? l10n.regSignatureOptional
                         : l10n.registrationSignatureSectionTitle)),
-            if (hasSignature)
+            if (isSaved)
               StatusBadge(kind: StatusKind.approved, label: l10n.registrationSignatureSavedButton),
           ],
         ),
@@ -126,6 +133,7 @@ class _SignaturePadState extends State<_SignaturePad> {
             style: theme.textTheme.bodySmall),
         const SizedBox(height: 8),
         Container(
+          key: const Key('signaturePad'),
           height: _padHeight,
           decoration: BoxDecoration(
             border: Border.all(color: theme.colorScheme.outline, width: 1.5),
@@ -151,6 +159,16 @@ class _SignaturePadState extends State<_SignaturePad> {
                 child: CustomPaint(
                   painter: _SignaturePainter(strokes: _strokes),
                   size: Size.infinite,
+                  child: stored == null
+                      ? null
+                      : Image.memory(
+                          stored,
+                          key: const Key('storedSignature'),
+                          fit: BoxFit.contain,
+                          gaplessPlayback: true,
+                          semanticLabel: l10n.registrationSignatureSectionTitle,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
                 ),
               ),
             ),
@@ -164,14 +182,14 @@ class _SignaturePadState extends State<_SignaturePad> {
           children: [
             TextButton.icon(
               icon: const Icon(Icons.restart_alt, size: 18),
-              onPressed: _strokes.isEmpty ? null : () => setState(() => _strokes.clear()),
+              onPressed: _strokes.isEmpty && signature.isEmpty ? null : () => _clear(context),
               label: Text(l10n.registrationSignatureClearButton),
             ),
             AppButton(
-              label: hasSignature
+              label: isSaved
                   ? l10n.registrationSignatureSavedButton
                   : l10n.registrationSignatureSaveButton,
-              icon: hasSignature ? Icons.check_circle_outline : Icons.draw_outlined,
+              icon: isSaved ? Icons.check_circle_outline : Icons.draw_outlined,
               onPressed: _strokes.isEmpty ? null : () => _save(context),
               variant: AppButtonVariant.secondary,
             ),
@@ -181,9 +199,18 @@ class _SignaturePadState extends State<_SignaturePad> {
     );
   }
 
+  void _clear(BuildContext context) {
+    setState(() {
+      _strokes.clear();
+      _savedStrokes = 0;
+    });
+    context.read<RegistrationBloc>().add(const SignatureCleared());
+  }
+
   Future<void> _save(BuildContext context) async {
     final boundary = _boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) return;
+    final strokeCount = _strokes.length;
     final image = await boundary.toImage(pixelRatio: 2.0);
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null) return;
@@ -193,6 +220,7 @@ class _SignaturePadState extends State<_SignaturePad> {
     await file.writeAsBytes(byteData.buffer.asUint8List());
 
     if (!context.mounted) return;
+    setState(() => _savedStrokes = strokeCount);
     context.read<RegistrationBloc>().add(SignatureSaved(file.path));
   }
 }

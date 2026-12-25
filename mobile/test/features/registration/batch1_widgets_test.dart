@@ -37,8 +37,8 @@ GeoData _geo() => GeoData(
     );
 
 const _accounts = [
-  PaymentAccount(method: 'bkash', label: 'বিকাশ', number: '01711111111', accountName: 'Kaundia Society'),
-  PaymentAccount(method: 'bank', label: 'ব্যাংক', number: '1071193760001', accountName: 'Society'),
+  PaymentAccount(id: 11, method: 'bkash', label: 'বিকাশ', number: '01711111111', accountName: 'Kaundia Society'),
+  PaymentAccount(id: 21, method: 'bank', label: 'ব্যাংক', number: '1071193760001', accountName: 'Society'),
 ];
 
 Finder _dob(String prefix) => find.byWidgetPredicate(
@@ -273,6 +273,50 @@ void main() {
       await settle(tester);
     });
 
+    testWidgets('a filled-in property is only removed after a yes', (tester) async {
+      final bloc = await pump(
+          tester,
+          const PropertyStep(),
+          readyState(
+              flags: const RegFlags(addPropertyButton: true),
+              form: RegistrationForm(
+                  propertyCount: 2, properties: const [PropertyItem(), PropertyItem(khatianNo: '12')])));
+      final l10n = lookupAppLocalizations(const Locale('bn'));
+
+      await tester.tap(find.byKey(const Key('removeProperty_1')));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.regRemovePropertyConfirm('২')), findsOneWidget);
+      await tester.tap(find.text(l10n.plainConfirmNo));
+      await tester.pumpAndSettle();
+      expect(bloc.state.form.properties, hasLength(2));
+
+      await tester.tap(find.byKey(const Key('removeProperty_1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.plainConfirmYes(l10n.regRemoveProperty)));
+      await tester.pumpAndSettle();
+      expect(bloc.state.form.properties, const [PropertyItem()]);
+      expect(tester.takeAnnouncements().map((a) => a.message), contains(l10n.regPropertyRemoved('২')));
+      await settle(tester);
+    });
+
+    testWidgets('adding is announced and stops at nine with a reason', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('bn'));
+      await pump(
+          tester,
+          const PropertyStep(),
+          readyState(
+              flags: const RegFlags(addPropertyButton: true),
+              form: RegistrationForm(propertyCount: 8, properties: List.filled(8, const PropertyItem()))));
+      expect(find.text(l10n.regPropertyMax('৯')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('addPropertyButton')));
+      await tester.tap(find.byKey(const Key('addPropertyButton')));
+      await tester.pump();
+      expect(tester.takeAnnouncements().map((a) => a.message), contains(l10n.regPropertyAdded('৯')));
+      expect(find.text(l10n.regPropertyMax('৯')), findsOneWidget);
+      expect(find.text('সম্পত্তি #৯'), findsOneWidget);
+      await settle(tester);
+    });
+
     testWidgets('dag-unknown checkbox toggles and dims the dag requirement', (tester) async {
       final bloc = await pump(tester, const PropertyStep(),
           readyState(flags: const RegFlags(dagUnknown: true), form: oneProperty));
@@ -314,9 +358,12 @@ void main() {
       expect(find.text('৳ ৫০০'), findsOneWidget);
     });
 
-    testWidgets('six method cards with Bangla labels', (tester) async {
+    testWidgets('method cards: cash plus the methods the society has an account for', (tester) async {
       await pump(tester, const PaymentStep(), readyState(flags: _allOn));
-      for (final label in ['নগদ টাকা', 'বিকাশ', 'নগদ (MFS)', 'রকেট', 'ব্যাংক', 'অন্যান্য']) {
+      for (final hidden in ['nagad', 'rocket', 'other']) {
+        expect(find.byKey(Key('payMethod_$hidden')), findsNothing, reason: hidden);
+      }
+      for (final label in ['নগদ টাকা', 'বিকাশ', 'ব্যাংক']) {
         expect(find.descendant(of: find.byKey(const Key('paymentMethodCards')), matching: find.text(label)),
             findsOneWidget,
             reason: label);
@@ -334,12 +381,7 @@ void main() {
       expect(find.text('ট্রানজেকশন আইডি (TrxID)'), findsOneWidget);
       expect(find.text('রসিদ নম্বর'), findsNothing);
 
-      for (final key in ['nagad', 'rocket']) {
-        await tester.tap(find.byKey(Key('payMethod_$key')));
-        await tester.pump();
-        expect(find.text('ট্রানজেকশন আইডি (TrxID)'), findsOneWidget, reason: key);
-      }
-      for (final key in ['cash', 'bank', 'other']) {
+      for (final key in ['cash', 'bank']) {
         await tester.tap(find.byKey(Key('payMethod_$key')));
         await tester.pump();
         expect(find.text('রসিদ নম্বর'), findsOneWidget, reason: key);
@@ -401,9 +443,9 @@ void main() {
   });
 
   group('payment step flags off', () {
-    testWidgets('legacy checkbox methods and mixed-language reference label', (tester) async {
+    testWidgets('the standard layout offers the same society accounts, none built in', (tester) async {
       await pump(tester, const PaymentStep(), readyState());
-      expect(find.byKey(const Key('paymentMethodCards')), findsNothing);
+      expect(find.byKey(const Key('paymentMethodCards')), findsOneWidget);
       expect(find.text('রসিদ নং/Transaction ID'), findsOneWidget);
       expect(find.byKey(const Key('admissionFeeField')), findsOneWidget);
     });

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/merged_payment_entities.dart';
 import '../../domain/other_fees_entities.dart';
 import '../bloc/other_fees_cubit.dart';
-import '../other_fees_strings.dart';
+import '../other_fees_strings.dart' show humanizeFeeKey;
 import 'member_ui.dart';
 
 /// Display label for a fee key: catalog label when known, else humanized.
@@ -16,6 +17,17 @@ String otherFeeTypeLabel(OtherFeesState state, String key) {
   }
   return humanizeFeeKey(key);
 }
+
+/// Display label of a stored payment method: the form's own values and the
+/// canonical server keys; anything else is shown as stored.
+String otherFeeMethodLabel(AppLocalizations loc, String method) => switch (method.toLowerCase()) {
+      'cash' => loc.memberOtherFeesMethodsCash,
+      'bkash' => loc.memberOtherFeesMethodsBKash,
+      'nagad' => loc.memberOtherFeesMethodsNagad,
+      'bank transfer' || 'bank' => loc.memberOtherFeesMethodsBankTransfer,
+      'other' => loc.memberOtherFeesMethodsOther,
+      _ => method,
+    };
 
 /// Payment date, fee-type chooser, catalog errors and the cost breakdown.
 class OtherFeesTypeCard extends StatelessWidget {
@@ -27,7 +39,6 @@ class OtherFeesTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final s = OtherFeesStrings.of(context);
     final type = state.selectedType;
     return AppCard(
       child: Column(
@@ -44,16 +55,16 @@ class OtherFeesTypeCard extends StatelessWidget {
           else if (state.typesError != OtherFeesTypesError.none)
             _TypesErrorBanner(error: state.typesError, onRetry: cubit.loadFeeTypes)
           else if (state.feeTypes.isEmpty)
-            Text(s.noFeeTypes)
+            Text(loc.memberOtherFeesNoTypes)
           else ...[
-            Text(s.feeTypeLabel, style: Theme.of(context).textTheme.labelLarge),
+            Text(loc.memberOtherFeesTypeLabel, style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             _TypeChips(state: state, cubit: cubit),
           ],
           if (!state.typesLoading && type != null) ...[
             const SizedBox(height: 16),
             if (state.isPayOncePaid)
-              NoticeBanner(margin: EdgeInsets.zero, tone: NoticeTone.success, message: s.alreadyPaid)
+              NoticeBanner(margin: EdgeInsets.zero, tone: NoticeTone.success, message: loc.memberOtherFeesAlreadyPaid(otherFeeTypeLabel(state, type.key)))
             else
               _Breakdown(state: state, type: type),
           ],
@@ -95,6 +106,9 @@ class _TypeChips extends StatelessWidget {
   final OtherFeesState state;
   final OtherFeesCubit cubit;
 
+  /// A one-time fee the member has already paid.
+  static bool _isSettled(OtherFeeType t) => t.payOnce && t.alreadyPaid == true;
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -104,9 +118,12 @@ class _TypeChips extends StatelessWidget {
         for (final t in state.feeTypes)
           ChoiceChip(
             key: Key('otherFeesType_${t.key}'),
-            label: Text(otherFeeTypeLabel(state, t.key)),
+            label: Text([
+              otherFeeTypeLabel(state, t.key),
+              if (_isSettled(t)) AppLocalizations.of(context).memberOtherFeesPaidSuffix,
+            ].join(' — ')),
             selected: t.key == state.selectedKey,
-            onSelected: state.saving ? null : (_) => cubit.selectType(t.key),
+            onSelected: state.saving || _isSettled(t) ? null : (_) => cubit.selectType(t.key),
           ),
       ],
     );
@@ -129,16 +146,18 @@ class _Breakdown extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (b.isPicnic) ...[
-          _FeeLine(label: loc.memberPicnicMemberHead, value: '1 × ৳ ${b.headFee}'),
+          _FeeLine(label: loc.memberPicnicMemberHead, value: '${bnNumber(1, locale: loc.localeName)} × ${taka(b.headFee, locale: loc.localeName)}'),
           if (b.count > 0)
             _FeeLine(
               label: loc.memberPicnicAdditionalHeads,
-              value: '${b.count} × ৳ ${b.additionalHeadFee} = ৳ ${b.additionalAmount}',
+              value: '${bnNumber(b.count, locale: loc.localeName)} × ${taka(b.additionalHeadFee, locale: loc.localeName)} = ${taka(b.additionalAmount, locale: loc.localeName)}',
             ),
-        ] else
-          _FeeLine(label: otherFeeTypeLabel(state, type.key), value: '1 × ৳ ${b.total}'),
+        ] else ...[
+          _FeeLine(label: otherFeeTypeLabel(state, type.key), value: '${bnNumber(1, locale: loc.localeName)} × ${taka(b.total, locale: loc.localeName)}'),
+          Text(loc.memberOtherFeesFixedAmountHint, style: Theme.of(context).textTheme.bodySmall),
+        ],
         const SizedBox(height: 8),
-        _TotalBox(label: loc.memberPicnicTotal, value: '৳ ${b.total}'),
+        _TotalBox(label: loc.memberPicnicTotal, value: taka(b.total, locale: loc.localeName)),
       ],
     );
   }
@@ -231,7 +250,7 @@ class OtherFeesHeadsCard extends StatelessWidget {
               SizedBox(
                 width: 56,
                 child: Text(
-                  '$heads',
+                  bnNumber(heads, locale: loc.localeName),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -244,7 +263,7 @@ class OtherFeesHeadsCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  loc.memberPicnicAdditionalHeadsHint(maxOtherFeeHeads),
+                  loc.memberPicnicAdditionalHeadsHint(bnNumber(maxOtherFeeHeads, locale: loc.localeName)),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -270,7 +289,7 @@ class _HeadRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final n = index + 1;
+    final n = bnNumber(index + 1, locale: loc.localeName);
     return FieldGrid(
       children: [
         SyncedTextField(
@@ -311,7 +330,6 @@ class OtherFeesPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final s = OtherFeesStrings.of(context);
     final isVariable = state.selectedType?.isVariable == true;
     if (state.isPayOncePaid) return const SizedBox.shrink();
     return AppCard(
@@ -322,12 +340,14 @@ class OtherFeesPaymentCard extends StatelessWidget {
             SyncedTextField(
               key: const Key('otherFeesAmount'),
               value: state.amountText,
-              label: s.amountLabel,
+              label: loc.memberOtherFeesAmountLabel,
               icon: Icons.payments_outlined,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              errorText: state.amountText.isNotEmpty && !state.amountValid ? s.amountRequired : null,
+              errorText: state.amountText.isNotEmpty && !state.amountValid ? loc.memberOtherFeesAmountInvalid : null,
               onChanged: cubit.setAmount,
             ),
+            const SizedBox(height: 4),
+            Text(loc.memberOtherFeesVariableAmountHint, style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
           ],
           FieldGrid(
@@ -341,7 +361,7 @@ class OtherFeesPaymentCard extends StatelessWidget {
                   prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
                 ),
                 items: [
-                  for (final m in otherFeeMethods) DropdownMenuItem(value: m, child: Text(_methodLabel(loc, m))),
+                  for (final m in otherFeeMethods) DropdownMenuItem(value: m, child: Text(otherFeeMethodLabel(loc, m))),
                 ],
                 onChanged: (v) {
                   if (v != null) cubit.setPaymentMethod(v);
@@ -359,7 +379,7 @@ class OtherFeesPaymentCard extends StatelessWidget {
             const SizedBox(height: 12),
             SyncedTextField(
               value: state.note,
-              label: s.noteLabel,
+              label: loc.memberOtherFeesNoteLabel,
               icon: Icons.notes_outlined,
               textInputAction: TextInputAction.done,
               onChanged: cubit.setNote,
@@ -378,12 +398,4 @@ class OtherFeesPaymentCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _methodLabel(AppLocalizations loc, String method) => switch (method) {
-        'Cash' => loc.memberPicnicMethodsCash,
-        'bKash' => loc.memberPicnicMethodsBKash,
-        'Nagad' => loc.memberPicnicMethodsNagad,
-        'Bank Transfer' => loc.memberPicnicMethodsBankTransfer,
-        _ => loc.memberPicnicMethodsOther,
-      };
 }

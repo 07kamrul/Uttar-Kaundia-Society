@@ -24,6 +24,7 @@ class PropertyRequestFormFieldChanged extends PropertyRequestFormEvent {
     this.landQuantity,
     this.myShareQuantity,
     this.ownership,
+    this.jointOwnerCount,
   });
 
   final List<String>? propertyType;
@@ -36,6 +37,9 @@ class PropertyRequestFormFieldChanged extends PropertyRequestFormEvent {
   final String? myShareQuantity;
   final String? ownership;
 
+  /// Wrapped so that an emptied field can clear the count.
+  final int? Function()? jointOwnerCount;
+
   @override
   List<Object?> get props => [
         propertyType,
@@ -47,24 +51,8 @@ class PropertyRequestFormFieldChanged extends PropertyRequestFormEvent {
         landQuantity,
         myShareQuantity,
         ownership,
+        jointOwnerCount,
       ];
-}
-
-class PropertyRequestFormCoOwnerAdded extends PropertyRequestFormEvent {
-  const PropertyRequestFormCoOwnerAdded();
-}
-
-class PropertyRequestFormCoOwnerRemoved extends PropertyRequestFormEvent {
-  const PropertyRequestFormCoOwnerRemoved(this.index);
-
-  final int index;
-}
-
-class PropertyRequestFormCoOwnerChanged extends PropertyRequestFormEvent {
-  const PropertyRequestFormCoOwnerChanged(this.index, this.row);
-
-  final int index;
-  final FormCoOwnerRow row;
 }
 
 class PropertyRequestFormDocAdded extends PropertyRequestFormEvent {

@@ -67,6 +67,7 @@ void main() {
         ...AppNav.memberAreas(FeatureFlagsService(_Repo(const {})), can: _all).map((a) => a.route),
         for (final a in [NavArea.land, NavArea.organisation]) ...AppNav.hubItems(a, can: _all).map((i) => i.route),
         '/cost-shares', // inside the payments page
+        ...AppNav.profileItems(can: _all, isMember: true).map((i) => i.route), // links on the profile page
       };
       expect(old.difference(reachable), isEmpty);
     });
@@ -79,8 +80,18 @@ void main() {
       final org = AppNav.hubItems(NavArea.organisation, can: (_) => false);
       expect(
         org.map((i) => i.route),
-        containsAll(['/notices', '/events', '/resolution-book', '/fund-transparency', '/roadmap']),
+        allOf(containsAll(['/fund-transparency', '/roadmap']), isNot(contains('/notices')), isNot(contains('/events')),
+            isNot(contains('/resolution-book'))),
       );
+    });
+
+    test('notices, events and meeting decisions need the same permission as on the web', () {
+      List<String> shown(String held) =>
+          AppNav.hubItems(NavArea.organisation, can: (p) => p == held).map((i) => i.route).toList();
+      expect(shown('notice.view'), contains('/notices'));
+      expect(shown('event.view'), contains('/events'));
+      expect(shown('profile.view_own'), contains('/resolution-book'));
+      expect(shown('member.view_all'), contains('/resolution-book'));
     });
   });
 

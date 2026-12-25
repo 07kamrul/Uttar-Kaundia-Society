@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../domain/console_entities.dart';
+import '../domain/login_readiness.dart';
 
 /// GET/PUT /admin/phone-fixes (member.manage).
 class PhoneFixRepository {
@@ -31,6 +32,16 @@ class CacheStatsRepository {
   }
 }
 
+/// Read-only GET /admin/login-readiness (manage_system_config).
+class LoginReadinessRepository {
+  LoginReadinessRepository({required ApiClient apiClient}) : _api = apiClient;
+
+  final ApiClient _api;
+
+  Future<LoginReadiness> report() async =>
+      LoginReadiness.fromJson(await _api.getUri('/admin/login-readiness') as Map);
+}
+
 /// Membership applications queue (membership_application.manage).
 class MembershipApplicationRepository {
   MembershipApplicationRepository({required ApiClient apiClient}) : _api = apiClient;
@@ -57,4 +68,7 @@ class MembershipApplicationRepository {
   Future<void> reject(int id, String reason) async {
     await _api.post('$_base/$id/reject', {'reason': reason});
   }
+
+  /// The letter about this application, as PDF bytes.
+  Future<List<int>> letter(int id) => _api.downloadBytes('$_base/$id/letter.pdf');
 }

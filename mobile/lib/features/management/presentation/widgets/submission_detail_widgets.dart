@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/data_url.dart';
 import '../../../../shared/widgets/tap_to_load_image.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/admin_entities.dart';
@@ -151,6 +155,8 @@ class SubmissionPaymentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final s = submission;
+    final total = s.feeTotal;
+    final account = s.paymentAccountSnapshot ?? '';
     return ManagementSectionCard(
       title: loc.adminSubmissionDetailPaymentSummary,
       icon: Icons.receipt_long_outlined,
@@ -163,12 +169,18 @@ class SubmissionPaymentCard extends StatelessWidget {
           InfoRow(
               label: loc.adminSubmissionDetailFieldsSubscription,
               value: s.subscription),
+          if (total != null)
+            InfoRow(
+                label: loc.adminSubmissionDetailFeeTotal,
+                value: taka(total, locale: loc.localeName)),
           InfoRow(
               label: loc.adminSubmissionDetailFieldsReceiptNo,
               value: s.receiptNo),
           InfoRow(
               label: loc.adminSubmissionDetailFieldsPaymentMethod,
               value: s.paymentMethod),
+          if (account.isNotEmpty)
+            InfoRow(label: loc.adminSubmissionDetailFieldsPaymentAccount, value: account),
         ],
       ),
     );
@@ -198,7 +210,7 @@ class SubmissionAttachmentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final s = submission;
-    final signature = s.memberSignature;
+    final signature = imageDataUrlBytes(s.memberSignature);
     return ManagementSectionCard(
       title: loc.adminSubmissionDetailAttachments,
       icon: Icons.attach_file,
@@ -230,16 +242,33 @@ class SubmissionAttachmentsCard extends StatelessWidget {
               ),
             ],
           ),
-          if (signature != null && signature.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            InfoRow(
-                label: loc.adminSubmissionDetailFieldsMemberSignature,
-                value: signature),
-          ],
+          const SizedBox(height: 8),
+          InfoRow(
+            label: loc.adminSubmissionDetailFieldsMemberSignature,
+            value: loc.adminSubmissionDetailNoAttachment,
+            valueWidget: signature == null
+                ? null
+                : SignatureImage(
+                    key: const Key('submissionSignature'),
+                    bytes: signature,
+                    label: loc.adminSubmissionDetailFieldsMemberSignature),
+          ),
         ],
       ),
     );
   }
+}
+
+/// A drawn signature: dark ink, so always on white paper.
+class SignatureImage extends StatelessWidget {
+  const SignatureImage({super.key, required this.bytes, required this.label});
+
+  final Uint8List bytes;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) =>
+      ColoredBox(color: Colors.white, child: Image.memory(bytes, height: 80, semanticLabel: label));
 }
 
 class _AttachmentTile extends StatelessWidget {
@@ -382,7 +411,7 @@ class SubmissionPropertiesCard extends StatelessWidget {
     }
     return ManagementSectionCard(
       title:
-          '${loc.adminSubmissionDetailProperties} (${loc.adminSubmissionDetailPropertyCount(properties.length)})',
+          '${loc.adminSubmissionDetailProperties} (${loc.adminSubmissionDetailPropertyCount(bnNumber(properties.length, locale: loc.localeName))})',
       icon: Icons.landscape_outlined,
       child: Column(
         children: [
@@ -591,7 +620,7 @@ class SubmissionNomineesCard extends StatelessWidget {
     }
     return ManagementSectionCard(
       title:
-          '${loc.adminSubmissionDetailNominees} (${loc.adminSubmissionDetailNomineeCount(nominees.length)})',
+          '${loc.adminSubmissionDetailNominees} (${loc.adminSubmissionDetailNomineeCount(bnNumber(nominees.length, locale: loc.localeName))})',
       icon: Icons.group_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

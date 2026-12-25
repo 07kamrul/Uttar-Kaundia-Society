@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
@@ -108,19 +109,19 @@ class InstallmentsSummary extends StatelessWidget {
           label: loc.adminInstallmentsPaid,
           value: '${installments.length - due.length}',
           icon: Icons.check_circle_outline,
-          accent: AppColors.emerald600,
+          accent: AppTones.of(context).success.color,
         ),
         ManagementStat(
           label: loc.adminMemberDetailDue,
           value: '${due.length}',
           icon: Icons.schedule_outlined,
-          accent: AppColors.goldStrong,
+          accent: AppTones.of(context).warning.color,
         ),
         ManagementStat(
           label: loc.adminMemberDetailFDueTotal,
-          value: formatTaka(dueTotal),
+          value: taka(dueTotal, locale: loc.localeName),
           icon: Icons.account_balance_wallet_outlined,
-          accent: due.isEmpty ? AppColors.emerald600 : AppColors.red600,
+          accent: due.isEmpty ? AppTones.of(context).success.color : AppTones.of(context).danger.color,
         ),
       ],
     );
@@ -164,7 +165,7 @@ class InstallmentMonthCard extends StatelessWidget {
                   ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 2),
-            Text(formatTaka(installment.amount),
+            Text(taka(installment.amount, locale: loc.localeName),
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: 10),
             if (paid)

@@ -79,6 +79,11 @@ class ElectionsCubit extends ListFormCubit<ElectionsData> {
 
   Future<bool> vote(String postKey, int nominationId) =>
       run(() => _repo.castVote(_selectedId!, postKey, nominationId));
+
+  Future<bool> fileComplaint({required String subject, required String details, required String against}) => run(
+        () => _repo.fileElectionComplaint(_selectedId!, subject: subject, details: details, against: against),
+        reload: false,
+      );
 }
 
 class PetitionsCubit extends ListFormCubit<PetitionsData> {

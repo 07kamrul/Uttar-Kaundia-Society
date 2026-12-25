@@ -33,12 +33,30 @@ String slaLabel(AppLocalizations l, String s) => switch (s) {
     };
 
 String electionStatusLabel(AppLocalizations l, String s) => switch (s) {
+      'draft' => l.electionsStatusesDraft,
+      'cancelled' => l.electionsStatusesCancelled,
       'nominations_open' => l.govElectionStatus_nominations_open,
       'nominations_closed' => l.govElectionStatus_nominations_closed,
       'voting' => l.govElectionStatus_voting,
       'tabulated' => l.govElectionStatus_tabulated,
       'confirmed' => l.govElectionStatus_confirmed,
       _ => l.govElectionStatusOther,
+    };
+
+/// Council posts (backend COUNCIL_POSTS) for lists that send only the key.
+String electionPostLabel(AppLocalizations l, String key) => switch (key) {
+      'president' => l.electionsPostsPresident,
+      'vice_president' => l.electionsPostsVicePresident,
+      'general_secretary' => l.electionsPostsGeneralSecretary,
+      'joint_secretary' => l.electionsPostsJointSecretary,
+      'organizing_secretary' => l.electionsPostsOrganizingSecretary,
+      'treasurer' => l.electionsPostsTreasurer,
+      'sports_culture_secretary' => l.electionsPostsSportsCultureSecretary,
+      'religion_welfare_secretary' => l.electionsPostsReligionWelfareSecretary,
+      'publicity_secretary' => l.electionsPostsPublicitySecretary,
+      'executive_member' => l.electionsPostsExecutiveMember,
+      'standing_council_member' => l.electionsPostsStandingCouncilMember,
+      _ => l.electionsAdminPost,
     };
 
 String nominationLabel(AppLocalizations l, String s) => switch (s) {
@@ -74,6 +92,9 @@ String welfareStatusLabel(AppLocalizations l, String s) => switch (s) {
       _ => l.govWelfareStatusOther,
     };
 
+String amendMajorityLabel(AppLocalizations l, String s) =>
+    s == 'four_fifths' ? l.amendmentsMajorityFourFifths : l.amendmentsMajoritySimple;
+
 String amendStatusLabel(AppLocalizations l, String s) => switch (s) {
       'draft' => l.govAmendStatus_draft,
       'submitted' => l.govAmendStatus_submitted,
@@ -99,4 +120,17 @@ GovTone slaTone(String s) => switch (s) {
       'overdue' => GovTone.bad,
       'due_soon' => GovTone.warn,
       _ => GovTone.neutral,
+    };
+
+GovTone electionTone(String s) => switch (s) {
+      'confirmed' => GovTone.good,
+      'cancelled' => GovTone.bad,
+      'nominations_open' || 'voting' => GovTone.warn,
+      _ => GovTone.neutral,
+    };
+
+GovTone nominationTone(String s) => switch (s) {
+      'approved' => GovTone.good,
+      'rejected' => GovTone.bad,
+      _ => GovTone.warn,
     };

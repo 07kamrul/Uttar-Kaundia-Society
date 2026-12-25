@@ -5,14 +5,22 @@ import 'package:open_filex/open_filex.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/di/injector.dart';
+import '../../../core/format/bn_format.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_error_messages.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/resolution_book_repository.dart';
 import '../domain/resolution_book_entities.dart';
 import '../presentation/bloc/resolution_book_detail_bloc.dart';
+import '../../../shared/utils/download_utils.dart';
+import '../../../shared/utils/file_utils.dart' show FileTooLargeError;
 import '../presentation/widgets/meeting_detail_sections.dart';
+import '../presentation/widgets/meeting_recordings_card.dart';
+import '../presentation/widgets/meeting_sitting_card.dart';
+import '../presentation/widgets/meeting_vote_controls.dart';
 import '../presentation/widgets/member_ui.dart';
 
 /// Port of Angular MeetingDetailComponent: overview / attendance / resolutions
@@ -23,23 +31,43 @@ class ResolutionBookDetailPage extends StatelessWidget {
   final String? propertyId;
   final String? returnUrl;
 
-  const ResolutionBookDetailPage({super.key, this.id, this.propertyId, this.returnUrl});
+  const ResolutionBookDetailPage({
+    super.key,
+    this.id,
+    this.propertyId,
+    this.returnUrl,
+    this.repository,
+    this.can,
+    this.pickFile = pickMeetingFile,
+  });
+
+  /// Test seams: the shared client, the session's permissions, the phone's
+  /// file chooser.
+  final ResolutionBookRepository? repository;
+  final bool Function(String permission)? can;
+  final MeetingFilePicker pickFile;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => ResolutionBookDetailBloc(
-        repository: ResolutionBookRepository(apiClient: sl<ApiClient>()),
+        repository: repository ?? ResolutionBookRepository(apiClient: sl<ApiClient>()),
       )..add(ResolutionBookDetailLoadRequested(id ?? '')),
-      child: _DetailView(id: id ?? ''),
+      child: _DetailView(
+        id: id ?? '',
+        can: can ?? (p) => sl<SessionManager>().session?.can(p) ?? false,
+        pickFile: pickFile,
+      ),
     );
   }
 }
 
 class _DetailView extends StatefulWidget {
-  const _DetailView({required this.id});
+  const _DetailView({required this.id, required this.can, required this.pickFile});
 
   final String id;
+  final bool Function(String permission) can;
+  final MeetingFilePicker pickFile;
 
   @override
   State<_DetailView> createState() => _DetailViewState();
@@ -52,8 +80,7 @@ class _DetailViewState extends State<_DetailView> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final canManage =
-        sl<SessionManager>().session?.can(AppPermissions.resolutionBookManage) ?? false;
+    final canManage = widget.can(AppPermissions.resolutionBookManage);
     return Scaffold(
       body: BlocListener<ResolutionBookDetailBloc, ResolutionBookDetailState>(
         listenWhen: (prev, next) => !prev.statusSaveFailed && next.statusSaveFailed,
@@ -108,7 +135,11 @@ class _DetailViewState extends State<_DetailView> {
     return [
       PageHeader(
         title: meeting.meetingNo,
-        subtitle: [meeting.date, if ((meeting.time ?? '').isNotEmpty) meeting.time!].join(' · '),
+        subtitle: [
+          meetingDate(loc, meeting.date),
+          if ((meeting.time ?? '').isNotEmpty) bnNumber(meeting.time!, locale: loc.localeName),
+          councilTypeLabel(meeting.councilType, loc),
+        ].join(' · '),
         icon: Icons.event_note_outlined,
         actions: [
           if (canManage)
@@ -151,20 +182,31 @@ class _DetailViewState extends State<_DetailView> {
         duration: const Duration(milliseconds: 200),
         child: KeyedSubtree(
           key: ValueKey(_tab),
-          child: _tabBody(meeting, state, bloc, canManage),
+          child: _tabBody(loc, meeting, state, bloc, canManage),
         ),
       ),
     ];
   }
 
   Widget _tabBody(
+    AppLocalizations loc,
     MeetingDetail meeting,
     ResolutionBookDetailState state,
     ResolutionBookDetailBloc bloc,
     bool canManage,
   ) {
     return switch (_tab) {
-      0 => MeetingOverviewCard(meeting: meeting),
+      0 => Column(
+          children: [
+            MeetingOverviewCard(meeting: meeting),
+            MeetingSittingCard(
+              state: state,
+              canManage: widget.can(AppPermissions.meetingManage),
+              onComplete: (acknowledged) => bloc.add(ResolutionBookDetailCompleted(acknowledgeNoQuorum: acknowledged)),
+              onPublish: (force) => bloc.add(ResolutionBookDetailNoticePublished(force: force)),
+            ),
+          ],
+        ),
       1 => MeetingAttendanceCard(meeting: meeting),
       2 => MeetingResolutionsCard(
           meeting: meeting,
@@ -172,9 +214,42 @@ class _DetailViewState extends State<_DetailView> {
           savingId: state.statusSavingId,
           onStatusChanged: (r, next) =>
               bloc.add(ResolutionBookDetailResolutionStatusChanged(r.id, next)),
+          votes: _voteActions(state, bloc, canManage),
         ),
-      _ => MeetingRecordingsCard(meeting: meeting),
+      _ => MeetingRecordingsCard(
+          recordings: meeting.recordings,
+          fetch: (id) => bloc.repository.downloadRecording('$id'),
+          openFile: saveAndOpenFile,
+          onUpload: canManage ? () => _upload(bloc) : null,
+          uploading: state.busyAction == MeetingAction.upload,
+          uploadError: _uploadError(loc, state),
+        ),
     };
+  }
+
+  /// Shown to vote recorders and meeting managers. The server lets only
+  /// someone who may also edit the book change them.
+  MeetingVoteActions? _voteActions(ResolutionBookDetailState state, ResolutionBookDetailBloc bloc, bool canManage) {
+    final managesMeetings = widget.can(AppPermissions.meetingManage);
+    if (!managesMeetings && !widget.can(AppPermissions.voteRecordManage)) return null;
+    return MeetingVoteActions(
+      canEdit: managesMeetings && canManage,
+      errors: state.resolutionErrors,
+      onMode: (r, mode) => bloc.add(ResolutionBookDetailVoteModeChanged(r.id, mode)),
+      onCastingVote: (r, vote) => bloc.add(ResolutionBookDetailCastingVoteChanged(r.id, vote)),
+    );
+  }
+
+  Future<void> _upload(ResolutionBookDetailBloc bloc) async {
+    final file = await widget.pickFile();
+    if (file != null && !bloc.isClosed) bloc.add(ResolutionBookDetailRecordingAdded(file));
+  }
+
+  static String? _uploadError(AppLocalizations loc, ResolutionBookDetailState state) {
+    final error = state.errorOf(MeetingAction.upload);
+    if (error == null) return null;
+    if (error is FileTooLargeError) return loc.rbFormFileTooLarge;
+    return error is ApiException && error.isNetwork ? apiErrorMessage(loc, error) : loc.rbRecordingsUploadError;
   }
 }
 
@@ -236,12 +311,15 @@ class _InfoCard extends StatelessWidget {
           DetailRow(label: loc.rbDetailChair, value: meeting.chairperson, icon: Icons.person_outline),
           DetailRow(
             label: loc.rbTabsAttendance,
-            value: loc.rbListAttendance(meeting.attendancePresent, meeting.attendanceTotal),
+            value: loc.rbListAttendance(
+              bnNumber(meeting.attendancePresent, locale: loc.localeName),
+              bnNumber(meeting.attendanceTotal, locale: loc.localeName),
+            ),
             icon: Icons.how_to_reg_outlined,
           ),
           DetailRow(
             label: loc.rbDetailNextMeeting,
-            value: meeting.nextMeetingDate ?? loc.rbDetailNotSet,
+            value: meeting.nextMeetingDate == null ? loc.rbDetailNotSet : meetingDate(loc, meeting.nextMeetingDate),
             icon: Icons.event_repeat_outlined,
           ),
           if (meeting.createdBy != null || meeting.updatedAt != null) ...[
@@ -253,7 +331,7 @@ class _InfoCard extends StatelessWidget {
                 if (meeting.createdBy != null)
                   MetaChip(icon: Icons.edit_note, text: loc.rbDetailCreatedBy(meeting.createdBy!)),
                 if (meeting.updatedAt != null)
-                  MetaChip(icon: Icons.update, text: loc.rbDetailLastUpdated(meeting.updatedAt!)),
+                  MetaChip(icon: Icons.update, text: loc.rbDetailLastUpdated(meetingDate(loc, meeting.updatedAt))),
               ],
             ),
           ],

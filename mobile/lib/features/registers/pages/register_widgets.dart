@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../../core/di/injector.dart';
 import '../../../core/format/bn_format.dart';
@@ -11,13 +10,7 @@ import '../../../shared/widgets/widgets.dart';
 import '../../governance/presentation/list_form_cubit.dart';
 import '../presentation/registers_strings.dart';
 
-/// Saves downloaded bytes and opens them; injectable so tests skip the disk.
-typedef FileOpener = Future<void> Function(List<int> bytes, String fileName);
-
-Future<void> saveAndOpenFile(List<int> bytes, String fileName) async {
-  final file = await saveDownload(bytes, fileName);
-  await OpenFilex.open(file.path);
-}
+export '../../../shared/utils/download_utils.dart' show FileOpener, saveAndOpenFile;
 
 /// The signed-in user's permissions (empty when signed out).
 Set<String> sessionPermissions() => sl<SessionManager>().session?.permissions ?? const <String>{};

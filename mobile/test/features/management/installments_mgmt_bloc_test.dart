@@ -36,12 +36,6 @@ const _failures = <String, ApiException>{
   'server': ApiException(type: ApiExceptionType.server, statusCode: 500),
 };
 
-const _copyWithBug =
-    'BUG: InstallmentsMgmtState.copyWith default sentinel _same throws '
-    'UnsupportedError whenever selectedMemberId/markingId are omitted '
-    '(installments_mgmt_state.dart:38,40 / installments_mgmt_bloc.dart:16). '
-    'Remove skip once fixed.';
-
 void main() {
   late _MockRepo repo;
 
@@ -57,17 +51,7 @@ void main() {
     bloc.close();
   });
 
-  blocTest<InstallmentsMgmtBloc, InstallmentsMgmtState>(
-    'CURRENT BEHAVIOUR: load throws the copyWith sentinel error (pins bug)',
-    build: () {
-      when(() => repo.listMembers()).thenAnswer((_) async => []);
-      return build();
-    },
-    act: (b) => b.add(const InstallmentsMembersLoadRequested()),
-    errors: () => [isA<UnsupportedError>()],
-  );
-
-  group('InstallmentsMembersLoadRequested', skip: _copyWithBug, () {
+  group('InstallmentsMembersLoadRequested', () {
     blocTest<InstallmentsMgmtBloc, InstallmentsMgmtState>(
       'keeps approved members only and selects the first one',
       build: () {
@@ -120,7 +104,7 @@ void main() {
     }
   });
 
-  group('InstallmentsMemberSelected', skip: _copyWithBug, () {
+  group('InstallmentsMemberSelected', () {
     blocTest<InstallmentsMgmtBloc, InstallmentsMgmtState>(
       'loads the installments of the chosen member',
       build: () {
@@ -153,7 +137,7 @@ void main() {
     }
   });
 
-  group('InstallmentMarkPaid', skip: _copyWithBug, () {
+  group('InstallmentMarkPaid', () {
     blocTest<InstallmentsMgmtBloc, InstallmentsMgmtState>(
       'replaces the updated installment in the list',
       build: () {

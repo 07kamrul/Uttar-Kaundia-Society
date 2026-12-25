@@ -142,8 +142,10 @@ void main() {
         return ResolutionBookDetailBloc(repository: repo);
       },
       seed: () => ResolutionBookDetailState(meeting: _meeting()),
-      act: (b) => b.add(const ResolutionBookDetailPdfDownloadRequested()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) {
+        b.add(const ResolutionBookDetailPdfDownloadRequested());
+        return b.stream.firstWhere((s) => s.pdfSavedPath != null); // a real file is written
+      },
       expect: () => [
         predicate<ResolutionBookDetailState>((s) => s.pdfDownloading),
         predicate<ResolutionBookDetailState>((s) =>
@@ -159,8 +161,10 @@ void main() {
         return ResolutionBookDetailBloc(repository: repo);
       },
       seed: () => ResolutionBookDetailState(meeting: _meeting(no: '')),
-      act: (b) => b.add(const ResolutionBookDetailPdfDownloadRequested()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) {
+        b.add(const ResolutionBookDetailPdfDownloadRequested());
+        return b.stream.firstWhere((s) => s.pdfSavedPath != null); // a real file is written
+      },
       verify: (b) => expect(b.state.pdfSavedPath, endsWith('minutes-m1.pdf')),
     );
 

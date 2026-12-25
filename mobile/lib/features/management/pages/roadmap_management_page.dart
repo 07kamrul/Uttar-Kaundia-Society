@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/layout/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/admin_repository.dart';
@@ -67,7 +70,7 @@ class _RoadmapManagementPageState extends State<RoadmapManagementPage> {
           }
           if (state.archiveCount != null) {
             showAppToast(
-                context, loc.adminRoadmapArchiveDone(state.archiveCount!));
+                context, loc.adminRoadmapArchiveDone(bnNumber(state.archiveCount!, locale: loc.localeName)));
           }
         },
         builder: (context, state) => _buildScaffold(context, state),
@@ -91,13 +94,25 @@ class _RoadmapManagementPageState extends State<RoadmapManagementPage> {
         onRefresh: () => reloadAndWait<RoadmapEvent, RoadmapState>(
           bloc,
           const RoadmapLoadRequested(),
-          (s) => s.loading,
+          whileLoading: (s) => s.loading,
         ),
         children: [
           PageHeader(
             icon: Icons.route_outlined,
             title: loc.adminRoadmapTitle,
             subtitle: loc.adminRoadmapSubtitle,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 4),
+              child: AppButton(
+                label: loc.adminRoadmapViewAsMember,
+                icon: Icons.visibility_outlined,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => context.push('/roadmap'),
+              ),
+            ),
           ),
           if (state.loading && roadmap == null)
             const SkeletonLoader(lines: 6)
@@ -145,12 +160,12 @@ class _RoadmapManagementPageState extends State<RoadmapManagementPage> {
             children: [
               Expanded(
                 child: Text(
-                  loc.adminRoadmapOverall(totals.done, totals.total),
+                  loc.adminRoadmapOverall(bnNumber(totals.done, locale: loc.localeName), bnNumber(totals.total, locale: loc.localeName)),
                   style: theme.textTheme.titleMedium,
                 ),
               ),
               Text(
-                '${totals.percent}%',
+                '${bnNumber(totals.percent, locale: loc.localeName)}%',
                 style: theme.textTheme.titleLarge?.copyWith(
                     color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
               ),
@@ -272,7 +287,7 @@ class _TimeframeCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       title: tf.nameBn,
       trailing: Text(
-        '${tf.done}/${tf.total}',
+        bnNumber('${tf.done}/${tf.total}', locale: loc.localeName),
         style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
       ),
       child: Column(
@@ -355,7 +370,7 @@ class _ItemTile extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 4,
                 children: [
-                  if (hasDate) MetaText(icon: Icons.flag_outlined, text: item.targetDate!),
+                  if (hasDate) MetaText(icon: Icons.flag_outlined, text: bnIsoDate(item.targetDate!, locale: loc.localeName)),
                   if (hasOwner) MetaText(icon: Icons.person_outline, text: item.owner!),
                 ],
               ),
@@ -476,6 +491,7 @@ class _RoadmapFormState extends State<_RoadmapForm> {
   late RoadmapStatus _status = widget.editing?.status ?? RoadmapStatus.planned;
   late String _targetDate = widget.editing?.targetDate ?? '';
   bool _saving = false;
+  bool _isSaveFailed = false;
   String? _textError;
 
   @override
@@ -493,6 +509,7 @@ class _RoadmapFormState extends State<_RoadmapForm> {
     final moved = editing != null && editing.timeframeId != _timeframeId;
     return FormSheet(
       icon: Icons.route_outlined,
+      error: _isSaveFailed ? loc.adminRoadmapErrorsGeneric : null,
       title: editing == null ? loc.adminRoadmapFormCreateTitle : loc.adminRoadmapFormEditTitle,
       actions: [
         AppButton(label: loc.commonSave, loading: _saving, onPressed: _save),
@@ -574,7 +591,10 @@ class _RoadmapFormState extends State<_RoadmapForm> {
       setState(() => _textError = loc.adminRoadmapErrorsTextRequired);
       return;
     }
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _isSaveFailed = false;
+    });
     final editing = widget.editing;
     final ok = editing == null
         ? await dispatchForBool(
@@ -599,7 +619,10 @@ class _RoadmapFormState extends State<_RoadmapForm> {
                 owner: _owner.text.trim(),
                 note: _note.text.trim()));
     if (!mounted) return;
-    setState(() => _saving = false);
+    setState(() {
+      _saving = false;
+      _isSaveFailed = !ok;
+    });
     if (ok) Navigator.of(context).pop();
   }
 }
@@ -686,13 +709,10 @@ class _CycleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final date = cycle.archivedAt.length >= 10
-        ? cycle.archivedAt.substring(0, 10)
-        : cycle.archivedAt;
     return AppCard(
       margin: EdgeInsets.zero,
-      title: date,
-      trailing: Text(loc.adminRoadmapArchiveCycleSummary(cycle.done, cycle.total),
+      title: bnIsoDate(cycle.archivedAt, locale: loc.localeName),
+      trailing: Text(loc.adminRoadmapArchiveCycleSummary(bnNumber(cycle.done, locale: loc.localeName), bnNumber(cycle.total, locale: loc.localeName)),
           style: theme.textTheme.bodySmall),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

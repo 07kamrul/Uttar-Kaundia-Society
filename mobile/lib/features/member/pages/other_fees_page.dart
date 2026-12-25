@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
@@ -9,7 +10,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/other_fees_repository.dart';
 import '../presentation/bloc/other_fees_cubit.dart';
-import '../presentation/other_fees_strings.dart';
 import '../presentation/widgets/member_ui.dart';
 import '../presentation/widgets/other_fees_form_cards.dart';
 import '../presentation/widgets/other_fees_history.dart';
@@ -43,7 +43,6 @@ class _OtherFeesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final s = OtherFeesStrings.of(context);
     return BlocConsumer<OtherFeesCubit, OtherFeesState>(
       listenWhen: (a, b) => b.saveError != null && a.saveError != b.saveError,
       listener: (context, state) {
@@ -62,12 +61,12 @@ class _OtherFeesView extends StatelessWidget {
             (st) => !st.typesLoading && !st.historyLoading,
           ),
           children: [
-            PageHeader(title: s.title, subtitle: s.subtitle, icon: Icons.receipt_long_outlined),
+            PageHeader(title: loc.memberOtherFeesTitle, subtitle: loc.memberOtherFeesSubtitle, icon: Icons.receipt_long_outlined),
             if (state.doneCount > 0 && total != null)
               NoticeBanner(
                 key: const Key('otherFeesSuccess'),
                 tone: NoticeTone.success,
-                message: s.saveSuccess(total),
+                message: loc.memberOtherFeesSaveSuccess(bnNumber(total, locale: loc.localeName)),
               ),
             OtherFeesTypeCard(state: state, cubit: cubit),
             if (type != null && type.isPicnic)

@@ -169,6 +169,18 @@ void main() {
   });
 
   group('propertyRequestFromApi', () {
+    test('keeps the number of joint owners', () {
+      final r = propertyRequestFromApi({
+        'id': 4,
+        'action': 'edit',
+        'status': 'pending',
+        'created_at': '2026-01-01T00:00:00',
+        'payload': {'ownership': 'যৌথ', 'joint_owner_count': 3},
+      });
+
+      expect(r.payload.jointOwnerCount, 3);
+    });
+
     test('maps payload with docs and co-owners', () {
       final r = propertyRequestFromApi({
         'id': 55,

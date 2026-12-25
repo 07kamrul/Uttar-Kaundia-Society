@@ -9,11 +9,13 @@ import '../../../core/feature_flags/feature_flag.dart';
 import '../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
 import '../../../core/network/api_client.dart';
 import '../../../core/enums/enums.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/format/bn_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../member/presentation/widgets/member_ui.dart' show Gutter, PagerBar;
 import '../data/admin_repository.dart';
 import '../domain/admin_entities.dart';
+import '../domain/member_list_view.dart';
 import '../presentation/bloc/bloc_actions.dart';
 import '../presentation/bloc/members_bloc.dart';
 import '../presentation/widgets/management_widgets.dart';
@@ -57,11 +59,26 @@ class MembersListPage extends StatelessWidget {
   }
 }
 
-class _MembersView extends StatelessWidget {
+class _MembersView extends StatefulWidget {
   const _MembersView({required this.canManage, this.searchEnabled = false});
 
   final bool canManage;
   final bool searchEnabled;
+
+  @override
+  State<_MembersView> createState() => _MembersViewState();
+}
+
+class _MembersViewState extends State<_MembersView> {
+  SubmissionStatus? _status;
+  bool _dueOnly = false;
+  int _page = 1;
+
+  /// Every new filter or search starts at the first page.
+  void _filter(VoidCallback change) => setState(() {
+        change();
+        _page = 1;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -76,26 +93,67 @@ class _MembersView extends StatelessWidget {
       },
       builder: (context, state) {
         final bloc = context.read<MembersBloc>();
+        final isLoaded = !state.loading && (state.error == null || state.items.isNotEmpty);
         return PageBody(
           onRefresh: () => reloadAndWait(
-              bloc, const MembersLoadRequested(), (s) => s.loading),
+              bloc, const MembersLoadRequested(), whileLoading: (s) => s.loading),
           children: [
             PageHeader(
               icon: Icons.groups_outlined,
               title: loc.adminMembersListTitle,
               subtitle: loc.adminMembersListSubtitle,
             ),
-            if (searchEnabled)
-              QueueSearchField(onChanged: (q) => bloc.add(MembersSearchChanged(q))),
-            ..._content(context, loc, bloc, state),
+            if (isLoaded)
+              Gutter(
+                child: Text(
+                  loc.adminMembersListTotal(bnNumber(state.items.length, locale: loc.localeName)),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+            if (widget.searchEnabled)
+              QueueSearchField(
+                  // The total above comes and goes; the key keeps what was typed.
+                  key: const ValueKey('memberSearch'),
+                  onChanged: (q) => _filter(() => bloc.add(MembersSearchChanged(q)))),
+            _filters(loc),
+            ..._content(loc, bloc, state),
           ],
         );
       },
     );
   }
 
-  List<Widget> _content(BuildContext context, AppLocalizations loc,
-      MembersBloc bloc, MembersState state) {
+  Widget _filters(AppLocalizations loc) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ManagementFilterChips<SubmissionStatus?>(
+            label: loc.adminMembersListFiltersLabel,
+            selected: _status,
+            options: [
+              (null, loc.adminMembersListFiltersAll),
+              for (final s in const [
+                SubmissionStatus.approved,
+                SubmissionStatus.pending,
+                SubmissionStatus.rejected,
+              ])
+                (s, statusLabel(loc, s)),
+            ],
+            onSelected: (status) => _filter(() => _status = status),
+          ),
+          Gutter(
+            child: FilterChip(
+              key: const Key('membersDueOnly'),
+              label: Text(loc.adminMembersListFiltersHasDues),
+              selected: _dueOnly,
+              onSelected: (on) => _filter(() => _dueOnly = on),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      );
+
+  List<Widget> _content(
+      AppLocalizations loc, MembersBloc bloc, MembersState state) {
     if (state.loading) return const [SkeletonLoader(lines: 6, height: 96)];
     if (state.items.isEmpty && state.error != null) {
       return [
@@ -105,7 +163,9 @@ class _MembersView extends StatelessWidget {
         ),
       ];
     }
-    if (state.items.isEmpty) {
+    final view = MemberListView(members: state.items, status: _status, dueOnly: _dueOnly, page: _page);
+    final rows = view.rows;
+    if (rows.isEmpty) {
       return [
         EmptyState(
             message: loc.adminMembersListNoMembers,
@@ -113,50 +173,29 @@ class _MembersView extends StatelessWidget {
       ];
     }
     return [
-      _MembersSummary(items: state.items),
       ManagementRecordGrid(
         children: [
-          for (final m in state.items)
+          for (final m in rows)
             _MemberCard(
               member: m,
-              canManage: canManage,
+              canManage: widget.canManage,
               busy: state.busyId == m.id,
             ),
         ],
       ),
+      _pager(loc, view),
     ];
   }
-}
 
-class _MembersSummary extends StatelessWidget {
-  const _MembersSummary({required this.items});
-
-  final List<Member> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    int count(SubmissionStatus s) => items.where((m) => m.status == s).length;
-    return ManagementStatSummary(
-      stats: [
-        ManagementStat(
-          label: loc.adminMembersListTitle,
-          value: '${items.length}',
-          icon: Icons.groups_outlined,
-        ),
-        ManagementStat(
-          label: loc.adminStatusLabelsApproved,
-          value: '${count(SubmissionStatus.approved)}',
-          icon: Icons.verified_outlined,
-          accent: AppColors.emerald600,
-        ),
-        ManagementStat(
-          label: loc.adminStatusLabelsPending,
-          value: '${count(SubmissionStatus.pending)}',
-          icon: Icons.hourglass_top_outlined,
-          accent: AppColors.goldStrong,
-        ),
-      ],
+  Widget _pager(AppLocalizations loc, MemberListView view) {
+    String digits(int n) => bnNumber(n, locale: loc.localeName);
+    return PagerBar(
+      label: loc.adminMembersListPaginationRange(
+          digits(view.rangeStart), digits(view.rangeEnd), digits(view.filtered.length)),
+      previousTooltip: loc.commonPreviousPage,
+      nextTooltip: loc.commonNextPage,
+      onPrevious: view.hasPrevious ? () => setState(() => _page = view.page - 1) : null,
+      onNext: view.hasNext ? () => setState(() => _page = view.page + 1) : null,
     );
   }
 }
@@ -236,7 +275,7 @@ class _MemberCard extends StatelessWidget {
                 StatusBadge(
                   kind: overdue ? StatusKind.pending : StatusKind.approved,
                   label: overdue
-                      ? '${m.dueInstallments} ${loc.adminMembersListMonthsOverdue}'
+                      ? loc.adminMembersListDueMonths(bnNumber(m.dueInstallments, locale: loc.localeName))
                       : loc.adminMembersListFullyPaid,
                 ),
             ],

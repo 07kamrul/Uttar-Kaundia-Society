@@ -257,11 +257,11 @@ class _Warning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.goldStrong);
+    final style = Theme.of(context).textTheme.bodySmall?.copyWith(color: AppTones.of(context).warning.color);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.goldStrong),
+        Icon(Icons.warning_amber_rounded, size: 16, color: AppTones.of(context).warning.color),
         const SizedBox(width: 4),
         Expanded(child: Text(message, style: style)),
       ],
