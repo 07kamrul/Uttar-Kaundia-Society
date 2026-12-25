@@ -6,132 +6,72 @@ paths:
   - "mobile/**/AndroidManifest.xml"
   - "mobile/**/Info.plist"
 ---
-# Dart/Flutter Security
+# Dart/Flutter Security (mobile/)
 
-> This file extends [common/security.md](../common/security.md) with Dart, Flutter, and mobile-specific content.
+> Extends [common/security.md](../common/security.md) with what this app does. Its data is
+> personal: NID numbers, phone numbers, photos, land papers and payment receipts.
 
-## Secrets Management
+## Secrets and build settings
 
-- Never hardcode API keys, tokens, or credentials in Dart source
-- Use `--dart-define` or `--dart-define-from-file` for compile-time config (values are not truly secret — use a backend proxy for server-side secrets)
-- Use `flutter_dotenv` or equivalent, with `.env` files listed in `.gitignore`
-- Store runtime secrets in platform-secure storage: `flutter_secure_storage` (Keychain on iOS, EncryptedSharedPreferences on Android)
+- No keys, tokens or passwords in Dart source. Anything in the app can be read by its users.
+- Build settings go through `--dart-define` and are read only in `lib/core/config/app_config.dart`
+  (`API_BASE_URL`, `WEB_BASE_URL`, `APP_FLAVOR`, `MAP_TILE_URL`, …). They are not secret.
+- Don't add `flutter_dotenv` or bundle settings files as assets.
 
-```dart
-// BAD
-const apiKey = 'sk-abc123...';
+## Network
 
-// GOOD — compile-time config (not secret, just configurable)
-const apiKey = String.fromEnvironment('API_KEY');
+- All backend calls go through `ApiClient`. Don't create another `Dio`: the client adds the token,
+  timeouts, session renewal and typed errors.
+- Release builds must use HTTPS. `AppConfig.assertReleaseSafe()` stops a release build that points
+  to `http://` or a local address; never weaken it.
+- Build attachment links with `AppConfig.fileUrl()`. It adds the short-lived media token, so never
+  store, log or share the finished link.
 
-// GOOD — runtime secret from secure storage
-final token = await secureStorage.read(key: 'auth_token');
-```
+## Stored data
 
-## Network Security
+| Data | Where |
+|---|---|
+| Access and refresh token, session details | `TokenStorage` (`flutter_secure_storage`) only |
+| Theme, language, text size, data saver | `AppPreferences` |
+| Unfinished registration or meeting form | `AppPreferences`, removed at sign-out |
+| Downloads and temporary copies | `lib/shared/utils/download_utils.dart`, removed at sign-out |
 
-- Enforce HTTPS — no `http://` calls in production
-- Configure Android `network_security_config.xml` to block cleartext traffic
-- Set `NSAppTransportSecurity` in `Info.plist` to disallow arbitrary loads
-- Set request timeouts on all HTTP clients — never leave defaults
-- Consider certificate pinning for high-security endpoints
+- `AppPreferences` is not encrypted. Unfinished forms are the only sensitive data allowed there;
+  don't add more.
+- Phones are shared. Anything new that stores personal data must be cleared by
+  `clearPersonalData()` in `lib/core/storage/personal_data.dart`, with a test in
+  `test/core/personal_data_test.dart`. If it must also go when the session expires, add it to
+  `clearSessionData()`.
 
-```dart
-// Dio with timeout and HTTPS enforcement
-final dio = Dio(BaseOptions(
-  baseUrl: 'https://api.example.com',
-  connectTimeout: const Duration(seconds: 10),
-  receiveTimeout: const Duration(seconds: 30),
-));
-```
+## Login and permissions
 
-## Input Validation
+- Route access is decided in `lib/core/router/guards.dart`; actions are shown with
+  `Session.can(permissionKey)`. Both only shape the display: the server makes the decision.
+- The token is read without checking its signature (`jwtClaim`). Never treat it as proof.
+- Treat a `returnUrl` as untrusted: go through `destinationAfterLogin()`, never to it directly.
 
-- Validate and sanitize all user input before sending to API or storage
-- The app has no local SQL database; persist tokens via `lib/core/storage/token_storage.dart`
-  (`flutter_secure_storage`) and non-secret prefs via `AppPreferences` (`shared_preferences`)
-- Sanitize deep link URLs before navigation — validate scheme, host, and path parameters
-- Use `Uri.tryParse` and validate before navigating
+## Input, files and links
 
-```dart
-// BAD — SQL injection
-await db.rawQuery("SELECT * FROM users WHERE email = '$userInput'");
+- Validate input with the existing helpers (`lib/core/validation/bd_input.dart`,
+  `lib/core/phone/phone.dart`) and still handle the server's field errors.
+- Uploads: `prepareImage()` / `prepareAnyFile()` + `isAllowedDocType()`; JPG, PNG or PDF, ≤ 5MB.
+- Open outside links through `lib/shared/utils/external_link_launcher.dart`.
 
-// GOOD — parameterized
-await db.query('users', where: 'email = ?', whereArgs: [userInput]);
+## Logging
 
-// BAD — unvalidated deep link
-final uri = Uri.parse(incomingLink);
-context.go(uri.path); // could navigate to any route
+- Don't use `print` (the `avoid_print` lint flags it). `debugPrint` also writes in release builds,
+  so log only what failed (`e.runtimeType`, an OS message). Never log tokens, request bodies,
+  server replies, names, phone or NID numbers, or file links.
 
-// GOOD — validated deep link
-final uri = Uri.tryParse(incomingLink);
-if (uri != null && uri.host == 'myapp.com' && _allowedPaths.contains(uri.path)) {
-  context.go(uri.path);
-}
-```
+## Android and iOS
 
-## Data Protection
+- Ask only for permissions a feature needs. `AndroidManifest.xml` deliberately removes the media
+  permissions and sets `allowBackup="false"`; see `test/core/android_manifest_test.dart`.
+- Export only `MainActivity`.
+- A new iOS permission needs a clear reason text in `Info.plist`.
+- The iOS keychain survives uninstalling; `forgetLeftoverSession()` handles that. Keep it at startup.
 
-- Store tokens, PII, and credentials only in `flutter_secure_storage`
-- Never write sensitive data to `SharedPreferences` or local files in plaintext
-- Clear auth state on logout: tokens, cached user data, cookies
-- Use biometric authentication (`local_auth`) for sensitive operations
-- Avoid logging sensitive data — no `print(token)` or `debugPrint(password)`
+## Release builds
 
-## Android-Specific
-
-- Declare only required permissions in `AndroidManifest.xml`
-- Export Android components (`Activity`, `Service`, `BroadcastReceiver`) only when necessary; add `android:exported="false"` where not needed
-- Review intent filters — exported components with implicit intent filters are accessible by any app
-- Use `FLAG_SECURE` for screens displaying sensitive data (prevents screenshots)
-
-```xml
-<!-- AndroidManifest.xml — restrict exported components -->
-<activity android:name=".MainActivity" android:exported="true">
-    <!-- Only the launcher activity needs exported=true -->
-</activity>
-<activity android:name=".SensitiveActivity" android:exported="false" />
-```
-
-## iOS-Specific
-
-- Declare only required usage descriptions in `Info.plist` (`NSCameraUsageDescription`, etc.)
-- Store secrets in Keychain — `flutter_secure_storage` uses Keychain on iOS
-- Use App Transport Security (ATS) — disallow arbitrary loads
-- Enable data protection entitlement for sensitive files
-
-## WebView Security
-
-- Use `webview_flutter` v4+ (`WebViewController` / `WebViewWidget`) — the legacy `WebView` widget is removed
-- Disable JavaScript unless explicitly required (`JavaScriptMode.disabled`)
-- Validate URLs before loading — never load arbitrary URLs from deep links
-- Never expose Dart callbacks to JavaScript unless absolutely needed and carefully sandboxed
-- Use `NavigationDelegate.onNavigationRequest` to intercept and validate navigation requests
-
-```dart
-// webview_flutter v4+ API (WebViewController + WebViewWidget)
-final controller = WebViewController()
-  ..setJavaScriptMode(JavaScriptMode.disabled) // disabled unless required
-  ..setNavigationDelegate(
-    NavigationDelegate(
-      onNavigationRequest: (request) {
-        final uri = Uri.tryParse(request.url);
-        if (uri == null || uri.host != 'trusted.example.com') {
-          return NavigationDecision.prevent;
-        }
-        return NavigationDecision.navigate;
-      },
-    ),
-  );
-
-// In your widget tree:
-WebViewWidget(controller: controller)
-```
-
-## Obfuscation and Build Security
-
-- Enable obfuscation in release builds: `flutter build apk --obfuscate --split-debug-info=./debug-info/`
-- Keep `--split-debug-info` output out of version control (used for crash symbolication only)
-- Ensure ProGuard/R8 rules don't inadvertently expose serialized classes
-- Run `flutter analyze` and address all warnings before release
+- Build with `--obfuscate --split-debug-info=<folder>` and keep that folder out of git.
+- WebView, biometric login and certificate pinning are not used. Ask before adding any of them.
