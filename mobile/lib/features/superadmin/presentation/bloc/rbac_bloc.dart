@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/rbac_repository.dart';
+import '../../domain/permission_groups.dart';
 import '../../domain/rbac_entities.dart';
 import '../../../../core/network/api_exception.dart';
 
@@ -13,6 +14,8 @@ class RbacBloc extends Bloc<RbacEvent, RbacState> {
     on<RbacStarted>(_onStarted);
     on<RbacRoleSelected>(_onRoleSelected);
     on<RbacPermissionToggled>(_onPermissionToggled);
+    on<RbacPermissionsSet>(_onPermissionsSet);
+    on<RbacDraftsDiscarded>((_, emit) => emit(state.copyWith(roleDrafts: const {}, matrixSaveError: false)));
     on<RbacMatrixSaveRequested>(_onMatrixSave);
     on<RbacUserSelected>(_onUserSelected);
     on<RbacRoleAssignDraftChanged>(_onRoleAssignDraftChanged);
@@ -40,14 +43,16 @@ class RbacBloc extends Bloc<RbacEvent, RbacState> {
         } on ApiException {
           usersError = RbacErrorKind.loadUsers;
         }
-        final firstRole = roles._first;
+        // Opens on a role that can be edited; a reload stays where it was.
+        final openRole = roles.where((r) => r.id == state.selectedRoleId)._first ??
+            roles.where((r) => !r.isSuperAdmin)._first ??
+            roles._first;
         emit(state.copyWith(
           status: RbacStatus.ready,
           permissions: permissions,
           roles: roles,
           users: users,
-          selectedRoleId: firstRole?.id,
-          draftKeys: firstRole == null ? const {} : firstRole.permissionKeys.toSet(),
+          selectedRoleId: openRole?.id,
           overrideDraftKey: permissions.isEmpty ? '' : permissions.first.key,
           selectedUserId: users._first?.id,
           roleAssignDraft: users._first?.role ?? '',
@@ -73,40 +78,50 @@ class RbacBloc extends Bloc<RbacEvent, RbacState> {
     }
   }
 
-  void _onRoleSelected(RbacRoleSelected event, Emitter<RbacState> emit) {
-    final role = state.roles.where((r) => r.id == event.roleId)._first;
-    emit(state.copyWith(
-      selectedRoleId: event.roleId,
-      draftKeys: role?.permissionKeys.toSet() ?? const {},
-      matrixSaveError: false,
-    ));
+  void _onRoleSelected(RbacRoleSelected event, Emitter<RbacState> emit) =>
+      emit(state.copyWith(selectedRoleId: event.roleId));
+
+  void _onPermissionToggled(RbacPermissionToggled event, Emitter<RbacState> emit) =>
+      _setKeys([event.permissionKey], !state.draftKeys.contains(event.permissionKey), emit);
+
+  void _onPermissionsSet(RbacPermissionsSet event, Emitter<RbacState> emit) =>
+      _setKeys(event.permissionKeys, event.isEnabled, emit);
+
+  void _setKeys(List<String> keys, bool isEnabled, Emitter<RbacState> emit) {
+    final role = state.selectedRole;
+    if (role == null || role.isSuperAdmin || state.savingMatrix) return;
+    final next = isEnabled ? {...state.draftKeys, ...keys} : state.draftKeys.difference(keys.toSet());
+    emit(state.copyWith(roleDrafts: {...state.roleDrafts, role.id: next}, matrixSaveError: false));
   }
 
-  void _onPermissionToggled(RbacPermissionToggled event, Emitter<RbacState> emit) {
-    final next = Set<String>.of(state.draftKeys);
-    if (!next.remove(event.permissionKey)) next.add(event.permissionKey);
-    emit(state.copyWith(draftKeys: next, matrixSaveError: false));
-  }
-
+  /// One request per changed role. A role that fails keeps its unsaved changes.
   Future<void> _onMatrixSave(RbacMatrixSaveRequested event, Emitter<RbacState> emit) async {
-    final roleId = state.selectedRoleId;
-    // super_admin always has every permission — the Angular UI disables the
-    // toggles; mirror that guard here so a stray event cannot PUT.
-    if (roleId == null || state.selectedRole?.isSuperAdmin == true) return;
+    // super_admin always has every permission and can never be sent.
+    final changed = [
+      for (final role in state.roles)
+        if (!role.isSuperAdmin && roleChanges(role, state.keysOf(role)).isNotEmpty) role,
+    ];
+    if (changed.isEmpty || state.savingMatrix) return;
     emit(state.copyWith(savingMatrix: true, matrixSaveError: false));
-    try {
-      final updated = await _repo.updateRolePermissions(roleId, state.draftKeys.toList());
-      final roles = [
-        for (final r in state.roles) if (r.id == updated.id) updated else r,
-      ];
-      emit(state.copyWith(roles: roles, savingMatrix: false));
-    } on ApiException {
-      emit(state.copyWith(
-        savingMatrix: false,
-        matrixSaveError: true,
-        errorKind: RbacErrorKind.saveChange,
-      ));
+    var roles = state.roles;
+    var drafts = state.roleDrafts;
+    var hasFailed = false;
+    for (final role in changed) {
+      try {
+        final updated = await _repo.updateRolePermissions(role.id, state.keysOf(role).toList());
+        roles = [for (final r in roles) if (r.id == updated.id) updated else r];
+        drafts = {...drafts}..remove(role.id);
+      } on ApiException {
+        hasFailed = true;
+      }
     }
+    emit(state.copyWith(
+      roles: roles,
+      roleDrafts: drafts,
+      savingMatrix: false,
+      matrixSaveError: hasFailed,
+      errorKind: hasFailed ? RbacErrorKind.saveChange : null,
+    ));
   }
 
   Future<void> _onUserSelected(RbacUserSelected event, Emitter<RbacState> emit) async {

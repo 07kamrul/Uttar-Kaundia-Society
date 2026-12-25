@@ -14,6 +14,7 @@ String boundaryErrorLabel(BoundaryError error, AppLocalizations loc) =>
       BoundaryError.outsideSociety => loc.boundaryErrorOutsideSociety,
       BoundaryError.zeroArea => loc.boundaryErrorZeroArea,
       BoundaryError.tooManyVertices => loc.boundaryErrorTooManyVertices,
+      BoundaryError.areaExceeds => loc.plotMapValidationAreaExceeds,
     };
 
 /// Plain-language text for a failed load or save.

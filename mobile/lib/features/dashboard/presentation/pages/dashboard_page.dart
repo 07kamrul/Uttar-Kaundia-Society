@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/network/api_exception.dart';
@@ -107,8 +107,7 @@ class _LoadedView extends StatelessWidget {
     final loc = AppLocalizations.of(context);
     final stats = state.stats;
     final gutter = context.pageGutter;
-    final subscription =
-        '৳ ${NumberFormat.decimalPattern().format(stats.monthlySubscriptionTotal)}';
+    final subscription = taka(stats.monthlySubscriptionTotal, locale: loc.localeName);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -133,7 +132,7 @@ class _LoadedView extends StatelessWidget {
                 label: loc.commonStatusPending,
                 value: '${stats.pendingCount}',
                 icon: Icons.hourglass_top_rounded,
-                accent: AppColors.goldStrong,
+                accent: AppTones.of(context).warning.color,
               ),
               StatTile(
                 label: loc.commonStatusApproved,
@@ -144,7 +143,7 @@ class _LoadedView extends StatelessWidget {
                 label: loc.homeHeroMonthlySubscriptionLabel,
                 value: subscription,
                 icon: Icons.payments_outlined,
-                accent: AppColors.emerald600,
+                accent: AppTones.of(context).success.color,
               ),
             ],
           ),

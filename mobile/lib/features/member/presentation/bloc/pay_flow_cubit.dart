@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/feature_flags/feature_flag.dart';
 import '../../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
+import '../../../../shared/widgets/payment_method_widgets.dart' show accountsFor, firstAccountId;
 import '../../../registration/domain/registration_form.dart' show PaymentMethod, PaymentMethodX;
 import '../../data/payments_repository.dart';
 import '../../domain/merged_payment_entities.dart';
@@ -66,6 +67,7 @@ class PayFlowState extends Equatable {
     required this.proof,
     required this.submitting,
     required this.result,
+    this.accountId,
   });
 
   final PaymentSummary summary;
@@ -75,6 +77,9 @@ class PayFlowState extends Equatable {
   final Set<String> selectedDues;
   final Map<String, FeeSelection> selectedFees;
   final PaymentMethod? method;
+
+  /// Society account the money went to; null for cash.
+  final int? accountId;
   final String reference;
   final DateTime paidOn;
   final ProofFile? proof;
@@ -113,13 +118,23 @@ class PayFlowState extends Equatable {
 
   bool get isReferenceValid => _referencePattern.hasMatch(reference.trim());
 
-  bool get canSubmit => step == 2 && !submitting && canGoNext && method != null && isReferenceValid;
+  bool get canSubmit => step == 2 && !submitting && canGoNext && method != null && _accountChosen && isReferenceValid;
+
+  /// The server books installments only into a society account, so cash is
+  /// refused as soon as one is ticked.
+  bool get cashAllowed => tickedDues.every((d) => d.kind != PaymentKind.installment);
+
+  bool get _accountChosen => method == PaymentMethod.cash
+      ? cashAllowed
+      : accountsFor(method, summary.accounts).any((a) => a.id == accountId);
 
   PayFlowState copyWith({
     int? step,
     Set<String>? selectedDues,
     Map<String, FeeSelection>? selectedFees,
     PaymentMethod? method,
+    bool clearMethod = false,
+    int? Function()? accountId,
     String? reference,
     DateTime? paidOn,
     ProofFile? proof,
@@ -133,7 +148,8 @@ class PayFlowState extends Equatable {
         step: step ?? this.step,
         selectedDues: selectedDues ?? this.selectedDues,
         selectedFees: selectedFees ?? this.selectedFees,
-        method: method ?? this.method,
+        method: clearMethod ? null : method ?? this.method,
+        accountId: accountId == null ? this.accountId : accountId(),
         reference: reference ?? this.reference,
         paidOn: paidOn ?? this.paidOn,
         proof: clearProof ? null : (proof ?? this.proof),
@@ -143,7 +159,7 @@ class PayFlowState extends Equatable {
 
   @override
   List<Object?> get props => [
-        summary, step, selectedDues, selectedFees, method, reference, paidOn, proof, submitting, result,
+        summary, step, selectedDues, selectedFees, method, accountId, reference, paidOn, proof, submitting, result,
       ];
 }
 
@@ -156,11 +172,12 @@ class PayFlowCubit extends Cubit<PayFlowState> {
     required PaymentSummary summary,
     required PaymentsRepository repository,
     DateTime Function()? now,
+    PaymentKind? preselectKind,
     String? preselectFee,
     bool? verifyOtherFees,
   })  : _repository = repository,
         _verifyOtherFees = verifyOtherFees ?? flagEnabled(FeatureFlag.payVerifyOtherFees),
-        super(_initial(summary, (now ?? DateTime.now)(), preselectFee));
+        super(_initial(summary, (now ?? DateTime.now)(), preselectKind, preselectFee));
 
   final PaymentsRepository _repository;
 
@@ -172,15 +189,23 @@ class PayFlowCubit extends Cubit<PayFlowState> {
   /// the caller knows to reload.
   bool get anySucceeded => _okTotal > 0;
 
-  static PayFlowState _initial(PaymentSummary summary, DateTime now, String? preselectFee) {
-    final feeKnown = preselectFee != null && summary.payableFeeTypes.any((f) => f.key == preselectFee);
+  /// Everything due is pre-ticked; a pay link narrows that to its [kind] / [fee].
+  static PayFlowState _initial(PaymentSummary summary, DateTime now, PaymentKind? kind, String? fee) {
+    final wantsFees = fee != null || kind == PaymentKind.otherFee;
+    final fees = {
+      if (wantsFees)
+        for (final f in summary.payableFeeTypes)
+          if (fee == null || f.key == fee) f.key: const FeeSelection(),
+    };
     return PayFlowState(
       summary: summary,
       step: 1,
-      selectedDues: feeKnown
-          ? const {}
-          : {for (final d in summary.dues) if (!d.pending) d.key},
-      selectedFees: feeKnown ? {preselectFee: const FeeSelection()} : const {},
+      selectedDues: {
+        if (fees.isEmpty)
+          for (final d in summary.dues)
+            if (!d.pending && (kind == null || d.kind == kind)) d.key,
+      },
+      selectedFees: fees,
       method: null,
       reference: '',
       paidOn: DateTime(now.year, now.month, now.day),
@@ -202,7 +227,10 @@ class PayFlowCubit extends Cubit<PayFlowState> {
     if (due.pending || state.submitting) return;
     final next = {...state.selectedDues};
     if (!next.remove(due.key)) next.add(due.key);
-    emit(state.copyWith(selectedDues: next));
+    final changed = state.copyWith(selectedDues: next);
+    // An installment cannot be paid in cash: choose again in step 2.
+    final isCashRefused = changed.method == PaymentMethod.cash && !changed.cashAllowed;
+    emit(isCashRefused ? changed.copyWith(clearMethod: true) : changed);
   }
 
   void toggleFee(String key) {
@@ -234,7 +262,13 @@ class PayFlowCubit extends Cubit<PayFlowState> {
     if (state.step == 2 && !state.submitting) emit(state.copyWith(step: 1, clearResult: true));
   }
 
-  void selectMethod(PaymentMethod method) => emit(state.copyWith(method: method));
+  /// Picking a method picks its first active account, when it has one.
+  void selectMethod(PaymentMethod method) => emit(state.copyWith(
+        method: method,
+        accountId: () => firstAccountId(method, state.summary.accounts),
+      ));
+
+  void selectAccount(int id) => emit(state.copyWith(accountId: () => id));
 
   void setReference(String value) => emit(state.copyWith(reference: value));
 
@@ -248,6 +282,7 @@ class PayFlowCubit extends Cubit<PayFlowState> {
   Future<void> submit() async {
     if (!state.canSubmit) return;
     final method = state.method!.canonicalKey;
+    final accountId = state.accountId;
     final reference = state.reference.trim();
     final paidOn = _isoDate(state.paidOn);
     final proof = state.proof;
@@ -278,6 +313,7 @@ class PayFlowCubit extends Cubit<PayFlowState> {
         () => _repository.submitInstallments(PaymentSubmission(
           installmentIds: [for (final d in installments) d.refId],
           method: method,
+          paymentAccountId: accountId,
           transactionRef: reference,
           paidOn: paidOn,
           proof: proof,
@@ -311,6 +347,7 @@ class PayFlowCubit extends Cubit<PayFlowState> {
             feeType: type.key,
             paymentDate: paidOn,
             paymentMethod: method,
+            paymentAccountId: accountId,
             receiptNo: reference,
             amount: type.isVariable ? entry.value.amount : null,
             additionalHeads: type.isPicnic ? entry.value.extraHeads : null,
@@ -322,6 +359,7 @@ class PayFlowCubit extends Cubit<PayFlowState> {
     }
 
     _okTotal += ok;
+    if (isClosed) return;
     emit(state.copyWith(
       submitting: false,
       selectedDues: remainingDues,

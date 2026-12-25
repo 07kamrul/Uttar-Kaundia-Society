@@ -65,6 +65,11 @@ class MemberRepository {
     await _tokens.write(access: access, refresh: data['refresh_token'] as String?);
     final session = _sessions.session;
     if (session != null) {
+      // An offline start reads this copy: the forced change is done.
+      await _tokens.writeSessionMeta(jsonEncode({
+        'permissions': session.permissions.toList(),
+        'must_change_password': false,
+      }));
       _sessions.set(Session(
         accessToken: access,
         role: session.role,
@@ -258,6 +263,7 @@ MemberProperty memberPropertyFromApi(Map<dynamic, dynamic> api) {
     landQuantity: _s(api['land_quantity']),
     myShareQuantity: _s(api['my_share_quantity']),
     ownership: _s(api['ownership']),
+    jointOwnerCount: (api['joint_owner_count'] as num?)?.toInt(),
     coOwners: [
       for (final c in coOwners)
         MemberCoOwner(
@@ -310,6 +316,7 @@ MemberPropertyRequest propertyRequestFromApi(Map<dynamic, dynamic> api) {
       landQuantity: str(p['land_quantity']),
       myShareQuantity: str(p['my_share_quantity']),
       ownership: str(p['ownership']),
+      jointOwnerCount: (p['joint_owner_count'] as num?)?.toInt(),
       coOwners: [
         for (final c in coOwners)
           PropertyRequestCoOwner(

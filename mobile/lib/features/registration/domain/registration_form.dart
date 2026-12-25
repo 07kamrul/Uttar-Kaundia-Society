@@ -78,28 +78,33 @@ extension PaymentMethodX on PaymentMethod {
       this == PaymentMethod.mfs;
 }
 
-/// Local attachment metadata. The file lives on disk at [path]; after a draft
-/// restore [path] is null (bytes are never persisted) and the UI prompts for
-/// re-attachment.
+/// Attachment metadata. A new file lives on disk at [path]; one the server
+/// already holds (applicant correction) is kept by [storedPath] and never
+/// uploaded again. After a draft restore both are null (bytes are never
+/// persisted) and the UI prompts for re-attachment.
 class FileRef {
-  const FileRef({this.fileName, this.path});
+  const FileRef({this.fileName, this.path, this.storedPath});
 
   final String? fileName;
   final String? path;
+  final String? storedPath;
 
-  bool get hasFile => path != null && path!.isNotEmpty;
+  bool get hasUpload => path != null && path!.isNotEmpty;
+  bool get hasFile => hasUpload || (storedPath != null && storedPath!.isNotEmpty);
   bool get hasMetadata => (fileName != null && fileName!.isNotEmpty) || hasFile;
 
   FileRef copyWith({String? fileName, String? path, bool clearPath = false}) => FileRef(
         fileName: fileName ?? this.fileName,
         path: clearPath ? null : (path ?? this.path),
+        storedPath: storedPath,
       );
 
   @override
-  bool operator ==(Object other) => other is FileRef && other.fileName == fileName && other.path == path;
+  bool operator ==(Object other) =>
+      other is FileRef && other.fileName == fileName && other.path == path && other.storedPath == storedPath;
 
   @override
-  int get hashCode => Object.hash(fileName, path);
+  int get hashCode => Object.hash(fileName, path, storedPath);
 }
 
 class AddressDetail {
@@ -161,26 +166,37 @@ class Nominee {
 }
 
 class ApplicableDoc {
-  const ApplicableDoc({required this.type, this.fileName = '', this.path});
+  const ApplicableDoc({required this.type, this.fileName = '', this.path, this.storedPath});
 
   /// Config-list document type (Bangla label sent verbatim as doc_type).
   final String type;
   final String fileName;
   final String? path;
 
-  bool get hasFile => path != null && path!.isNotEmpty;
+  /// Server path of a file kept from an earlier submission.
+  final String? storedPath;
 
+  bool get hasUpload => path != null && path!.isNotEmpty;
+  bool get hasFile => hasUpload || (storedPath != null && storedPath!.isNotEmpty);
+
+  /// A new [path] replaces the stored file; [clearFile] drops both.
   ApplicableDoc copyWith({String? fileName, String? path, bool clearFile = false}) => ApplicableDoc(
         type: type,
         fileName: fileName ?? this.fileName,
         path: clearFile ? null : (path ?? this.path),
+        storedPath: clearFile || path != null ? null : storedPath,
       );
 
   @override
-  bool operator ==(Object other) => other is ApplicableDoc && other.type == type && other.fileName == fileName && other.path == path;
+  bool operator ==(Object other) =>
+      other is ApplicableDoc &&
+      other.type == type &&
+      other.fileName == fileName &&
+      other.path == path &&
+      other.storedPath == storedPath;
 
   @override
-  int get hashCode => Object.hash(type, fileName, path);
+  int get hashCode => Object.hash(type, fileName, path, storedPath);
 }
 
 class PropertyItem {
@@ -213,6 +229,16 @@ class PropertyItem {
   final List<ApplicableDoc> applicableDocs;
 
   bool get isJoint => ownership == OwnershipType.joint;
+
+  /// Whether the applicant entered anything that removing would lose.
+  bool get hasData =>
+      dagUnknown ||
+      ownership != OwnershipType.unknown ||
+      jointOwnerCount != null ||
+      propertyType.isNotEmpty ||
+      applicableDocs.isNotEmpty ||
+      [propertyTypeOther, khatianNo, dagNoCs, dagNoRs, holdingNumber, landQuantity, myShareQuantity]
+          .any((text) => text.trim().isNotEmpty);
 
   PropertyItem copyWith({
     List<String>? propertyType,
@@ -281,6 +307,7 @@ class RegistrationForm {
     this.nominees = const [Nominee()],
     this.receiptNo = '',
     this.paymentMethod = PaymentMethod.unknown,
+    this.paymentAccountId,
     this.receiptFile,
     this.memberPhoto,
     this.memberSignature = '',
@@ -330,6 +357,10 @@ class RegistrationForm {
 
   final String receiptNo;
   final PaymentMethod paymentMethod;
+
+  /// Society account the fee was paid into; belongs to one [paymentMethod] and
+  /// is null for cash.
+  final int? paymentAccountId;
   final FileRef? receiptFile;
 
   final FileRef? memberPhoto;
@@ -372,6 +403,7 @@ class RegistrationForm {
     List<Nominee>? nominees,
     String? receiptNo,
     PaymentMethod? paymentMethod,
+    int? Function()? paymentAccountId,
     FileRef? receiptFile,
     bool clearReceiptFile = false,
     FileRef? memberPhoto,
@@ -409,6 +441,7 @@ class RegistrationForm {
         nominees: nominees ?? this.nominees,
         receiptNo: receiptNo ?? this.receiptNo,
         paymentMethod: paymentMethod ?? this.paymentMethod,
+        paymentAccountId: paymentAccountId == null ? this.paymentAccountId : paymentAccountId(),
         receiptFile: clearReceiptFile ? null : (receiptFile ?? this.receiptFile),
         memberPhoto: clearMemberPhoto ? null : (memberPhoto ?? this.memberPhoto),
         memberSignature: memberSignature ?? this.memberSignature,

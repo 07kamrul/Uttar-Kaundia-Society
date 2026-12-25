@@ -21,6 +21,10 @@ class Notice {
   final bool isMembersOnly;
   final String? publishAt;
   final String createdAt;
+
+  /// The date people see: when it was published, else when it was written.
+  String get shownDate => publishAt ?? createdAt;
+
   final String updatedAt;
 }
 
@@ -46,6 +50,10 @@ class EventItem {
   final String? categoryId;
   final String startAt;
   final String? endAt;
+
+  DateTime? get start => DateTime.tryParse(startAt)?.toLocal();
+  bool isUpcoming(DateTime now) => start?.isAfter(now) ?? false;
+
   final bool isPublished;
   final bool isMembersOnly;
   final String createdAt;

@@ -13,8 +13,12 @@ import 'neighbours_fixtures.dart';
 class _FakeRepo implements NeighboursRepository {
   _FakeRepo(this.result);
   final NeighbourDirectory result;
+  final asked = <DagType?>[];
   @override
-  Future<NeighbourDirectory> getNeighbours({DagType? dagType}) async => result;
+  Future<NeighbourDirectory> getNeighbours({DagType? dagType}) async {
+    asked.add(dagType);
+    return result;
+  }
 }
 
 class _FakeLauncher implements ExternalLinkLauncher {
@@ -28,7 +32,7 @@ class _FakeLauncher implements ExternalLinkLauncher {
   }
 }
 
-Widget _harness(NeighbourDirectory d, ExternalLinkLauncher launcher) =>
+Widget _harness(NeighbourDirectory d, ExternalLinkLauncher launcher, {NeighboursRepository? repo}) =>
     MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: const [
@@ -40,7 +44,7 @@ Widget _harness(NeighbourDirectory d, ExternalLinkLauncher launcher) =>
       supportedLocales: AppLocalizations.supportedLocales,
       home: NeighboursPage(
         createBloc: () =>
-            NeighboursBloc(getNeighbours: GetNeighbours(_FakeRepo(d))),
+            NeighboursBloc(getNeighbours: GetNeighbours(repo ?? _FakeRepo(d))),
         launcher: launcher,
       ),
     );
@@ -113,5 +117,71 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No registered members were found around your dag'),
         findsOneWidget);
+  });
+
+  group('several properties', () {
+    const shared = NeighbourOwner(
+      ownerName: 'Jamal',
+      mobile: '+8801912345678',
+      contactHidden: false,
+      landQuantity: '3/1',
+      rsDag: '৯০০',
+      csDag: null,
+      position: NeighbourPosition.near,
+    );
+    final several = directory([
+      ownGroup('12', same: [rahim], near: [karim]),
+      ownGroup('13', near: [shared]),
+    ]);
+
+    testWidgets('all properties are listed one below the other', (tester) async {
+      await tester.pumpWidget(_harness(several, _FakeLauncher()));
+      await tester.pumpAndSettle();
+      expect(find.text(rahim.ownerName), findsOneWidget);
+      expect(find.text('Jamal'), findsOneWidget);
+      expect(find.byKey(const Key('neighbourGroup_12')), findsOneWidget);
+      expect(find.byKey(const Key('neighbourGroup_13')), findsOneWidget);
+    });
+
+    testWidgets('a share such as 3/1 is shown without a unit', (tester) async {
+      await tester.pumpWidget(_harness(several, _FakeLauncher()));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('3/1', findRichText: true), findsOneWidget);
+      expect(find.textContaining(RegExp('3/1 +[a-z]'), findRichText: true), findsNothing);
+    });
+
+    testWidgets('search finds by name or dag number in either digit set', (tester) async {
+      await tester.pumpWidget(_harness(several, _FakeLauncher()));
+      await tester.pumpAndSettle();
+      final field = find.byKey(const Key('neighbourSearch'));
+
+      await tester.enterText(field, 'jam');
+      await tester.pumpAndSettle();
+      expect(find.text('Jamal'), findsOneWidget);
+      expect(find.text(rahim.ownerName), findsNothing);
+      expect(find.byKey(const Key('neighbourGroup_12')), findsNothing);
+
+      await tester.enterText(field, '900');
+      await tester.pumpAndSettle();
+      expect(find.text('Jamal'), findsOneWidget);
+
+      await tester.enterText(field, '৮৩০');
+      await tester.pumpAndSettle();
+      expect(find.text(rahim.ownerName), findsOneWidget);
+      expect(find.text('Jamal'), findsNothing);
+
+      await tester.enterText(field, 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text("No owners match your search."), findsOneWidget);
+    });
+  });
+
+  testWidgets('a property without this dag offers the other dag type', (tester) async {
+    final repo = _FakeRepo(directory([ownGroup('12', dagNumber: null)]));
+    await tester.pumpWidget(_harness(repo.result, _FakeLauncher(), repo: repo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('switchDag_12')));
+    await tester.pumpAndSettle();
+    expect(repo.asked, [null, DagType.cs]);
   });
 }

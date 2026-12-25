@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../governance/pages/governance_widgets.dart' show GovField;
 import '../../governance/presentation/list_form_cubit.dart';
@@ -11,18 +12,22 @@ import 'register_widgets.dart';
 
 /// Opens the create / edit term sheet for [post] (Angular startEditTerm): an
 /// existing term is updated, otherwise a new one is created for the member.
-Future<void> openTermForm(BuildContext context, RegistryPost post, List<MemberOption> members) {
+/// [isNewTerm] always creates one, starting today: a vacant post can still have
+/// its last term.
+Future<void> openTermForm(BuildContext context, RegistryPost post, List<MemberOption> members,
+    {bool isNewTerm = false}) {
   final cubit = context.read<CommitteeRegistryCubit>();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => BlocProvider.value(value: cubit, child: TermForm(post: post, members: members)),
+    builder: (_) => BlocProvider.value(value: cubit, child: TermForm(post: post, members: members, isNewTerm: isNewTerm)),
   );
 }
 
 class TermForm extends StatefulWidget {
-  const TermForm({super.key, required this.post, required this.members});
+  const TermForm({super.key, required this.post, required this.members, this.isNewTerm = false});
 
+  final bool isNewTerm;
   final RegistryPost post;
   final List<MemberOption> members;
 
@@ -32,9 +37,9 @@ class TermForm extends StatefulWidget {
 
 class _TermFormState extends State<TermForm> {
   final _form = GlobalKey<FormState>();
-  late final TermInfo? _term = widget.post.term;
+  late final TermInfo? _term = widget.isNewTerm ? null : widget.post.term;
   late int? _memberId = _term?.memberId;
-  late String _start = _term?.termStart ?? '';
+  late String _start = _term?.termStart ?? (widget.isNewTerm ? isoDate(DateTime.now()) : '');
   late String _end = _term?.termEnd ?? '';
   late bool _caretaker = _term?.isCaretaker ?? false;
   late final _notes = TextEditingController(text: _term?.notes ?? '');

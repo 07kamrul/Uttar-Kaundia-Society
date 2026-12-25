@@ -85,6 +85,7 @@ enum RegErrorKind {
   admissionFeeRequired,
   subscriptionRequired,
   paymentMethodRequired,
+  paymentAccountRequired,
   declarationRequired,
 }
 
@@ -95,39 +96,22 @@ List<RegError> validateStep(
   RegistrationForm form, {
   bool hasAdmissionFee = false,
   bool hasSubscription = false,
+  bool isAccountValid = true,
   RegFlags flags = RegFlags.off,
 }) =>
     switch (step) {
       1 => validateMemberStep(form, flags: flags),
       2 => validatePropertyStep(form, flags: flags),
       3 => validateContactStep(form),
-      4 => validatePaymentStep(form, hasAdmissionFee: hasAdmissionFee, hasSubscription: hasSubscription),
+      4 => validatePaymentStep(
+          form,
+          hasAdmissionFee: hasAdmissionFee,
+          hasSubscription: hasSubscription,
+          isAccountValid: isAccountValid,
+        ),
       5 => validateDeclarationStep(form),
       _ => const [],
     };
-
-/// Payment validation needs the live fee values, so it is passed in here.
-List<RegError> validateAllSteps(
-  RegistrationForm form, {
-  required bool hasAdmissionFee,
-  required bool hasSubscription,
-  RegFlags flags = RegFlags.off,
-}) =>
-    [
-      ...validateStep(1, form, flags: flags),
-      ...validateStep(2, form, flags: flags),
-      ...validateStep(3, form, flags: flags),
-      ...validatePaymentStep(form, hasAdmissionFee: hasAdmissionFee, hasSubscription: hasSubscription),
-      ...validateStep(5, form, flags: flags),
-    ];
-
-/// First step (1-based) failing its own validation; review (6) never fails.
-int? firstInvalidStep(RegistrationForm form, {RegFlags flags = RegFlags.off}) {
-  for (var step = 1; step < wizardStepCount; step++) {
-    if (validateStep(step, form, flags: flags).isNotEmpty) return step;
-  }
-  return null;
-}
 
 List<RegError> validateMemberStep(RegistrationForm form, {RegFlags flags = RegFlags.off}) {
   final errs = <RegError>[];
@@ -283,12 +267,21 @@ List<RegError> validateContactStep(RegistrationForm form) {
 
 /// Step 4 validation. [admissionFee]/[subscription] are resolved live from the
 /// fee settings/quote — never stored on the form, so they are passed in.
-List<RegError> validatePaymentStep(RegistrationForm form, {required bool hasAdmissionFee, required bool hasSubscription}) {
+/// [isAccountValid]: whether the form names an account the society offers for its
+/// method; the account list lives in the bloc.
+List<RegError> validatePaymentStep(
+  RegistrationForm form, {
+  required bool hasAdmissionFee,
+  required bool hasSubscription,
+  bool isAccountValid = true,
+}) {
   final errs = <RegError>[];
   if (!hasAdmissionFee) errs.add(const RegError(RegErrorKind.admissionFeeRequired));
   if (!hasSubscription) errs.add(const RegError(RegErrorKind.subscriptionRequired));
   if (form.paymentMethod == PaymentMethod.unknown) {
     errs.add(const RegError(RegErrorKind.paymentMethodRequired));
+  } else if (form.paymentMethod != PaymentMethod.cash && !isAccountValid) {
+    errs.add(const RegError(RegErrorKind.paymentAccountRequired));
   }
   return errs;
 }

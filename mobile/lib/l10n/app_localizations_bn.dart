@@ -159,80 +159,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'নিবন্ধন ফর্ম ও অন্যান্য স্ক্রিনে ব্যবহৃত অপশন তালিকা পরিচালনা করুন';
 
   @override
-  String get adminConfigListsTableActions => 'অ্যাকশন';
-
-  @override
-  String get adminConfigListsTableLabel => 'লেবেল';
-
-  @override
-  String get adminConfigListsTableStatus => 'অবস্থা';
-
-  @override
-  String get adminConfigListsTableValue => 'মান';
-
-  @override
   String get adminConfigListsTitle => 'কনফিগ তালিকা';
-
-  @override
-  String get adminDashboardCostsOutstanding => 'সদস্যদের বকেয়া';
-
-  @override
-  String get adminDashboardCostsQuarterTotal => 'এই ত্রৈমাসিকের মোট';
-
-  @override
-  String get adminDashboardCostsTitle => 'এই ত্রৈমাসিকের সোসাইটি খরচ';
-
-  @override
-  String get adminDashboardCostsViewAll => 'সব খরচ দেখুন';
-
-  @override
-  String get adminDashboardDetailsLink => 'বিস্তারিত';
-
-  @override
-  String get adminDashboardErrorsLoadFailed => 'আবেদনের তালিকা লোড করা যায়নি।';
-
-  @override
-  String get adminDashboardFinanceBalance => 'বর্তমান ব্যালেন্স';
-
-  @override
-  String get adminDashboardFinanceMonthNet => 'এই মাসের নিট';
-
-  @override
-  String get adminDashboardFinancePending => 'অনুমোদনের অপেক্ষায়';
-
-  @override
-  String get adminDashboardFinanceTitle => 'ফান্ড স্বচ্ছতা';
-
-  @override
-  String get adminDashboardFinanceViewAll => 'সব দেখুন';
-
-  @override
-  String get adminDashboardNoPending => 'কোনো বিচারাধীন আবেদন নেই';
-
-  @override
-  String get adminDashboardPendingTitle => 'বিচারাধীন আবেদন';
-
-  @override
-  String get adminDashboardPropertiesUnit => 'টি';
-
-  @override
-  String get adminDashboardSubtitle =>
-      'নতুন সদস্যপদের আবেদনসমূহ পর্যালোচনা করুন';
-
-  @override
-  String get adminDashboardTableHeadersApplicant => 'আবেদনকারী';
-
-  @override
-  String get adminDashboardTableHeadersMobile => 'মোবাইল';
-
-  @override
-  String get adminDashboardTableHeadersProperties => 'সম্পত্তি';
-
-  @override
-  String get adminDashboardTableHeadersReference => 'রেফারেন্স';
-
-  @override
-  String get adminDashboardTableHeadersSubmittedDate => 'জমার তারিখ';
 
   @override
   String get adminEventsCreate => 'নতুন অনুষ্ঠান';
@@ -253,9 +180,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminEventsEmptyHelper =>
       'প্রকাশিত ও খসড়া অনুষ্ঠান এখানে দেখা যাবে।';
-
-  @override
-  String get adminEventsErrorsDeleteFailed => 'অনুষ্ঠান মুছা যায়নি।';
 
   @override
   String get adminEventsErrorsLoadFailed => 'অনুষ্ঠান লোড করা যায়নি।';
@@ -342,24 +266,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিষদের অনুষ্ঠান তালিকা তৈরি ও প্রকাশ করুন';
 
   @override
-  String get adminEventsTableCategory => 'ক্যাটাগরি';
-
-  @override
-  String get adminEventsTableLocation => 'স্থান';
-
-  @override
-  String get adminEventsTableStatus => 'অবস্থা';
-
-  @override
-  String get adminEventsTableTitle => 'শিরোনাম';
-
-  @override
-  String get adminEventsTableUntil => 'পর্যন্ত';
-
-  @override
-  String get adminEventsTableWhen => 'সময়';
-
-  @override
   String get adminEventsTitle => 'অনুষ্ঠান';
 
   @override
@@ -393,10 +299,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminFeeSettingsErrorsLoadHistoryFailed =>
       'ফি সেটিংসের ইতিহাস লোড করা যায়নি।';
-
-  @override
-  String get adminFeeSettingsErrorsSaveFailed =>
-      'নতুন ফি সেটিংস ভার্সন সংরক্ষণ করা যায়নি।';
 
   @override
   String get adminFeeSettingsFormAdditionalRate =>
@@ -443,53 +345,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminFeeSettingsKeysMonthlySubscription => 'মাসিক চাঁদা হার';
 
   @override
-  String get adminFeeSettingsKeysMonthlySubscriptionAdditionalRate =>
-      'মাসিক চাঁদা অতিরিক্ত হার';
-
-  @override
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseAmount =>
-      'মাসিক চাঁদা বেস পরিমাণ';
-
-  @override
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseThreshold =>
-      'মাসিক চাঁদা বেস থ্রেশহোল্ড';
-
-  @override
-  String get adminFeeSettingsKeysPicnicAdditionalHeadFee =>
-      'পিকনিক ফি - অতিরিক্ত প্রধান';
-
-  @override
-  String get adminFeeSettingsKeysPicnicHeadFee => 'পিকনিক ফি - সদস্য প্রধান';
-
-  @override
   String get adminFeeSettingsNoSettings =>
       'এখনো কোনো ফি সেটিংস কনফিগার করা হয়নি।';
-
-  @override
-  String get adminFeeSettingsPicnicNotConfigured =>
-      'পিকনিক ফি এখনও সম্পূর্ণভাবে নির্ধারিত হয়নি - উভয় পিকনিক রেটের সক্রিয় সংস্করণ না থাকলে সদস্যরা পেমেন্ট করতে পারবেন না।';
 
   @override
   String get adminFeeSettingsSubtitle =>
       'কার্যকর তারিখের পরিসরসহ ফি হারের সংস্করণ পরিচালনা করুন';
 
   @override
-  String get adminFeeSettingsTableEndDate => 'শেষের তারিখ';
-
-  @override
-  String get adminFeeSettingsTableKey => 'কী';
-
-  @override
   String get adminFeeSettingsTableStartDate => 'শুরুর তারিখ';
 
   @override
-  String get adminFeeSettingsTableStatus => 'অবস্থা';
-
-  @override
   String get adminFeeSettingsTableUnit => 'একক';
-
-  @override
-  String get adminFeeSettingsTableValue => 'মান';
 
   @override
   String adminFeeSettingsTieredSummary(
@@ -537,10 +404,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminFinanceManagementEditTitle => 'লেনদেন সম্পাদনা';
 
   @override
-  String get adminFinanceManagementErrorsActionFailed =>
-      'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।';
-
-  @override
   String get adminFinanceManagementErrorsAmountRequired =>
       'শূন্যের বেশি পরিমাণ দিন।';
 
@@ -557,9 +420,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'খাত নির্বাচন করুন।';
 
   @override
-  String get adminFinanceManagementErrorsDateRequired => 'তারিখ দিন।';
-
-  @override
   String get adminFinanceManagementErrorsDescriptionRequired => 'বিবরণ দিন।';
 
   @override
@@ -568,10 +428,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminFinanceManagementErrorsReasonRequired => 'কারণ লেখা আবশ্যক।';
-
-  @override
-  String get adminFinanceManagementErrorsSaveFailed =>
-      'সেভ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get adminFinanceManagementFiltersAllCategories => 'সব খাত';
@@ -605,13 +461,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminFinanceManagementFormCategory => 'খাত';
 
   @override
-  String get adminFinanceManagementFormCategoryNoMatch =>
-      'মিলে যাওয়া কোনো খাত নেই';
-
-  @override
-  String get adminFinanceManagementFormCategorySearch => 'খাত খুঁজুন বা লিখুন…';
-
-  @override
   String get adminFinanceManagementFormDate => 'তারিখ';
 
   @override
@@ -632,19 +481,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'খালি রাখলে স্বয়ংক্রিয়ভাবে তৈরি হবে';
 
   @override
-  String get adminFinanceManagementFormReferenceHint => 'FT-…';
-
-  @override
-  String get adminFinanceManagementFormType => 'ধরন';
-
-  @override
-  String get adminFinanceManagementLedgerAmount => 'পরিমাণ';
-
-  @override
   String get adminFinanceManagementLedgerApprovedBy => 'অনুমোদনকারী';
-
-  @override
-  String get adminFinanceManagementLedgerCategory => 'খাত';
 
   @override
   String adminFinanceManagementLedgerCount(Object count) {
@@ -653,12 +490,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminFinanceManagementLedgerCreatedBy => 'তৈরি করেছেন';
-
-  @override
-  String get adminFinanceManagementLedgerDate => 'তারিখ';
-
-  @override
-  String get adminFinanceManagementLedgerDescription => 'বিবরণ';
 
   @override
   String get adminFinanceManagementLedgerEditWindowClosed =>
@@ -695,9 +526,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminFinanceManagementLedgerStatus => 'অবস্থা';
-
-  @override
-  String get adminFinanceManagementLedgerType => 'ধরন';
 
   @override
   String get adminFinanceManagementLedgerViewAttachment => 'সংযুক্তি দেখুন';
@@ -842,47 +670,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'সদস্য তালিকা লোড করা যায়নি।';
 
   @override
-  String get adminInstallmentsErrorsMarkPaidFailed =>
-      'কিস্তি পরিশোধিত হিসেবে চিহ্নিত করা যায়নি।';
-
-  @override
   String get adminInstallmentsMarkPaidButton => 'পরিশোধিত হিসেবে চিহ্নিত করুন';
-
-  @override
-  String get adminInstallmentsMonthsApril => 'এপ্রিল';
-
-  @override
-  String get adminInstallmentsMonthsAugust => 'আগস্ট';
-
-  @override
-  String get adminInstallmentsMonthsDecember => 'ডিসেম্বর';
-
-  @override
-  String get adminInstallmentsMonthsFebruary => 'ফেব্রুয়ারি';
-
-  @override
-  String get adminInstallmentsMonthsJanuary => 'জানুয়ারি';
-
-  @override
-  String get adminInstallmentsMonthsJuly => 'জুলাই';
-
-  @override
-  String get adminInstallmentsMonthsJune => 'জুন';
-
-  @override
-  String get adminInstallmentsMonthsMarch => 'মার্চ';
-
-  @override
-  String get adminInstallmentsMonthsMay => 'মে';
-
-  @override
-  String get adminInstallmentsMonthsNovember => 'নভেম্বর';
-
-  @override
-  String get adminInstallmentsMonthsOctober => 'অক্টোবর';
-
-  @override
-  String get adminInstallmentsMonthsSeptember => 'সেপ্টেম্বর';
 
   @override
   String get adminInstallmentsNoInstallments => 'এই সদস্যের কোনো কিস্তি নেই।';
@@ -907,19 +695,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminInstallmentsTitle => 'চাঁদা ব্যবস্থাপনা';
 
   @override
-  String get adminMemberDetailClose => 'বন্ধ করুন';
-
-  @override
-  String get adminMemberDetailDocsNone => 'কোনো ডকুমেন্ট আপলোড করা হয়নি।';
-
-  @override
   String get adminMemberDetailDue => 'বকেয়া';
 
   @override
   String get adminMemberDetailFAdmissionFee => 'ভর্তি ফি';
-
-  @override
-  String get adminMemberDetailFAmount => 'পরিমাণ';
 
   @override
   String get adminMemberDetailFApprovedBy => 'পর্যালোচনাকারী';
@@ -928,13 +707,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMemberDetailFContribution => 'চাঁদার অবস্থা';
 
   @override
-  String get adminMemberDetailFCreated => 'তৈরি';
-
-  @override
   String get adminMemberDetailFDag => 'দাগ নং (সিএস / আরএস)';
-
-  @override
-  String get adminMemberDetailFDate => 'তারিখ';
 
   @override
   String get adminMemberDetailFDob => 'জন্ম তারিখ';
@@ -967,16 +740,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMemberDetailFLandSize => 'জমির পরিমাণ (শতাংশ)';
 
   @override
-  String get adminMemberDetailFLastModifiedBy => 'সর্বশেষ পরিবর্তনকারী';
-
-  @override
   String get adminMemberDetailFMemberId => 'সদস্য আইডি';
 
   @override
   String get adminMemberDetailFMobile => 'মোবাইল';
-
-  @override
-  String get adminMemberDetailFMonth => 'মাস';
 
   @override
   String get adminMemberDetailFMonthly => 'মাসিক চাঁদা';
@@ -994,12 +761,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMemberDetailFNid => 'এনআইডি / জন্মনিবন্ধন';
 
   @override
-  String get adminMemberDetailFNomineeMobile => 'মোবাইল';
-
-  @override
-  String get adminMemberDetailFNomineeRelation => 'সম্পর্ক';
-
-  @override
   String get adminMemberDetailFOccupation => 'পেশা';
 
   @override
@@ -1010,9 +771,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminMemberDetailFPaidTotal => 'মোট পরিশোধিত';
-
-  @override
-  String get adminMemberDetailFPaymentMethod => 'পরিশোধের মাধ্যম';
 
   @override
   String get adminMemberDetailFPermanentAddress => 'স্থায়ী ঠিকানা';
@@ -1028,12 +786,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminMemberDetailFReviewedAt => 'পর্যালোচনার তারিখ';
-
-  @override
-  String get adminMemberDetailFStatus => 'অবস্থা';
-
-  @override
-  String get adminMemberDetailFTotal => 'মোট';
 
   @override
   String get adminMemberDetailFUpdated => 'সর্বশেষ হালনাগাদ';
@@ -1076,9 +828,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminMemberDetailReceiptPhoto => 'পেমেন্ট রশিদ';
-
-  @override
-  String get adminMemberDetailRetry => 'আবার চেষ্টা করুন';
 
   @override
   String get adminMemberDetailSectionsAudit => 'অডিট ট্রেইল';
@@ -1130,20 +879,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMembersListDeleteModalTitle => 'রেকর্ড মুছে ফেলুন?';
 
   @override
-  String get adminMembersListErrorsDeleteFailed => 'সদস্য মুছে ফেলা যায়নি।';
-
-  @override
   String get adminMembersListErrorsLoadFailed => 'সদস্য তালিকা লোড করা যায়নি।';
 
   @override
-  String get adminMembersListErrorsResetFailed =>
-      'পাসওয়ার্ড রিসেট করা যায়নি।';
-
-  @override
   String get adminMembersListFullyPaid => 'সম্পূর্ণ পরিশোধিত';
-
-  @override
-  String get adminMembersListMonthsOverdue => 'মাস বকেয়া';
 
   @override
   String get adminMembersListNoMembers => 'কোনো সদস্য পাওয়া যায়নি।';
@@ -1175,28 +914,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminMembersListSubtitle => 'সদস্যদের তথ্য ও চাঁদার অবস্থা দেখুন';
 
   @override
-  String get adminMembersListTableHeadersActions => 'কার্যক্রম';
-
-  @override
   String get adminMembersListTableHeadersContributionStatus => 'চাঁদার অবস্থা';
-
-  @override
-  String get adminMembersListTableHeadersMemberId => 'সদস্য আইডি';
 
   @override
   String get adminMembersListTableHeadersMobile => 'মোবাইল';
 
   @override
-  String get adminMembersListTableHeadersName => 'নাম';
-
-  @override
-  String get adminMembersListTableHeadersStatus => 'অবস্থা';
-
-  @override
   String get adminMembersListTitle => 'সকল সদস্য';
-
-  @override
-  String get adminMembersListViewContributionsTitle => 'চাঁদার অবস্থা দেখুন';
 
   @override
   String get adminMembersListViewDetailsTitle => 'সদস্যের বিস্তারিত দেখুন';
@@ -1220,9 +944,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminNoticesEmptyHelper =>
       'প্রকাশিত ও খসড়া নোটিশ এখানে দেখা যাবে।';
-
-  @override
-  String get adminNoticesErrorsDeleteFailed => 'নোটিশ মুছা যায়নি।';
 
   @override
   String get adminNoticesErrorsLoadFailed => 'নোটিশ লোড করা যায়নি।';
@@ -1275,10 +996,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'ঐচ্ছিক। নির্ধারিত সময় না আসা পর্যন্ত সময়নির্ধারিত নোটিশ লুকানো থাকে।';
 
   @override
-  String get adminNoticesFormPublishAtPast =>
-      'প্রকাশের তারিখ/সময় অতীতে হতে পারবে না।';
-
-  @override
   String get adminNoticesFormPublished => 'প্রকাশিত';
 
   @override
@@ -1307,35 +1024,13 @@ class AppLocalizationsBn extends AppLocalizations {
       'সদস্য ও দর্শকদের জন্য নোটিশ লিখে প্রকাশ করুন';
 
   @override
-  String get adminNoticesTableCategory => 'ক্যাটাগরি';
-
-  @override
-  String get adminNoticesTablePublishAt => 'প্রকাশের সময়';
-
-  @override
-  String get adminNoticesTableStatus => 'অবস্থা';
-
-  @override
-  String get adminNoticesTableTitle => 'শিরোনাম';
-
-  @override
   String get adminNoticesTitle => 'নোটিশ';
 
   @override
   String get adminNoticesUnpublish => 'প্রকাশ বন্ধ করুন';
 
   @override
-  String get adminPaymentVerificationsActionError =>
-      'কাজটি ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
-
-  @override
   String get adminPaymentVerificationsApprove => 'অনুমোদন';
-
-  @override
-  String get adminPaymentVerificationsCancel => 'বাতিল করুন';
-
-  @override
-  String get adminPaymentVerificationsEmpty => 'কিছু নেই — সব যাচাই সম্পন্ন।';
 
   @override
   String get adminPaymentVerificationsLoadError =>
@@ -1353,9 +1048,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminPaymentVerificationsReasonPlaceholder =>
       'যেমন bKash স্টেটমেন্টে ট্রানজেকশন আইডি পাওয়া যায়নি';
-
-  @override
-  String get adminPaymentVerificationsReference => 'ট্রানজেকশন আইডি';
 
   @override
   String get adminPaymentVerificationsReject => 'বাতিল';
@@ -1377,60 +1069,16 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminPaymentVerificationsViewProof => 'রসিদ দেখুন';
 
   @override
-  String get adminPicnicPaymentsApply => 'প্রয়োগ করুন';
-
-  @override
-  String get adminPicnicPaymentsCount => 'পরিশোধ সংখ্যা';
-
-  @override
-  String get adminPicnicPaymentsDateColumn => 'তারিখ';
-
-  @override
   String get adminPicnicPaymentsDateFrom => 'থেকে';
-
-  @override
-  String get adminPicnicPaymentsDateRange => 'তারিখের পরিসর';
 
   @override
   String get adminPicnicPaymentsDateTo => 'পর্যন্ত';
 
   @override
-  String get adminPicnicPaymentsEmptyState =>
-      'নির্বাচিত ফিল্টারে কোনো পিকনিক পরিশোধ পাওয়া যায়নি।';
-
-  @override
   String get adminPicnicPaymentsHeadsColumn => 'অতিরিক্ত জন';
 
   @override
-  String get adminPicnicPaymentsLoadError => 'পিকনিক পরিশোধ লোড করা যায়নি।';
-
-  @override
-  String get adminPicnicPaymentsMemberColumn => 'সদস্য';
-
-  @override
-  String get adminPicnicPaymentsMemberFilter => 'সদস্য আইডি (ঐচ্ছিক)';
-
-  @override
-  String get adminPicnicPaymentsMethodColumn => 'পদ্ধতি';
-
-  @override
   String get adminPicnicPaymentsReceiptColumn => 'রশিদ নম্বর';
-
-  @override
-  String get adminPicnicPaymentsReset => 'রিসেট';
-
-  @override
-  String get adminPicnicPaymentsSubtitle =>
-      'ফিল্টার ও মোট সহ সকল সদস্যের পিকনিক পরিশোধ';
-
-  @override
-  String get adminPicnicPaymentsTitle => 'পিকনিক পরিশোধ';
-
-  @override
-  String get adminPicnicPaymentsTotalCollected => 'মোট আদায়';
-
-  @override
-  String get adminPicnicPaymentsTotalColumn => 'মোট';
 
   @override
   String get adminPropertyRequestsActionsAdd => 'সংযোজন';
@@ -1479,14 +1127,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'সদস্য এই সম্পত্তিটি মুছে ফেলার অনুরোধ করেছেন।';
 
   @override
-  String get adminPropertyRequestsErrorsApproveFailed =>
-      'অনুরোধ অনুমোদন করা যায়নি।';
-
-  @override
-  String get adminPropertyRequestsErrorsCancelFailed =>
-      'অনুরোধ বাতিল করা যায়নি।';
-
-  @override
   String get adminPropertyRequestsErrorsLoadFailed => 'তালিকা লোড করা যায়নি।';
 
   @override
@@ -1517,22 +1157,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminPropertyRequestsTableHeadersAction => 'কার্য';
 
   @override
-  String get adminPropertyRequestsTableHeadersActions => 'কার্যক্রম';
-
-  @override
   String get adminPropertyRequestsTableHeadersDate => 'জমাদান';
-
-  @override
-  String get adminPropertyRequestsTableHeadersMember => 'সদস্য';
 
   @override
   String get adminPropertyRequestsTableHeadersProperty => 'সম্পত্তি';
 
   @override
   String get adminPropertyRequestsTableHeadersReference => 'রেফারেন্স';
-
-  @override
-  String get adminPropertyRequestsTableHeadersStatus => 'অবস্থা';
 
   @override
   String get adminPropertyRequestsTitle => 'সম্পত্তি সংক্রান্ত অনুরোধ';
@@ -1542,10 +1173,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRoadmapAddHere => 'যোগ করুন';
-
-  @override
-  String get adminRoadmapArchiveAll =>
-      'সব পরিকল্পনা আর্কাইভ করে নতুন চক্র শুরু করুন';
 
   @override
   String get adminRoadmapArchiveButton => 'চক্র আর্কাইভ';
@@ -1588,22 +1215,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
-  String get adminRoadmapErrorsNoteTooLong =>
-      'নোট সর্বোচ্চ ১০০০ অক্ষর হতে পারে।';
-
-  @override
-  String get adminRoadmapErrorsOwnerTooLong =>
-      'দায়িত্বপ্রাপ্তের নাম সর্বোচ্চ ১২০ অক্ষর হতে পারে।';
-
-  @override
   String get adminRoadmapErrorsTextRequired => 'পরিকল্পনার বিবরণ লিখুন।';
-
-  @override
-  String get adminRoadmapErrorsTextTooLong =>
-      'পরিকল্পনার বিবরণ সর্বোচ্চ ৫০০ অক্ষর হতে পারে।';
-
-  @override
-  String get adminRoadmapErrorsTimeframe => 'একটি সময়সীমা নির্বাচন করুন।';
 
   @override
   String get adminRoadmapFormCreateTitle => 'নতুন পরিকল্পনা যোগ করুন';
@@ -1621,9 +1233,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminRoadmapFormNotePlaceholder =>
       'যেমন: বালু ভরাট শুরু হয়েছে, আশা করা হচ্ছে নভেম্বরের মধ্যে শেষ হবে';
-
-  @override
-  String get adminRoadmapFormNotify => 'সদস্যদের নোটিশ পাঠান';
 
   @override
   String get adminRoadmapFormOwner => 'দায়িত্বপ্রাপ্ত (ঐচ্ছিক)';
@@ -1671,9 +1280,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRoadmapViewAsMember => 'সদস্যদের ভিউ';
 
   @override
-  String get adminRoleManagementAllPermissionsAlways => 'সকল অনুমতি — সর্বদা';
-
-  @override
   String get adminRoleManagementCreateAdminEmailLabel => 'ইমেইল';
 
   @override
@@ -1684,9 +1290,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminRoleManagementCreateAdminPasswordLabel => 'পাসওয়ার্ড';
-
-  @override
-  String get adminRoleManagementCreateAdminPasswordPlaceholder => 'পাসওয়ার্ড';
 
   @override
   String get adminRoleManagementCreateAdminRoleLabel => 'ভূমিকা';
@@ -1738,14 +1341,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'স্বতন্ত্র অনুমতি সংরক্ষণ করা যায়নি।';
 
   @override
-  String get adminRoleManagementSubtitle =>
-      'প্রতিটি ভূমিকার জন্য অনুমতি নির্ধারণ করুন';
-
-  @override
   String get adminRoleManagementTitle => 'ভূমিকা ও অনুমতি ব্যবস্থাপনা';
-
-  @override
-  String get adminRoleManagementUserOverridesActionLabel => 'কার্যক্রম';
 
   @override
   String get adminRoleManagementUserOverridesApplyButton => 'প্রয়োগ করুন';
@@ -1797,9 +1393,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSocietyCostsDeleteTitle => 'খরচ মুছুন';
 
   @override
-  String get adminSocietyCostsEdit => 'সম্পাদনা';
-
-  @override
   String get adminSocietyCostsEditTitle => 'খরচ সম্পাদনা';
 
   @override
@@ -1810,15 +1403,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'শূন্যের বেশি পরিমাণ লিখুন।';
 
   @override
-  String get adminSocietyCostsErrorsCategoryAddFailed =>
-      'ক্যাটাগরি যোগ করা যায়নি।';
-
-  @override
   String get adminSocietyCostsErrorsDateRequired => 'খরচের তারিখ দিতে হবে।';
-
-  @override
-  String get adminSocietyCostsErrorsDeleteFailed =>
-      'খরচ মুছা যায়নি। এর বিপক্ষে পেমেন্ট রেকর্ড থাকতে পারে।';
 
   @override
   String get adminSocietyCostsErrorsLoadFailed =>
@@ -1835,10 +1420,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminSocietyCostsErrorsSaveFailed =>
       'খরচ সেভ করা যায়নি। আবার চেষ্টা করুন।';
-
-  @override
-  String get adminSocietyCostsErrorsSplitFailed =>
-      'ভাগ সেভ করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
   String get adminSocietyCostsErrorsSplitPreviewFailed =>
@@ -1869,9 +1450,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSocietyCostsFiltersCategory => 'ক্যাটাগরি';
 
   @override
-  String get adminSocietyCostsFiltersDateRange => 'তারিখের পরিসর';
-
-  @override
   String get adminSocietyCostsFiltersReset => 'রিসেট';
 
   @override
@@ -1886,9 +1464,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminSocietyCostsFiltersUnbilledOnly => 'বিল করা হয়নি';
-
-  @override
-  String get adminSocietyCostsFormAddCategory => 'ক্যাটাগরি যোগ + Enter';
 
   @override
   String get adminSocietyCostsFormAmount => 'পরিমাণ (৳)';
@@ -1951,9 +1526,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSocietyCostsSplitConfirm => 'ভাগ নিশ্চিত করুন';
 
   @override
-  String get adminSocietyCostsSplitMethod => 'ভাগ করার পদ্ধতি';
-
-  @override
   String get adminSocietyCostsSplitMismatchWarning =>
       'পরিমাণগুলো খরচের মোটের সাথে মিলছে না। ঠিক করুন, অথবা এভাবেই সেভ করতে ওভাররাইড নিশ্চিত করুন।';
 
@@ -1962,14 +1534,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'ভাগ করার মতো কোনো সক্রিয় সদস্য নেই।';
 
   @override
-  String get adminSocietyCostsSplitOverride => 'অমিল সত্ত্বেও সেভ করুন';
-
-  @override
   String get adminSocietyCostsSplitRunningTotal => 'চলতি মোট';
 
   @override
   String adminSocietyCostsSplitSummaryLine(Object method, Object total) {
-    return '৳$total সক্রিয় সদস্যদের মধ্যে ভাগ হচ্ছে ($method)';
+    return '$total সক্রিয় সদস্যদের মধ্যে ভাগ হচ্ছে ($method)';
   }
 
   @override
@@ -2038,24 +1607,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminStatusLabelsRejected => 'প্রত্যাখ্যাত';
 
   @override
-  String get adminSubmissionDetailAlsoEmergency => 'জরুরি যোগাযোগের সাথে একই';
-
-  @override
-  String get adminSubmissionDetailAlsoNominee => 'মনোনীতও';
-
-  @override
   String get adminSubmissionDetailApplicableDocs => 'প্রযোজ্য দলিল';
 
   @override
   String get adminSubmissionDetailApproveButton => 'অনুমোদন করুন';
-
-  @override
-  String get adminSubmissionDetailApproveModalConfirmLabel =>
-      'নিশ্চিত করুন ও অনুমোদন করুন';
-
-  @override
-  String get adminSubmissionDetailApproveModalMessageSuffix =>
-      'কে সদস্য হিসেবে অনুমোদন দিলে স্বয়ংক্রিয়ভাবে একটি সদস্য আইডি ও লগইন তথ্য তৈরি হবে।';
 
   @override
   String get adminSubmissionDetailApproveModalTitle => 'আবেদন অনুমোদন করুন';
@@ -2064,29 +1619,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSubmissionDetailAttachments => 'সংযুক্তি';
 
   @override
-  String get adminSubmissionDetailCall => 'কল করুন';
-
-  @override
-  String get adminSubmissionDetailCollapse => 'সংকুচিত করুন';
-
-  @override
-  String get adminSubmissionDetailCopied => 'কপি হয়েছে';
-
-  @override
-  String get adminSubmissionDetailCopyValue => 'কপি করুন';
-
-  @override
   String get adminSubmissionDetailCurrentAddress => 'বর্তমান ঠিকানা';
-
-  @override
-  String get adminSubmissionDetailDecimalUnit => 'শতাংশ';
-
-  @override
-  String get adminSubmissionDetailDownload => 'ডাউনলোড';
-
-  @override
-  String get adminSubmissionDetailErrorsApproveFailed =>
-      'অনুমোদন ব্যর্থ হয়েছে।';
 
   @override
   String get adminSubmissionDetailErrorsDownloadFailed =>
@@ -2097,44 +1630,14 @@ class AppLocalizationsBn extends AppLocalizations {
       'আবেদনের তথ্য পাওয়া যায়নি।';
 
   @override
-  String get adminSubmissionDetailErrorsReasonRequired => 'বাতিলের কারণ লিখুন।';
-
-  @override
   String get adminSubmissionDetailErrorsRejectEmailFailed =>
       'প্রত্যাখ্যাত হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি।';
-
-  @override
-  String get adminSubmissionDetailErrorsRejectFailed =>
-      'বাতিল করা ব্যর্থ হয়েছে।';
-
-  @override
-  String get adminSubmissionDetailErrorsResendFailed =>
-      'বিজ্ঞপ্তি আবার পাঠানো যায়নি।';
-
-  @override
-  String get adminSubmissionDetailErrorsUploadFailed =>
-      'আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।';
-
-  @override
-  String get adminSubmissionDetailExpand => 'বিস্তারিত';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsAddress => 'ঠিকানা';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsArea => 'পরিমাণ';
 
   @override
   String get adminSubmissionDetailFieldLabelsDagNoCs => 'দাগ নং (সিএস)';
 
   @override
   String get adminSubmissionDetailFieldLabelsDagNoRs => 'দাগ নং (আরএস)';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsDescription => 'বিবরণ';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsDob => 'জন্ম তারিখ';
 
   @override
   String get adminSubmissionDetailFieldLabelsHoldingNumber => 'হোল্ডিং নং';
@@ -2147,14 +1650,8 @@ class AppLocalizationsBn extends AppLocalizations {
       'মোট জমির পরিমাণ (শতাংশ)';
 
   @override
-  String get adminSubmissionDetailFieldLabelsMobile => 'মোবাইল';
-
-  @override
   String get adminSubmissionDetailFieldLabelsMyShareQuantity =>
       'আমার অংশের পরিমাণ (শতাংশ)';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsName => 'নাম';
 
   @override
   String get adminSubmissionDetailFieldLabelsNid => 'NID';
@@ -2166,25 +1663,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSubmissionDetailFieldLabelsPercentage => 'শতাংশ';
 
   @override
-  String get adminSubmissionDetailFieldLabelsRelation => 'সম্পর্ক';
-
-  @override
   String get adminSubmissionDetailFieldLabelsType => 'ধরন';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsValue => 'মান';
 
   @override
   String get adminSubmissionDetailFieldsAddress => 'ঠিকানা';
 
   @override
   String get adminSubmissionDetailFieldsAdmissionFee => 'ভর্তি ফি';
-
-  @override
-  String get adminSubmissionDetailFieldsDistrict => 'জেলা';
-
-  @override
-  String get adminSubmissionDetailFieldsDivision => 'বিভাগ';
 
   @override
   String get adminSubmissionDetailFieldsDob => 'জন্ম তারিখ';
@@ -2197,9 +1682,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminSubmissionDetailFieldsGender => 'লিঙ্গ';
-
-  @override
-  String get adminSubmissionDetailFieldsHouse => 'বাসা/হোল্ডিং নং';
 
   @override
   String get adminSubmissionDetailFieldsMemberPhoto => 'সদস্যের ছবি';
@@ -2226,9 +1708,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSubmissionDetailFieldsPaymentMethod => 'পেমেন্ট মাধ্যম';
 
   @override
-  String get adminSubmissionDetailFieldsPostOffice => 'ডাকঘর';
-
-  @override
   String get adminSubmissionDetailFieldsReceiptNo => 'রশিদ নং';
 
   @override
@@ -2241,16 +1720,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminSubmissionDetailFieldsRelation => 'সম্পর্ক';
 
   @override
-  String get adminSubmissionDetailFieldsRoad => 'রাস্তা/গ্রাম';
-
-  @override
-  String get adminSubmissionDetailFieldsStatus => 'স্ট্যাটাস';
-
-  @override
   String get adminSubmissionDetailFieldsSubscription => 'চাঁদা';
-
-  @override
-  String get adminSubmissionDetailFieldsUpazila => 'উপজেলা/থানা';
 
   @override
   String get adminSubmissionDetailFileMissing =>
@@ -2273,9 +1743,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get adminSubmissionDetailNoProperties =>
       'কোনো সম্পত্তির তথ্য দেওয়া হয়নি।';
-
-  @override
-  String get adminSubmissionDetailNomineeCardTitle => 'মনোনীত ব্যক্তি';
 
   @override
   String adminSubmissionDetailNomineeCount(Object count) {
@@ -2313,40 +1780,14 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminSubmissionDetailRejectButton => 'বাতিল করুন';
-
-  @override
-  String get adminSubmissionDetailRejectModalConfirmLabel =>
-      'প্রত্যাখ্যান নিশ্চিত করুন';
-
-  @override
-  String get adminSubmissionDetailRejectModalMessageSuffix =>
-      'এর আবেদন প্রত্যাখ্যানের কারণ লিখুন। এটি আবেদনকারীকে জানানো হবে।';
-
-  @override
   String get adminSubmissionDetailRejectModalPlaceholder =>
       'যেমন: প্রয়োজনীয় দলিল সংযুক্ত নেই...';
-
-  @override
-  String get adminSubmissionDetailRejectModalTitle => 'আবেদন প্রত্যাখ্যান করুন';
 
   @override
   String get adminSubmissionDetailReplaceFile => 'ফাইল পরিবর্তন করুন';
 
   @override
   String get adminSubmissionDetailResendButton => 'আবার পাঠান';
-
-  @override
-  String get adminSubmissionDetailRoleApplicant => 'আবেদনকারী';
-
-  @override
-  String get adminSubmissionDetailRoleColumn => 'ভূমিকা';
-
-  @override
-  String get adminSubmissionDetailRoleEmergency => 'জরুরি';
-
-  @override
-  String get adminSubmissionDetailRoleNominee => 'মনোনীত';
 
   @override
   String adminSubmissionDetailShareTotal(Object value) {
@@ -2359,26 +1800,16 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get adminSubmissionDetailSharedMobileWarning =>
-      'এই নম্বরটি একাধিক সহ-মালিকের দ্বারা ব্যবহৃত হয়েছে';
-
-  @override
   String get adminSubmissionDetailTitle => 'আবেদনের বিস্তারিত';
 
   @override
   String get adminSubmissionDetailUploadAgain => 'আবার আপলোড করুন';
 
   @override
-  String get adminSubmissionDetailUploading => 'আপলোড হচ্ছে…';
-
-  @override
   String get adminSubmissionDetailUrgentContact => 'জরুরি যোগাযোগ';
 
   @override
   String get adminSubmissionDetailView => 'দেখুন';
-
-  @override
-  String get adminSubmissionDetailViewFile => 'ফাইল দেখুন';
 
   @override
   String get adminSubmissionsListAllOption => 'সব';
@@ -2404,15 +1835,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get adminSubmissionsListTableHeadersMobile => 'মোবাইল';
-
-  @override
-  String get adminSubmissionsListTableHeadersName => 'নাম';
-
-  @override
-  String get adminSubmissionsListTableHeadersReference => 'রেফারেন্স';
-
-  @override
-  String get adminSubmissionsListTableHeadersStatus => 'স্ট্যাটাস';
 
   @override
   String get adminSubmissionsListTitle => 'আবেদনসমূহ';
@@ -2550,12 +1972,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে এবং এতে একটি সংখ্যা থাকতে হবে।';
 
   @override
-  String get brandName => 'উত্তর কাউন্দিয়া সোসাইটি';
-
-  @override
-  String get brandOrg => 'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি';
-
-  @override
   String get commonCancel => 'বাতিল';
 
   @override
@@ -2619,15 +2035,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get commonSave => 'সংরক্ষণ';
 
   @override
-  String get commonSelect => 'নির্বাচন করুন';
-
-  @override
-  String get commonSwitchToBangla => 'বাংলায় দেখুন';
-
-  @override
-  String get commonSwitchToEnglish => 'Switch to English';
-
-  @override
   String get eventsBackToList => 'সব অনুষ্ঠান';
 
   @override
@@ -2662,14 +2069,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get eventsUpcoming => 'আসন্ন';
-
-  @override
-  String get footerPrototypeNotice =>
-      '© ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।';
-
-  @override
-  String get footerPublicNotice =>
-      'এটি একটি সদস্য ব্যবস্থাপনা পোর্টাল। © ২০২৬ উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি। নির্মাণে: Anshin Tech।';
 
   @override
   String get forbiddenBackToDashboard => 'ড্যাশবোর্ডে ফিরে যান';
@@ -2731,100 +2130,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeStepsReviewTitle => 'কমিটির পর্যালোচনা';
 
   @override
-  String get idcardAddress => 'ঠিকানা';
-
-  @override
-  String get idcardAuthority => 'কর্তৃপক্ষ';
-
-  @override
-  String get idcardBack => 'পিছনের পিঠ';
-
-  @override
-  String get idcardBackTitle => 'সদস্য পরিচয়পত্র';
-
-  @override
-  String get idcardButton => 'আইডি কার্ড';
-
-  @override
-  String get idcardCardTitleEn => 'Member ID Card';
-
-  @override
-  String get idcardDob => 'জন্ম তারিখ';
-
-  @override
-  String get idcardDownload => 'কার্ড ডাউনলোড (PNG)';
-
-  @override
-  String get idcardDownloadError => 'কার্ড তৈরি করা যায়নি। আবার চেষ্টা করুন।';
-
-  @override
-  String get idcardEmergency => 'জরুরি যোগাযোগ';
-
-  @override
-  String get idcardFather => 'পিতা/স্বামী';
-
-  @override
-  String get idcardFooter => 'সদস্য পরিচয়পত্র · ২০২৬';
-
-  @override
-  String get idcardFront => 'সামনের পিঠ';
-
-  @override
-  String get idcardIssuedOn => 'ইস্যুর তারিখ';
-
-  @override
-  String get idcardLoadError => 'প্রোফাইল তথ্য লোড করা যায়নি।';
-
-  @override
-  String get idcardMobile => 'মোবাইল';
-
-  @override
-  String get idcardNid => 'এনআইডি';
-
-  @override
-  String get idcardPreparing => 'তৈরি হচ্ছে...';
-
-  @override
-  String get idcardReceiptNo => 'রসিদ নম্বর';
-
-  @override
-  String get idcardSectionContact => 'যোগাযোগ';
-
-  @override
-  String get idcardSectionMembership => 'সদস্যপদ';
-
-  @override
-  String get idcardSectionPersonal => 'ব্যক্তিগত তথ্য';
-
-  @override
-  String get idcardSocietyName => 'উত্তর কাউন্দিয়া সোসাইটি';
-
-  @override
-  String get idcardSocietyOrg => 'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি';
-
-  @override
-  String get idcardStatusApplicant => 'আবেদনকারী';
-
-  @override
-  String get idcardStatusApproved => 'সদস্য';
-
-  @override
-  String get idcardStatusPending => 'অপেক্ষমাণ';
-
-  @override
-  String get idcardStatusRejected => 'বাতিল';
-
-  @override
-  String get idcardTerms =>
-      'এই কার্ডটি উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটির সম্পত্তি। কর্তৃপক্ষের অনুরোধে কার্ডটি প্রদর্শন করতে হবে এবং সদস্যপদ শেষ হলে ফেরত দিতে হবে। কার্ডটি হারিয়ে গেলে দ্রুত কর্তৃপক্ষকে জানান।';
-
-  @override
-  String get idcardTitle => 'সদস্য পরিচয়পত্র';
-
-  @override
-  String get idcardVerify => 'কিউআর কোড দিয়ে যাচাই করা যায়';
-
-  @override
   String get memberChangePasswordChangeFailedError =>
       'পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।';
 
@@ -2865,7 +2170,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে।';
 
   @override
-  String get memberChangePasswordTitle => 'পাসওয়ার্ড পরিবর্তন';
+  String get memberChangePasswordTitle => 'পাসওয়ার্ড পরিবর্তন করুন';
 
   @override
   String get memberCostSharesEmptyHint =>
@@ -2904,34 +2209,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberCostSharesTablePaid => 'পরিশোধিত';
 
   @override
-  String get memberCostSharesTableStatus => 'অবস্থা';
-
-  @override
   String get memberCostSharesTitle => 'খরচের ভাগ';
 
   @override
   String get memberCostSharesTotalOutstanding => 'মোট বকেয়া';
-
-  @override
-  String get memberDashboardDueMonthsLabel => 'বকেয়া মাস';
-
-  @override
-  String get memberDashboardLoadError => 'তথ্য লোড করা যায়নি।';
-
-  @override
-  String get memberDashboardMemberIdLabel => 'সদস্য আইডি';
-
-  @override
-  String get memberDashboardPaidMonthsLabel => 'পরিশোধিত মাস';
-
-  @override
-  String get memberDashboardRecentStatusTitle => 'সাম্প্রতিক চাঁদার অবস্থা';
-
-  @override
-  String get memberDashboardStatusDue => 'বকেয়া';
-
-  @override
-  String get memberDashboardStatusPaid => 'পরিশোধিত';
 
   @override
   String get memberFundTransparencyChartsEmpty =>
@@ -2942,13 +2223,7 @@ class AppLocalizationsBn extends AppLocalizations {
       'ব্যয়ের খাতভিত্তিক চিত্র';
 
   @override
-  String get memberFundTransparencyChartsMonthly => 'মাসিক';
-
-  @override
   String get memberFundTransparencyChartsTrend => 'আয়-ব্যয়ের প্রবণতা';
-
-  @override
-  String get memberFundTransparencyChartsYearly => 'বার্ষিক';
 
   @override
   String get memberFundTransparencyCurrentBalance => 'বর্তমান ব্যালেন্স';
@@ -2963,10 +2238,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get memberFundTransparencyEmptyTitle =>
       'এখনো কোনো লেনদেন প্রকাশিত হয়নি';
-
-  @override
-  String get memberFundTransparencyErrorsCustomRange =>
-      'কাস্টম রেঞ্জের জন্য শুরু ও শেষ তারিখ দুটোই দিন (শুরু তারিখ আগে হতে হবে)।';
 
   @override
   String get memberFundTransparencyErrorsLoadFailed =>
@@ -2991,9 +2262,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberFundTransparencyFiltersAllTypes => 'সব ধরন';
 
   @override
-  String get memberFundTransparencyFiltersAmountRange => 'পরিমাণ রেঞ্জ (৳)';
-
-  @override
   String get memberFundTransparencyFiltersApprovedBy => 'অনুমোদনকারী';
 
   @override
@@ -3013,9 +2281,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberFundTransparencyFiltersReference => 'রেফারেন্স নম্বর';
-
-  @override
-  String get memberFundTransparencyFiltersReset => 'রিসেট';
 
   @override
   String get memberFundTransparencyFiltersSearch => 'অনুসন্ধান';
@@ -3049,9 +2314,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberFundTransparencyLastUpdated => 'সর্বশেষ আপডেট';
 
   @override
-  String get memberFundTransparencyLedgerAmount => 'পরিমাণ';
-
-  @override
   String get memberFundTransparencyLedgerApprovedBy => 'অনুমোদনকারী';
 
   @override
@@ -3061,12 +2323,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String memberFundTransparencyLedgerCount(Object count) {
     return 'মোট $countটি লেনদেন';
   }
-
-  @override
-  String get memberFundTransparencyLedgerDate => 'তারিখ';
-
-  @override
-  String get memberFundTransparencyLedgerDescription => 'বিবরণ';
 
   @override
   String get memberFundTransparencyLedgerEmpty => 'কোনো লেনদেন পাওয়া যায়নি';
@@ -3100,9 +2356,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberFundTransparencyPeriodAll => 'সর্বমোট';
 
   @override
-  String get memberFundTransparencyPeriodApply => 'দেখান';
-
-  @override
   String get memberFundTransparencyPeriodCustom => 'কাস্টম রেঞ্জ';
 
   @override
@@ -3110,13 +2363,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberFundTransparencyPeriodYear => 'এই বছর';
-
-  @override
-  String get memberFundTransparencyPreviewMissing =>
-      'সংযুক্তিটি পাওয়া যাচ্ছে না। কমিটিকে জানান।';
-
-  @override
-  String get memberFundTransparencyPreviewTitle => 'সংযুক্তি প্রিভিউ';
 
   @override
   String get memberFundTransparencySubtitle =>
@@ -3147,9 +2393,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberFundTransparencyTypeIncome => 'আয়';
 
   @override
-  String get memberInstallmentsAmountColumn => 'পরিমাণ';
-
-  @override
   String get memberInstallmentsEmptyFiltered =>
       'এই বছরের কোনো পেমেন্ট পাওয়া যায়নি।';
 
@@ -3163,17 +2406,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberInstallmentsLoadError => 'কিস্তির তালিকা লোড করা যায়নি।';
 
   @override
-  String get memberInstallmentsMonthColumn => 'মাস';
-
-  @override
   String get memberInstallmentsPaidAtColumn => 'পরিশোধের তারিখ';
 
   @override
   String get memberInstallmentsPaymentNotice =>
       'চাঁদা পরিশোধ অফিসে সরাসরি (নগদ/বিকাশ/ব্যাংক) করা হয়; প্রশাসন তা এখানে হালনাগাদ করেন।';
-
-  @override
-  String get memberInstallmentsStatusColumn => 'অবস্থা';
 
   @override
   String get memberInstallmentsStatusDue => 'বকেয়া';
@@ -3198,9 +2435,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberInstallmentsTitle => 'চাঁদার ইতিহাস';
 
   @override
-  String get memberPayDuesAmount => 'পরিমাণ';
-
-  @override
   String get memberPayDuesBack => 'পেছনে';
 
   @override
@@ -3209,25 +2443,13 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get memberPayDuesClearAll => 'সব বাদ';
-
-  @override
   String get memberPayDuesClose => 'বন্ধ করুন';
 
   @override
   String get memberPayDuesContinue => 'পরবর্তী';
 
   @override
-  String get memberPayDuesCopied => 'কপি হয়েছে';
-
-  @override
-  String get memberPayDuesCopy => 'কপি';
-
-  @override
   String get memberPayDuesHistoryTitle => 'সাম্প্রতিক অনলাইন পরিশোধ';
-
-  @override
-  String get memberPayDuesIHavePaid => 'আমি পরিশোধ করেছি';
 
   @override
   String get memberPayDuesKeepReceipt =>
@@ -3238,17 +2460,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিশোধের মাধ্যম বেছে নিন, তারপর এই অ্যাকাউন্টে সঠিক পরিমাণ পাঠান।';
 
   @override
-  String get memberPayDuesMonths => 'মাস';
-
-  @override
   String get memberPayDuesNote => 'মন্তব্য (ঐচ্ছিক)';
 
   @override
   String get memberPayDuesNotice =>
       '“চাঁদা পরিশোধ” বাটনে অনলাইনে পরিশোধ করুন। কমিটি যাচাই করার পর তা পরিশোধিত হিসেবে দেখাবে।';
-
-  @override
-  String get memberPayDuesOldest => 'সবচেয়ে পুরনো';
 
   @override
   String get memberPayDuesPaidOn => 'পরিশোধের তারিখ';
@@ -3275,10 +2491,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberPayDuesProofSizeError => 'ফাইল ৫ MB-এর বেশি হতে পারবে না।';
 
   @override
-  String get memberPayDuesProofTypeError =>
-      'শুধু JPG, PNG বা PDF ফাইল দেওয়া যাবে।';
-
-  @override
   String get memberPayDuesRejectedReason => 'কারণ';
 
   @override
@@ -3297,15 +2509,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberPayDuesStatusPending => 'যাচাই চলছে';
-
-  @override
-  String get memberPayDuesStep1 => 'মাস নির্বাচন';
-
-  @override
-  String get memberPayDuesStep2 => 'টাকা পাঠান';
-
-  @override
-  String get memberPayDuesStep3 => 'নিশ্চিত করুন';
 
   @override
   String get memberPayDuesSubmit => 'যাচাইয়ের জন্য জমা দিন';
@@ -3355,13 +2558,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberPicnicAdditionalHeadsLabel => 'অতিরিক্ত জনসংখ্যা';
 
   @override
-  String get memberPicnicDateColumn => 'তারিখ';
-
-  @override
   String get memberPicnicDateLabel => 'পরিশোধের তারিখ';
-
-  @override
-  String get memberPicnicEmptyState => 'এখনও কোনো পিকনিক পরিশোধ নেই।';
 
   @override
   String get memberPicnicFeeLoadFailed => 'পিকনিক ফি লোড করা যায়নি।';
@@ -3377,40 +2574,13 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get memberPicnicHeadsColumn => 'অতিরিক্ত জন';
-
-  @override
   String get memberPicnicHistoryLoadFailed => 'পরিশোধের ইতিহাস লোড করা যায়নি।';
-
-  @override
-  String get memberPicnicHistoryTitle => 'পরিশোধের ইতিহাস';
-
-  @override
-  String get memberPicnicLoadError => 'পরিশোধের ইতিহাস লোড করা যায়নি।';
 
   @override
   String get memberPicnicMemberHead => 'সদস্য প্রধান';
 
   @override
-  String get memberPicnicMethodColumn => 'পদ্ধতি';
-
-  @override
   String get memberPicnicMethodLabel => 'পরিশোধ পদ্ধতি';
-
-  @override
-  String get memberPicnicMethodsBankTransfer => 'ব্যাংক ট্রান্সফার';
-
-  @override
-  String get memberPicnicMethodsCash => 'ক্যাশ';
-
-  @override
-  String get memberPicnicMethodsNagad => 'নগদ';
-
-  @override
-  String get memberPicnicMethodsOther => 'অন্যান্য';
-
-  @override
-  String get memberPicnicMethodsBKash => 'বিকাশ';
 
   @override
   String get memberPicnicNotConfigured =>
@@ -3435,34 +2605,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberPicnicRetry => 'আবার চেষ্টা করুন';
 
   @override
-  String get memberPicnicSaveError => 'পরিশোধ সংরক্ষণ করা যায়নি।';
-
-  @override
-  String memberPicnicSaveSuccess(Object total) {
-    return 'পরিশোধ সংরক্ষিত হয়েছে। মোট: ৳ $total';
-  }
-
-  @override
   String get memberPicnicSaving => 'সংরক্ষণ হচ্ছে…';
 
   @override
   String get memberPicnicSubmit => 'পরিশোধ নিশ্চিত করুন';
 
   @override
-  String get memberPicnicSubtitle =>
-      'নিজের আসন এবং স্ত্রী, সন্তান বা অতিথিদের আসনের জন্য পরিশোধ করুন';
-
-  @override
-  String get memberPicnicTaka => 'টাকা';
-
-  @override
-  String get memberPicnicTitle => 'পিকনিক ফি পরিশোধ';
-
-  @override
   String get memberPicnicTotal => 'মোট';
-
-  @override
-  String get memberPicnicTotalColumn => 'মোট';
 
   @override
   String get memberProfileAddressLabel => 'ঠিকানা';
@@ -3495,9 +2644,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberProfileDagNoRsLabel => 'দাগ নং (আরএস)';
 
   @override
-  String get memberProfileDecimalUnit => 'শতাংশ';
-
-  @override
   String get memberProfileDistrictLabel => 'জেলা';
 
   @override
@@ -3508,9 +2654,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberProfileDocumentLabel => 'দলিল';
-
-  @override
-  String get memberProfileDownload => 'ডাউনলোড';
 
   @override
   String get memberProfileDownloadFailed =>
@@ -3527,10 +2670,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberProfileFatherOrHusbandLabel => 'পিতা/স্বামী';
-
-  @override
-  String get memberProfileFileMissing =>
-      'ফাইলটি সার্ভারে পাওয়া যায়নি। অনুগ্রহ করে আবার আপলোড করুন।';
 
   @override
   String get memberProfileGenderLabel => 'লিঙ্গ';
@@ -3551,9 +2690,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberProfileLoadError => 'প্রোফাইল লোড করা যায়নি।';
 
   @override
-  String get memberProfileMemberIdLabel => 'সদস্য আইডি';
-
-  @override
   String get memberProfileMobileLabel => 'মোবাইল';
 
   @override
@@ -3570,9 +2706,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberProfileNidLabel => 'এনআইডি';
-
-  @override
-  String get memberProfileNoNominees => 'কোনো নমিনির তথ্য দেওয়া হয়নি।';
 
   @override
   String get memberProfileNoPropertyInfo => 'কোনো সম্পত্তির তথ্য দেওয়া হয়নি।';
@@ -3604,13 +2737,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberProfilePhotoLabel => 'সদস্যের ছবি';
-
-  @override
-  String get memberProfilePhotoSizeError => 'ছবির আকার ৩ এমবি-র কম হতে হবে';
-
-  @override
-  String get memberProfilePhotoTypeError =>
-      'অনুগ্রহ করে একটি ছবি নির্বাচন করুন (JPG/PNG)';
 
   @override
   String get memberProfilePhotoUploadError =>
@@ -3645,17 +2771,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberProfileRoadLabel => 'সড়ক';
 
   @override
-  String get memberProfileSameAsPermanentAddress =>
-      'একই — স্থায়ী ঠিকানার অনুরূপ';
-
-  @override
   String get memberProfileSaveButton => 'পরিবর্তন সংরক্ষণ করুন';
 
   @override
   String get memberProfileSaveError => 'প্রোফাইল পরিবর্তন সংরক্ষণ করা যায়নি।';
-
-  @override
-  String get memberProfileSignatureLabel => 'স্বাক্ষর';
 
   @override
   String get memberProfileStatusApproved => 'অনুমোদিত';
@@ -3685,9 +2804,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberProfileViewFile => 'ফাইল দেখুন';
 
   @override
-  String get memberProfileVillageLabel => 'গ্রাম';
-
-  @override
   String get memberPropertyRequestsActionsAdd => 'সংযোজন';
 
   @override
@@ -3700,41 +2816,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberPropertyRequestsAddButton => 'সম্পত্তি যোগ করুন';
 
   @override
-  String get memberPropertyRequestsAddCoOwnerButton => 'যৌথ মালিক যোগ করুন';
-
-  @override
   String get memberPropertyRequestsAddDocButton => 'নথি যোগ করুন';
 
   @override
   String get memberPropertyRequestsAddTitle => 'সম্পত্তি সংযোজনের অনুরোধ';
-
-  @override
-  String get memberPropertyRequestsBackButton => 'ফিরে যান';
-
-  @override
-  String get memberPropertyRequestsCancelReasonLabel => 'বাতিলের কারণ';
-
-  @override
-  String get memberPropertyRequestsCoOwnerNamePlaceholder => 'যৌথ মালিকের নাম';
-
-  @override
-  String get memberPropertyRequestsCoOwnerNameRequired =>
-      'প্রত্যেক যৌথ মালিকের নাম দিতে হবে।';
-
-  @override
-  String get memberPropertyRequestsCoOwnersLabel => 'যৌথ মালিকগণ';
-
-  @override
-  String get memberPropertyRequestsDeleteModalConfirmLabel =>
-      'অপসারণের অনুরোধ পাঠান';
-
-  @override
-  String get memberPropertyRequestsDeleteModalMessage =>
-      'এই সম্পত্তিটি মুছে ফেলার আগে একজন প্রশাসক আপনার অনুরোধটি পর্যালোচনা করবেন।';
-
-  @override
-  String get memberPropertyRequestsDeleteModalTitle =>
-      'সম্পত্তি অপসারণের অনুরোধ';
 
   @override
   String get memberPropertyRequestsDocDropped => 'বাদ দেওয়া হবে';
@@ -3745,12 +2830,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberPropertyRequestsDocKept => 'রাখা হবে';
-
-  @override
-  String get memberPropertyRequestsDocsLabel => 'নথিপত্র';
-
-  @override
-  String get memberPropertyRequestsDocumentsSectionTitle => 'নথিপত্র';
 
   @override
   String get memberPropertyRequestsEditTitle => 'সম্পত্তি সংশোধনের অনুরোধ';
@@ -3793,9 +2872,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'এখনও কোনো সম্পত্তি সংক্রান্ত অনুরোধ নেই।';
 
   @override
-  String get memberPropertyRequestsPendingPill => 'অনুরোধ অপেক্ষমাণ';
-
-  @override
   String get memberPropertyRequestsPropertySectionTitle => 'সম্পত্তির তথ্য';
 
   @override
@@ -3809,9 +2885,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberPropertyRequestsSubmitButton => 'অনুরোধ পাঠান';
-
-  @override
-  String get memberPropertyRequestsSubmittedLabel => 'জমাদান';
 
   @override
   String get memberPropertyRequestsSuccessSent =>
@@ -3873,15 +2946,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberRoadmapFilterPlanned => 'পরিকল্পিত';
 
   @override
-  String get memberRoadmapFilterAria => 'অবস্থা অনুযায়ী ফিল্টার';
-
-  @override
   String get memberRoadmapFocusNow => 'এখন যেদিকে মনোযোগ';
-
-  @override
-  String memberRoadmapItemCount(Object n) {
-    return '$nটি পরিকল্পনা';
-  }
 
   @override
   String memberRoadmapLastUpdated(Object date) {
@@ -3893,27 +2958,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'পরিকল্পনা লোড করা যায়নি। আবার চেষ্টা করুন।';
 
   @override
-  String memberRoadmapOverallAria(Object pct) {
-    return 'সার্বিক অগ্রগতি $pct শতাংশ';
-  }
-
-  @override
   String get memberRoadmapOverallProgress => 'সার্বিক অগ্রগতি';
-
-  @override
-  String memberRoadmapProgressLabel(
-      Object done, Object name, Object pct, Object total) {
-    return '$name: $done/$total সম্পন্ন — $pct%';
-  }
 
   @override
   String memberRoadmapProgressShort(Object done, Object pct, Object total) {
     return '$done/$total সম্পন্ন — $pct%';
   }
-
-  @override
-  String get memberRoadmapSlidesHint =>
-      '← → কী অথবা সোয়াইপ করে স্লাইড বদলান · Esc চাপলে বন্ধ হবে';
 
   @override
   String get memberRoadmapSlidesNext => 'পরের স্লাইড';
@@ -3929,9 +2979,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberRoadmapStatusPlanned => 'পরিকল্পিত';
-
-  @override
-  String get memberRoadmapStepperAria => 'পরিকল্পনার সময়রেখা';
 
   @override
   String get memberRoadmapSubtitle =>
@@ -3954,9 +3001,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get memberRoadmapWhereTitle => 'আমরা এখন কোথায় আছি';
-
-  @override
   String get navAdmin => 'প্রশাসক';
 
   @override
@@ -3966,19 +3010,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navChangePassword => 'পাসওয়ার্ড পরিবর্তন';
 
   @override
-  String get navChangeTheme => 'থিম পরিবর্তন';
-
-  @override
-  String get navCloseMenu => 'মেনু বন্ধ করুন';
-
-  @override
   String get navConfigLists => 'কনফিগ তালিকা';
 
   @override
   String get navCostShares => 'খরচের ভাগ';
-
-  @override
-  String get navDarkTheme => 'গাঢ় থিম';
 
   @override
   String get navDashboard => 'ড্যাশবোর্ড';
@@ -4002,12 +3037,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navInstallments => 'কিস্তি';
 
   @override
-  String get navInstallmentsManagement => 'চাঁদা ব্যবস্থাপনা';
-
-  @override
-  String get navLightTheme => 'হালকা থিম';
-
-  @override
   String get navLogin => 'লগইন';
 
   @override
@@ -4017,25 +3046,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navMembersList => 'সদস্য তালিকা';
 
   @override
-  String get navMoreOptions => 'আরও বিকল্প';
-
-  @override
   String get navNotices => 'নোটিশ';
 
   @override
   String get navNoticesManagement => 'নোটিশ ব্যবস্থাপনা';
 
   @override
-  String get navOpenMenu => 'মেনু খুলুন';
-
-  @override
   String get navPaymentVerifications => 'পেমেন্ট যাচাই';
-
-  @override
-  String get navPicnicPayment => 'পিকনিক ফি';
-
-  @override
-  String get navPicnicPayments => 'পিকনিক পরিশোধ';
 
   @override
   String get navProfile => 'প্রোফাইল';
@@ -4111,9 +3128,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get rbDetailAttendanceTitle => 'উপস্থিতি';
 
   @override
-  String get rbDetailBack => 'রেজোলিউশন বুক';
-
-  @override
   String get rbDetailChair => 'সভাপতি';
 
   @override
@@ -4147,18 +3161,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get rbDetailResolutionStatus => 'সিদ্ধান্তের অবস্থা';
-
-  @override
-  String get rbDetailStatus => 'অবস্থা';
-
-  @override
   String get rbDetailSummary => 'আলোচনার সারসংক্ষেপ';
-
-  @override
-  String rbDetailVotesAria(Object against, Object for_val, Object neutral) {
-    return 'পক্ষে $for_val, বিপক্ষে $against, নিরপেক্ষ $neutral';
-  }
 
   @override
   String get rbExportError => 'পিডিএফ তৈরি করা যায়নি। আবার চেষ্টা করুন।';
@@ -4180,9 +3183,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rbFiltersDateTo => 'তারিখ পর্যন্ত';
-
-  @override
-  String get rbFiltersSearch => 'খুঁজুন';
 
   @override
   String get rbFiltersSearchPlaceholder =>
@@ -4292,8 +3292,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get rbFormSubmit => 'সভার রেকর্ড সংরক্ষণ করুন';
 
   @override
-  String get rbFormSubmitError =>
-      'সভার রেকর্ড সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+  String get rbFormSaved => 'সভার রেকর্ড সংরক্ষিত হয়েছে।';
+
+  @override
+  String get rbFormIncomplete =>
+      'তারিখ, সভাপতি, আলোচ্যসূচি ও প্রতিটি সিদ্ধান্ত লিখুন।';
 
   @override
   String get rbFormSubtitle =>
@@ -4313,10 +3316,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rbFormType => 'সভার ধরন';
-
-  @override
-  String get rbFormVotesExceed =>
-      'মোট ভোট উপস্থিত সদস্য সংখ্যার বেশি হতে পারে না।';
 
   @override
   String rbFormVotesExceedInline(Object present) {
@@ -4365,6 +3364,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get rbRecordingsTitle => 'রেকর্ডিং ও সংযুক্তি';
 
   @override
+  String get rbRecordingTypeVideo => 'ভিডিও';
+
+  @override
+  String get rbRecordingTypeAudio => 'অডিও';
+
+  @override
+  String get rbRecordingTypeScreenshot => 'স্ক্রিনশট';
+
+  @override
+  String get rbRecordingTypeChatLog => 'চ্যাট লগ';
+
+  @override
   String get rbRecordingsUpload => 'ফাইল আপলোড';
 
   @override
@@ -4400,9 +3411,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rbSummaryThisYear => 'এই বছরের সভা';
-
-  @override
-  String get rbSummaryTitle => 'সারসংক্ষেপ';
 
   @override
   String get rbSummaryTotalMeetings => 'মোট সভা';
@@ -4490,14 +3498,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationAddressInfoUpazilaRequired => 'উপজেলা/থানা আবশ্যক';
 
   @override
-  String get registrationConfirmationApplicantLabel => 'আবেদনকারী:';
-
-  @override
   String get registrationConfirmationMessage =>
       'আপনার আবেদন সফলভাবে জমা হয়েছে। অনুগ্রহ করে যাচাই ও অনুমোদনের জন্য অপেক্ষা করুন।';
-
-  @override
-  String get registrationConfirmationNewFormButton => 'নতুন ফর্ম পূরণ করুন';
 
   @override
   String get registrationConfirmationOkButton => 'ঠিক আছে';
@@ -4571,29 +3573,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationMemberInfoDobLabel => 'জন্ম তারিখ';
 
   @override
-  String get registrationMemberInfoDobRequired => 'জন্ম তারিখ আবশ্যক';
-
-  @override
-  String get registrationMemberInfoEmailInvalid => 'ই-মেইল সঠিক নয়';
-
-  @override
   String get registrationMemberInfoEmailLabel => 'ই-মেইল';
-
-  @override
-  String get registrationMemberInfoEmailRequired => 'ই-মেইল আবশ্যক';
 
   @override
   String get registrationMemberInfoFatherOrHusbandLabel => 'পিতা/স্বামী';
 
   @override
-  String get registrationMemberInfoFatherOrHusbandRequired =>
-      'পিতা/স্বামী আবশ্যক';
-
-  @override
   String get registrationMemberInfoFullNameLabel => 'পূর্ণ নাম';
-
-  @override
-  String get registrationMemberInfoFullNameRequired => 'পূর্ণ নাম আবশ্যক';
 
   @override
   String get registrationMemberInfoGenderFemale => 'মহিলা';
@@ -4605,42 +3591,22 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationMemberInfoGenderMale => 'পুরুষ';
 
   @override
-  String get registrationMemberInfoGenderRequired => 'লিঙ্গ নির্বাচন করুন';
-
-  @override
   String get registrationMemberInfoMemberPhotoRequired => 'সদস্যের ছবি আবশ্যক';
-
-  @override
-  String get registrationMemberInfoMobileInvalid =>
-      'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।';
 
   @override
   String get registrationMemberInfoMobileLabel => 'মোবাইল (WhatsApp)';
 
   @override
-  String get registrationMemberInfoMobileRequired => 'মোবাইল আবশ্যক';
-
-  @override
   String get registrationMemberInfoMotherLabel => 'মাতা';
 
   @override
-  String get registrationMemberInfoMotherRequired => 'মাতা আবশ্যক';
-
-  @override
   String get registrationMemberInfoNationalityLabel => 'জাতীয়তা';
-
-  @override
-  String get registrationMemberInfoNidInvalid =>
-      'NID নম্বর ১০-১৭ সংখ্যার হতে হবে';
 
   @override
   String get registrationMemberInfoNidLabel => 'NID নং';
 
   @override
   String get registrationMemberInfoNidPlaceholder => '১০-১৭ সংখ্যা';
-
-  @override
-  String get registrationMemberInfoNidRequired => 'NID নম্বর আবশ্যক';
 
   @override
   String get registrationMemberInfoOccupationLabel => 'পেশা';
@@ -4650,14 +3616,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationMemberInfoPhotoPlaceholder => 'সদস্যের ছবি';
-
-  @override
-  String get registrationMemberInfoPhotoSizeError =>
-      'ছবির সাইজ ৩ এমবি-এর কম হতে হবে';
-
-  @override
-  String get registrationMemberInfoPhotoTypeError =>
-      'ছবির ফাইল নির্বাচন করুন (JPG/PNG)';
 
   @override
   String get registrationNavNext => 'পরবর্তী';
@@ -4675,27 +3633,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationNomineeAddMore => 'আরও মনোনীত ব্যক্তি যোগ করুন';
 
   @override
-  String get registrationNomineeAdditionalNomineesTitle =>
-      'অতিরিক্ত মনোনীত ব্যক্তি';
-
-  @override
   String get registrationNomineeAddressLabel => 'ঠিকানা';
-
-  @override
-  String get registrationNomineeMobileInvalid =>
-      'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।';
 
   @override
   String get registrationNomineeMobileLabel => 'মোবাইল';
 
   @override
-  String get registrationNomineeMobileRequired => 'মোবাইল আবশ্যক';
-
-  @override
   String get registrationNomineeNameLabel => 'নাম';
-
-  @override
-  String get registrationNomineeNameRequired => 'নাম আবশ্যক';
 
   @override
   String registrationNomineeNomineeNumberTitle(Object number) {
@@ -4706,20 +3650,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationNomineeRelationLabel => 'পিতা/স্বামী / সম্পর্ক';
 
   @override
-  String get registrationNomineeRelationShortLabel => 'সম্পর্ক';
-
-  @override
   String get registrationNomineeRemove => 'মুছুন';
 
   @override
   String get registrationNomineeSameAsUrgentContactLabel =>
       'জরুরি যোগাযোগের তথ্য থেকে একই তথ্য ব্যবহার করুন';
-
-  @override
-  String get registrationPaymentAccountNameLabel => 'হিসাবের নাম';
-
-  @override
-  String get registrationPaymentAccountNumberLabel => 'হিসাব নং';
 
   @override
   String get registrationPaymentAdmissionFeeHint =>
@@ -4746,12 +3681,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationPaymentAttachReceipt => 'রসিদের ছবি সংযুক্ত করুন';
 
   @override
-  String get registrationPaymentBankNameLabel => 'ব্যাংক';
-
-  @override
-  String get registrationPaymentBranchLabel => 'শাখা';
-
-  @override
   String registrationPaymentFileSizeError(Object maxMb) {
     return 'ফাইলের সাইজ সর্বোচ্চ $maxMb এমবি হতে হবে';
   }
@@ -4767,9 +3696,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationPaymentMethodLabel => 'মাধ্যম';
-
-  @override
-  String get registrationPaymentMfsNumberLabel => 'MFS নম্বর';
 
   @override
   String get registrationPaymentPaymentMethodRequired =>
@@ -4828,20 +3754,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationPropertyApplicableDocsLabel => 'প্রযোজ্য কাগজ';
 
   @override
-  String get registrationPropertyApplicableDocsRequired =>
-      'প্রযোজ্য কাগজ নির্বাচন আবশ্যক';
-
-  @override
   String get registrationPropertyAttachFileButton => 'ফাইল সংযুক্ত করুন';
 
   @override
   String get registrationPropertyCountLabel => 'সম্পত্তির সংখ্যা';
-
-  @override
-  String get registrationPropertyCountSelectPlaceholder => 'নির্বাচন করুন';
-
-  @override
-  String get registrationPropertyDagCsLabel => 'সিএস দাগ নং';
 
   @override
   String get registrationPropertyDagNoCsRequired => 'CS দাগ নং আবশ্যক';
@@ -4851,9 +3767,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationPropertyDagNoRsRequired => 'RS দাগ নং আবশ্যক';
-
-  @override
-  String get registrationPropertyDagRsLabel => 'আরএস দাগ নং';
 
   @override
   String get registrationPropertyDocFileMissing =>
@@ -4908,10 +3821,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get registrationPropertyMyShareQuantityExceedsTotal =>
-      'আমার অংশের পরিমাণ মোট জমির পরিমাণের চেয়ে বেশি হতে পারবে না';
-
-  @override
   String get registrationPropertyMyShareQuantityInvalid =>
       'আমার অংশের পরিমাণ শূন্যের চেয়ে বেশি হতে হবে';
 
@@ -4959,9 +3868,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationReviewEdit => 'সম্পাদনা করুন';
 
   @override
-  String get registrationReviewEmailLabel => 'ই-মেইল';
-
-  @override
   String get registrationReviewFatherOrHusbandLabel => 'পিতা/স্বামী';
 
   @override
@@ -4981,9 +3887,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationReviewNameLabel => 'নাম';
 
   @override
-  String get registrationReviewNomineeCountLabel => 'নমিনি সংখ্যা';
-
-  @override
   String registrationReviewNomineeCountSummary(Object count) {
     return '$count জন';
   }
@@ -4993,9 +3896,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationReviewPropertyInfoTitle => 'সম্পত্তির তথ্য';
-
-  @override
-  String get registrationReviewSubscriptionLabel => 'চাঁদা';
 
   @override
   String registrationReviewTotalPropertiesSummary(Object count) {
@@ -5046,9 +3946,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationStepTitlesAddressInfo => '২. ঠিকানার তথ্য';
 
   @override
-  String get registrationStepTitlesContactAndNominee => 'জরুরি যোগাযোগ ও নমিনি';
-
-  @override
   String get registrationStepTitlesDeclarationAndSignature =>
       'অঙ্গীকার ও স্বাক্ষর';
 
@@ -5066,18 +3963,11 @@ class AppLocalizationsBn extends AppLocalizations {
       '৩. আবাসন / সম্পত্তির মালিকানা তথ্য';
 
   @override
-  String get registrationStepTitlesReview => 'পর্যালোচনা';
-
-  @override
   String get registrationStepTitlesUrgentContact => '৪. জরুরি যোগাযোগ';
 
   @override
   String get registrationSubmitDuplicateApproved =>
       'আপনি ইতিমধ্যে সদস্য হিসেবে নিবন্ধিত। অনুগ্রহ করে লগইন করুন।';
-
-  @override
-  String get registrationSubmitDuplicateGeneric =>
-      'এই তথ্য দিয়ে একটি আবেদন ইতিমধ্যে বিদ্যমান।';
 
   @override
   String get registrationSubmitDuplicatePending =>
@@ -5203,20 +4093,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get registrationUrgentContactAddressLabel => 'ঠিকানা';
 
   @override
-  String get registrationUrgentContactMobileInvalid =>
-      'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।';
-
-  @override
   String get registrationUrgentContactMobileLabel => 'মোবাইল';
 
   @override
-  String get registrationUrgentContactMobileRequired => 'মোবাইল আবশ্যক';
-
-  @override
   String get registrationUrgentContactNameLabel => 'নাম';
-
-  @override
-  String get registrationUrgentContactNameRequired => 'নাম আবশ্যক';
 
   @override
   String get registrationUrgentContactRelationLabel => 'সম্পর্ক';
@@ -5263,7 +4143,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationValidationMobileInvalid =>
-      'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।';
+      'নম্বরটি ঠিক নয়। দেশ বেছে নিয়ে পুরো নম্বর লিখুন।';
 
   @override
   String get registrationValidationMobileRequired => 'মোবাইল আবশ্যক';
@@ -5288,7 +4168,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationValidationNidInvalid =>
-      'NID নম্বর ১০-১৭ সংখ্যার হতে হবে';
+      'জাতীয় পরিচয়পত্রের নম্বর ১০, ১৩ বা ১৭ সংখ্যার হতে হবে';
 
   @override
   String registrationValidationNomineeLabel(Object number) {
@@ -5316,11 +4196,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get registrationValidationUrgentContactLabel => 'জরুরি যোগাযোগ';
-
-  @override
-  String welcome(Object name) {
-    return 'স্বাগতম, $name';
-  }
 
   @override
   String get brandOrgName => 'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সমিতি';
@@ -5352,9 +4227,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get commonServerError =>
       'সার্ভারে সমস্যা হয়েছে — কিছুক্ষণ পরে চেষ্টা করুন';
-
-  @override
-  String get commonUnauthorized => 'অনুমতি নেই — আবার লগ ইন করুন';
 
   @override
   String get commonConfirmAction => 'নিশ্চিত করুন';
@@ -5409,7 +4281,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberProfileMobileInvalid =>
-      'নম্বরটি সঠিক নয়। দেশ ঠিক আছে কিনা দেখে সংখ্যাগুলো আবার লিখুন, অথবা + দিয়ে শুরু করে পুরো নম্বর দিন।';
+      'নম্বরটি ঠিক নয়। দেশ বেছে নিয়ে পুরো নম্বর লিখুন।';
 
   @override
   String get memberProfilePropertyTypesLabel => 'সম্পত্তির ধরন';
@@ -5447,37 +4319,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get adminRoadmapStatusDone => 'সম্পন্ন';
 
   @override
-  String get adminPropertyRequestsPayloadType => 'জমির ধরন';
-
-  @override
-  String get adminPropertyRequestsPayloadKhatianNo => 'খতিয়ান নং';
-
-  @override
-  String get adminPropertyRequestsPayloadDagNoCs => 'সিএস দাগ নং';
-
-  @override
-  String get adminPropertyRequestsPayloadDagNoRs => 'আরএস দাগ নং';
-
-  @override
-  String get adminPropertyRequestsPayloadHoldingNumber => 'হোল্ডিং নং';
-
-  @override
-  String get adminPropertyRequestsPayloadLandQuantity => 'জমির পরিমাণ';
-
-  @override
-  String get adminPropertyRequestsPayloadMyShareQuantity => 'আমার অংশ';
-
-  @override
-  String get adminPropertyRequestsPayloadOwnership => 'মালিকানা';
-
-  @override
   String get adminPropertyRequestsPayloadCoOwners => 'যৌথ মালিক';
 
   @override
   String get adminPropertyRequestsPayloadDocs => 'দলিলপত্র';
 
   @override
-  String get adminSocietyCostsSummaryMemberBilled => 'সদস্যদের বকেয়া';
+  String get adminSocietyCostsSummaryMemberBilled => 'সদস্যদের কাছে বিল';
 
   @override
   String get adminFinanceManagementFiltersApply => 'প্রয়োগ করুন';
@@ -5510,9 +4358,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get memberNeighboursOwnDag => 'আপনার দাগ';
 
   @override
-  String get memberNeighboursTableOwnerName => 'মালিকের নাম';
-
-  @override
   String get memberNeighboursTableMobile => 'মোবাইল নম্বর';
 
   @override
@@ -5523,12 +4368,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get memberNeighboursTableCsDag => 'সিএস দাগ';
-
-  @override
-  String get memberNeighboursTablePosition => 'অবস্থান';
-
-  @override
-  String get memberNeighboursTableContact => 'যোগাযোগ';
 
   @override
   String get memberNeighboursPositionSameDag => 'আপনার দাগে';
@@ -5608,27 +4447,11 @@ class AppLocalizationsBn extends AppLocalizations {
       'বন্ধ করলে প্রতিবেশীরা শুধু আপনার নাম, জমির পরিমাণ ও দাগ দেখবেন।';
 
   @override
-  String get navPlotMap => 'জমির সীমানা';
-
-  @override
-  String get boundaryTitle => 'জমির সীমানা';
-
-  @override
-  String get boundarySubtitle =>
-      'ম্যাপে প্লটের সীমানা দেখুন ও নিজের সীমানা আঁকুন';
-
-  @override
-  String get boundaryViewOnMap => 'ম্যাপে দেখুন';
-
-  @override
-  String get boundaryDraw => 'সীমানা আঁকুন';
+  String get navPlotMap => 'জমির সীমানা ম্যাপ';
 
   @override
   String get boundaryDisclaimer =>
       'এটি সদস্য-চিহ্নিত আনুমানিক সীমানা; সরকারি জরিপ বা দলিলের বিকল্প নয়।';
-
-  @override
-  String get boundaryStatusDraft => 'খসড়া';
 
   @override
   String get boundaryStatusPendingReview => 'অনুমোদনের অপেক্ষায়';
@@ -5687,10 +4510,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get boundarySearchDagHint => 'দাগ নম্বর দিয়ে খুঁজুন';
 
   @override
-  String get boundarySearchNoMatch =>
-      'এই দাগ নম্বরে কোনো সীমানা পাওয়া যায়নি।';
-
-  @override
   String get boundaryMyLocation => 'আমার অবস্থান';
 
   @override
@@ -5747,9 +4566,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'সীমানা জমা হয়েছে; এখন অনুমোদনের অপেক্ষায় আছে।';
 
   @override
-  String get boundaryEditExisting => 'সীমানা সম্পাদনা';
-
-  @override
   String get boundaryErrorTooFewPoints => 'কমপক্ষে ৩টি পয়েন্ট প্রয়োজন।';
 
   @override
@@ -5788,13 +4604,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get boundaryErrorGeneric => 'সীমানা সংরক্ষণ করা যায়নি।';
 
   @override
-  String get boundaryReviewNote => 'পর্যালোচনার মন্তব্য';
-
-  @override
   String get boundaryMobile => 'মোবাইল';
-
-  @override
-  String get plotMapTitle => 'জমির সীমানা ম্যাপ';
 
   @override
   String get plotMapLocationError => 'আপনার অবস্থান নির্ধারণ করা যায়নি।';
@@ -5808,9 +4618,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plotMapStatusDraft => 'খসড়া';
-
-  @override
-  String get plotMapStatusPendingReview => 'পর্যালোচনার অপেক্ষায়';
 
   @override
   String get plotMapStatusApproved => 'অনুমোদিত';
@@ -5837,9 +4644,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plotMapStatusDeleted => 'মুছে ফেলা';
 
   @override
-  String get plotMapDetailsTitle => 'প্লটের বিবরণ';
-
-  @override
   String get plotMapDetailsLandQuantity => 'ঘোষিত জমি';
 
   @override
@@ -5847,9 +4651,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plotMapDetailsShotangsho => 'শতাংশ';
-
-  @override
-  String get plotMapDetailsContactHidden => 'যোগাযোগ গোপন';
 
   @override
   String get plotMapOwnerRateLimited =>
@@ -5869,9 +4670,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get plotMapDrawTitle => 'আপনার প্লটের সীমানা আঁকুন';
 
   @override
-  String get plotMapDrawEditTitle => 'আমার সীমানা সম্পাদনা';
-
-  @override
   String get plotMapDrawPickHint =>
       'যে সম্পত্তিতে এখনো সীমানা নেই সেটি বেছে নিয়ে ম্যাপে সীমানা আঁকুন।';
 
@@ -5887,33 +4685,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get plotMapDrawEdit => 'সম্পাদনা';
-
-  @override
-  String get plotMapDrawErrorsInvalidGeometry => 'আঁকা আকৃতিটি বৈধ বহুভুজ নয়।';
-
-  @override
-  String get plotMapDrawErrorsSelfIntersecting =>
-      'সীমারেখা নিজেকে ছেদ করেছে - ছেদাংশ ঠিক করে আবার চেষ্টা করুন।';
-
-  @override
-  String get plotMapDrawErrorsOutsideSocietyArea =>
-      'সীমারেখার কিছু অংশ সোসাইটির সীমার বাইরে চলে গেছে।';
-
-  @override
-  String get plotMapDrawErrorsZeroArea =>
-      'আঁকা আকৃতির ক্ষেত্রফল শূন্য - আরও পয়েন্ট যোগ করুন।';
-
-  @override
-  String get plotMapDrawErrorsTooManyVertices =>
-      'অনেক বেশি পয়েন্ট - সীমারেখা সরল করুন।';
-
-  @override
-  String get plotMapDrawErrorsNotYourProperty =>
-      'এই সম্পত্তিটি আপনার অ্যাকাউন্টের নয়।';
-
-  @override
-  String get plotMapDrawErrorsBoundaryExists =>
-      'এই সম্পত্তিতে ইতিমধ্যে একটি সীমানা আছে।';
 
   @override
   String get plotMapDrawErrorsGeneric =>
@@ -5935,14 +4706,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get plotMapDrawReplaceMessage =>
       'একটি জমা ইতিমধ্যে যাচাইয়ের অপেক্ষায় আছে। এখন সংরক্ষণ করলে এই আকার তা প্রতিস্থাপন করবে।';
-
-  @override
-  String get plotMapValidationSelfIntersection =>
-      'সীমারেখা নিজেকে ছেদ করেছে - ছেদাংশ ঠিক করুন।';
-
-  @override
-  String get plotMapValidationOutsideSociety =>
-      'সীমারেখার কিছু অংশ সোসাইটির সীমার বাইরে।';
 
   @override
   String get plotMapValidationAreaMismatch =>
@@ -5996,34 +4759,6 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get plotMapViewsDagNotFound =>
       'এই দাগ নম্বরে কোনো প্লট পাওয়া যায়নি।';
-
-  @override
-  String get plotMapViewsBdsInfoTitle => 'দাগ/প্লট তথ্য বিবরণ';
-
-  @override
-  String get plotMapViewsDagNoLabel => 'দাগ/প্লট নম্বর';
-
-  @override
-  String get plotMapViewsSurveyTypeLabel => 'সার্ভের ধরণ';
-
-  @override
-  String get plotMapViewsSurveyTypeValue => 'ভিটি জরিপ (বিডিএস) ২০১৯';
-
-  @override
-  String get plotMapViewsMouzaNameLabel => 'মৌজা';
-
-  @override
-  String get plotMapViewsMouzaNameValue => 'উত্তর কাউন্দিয়া, সাভার, ঢাকা';
-
-  @override
-  String get plotMapViewsSheetNoLabel => 'শীট নম্বর';
-
-  @override
-  String get plotMapViewsAreaLabel => 'জমির পরিমাণ (হেক্টর)';
-
-  @override
-  String get plotMapViewsKhatianNote =>
-      'খতিয়ান ও মালিকানার তথ্য এই অ্যাপে নেই। সরকারি সেটেলমেন্ট পোর্টালে যাচাই করুন।';
 
   @override
   String get plotMapViewsMouzaLabel => 'মৌজা: উত্তর কাউন্দিয়া';
@@ -6196,9 +4931,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get apiErrorUnknown => 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।';
-
-  @override
-  String get phoneFieldSelectCountry => 'দেশ নির্বাচন করুন';
 
   @override
   String get phoneFieldSearchCountry => 'দেশের নাম বা কোড লিখে খুঁজুন';
@@ -6471,11 +5203,12 @@ class AppLocalizationsBn extends AppLocalizations {
       'আগে দাগ নম্বর লিখুন, তারপর অনুমোদন করা যাবে।';
 
   @override
-  String get registrationSubmitPhotoRequired => 'সদস্যের ছবি দিতে হবে।';
+  String get registrationSubmitPhotoRequired =>
+      'ছবি দেওয়া জরুরি। প্রথম ধাপে আপনার ছবি দিন।';
 
   @override
   String get registrationSubmitProofRequired =>
-      'প্রতিটি সম্পত্তির জন্য কমপক্ষে একটি প্রমাণের কাগজ দিন।';
+      'প্রতিটি সম্পত্তির জন্য অন্তত একটি কাগজের ছবি দিন।';
 
   @override
   String get adminNeedsDagBadge => 'দাগ দরকার';
@@ -6506,12 +5239,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get regPickFile => 'গ্যালারি বা ফাইল থেকে নিন';
-
-  @override
-  String get regProofAttached => 'যুক্ত হয়েছে';
-
-  @override
-  String get regChangeFile => 'বদলান';
 
   @override
   String get apiErrorAbroadAddressRequired =>
@@ -6561,9 +5288,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mpayLoadMore => 'আরও দেখুন';
-
-  @override
-  String get mpayLoadError => 'পেমেন্টের তথ্য আনা যায়নি';
 
   @override
   String get mpayStatusPending => 'যাচাই চলছে';
@@ -6617,9 +5341,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get mpayRetryRest => 'বাকিগুলো আবার চেষ্টা করুন';
-
-  @override
-  String get mpayItemFailed => 'জমা হয়নি';
 
   @override
   String get navAreaHome => 'হোম';
@@ -6680,10 +5401,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeStatusAllGood => 'সব ঠিক আছে';
 
   @override
-  String get homeNoNotice => 'কোনো নোটিশ নেই';
+  String get homeNoNotice => 'এখন কোনো নোটিশ নেই';
 
   @override
-  String get homeNoEvent => 'কোনো আসন্ন অনুষ্ঠান নেই';
+  String get homeNoEvent => 'কোনো অনুষ্ঠান ঠিক হয়নি';
 
   @override
   String get homeCardError => 'তথ্য আনা যায়নি';
@@ -7040,9 +5761,6 @@ class AppLocalizationsBn extends AppLocalizations {
       'নতুন পাসওয়ার্ড আগেরটির মতো হতে পারবে না';
 
   @override
-  String get settingsTextLarge => 'লেখা বড় করুন';
-
-  @override
   String get settingsDataSaver => 'ডেটা সাশ্রয়';
 
   @override
@@ -7097,29 +5815,25 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navWelfareFund => 'কল্যাণ তহবিল';
 
   @override
-  String get navComplaints => 'অভিযোগ ও সাহায্য';
+  String get navComplaints => 'অভিযোগ';
 
   @override
-  String get navLandProtection => 'জমি সুরক্ষা অভিযোগ';
+  String get navLandProtection => 'জমি রক্ষার অভিযোগ';
 
   @override
-  String get navServiceStandard => 'সেবার মান';
+  String get navServiceStandard => 'সেবা মান';
 
   @override
-  String get navEmergencyHelp => 'হেল্প ডেস্ক';
+  String get navEmergencyHelp => 'জরুরি নিরাপদ পদক্ষেপ';
 
   @override
-  String get navPetitions => 'বিশেষ সভার পিটিশন';
+  String get navPetitions => 'পিটিশন';
 
   @override
   String get navAmendments => 'গঠনতন্ত্র সংশোধনী';
 
   @override
   String get helpDeskTile => 'হেল্প ডেস্ক (জরুরি নিরাপদ পদক্ষেপ)';
-
-  @override
-  String get govLoadError =>
-      'তথ্য আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 
   @override
   String get govErrVoteForbidden =>
@@ -7386,9 +6100,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get govLandSubmit => 'ফর্ম জমা দিন';
 
   @override
-  String get govLandPickDate => 'তারিখ বাছুন';
-
-  @override
   String get govStandardTitle => 'সেবার মান';
 
   @override
@@ -7419,9 +6130,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get govElectionsEmpty => 'এখনো কোনো নির্বাচন ঘোষণা হয়নি।';
-
-  @override
-  String get govElectionsEligibility => 'আপনি কি যোগ্য?';
 
   @override
   String get govElectionsEligibleYes =>
@@ -7824,16 +6532,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get navCacheStats => 'ক্যাশের হিসাব';
 
   @override
-  String get adminApplicationsTitle => 'আবেদন';
-
-  @override
   String get adminApplicationsTabRegistrations => 'নতুন নিবন্ধন';
 
   @override
   String get adminApplicationsTabMembership => 'সদস্যপদের আবেদন';
-
-  @override
-  String get noticesEventsTitle => 'নোটিশ ও অনুষ্ঠান';
 
   @override
   String get noticesEventsTabNotices => 'নোটিশ';
@@ -7842,37 +6544,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noticesEventsTabEvents => 'অনুষ্ঠান';
 
   @override
-  String get maFilterReceived => 'নতুন';
-
-  @override
-  String get maFilterUnderReview => 'পর্যালোচনাধীন';
-
-  @override
-  String get maFilterApproved => 'অনুমোদিত';
-
-  @override
-  String get maFilterRejected => 'বাতিল';
-
-  @override
-  String get maFilterAll => 'সব';
-
-  @override
   String get maEmpty => 'এই তালিকায় কোনো আবেদন নেই।';
 
   @override
   String get maLoadError => 'আবেদনের তালিকা আনা যায়নি। আবার চেষ্টা করুন।';
-
-  @override
-  String get maNumber => 'আবেদন নম্বর';
-
-  @override
-  String get maStartReview => 'পর্যালোচনা শুরু';
-
-  @override
-  String get maApprove => 'অনুমোদন';
-
-  @override
-  String get maReject => 'বাতিল';
 
   @override
   String get maRejectTitle => 'আবেদন বাতিল করবেন?';
@@ -7962,11 +6637,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feeWizardStepFee => 'কোন ফি-এর রেট বদলাবেন?';
 
   @override
-  String feeWizardCurrent(String value) {
-    return 'এখনকার রেট: $value';
-  }
-
-  @override
   String get feeWizardNewAmount => 'নতুন পরিমাণ';
 
   @override
@@ -8002,19 +6672,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feeWizardAdvanced => 'Advanced';
 
   @override
-  String get feeWizardAdvancedHint =>
-      'পুরোনো ফর্ম, ইতিহাস ও আগের তারিখে রেট বদল';
-
-  @override
-  String get feeWizardTierBase => 'মাসিক চাঁদা — মূল পরিমাণ';
-
-  @override
-  String get feeWizardTierRate => 'মাসিক চাঁদা — অতিরিক্ত হার';
-
-  @override
-  String get feeWizardTierThreshold => 'মাসিক চাঁদা — সীমা';
-
-  @override
   String get apiErrorFeeAlreadyPaid => 'এই ফি আগেই জমা দেওয়া হয়েছে।';
 
   @override
@@ -8022,4 +6679,3985 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get apiErrorNotPending => 'এই পেমেন্ট আর যাচাইয়ের অপেক্ষায় নেই।';
+
+  @override
+  String get applicationFieldsPersonalInfo => 'ব্যক্তিগত তথ্য';
+
+  @override
+  String get applicationFieldsPhoto => 'ছবি';
+
+  @override
+  String get applicationFieldsNid => 'জাতীয় পরিচয়পত্র';
+
+  @override
+  String get applicationFieldsContact => 'মোবাইল ও ইমেইল';
+
+  @override
+  String get applicationFieldsAddress => 'ঠিকানা';
+
+  @override
+  String get applicationFieldsProperties => 'জমির তথ্য';
+
+  @override
+  String get applicationFieldsDocuments => 'কাগজপত্র';
+
+  @override
+  String get applicationFieldsNominees => 'নমিনি';
+
+  @override
+  String get applicationFieldsUrgentContact => 'জরুরি যোগাযোগ';
+
+  @override
+  String get applicationFieldsPayment => 'পেমেন্ট';
+
+  @override
+  String get applicationFieldsSignature => 'স্বাক্ষর';
+
+  @override
+  String get applicationDecisionRejected => 'সংশোধনের জন্য ফেরত';
+
+  @override
+  String get applicationDecisionApproved => 'অনুমোদিত';
+
+  @override
+  String get applicationPickerLegend => 'আবেদনকারীকে কী সংশোধন করতে হবে?';
+
+  @override
+  String get applicationPickerHint =>
+      'ঐচ্ছিক। চিহ্নিত অংশগুলো আবেদনকারীর জন্য হাইলাইট হবে এবং ইমেইলে উল্লেখ থাকবে।';
+
+  @override
+  String get applicationTimelineTitle => 'পর্যালোচনার ইতিহাস';
+
+  @override
+  String get applicationTimelineEmpty => 'এখনও পর্যালোচনা হয়নি।';
+
+  @override
+  String applicationTimelineRound(Object n) {
+    return 'ধাপ $n';
+  }
+
+  @override
+  String get applicationStatusKicker => 'সদস্যপদের আবেদন';
+
+  @override
+  String get applicationStatusLoadFailed =>
+      'আবেদন লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+
+  @override
+  String get applicationStatusPending => 'পর্যালোচনাধীন';
+
+  @override
+  String get applicationStatusRejected => 'সংশোধন প্রয়োজন';
+
+  @override
+  String get applicationStatusApproved => 'অনুমোদিত';
+
+  @override
+  String get applicationStatusReasonLabel => 'কারণ';
+
+  @override
+  String get applicationStatusNeedsCorrection =>
+      'আপনার আবেদনে কিছু সংশোধন প্রয়োজন';
+
+  @override
+  String get applicationStatusCorrectCta => 'সংশোধন করে পুনরায় জমা দিন';
+
+  @override
+  String get applicationStatusUnderReviewTitle =>
+      'আপনার সংশোধিত আবেদন পর্যালোচনাধীন';
+
+  @override
+  String get applicationStatusUnderReviewBody =>
+      'কমিটি আবার পর্যালোচনা করবে। সিদ্ধান্ত ইমেইলে জানানো হবে; অনুমোদিত হলে আপনি সদস্য আইডি পাবেন।';
+
+  @override
+  String get applicationStatusResubmittedNotice =>
+      'ধন্যবাদ! আপনার সংশোধিত আবেদন পর্যালোচনার জন্য পাঠানো হয়েছে।';
+
+  @override
+  String get applicationStatusChangePassword => 'পাসওয়ার্ড পরিবর্তন';
+
+  @override
+  String get applicationStatusLogout => 'লগআউট';
+
+  @override
+  String get applicationStatusReviewingTitle => 'আপনার আবেদন পর্যালোচনাধীন';
+
+  @override
+  String get applicationStatusReviewingBody =>
+      'কমিটি আপনার আবেদন যাচাই করছে। সিদ্ধান্ত ইমেইলে জানানো হবে; অনুমোদিত হলে আপনি সদস্য আইডি পাবেন।';
+
+  @override
+  String applicationStatusSubmittedOn(Object date) {
+    return 'জমা: $date';
+  }
+
+  @override
+  String applicationEditBannerTitle(Object n) {
+    return 'সংশোধন ধাপ $n — নিচের বিষয়গুলো ঠিক করুন';
+  }
+
+  @override
+  String get applicationEditFixThese => 'যা সংশোধন করতে হবে:';
+
+  @override
+  String get applicationEditStepHint =>
+      'লাল চিহ্নিত ধাপে সংশোধনের বিষয় আছে। সব ধাপ দেখে ঘোষণাটি নিশ্চিত করে পুনরায় জমা দিন।';
+
+  @override
+  String get applicationEditResubmit => 'সংরক্ষণ ও পুনরায় জমা';
+
+  @override
+  String get applicationEditResubmitting => 'জমা হচ্ছে…';
+
+  @override
+  String get applicationEditLoadFailed =>
+      'আবেদন লোড করা যায়নি। পেছনে গিয়ে আবার চেষ্টা করুন।';
+
+  @override
+  String get applicationEditDuplicate =>
+      'এই জাতীয় পরিচয়পত্র, মোবাইল নম্বর বা ইমেইল অন্য একটি আবেদনে ব্যবহৃত হয়েছে। অনুগ্রহ করে যাচাই করুন।';
+
+  @override
+  String get applicationEditLocked =>
+      'আবেদনটি ইতিমধ্যে পর্যালোচনাধীন, এখন পরিবর্তন করা যাবে না।';
+
+  @override
+  String get applicationAdminHistoryTitle => 'পর্যালোচনার ইতিহাস';
+
+  @override
+  String get applicationAdminHistoryLoadFailed =>
+      'পর্যালোচনার ইতিহাস লোড করা যায়নি।';
+
+  @override
+  String applicationAdminResubmittedTimes(Object n) {
+    return 'পুনরায় জমা ×$n';
+  }
+
+  @override
+  String get applicationAdminResendLogin => 'লগইন ইমেইল আবার পাঠান';
+
+  @override
+  String get applicationAdminResendingLogin => 'পাঠানো হচ্ছে…';
+
+  @override
+  String get applicationAdminLoginResent =>
+      'নতুন অস্থায়ী পাসওয়ার্ডসহ লগইন ইমেইল পাঠানো হয়েছে।';
+
+  @override
+  String get applicationAdminLoginResendFailed =>
+      'ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get applicationAdminResendLoginHint =>
+      'নতুন অস্থায়ী পাসওয়ার্ড তৈরি করে প্রত্যাখ্যানের কারণ ও ওয়েবসাইট লিংকসহ ইমেইল করবে।';
+
+  @override
+  String get applicationHistorySubmitted => 'জমা হয়েছে';
+
+  @override
+  String get applicationHistoryReturned => 'সংশোধনের জন্য ফেরত';
+
+  @override
+  String get applicationHistoryResubmitted => 'পুনরায় জমা';
+
+  @override
+  String get applicationHistoryApproved => 'অনুমোদিত';
+
+  @override
+  String get applicationHistoryUpcoming => 'এখনো বাকি';
+
+  @override
+  String get applicationHelpTitle => 'প্রশ্ন আছে?';
+
+  @override
+  String get applicationHelpBody => 'অফিসে ফোন করুন, আমরা সাহায্য করব।';
+
+  @override
+  String get paymentAccountsTitle => 'পেমেন্ট অ্যাকাউন্ট';
+
+  @override
+  String get paymentAccountsSubtitle =>
+      'সদস্যরা যেসব ব্যাংক হিসাব ও মোবাইল ব্যাংকিং নম্বরে টাকা পাঠান সেগুলো পরিচালনা করুন';
+
+  @override
+  String get paymentAccountsNew => 'নতুন অ্যাকাউন্ট';
+
+  @override
+  String get paymentAccountsEmpty =>
+      'এখনো কোনো অ্যাকাউন্ট নেই। সদস্যরা যেন টাকা পাঠাতে পারেন সেজন্য একটি যোগ করুন।';
+
+  @override
+  String get paymentAccountsTypeTabsAll => 'সব';
+
+  @override
+  String get paymentAccountsTypeTabsBank => 'ব্যাংক';
+
+  @override
+  String get paymentAccountsTypeTabsMfs => 'মোবাইল ব্যাংকিং';
+
+  @override
+  String get paymentAccountsStatusFiltersAll => 'সব';
+
+  @override
+  String get paymentAccountsStatusFiltersActive => 'সক্রিয়';
+
+  @override
+  String get paymentAccountsStatusFiltersInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get paymentAccountsStatusActive => 'সক্রিয়';
+
+  @override
+  String get paymentAccountsStatusInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get paymentAccountsActionsActivate => 'সক্রিয় করুন';
+
+  @override
+  String get paymentAccountsActionsDeactivate => 'নিষ্ক্রিয় করুন';
+
+  @override
+  String get paymentAccountsProvidersBkash => 'বিকাশ';
+
+  @override
+  String get paymentAccountsProvidersNagad => 'নগদ';
+
+  @override
+  String get paymentAccountsProvidersRocket => 'রকেট';
+
+  @override
+  String get paymentAccountsProvidersUpay => 'উপায়';
+
+  @override
+  String get paymentAccountsProvidersOther => 'অন্যান্য';
+
+  @override
+  String get paymentAccountsKindsPersonal => 'পার্সোনাল';
+
+  @override
+  String get paymentAccountsKindsAgent => 'এজেন্ট';
+
+  @override
+  String get paymentAccountsKindsMerchant => 'মার্চেন্ট';
+
+  @override
+  String get paymentAccountsLoadFailed => 'পেমেন্ট অ্যাকাউন্ট লোড করা যায়নি।';
+
+  @override
+  String get paymentAccountsRequired =>
+      'যে সদস্য হিসাবে টাকা পাঠিয়েছেন তা নির্বাচন করুন।';
+
+  @override
+  String get paymentAccountsConfirmActivateTitle => 'অ্যাকাউন্ট সক্রিয় করুন';
+
+  @override
+  String get paymentAccountsConfirmDeactivateTitle =>
+      'অ্যাকাউন্ট নিষ্ক্রিয় করুন';
+
+  @override
+  String paymentAccountsConfirmActivateMessage(Object label) {
+    return '“$label” সদস্যদের জন্য নতুন পেমেন্টে উন্মুক্ত করবেন?';
+  }
+
+  @override
+  String paymentAccountsConfirmDeactivateMessage(Object label) {
+    return 'সব পেমেন্ট স্ক্রিন থেকে “$label” সরিয়ে ফেলবেন? পেমেন্টের ইতিহাস সংরক্ষিত থাকবে।';
+  }
+
+  @override
+  String paymentAccountsConfirmDeactivateLastWarning(Object label) {
+    return '“$label” এই ধরনের শেষ সক্রিয় অ্যাকাউন্ট। এটি নিষ্ক্রিয় করলে সবার জন্য এই পেমেন্ট মাধ্যমটি বন্ধ হয়ে যাবে। চালিয়ে যাবেন?';
+  }
+
+  @override
+  String get paymentAccountsFormCreateTitle => 'নতুন পেমেন্ট অ্যাকাউন্ট';
+
+  @override
+  String get paymentAccountsFormEditTitle => 'পেমেন্ট অ্যাকাউন্ট সম্পাদনা';
+
+  @override
+  String get paymentAccountsFormType => 'অ্যাকাউন্টের ধরন';
+
+  @override
+  String get paymentAccountsFormLabel => 'প্রদর্শনের নাম';
+
+  @override
+  String get paymentAccountsFormBankName => 'ব্যাংকের নাম';
+
+  @override
+  String get paymentAccountsFormBranchName => 'শাখা';
+
+  @override
+  String get paymentAccountsFormAccountName => 'হিসাবের নাম';
+
+  @override
+  String get paymentAccountsFormAccountNumber => 'হিসাব নম্বর';
+
+  @override
+  String get paymentAccountsFormRoutingNumber => 'রাউটিং নম্বর (৯ সংখ্যা)';
+
+  @override
+  String get paymentAccountsFormProvider => 'প্রোভাইডার';
+
+  @override
+  String get paymentAccountsFormMfsNumber => 'মোবাইল ব্যাংকিং নম্বর';
+
+  @override
+  String get paymentAccountsFormMfsNumberHint => '১১ সংখ্যা, যেমন ০১৭১২৩৪৫৬৭৮';
+
+  @override
+  String get paymentAccountsFormAccountKind => 'অ্যাকাউন্টের ধরন (MFS)';
+
+  @override
+  String get paymentAccountsFormAccountHolder => 'হিসাবের নামে যার (ঐচ্ছিক)';
+
+  @override
+  String get paymentAccountsFormInstructions => 'পাঠানোর নির্দেশনা (ঐচ্ছিক)';
+
+  @override
+  String get paymentAccountsFormQrImage => 'QR ছবি (ঐচ্ছিক)';
+
+  @override
+  String get paymentAccountsErrorsLoadFailed =>
+      'পেমেন্ট অ্যাকাউন্ট লোড করা যায়নি।';
+
+  @override
+  String get paymentAccountsErrorsSaveFailed =>
+      'অ্যাকাউন্ট সংরক্ষণ করা যায়নি।';
+
+  @override
+  String get paymentAccountsErrorsTypeInvalid => 'অ্যাকাউন্টের ধরন সঠিক নয়।';
+
+  @override
+  String get paymentAccountsErrorsBankNameRequired =>
+      'ব্যাংক হিসাবের জন্য ব্যাংকের নাম আবশ্যক।';
+
+  @override
+  String get paymentAccountsErrorsAccountNumberInvalid =>
+      'হিসাব নম্বরে শুধু সংখ্যা থাকতে হবে।';
+
+  @override
+  String get paymentAccountsErrorsRoutingNumberInvalid =>
+      'রাউটিং নম্বর ঠিক ৯ সংখ্যার হতে হবে।';
+
+  @override
+  String get paymentAccountsErrorsMfsNumberInvalid =>
+      'সঠিক বাংলাদেশি মোবাইল নম্বর দিন (যেমন ০১৭১২৩৪৫৬৭৮)।';
+
+  @override
+  String get paymentAccountsErrorsDuplicate =>
+      'এই বিবরণসহ একটি সক্রিয় অ্যাকাউন্ট ইতিমধ্যে আছে।';
+
+  @override
+  String get paymentAccountsErrorsNotFound => 'এই অ্যাকাউন্টটি আর নেই।';
+
+  @override
+  String get paymentAccountsErrorsTypeMismatch =>
+      'নির্বাচিত পেমেন্ট মাধ্যমের সাথে অ্যাকাউন্টটি মেলে না।';
+
+  @override
+  String get paymentAccountsErrorsInactive =>
+      'এই অ্যাকাউন্টটি বর্তমানে নিষ্ক্রিয়।';
+
+  @override
+  String get registrationSimplifiedPaymentNoAccountsNote =>
+      'ব্যাংক ও মোবাইল পেমেন্টের তথ্য এখনো যোগ করা হয়নি। নগদে টাকা দিন বা অফিসে যোগাযোগ করুন।';
+
+  @override
+  String get registrationSimplifiedPaymentMethodsMfs => 'এমএফএস';
+
+  @override
+  String get rbDetailNoticePublished => 'নোটিশ প্রকাশ';
+
+  @override
+  String get rbDetailQuorumTitle => 'কোরাম';
+
+  @override
+  String rbDetailQuorumRecorded(Object present, Object required) {
+    return 'রেকর্ডকৃত কোরাম: উপস্থিত $present, প্রয়োজন $required';
+  }
+
+  @override
+  String rbDetailQuorumCurrent(Object present, Object required) {
+    return 'এখন উপস্থিত $present, কোরাম প্রয়োজন $required';
+  }
+
+  @override
+  String get rbDetailBelowQuorum =>
+      'সতর্কতা: উপস্থিতি কোরামের নিচে — সভা সম্পন্ন করতে স্বীকৃতি দিতে হবে।';
+
+  @override
+  String get rbDetailAcknowledgeNoQuorum =>
+      'কোরাম ছাড়া সম্পন্ন করা স্বীকার করছি';
+
+  @override
+  String get rbDetailCompleteMeeting => 'সভা সম্পন্ন করুন';
+
+  @override
+  String get rbDetailNoticeTitle => 'সভার নোটিশ';
+
+  @override
+  String get rbDetailNoticeRule =>
+      'বার্ষিক সাধারণ সভায় কমপক্ষে ১৫ দিন, জরুরি সভায় কমপক্ষে ৩ দিনের নোটিশ দরকার।';
+
+  @override
+  String get rbDetailNoticeOverride => 'সময়সীমা কম থাকলেও প্রকাশ করুন';
+
+  @override
+  String get rbDetailOverrideAuditWarning =>
+      'নোটিশের সময়সীমা না মানার সিদ্ধান্তটি নিরীক্ষার জন্য স্থায়ীভাবে নথিভুক্ত হবে।';
+
+  @override
+  String get rbDetailPublishNotice => 'নোটিশ প্রকাশ করুন';
+
+  @override
+  String get rbDetailCastingVoteRecorded => 'সিদ্ধান্তমূলক ভোট রেকর্ড হয়েছে';
+
+  @override
+  String get rbDetailOpenChoices => 'প্রকাশ্য ভোট: সদস্যভিত্তিক ফল';
+
+  @override
+  String get rbDetailQuorumAcknowledged => 'কোরাম ছাড়াই সম্পন্ন';
+
+  @override
+  String get rbDetailNoticeTooLate =>
+      'নোটিশ দেওয়ার সময় পেরিয়ে গেছে। তবু প্রকাশ করতে চাইলে নিচে টিক দিন।';
+
+  @override
+  String get rbDetailNoticeNeedsStart =>
+      'আগে সভার নির্ধারিত সময় দিন, তারপর নোটিশ প্রকাশ করুন।';
+
+  @override
+  String get rbDetailSecretWarning =>
+      'গোপন ভোট করলে কে কী ভোট দিয়েছেন সেই তালিকা চিরতরে মুছে যাবে।';
+
+  @override
+  String get rbFormCouncilType => 'পরিষদের ধরন';
+
+  @override
+  String get rbFormScheduledStart => 'নির্ধারিত সময়';
+
+  @override
+  String get rbFormScheduledStartHint =>
+      'নোটিশ প্রকাশ ও নোটিশের সময়সীমা হিসাবে ব্যবহৃত হয়।';
+
+  @override
+  String get rbFormNoticeAgm =>
+      'বার্ষিক সাধারণ সভার নোটিশ কমপক্ষে ১৫ দিন আগে প্রকাশ করতে হয়।';
+
+  @override
+  String get rbFormNoticeEmergency =>
+      'জরুরি সভার নোটিশ কমপক্ষে ৩ দিন আগে প্রকাশ করতে হয়।';
+
+  @override
+  String get rbFormNoticeLocked =>
+      'নোটিশ প্রকাশ হয়ে গেছে, তাই সভার ধরন ও নির্ধারিত সময় আর বদলানো যাবে না।';
+
+  @override
+  String get rbFormPickMembersDone => 'ঠিক আছে';
+
+  @override
+  String get rbFormPickMembersEmpty => 'কোনো সদস্য পাওয়া যায়নি।';
+
+  @override
+  String get rbFormPickMembersSearch => 'নাম বা সদস্য নম্বর লিখুন';
+
+  @override
+  String get rbFormQuorumShortfall => 'উপস্থিতি কোরাম পূরণ করছে না।';
+
+  @override
+  String get rbFormQuorumRejected =>
+      'কোরাম পূরণ হয়নি — স্বীকার করে জমা দিতে হবে।';
+
+  @override
+  String get rbFormAcknowledgeNoQuorum =>
+      'কোরাম ছাড়া সভা সম্পন্ন করা স্বীকার করছি (স্থায়ী সতর্কতা থাকবে)';
+
+  @override
+  String get rbFormVoteMode => 'ভোটের ধরন';
+
+  @override
+  String get rbFormCastingVote => 'সভাপতির সিদ্ধান্তমূলক ভোট';
+
+  @override
+  String get rbFormCastingVoteHint =>
+      'সমান ভোটে সিদ্ধান্ত সম্পন্ন করতে স্পষ্ট সিদ্ধান্তমূলক ভোট দরকার।';
+
+  @override
+  String get rbFormCastingNote => 'ভোটের নোট (ঐচ্ছিক)';
+
+  @override
+  String get rbCouncilTypeExecutive => 'কার্যনির্বাহী';
+
+  @override
+  String get rbCouncilTypeStanding => 'স্থায়ী';
+
+  @override
+  String get rbCouncilTypeAgm => 'বার্ষিক সাধারণ সভা';
+
+  @override
+  String get rbCouncilTypeEmergency => 'জরুরি';
+
+  @override
+  String get rbVoteModePlain => 'সাধারণ (হাতে গোনা)';
+
+  @override
+  String get rbVoteModeOpen => 'প্রকাশ্য';
+
+  @override
+  String get rbVoteModeSecret => 'গোপন';
+
+  @override
+  String get rbCastingVoteNone => 'নেই';
+
+  @override
+  String get rbCastingVoteFor => 'পক্ষে';
+
+  @override
+  String get rbCastingVoteAgainst => 'বিপক্ষে';
+
+  @override
+  String get rbCastingVoteNeutral => 'নিরপেক্ষ';
+
+  @override
+  String get rbChoiceFor => 'পক্ষে';
+
+  @override
+  String get rbChoiceAgainst => 'বিপক্ষে';
+
+  @override
+  String get rbChoiceNeutral => 'নিরপেক্ষ';
+
+  @override
+  String get navFeesManagement => 'ফি পরিশোধ';
+
+  @override
+  String get navPaymentAccounts => 'পেমেন্ট অ্যাকাউন্ট';
+
+  @override
+  String get navPlotBoundaries => 'প্লট সীমানা';
+
+  @override
+  String get navMembership => 'সদস্যপদ ও আবেদন';
+
+  @override
+  String get navMembershipReview => 'সদস্য আবেদন পর্যালোচনা';
+
+  @override
+  String get navMembershipGovernance => 'সদস্য শাসন (ছাড়/সাসপেনশন/আপিল)';
+
+  @override
+  String get navComplaintsAdmin => 'অভিযোগ ব্যবস্থাপনা';
+
+  @override
+  String get navCommitteeRegistry => 'নির্বাচিত কমিটি';
+
+  @override
+  String get navElectionsAdmin => 'নির্বাচন ব্যবস্থাপনা';
+
+  @override
+  String get navFundControls => 'তহবিল নিয়ন্ত্রণ';
+
+  @override
+  String get navAmendmentsAdmin => 'সংশোধনী ট্র্যাকার';
+
+  @override
+  String get navAssetRegister => 'সম্পদ রেজিস্টার';
+
+  @override
+  String get navWelfareActivities => 'কল্যাণ কার্যক্রম';
+
+  @override
+  String get navNewPropertyRequest => 'নতুন সম্পত্তির আবেদন';
+
+  @override
+  String get navMeetingDecisions => 'সভার সিদ্ধান্ত';
+
+  @override
+  String get navAccounts => 'আয়-ব্যয়ের হিসাব';
+
+  @override
+  String get navOurPlan => 'আমাদের পরিকল্পনা';
+
+  @override
+  String get navComplaintsHelp => 'অভিযোগ / সাহায্য';
+
+  @override
+  String get navMyMembership => 'আমার সদস্যপদ';
+
+  @override
+  String get navLanguage => 'ভাষা';
+
+  @override
+  String get navLoginReadiness => 'লগইন প্রস্তুতি';
+
+  @override
+  String get navDescRoles => 'কে কী করতে পারে তা ঠিক করুন';
+
+  @override
+  String get navDescConfigLists => 'নকশা করা তালিকা — কারণের কথাসহ';
+
+  @override
+  String get navDescAuditLog => 'কে কী বদলেছে তার খাতা';
+
+  @override
+  String get navDescAmendments => 'গঠনতন্ত্রের পুরোনো সংস্করণ';
+
+  @override
+  String get navDescCacheStats => 'ক্যাশে কী জমা আছে, শুধু দেখা যায়';
+
+  @override
+  String get navDescLoginReadiness => 'ফোন দিয়ে লগইন চালু করার আগে যাচাই';
+
+  @override
+  String get loginReadinessTitle => 'লগইন প্রস্তুতি';
+
+  @override
+  String get loginReadinessSubtitle =>
+      'ফোন নম্বর দিয়ে লগইন চালু করার আগে এগুলো ঠিক করুন। এখানে কিছু বদলানো যায় না।';
+
+  @override
+  String get loginReadinessRefresh => 'আবার দেখুন';
+
+  @override
+  String get loginReadinessLoadError =>
+      'প্রস্তুতির হিসাব আনা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get loginReadinessOn => 'ফোন দিয়ে লগইন এখন চালু আছে।';
+
+  @override
+  String get loginReadinessOff => 'ফোন দিয়ে লগইন এখন বন্ধ আছে।';
+
+  @override
+  String get loginReadinessWithLogin => 'লগইন আছে এমন সদস্য';
+
+  @override
+  String get loginReadinessOpenFixes => 'যেসব ফোন নম্বর ঠিক করা বাকি';
+
+  @override
+  String get loginReadinessClear => 'সব ঠিক আছে। ফোন দিয়ে লগইন চালু করা যাবে।';
+
+  @override
+  String get loginReadinessSharedMobiles => 'একই ফোন নম্বর একাধিক সদস্যের';
+
+  @override
+  String get loginReadinessSharedEmails => 'একই ইমেইল একাধিক সদস্যের';
+
+  @override
+  String get loginReadinessUnreadable => 'যেসব নম্বর পড়া যাচ্ছে না';
+
+  @override
+  String get loginReadinessHasLogin => 'লগইন আছে';
+
+  @override
+  String get loginReadinessBlocking => 'লগইনে বাধা দেবে';
+
+  @override
+  String get adminSubmissionDetailFieldsPaymentAccount => 'হিসাব';
+
+  @override
+  String get adminSubmissionDetailReturnButton => 'সংশোধনের জন্য ফেরত';
+
+  @override
+  String get adminSubmissionDetailFeeTotal => 'মোট';
+
+  @override
+  String get adminSubmissionDetailApproveSummaryOutcome =>
+      'অনুমোদন করলে একটি নতুন সদস্য আইডি ও লগইন তথ্য তৈরি হবে।';
+
+  @override
+  String get adminSubmissionDetailApproveSummaryConfirm => 'নিশ্চিত করুন';
+
+  @override
+  String get adminSubmissionDetailReturnModalTitle => 'সংশোধনের জন্য ফেরত';
+
+  @override
+  String adminSubmissionDetailReturnModalMessage(Object name) {
+    return '$name-এর আবেদন সংশোধনের জন্য ফেরত যাবে। কারণটি আবেদনকারীকে জানানো হবে এবং অডিট লগে থাকবে।';
+  }
+
+  @override
+  String get adminSubmissionDetailReturnModalConfirm => 'ফেরত পাঠান';
+
+  @override
+  String get adminSubmissionDetailReturnModalReasonRequired =>
+      'কারণ না লিখলে ফেরত পাঠানো যাবে না।';
+
+  @override
+  String get adminRoleManagementRolesSuperAdmin => 'সুপার অ্যাডমিন';
+
+  @override
+  String get adminRoleManagementRolesAdministrator => 'অ্যাডমিনিস্ট্রেটর';
+
+  @override
+  String get adminRoleManagementRolesExecutiveCommittee => 'নির্বাহী কমিটি';
+
+  @override
+  String get adminRoleManagementRolesMember => 'সদস্য';
+
+  @override
+  String get adminRoleManagementCategoriesAccess => 'ব্যবহারকারী ও অ্যাক্সেস';
+
+  @override
+  String get adminRoleManagementCategoriesMembers => 'সদস্য ও সদস্যপদ';
+
+  @override
+  String get adminRoleManagementCategoriesProperties => 'সম্পত্তি ও জমি';
+
+  @override
+  String get adminRoleManagementCategoriesFeesFinance => 'ফি ও অর্থনীতি';
+
+  @override
+  String get adminRoleManagementCategoriesComplaints => 'অভিযোগ ও আবেদন';
+
+  @override
+  String get adminRoleManagementCategoriesContent => 'কনটেন্ট ও যোগাযোগ';
+
+  @override
+  String get adminRoleManagementCategoriesReports => 'রিপোর্ট';
+
+  @override
+  String get adminRoleManagementCategoriesSelfService => 'সদস্য সেলফ-সার্ভিস';
+
+  @override
+  String get adminRoleManagementCategoriesOther => 'অন্যান্য';
+
+  @override
+  String get adminRoleManagementSearchPlaceholder => 'অনুমতি খুঁজুন…';
+
+  @override
+  String adminRoleManagementEnabledCount(Object total, Object enabled) {
+    return '$totalটির মধ্যে $enabledটি অনুমতি সক্রিয়';
+  }
+
+  @override
+  String get adminRoleManagementNoSearchResults =>
+      'আপনার অনুসন্ধানের সাথে কোনো অনুমতি মেলেনি।';
+
+  @override
+  String get adminRoleManagementSuperAdminNote =>
+      'সুপার অ্যাডমিন সবসময় সব অনুমতি পান — এই ভূমিকাটি সম্পাদনা করা যায় না।';
+
+  @override
+  String get adminRoleManagementPageSubtitle => 'কে কী করতে পারে তা ঠিক করুন';
+
+  @override
+  String get adminRoleManagementRoleListLabel => 'ভূমিকা';
+
+  @override
+  String adminRoleManagementRoleListMemberCount(Object count) {
+    return '$count জন';
+  }
+
+  @override
+  String get adminRoleManagementRoleListLocked => 'লক করা';
+
+  @override
+  String get adminRoleManagementGroupAllOn => 'সব চালু';
+
+  @override
+  String adminRoleManagementOverrideRoleNow(Object role) {
+    return 'বর্তমান ভূমিকা: $role';
+  }
+
+  @override
+  String adminRoleManagementUnsavedCount(Object count) {
+    return '$countটি পরিবর্তন সংরক্ষণ হয়নি';
+  }
+
+  @override
+  String get adminRoleManagementUnsavedSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get adminRoleManagementUnsavedCancel => 'বাতিল';
+
+  @override
+  String get adminRoleManagementConfirmTitle => 'পরিবর্তনগুলো সংরক্ষণ করবেন?';
+
+  @override
+  String get adminRoleManagementConfirmMessage =>
+      'নিচের পরিবর্তনগুলো সাথে সাথে কার্যকর হবে।';
+
+  @override
+  String get adminRoleManagementConfirmEnabled => 'চালু';
+
+  @override
+  String get adminRoleManagementConfirmDisabled => 'বন্ধ';
+
+  @override
+  String get adminRoleManagementSaved => 'পরিবর্তন সংরক্ষণ হয়েছে।';
+
+  @override
+  String adminMembersListTotal(Object count) {
+    return 'মোট $count জন';
+  }
+
+  @override
+  String adminMembersListDueMonths(Object count) {
+    return '$count মাস বকেয়া';
+  }
+
+  @override
+  String get adminMembersListFiltersLabel => 'সদস্য ছাঁকুন';
+
+  @override
+  String get adminMembersListFiltersAll => 'সব';
+
+  @override
+  String get adminMembersListFiltersHasDues => 'বকেয়া আছে';
+
+  @override
+  String adminMembersListPaginationRange(
+      Object start, Object end, Object total) {
+    return '$start–$end / $total';
+  }
+
+  @override
+  String get adminFeeSettingsKeysPicnicFee => 'পিকনিক ফি';
+
+  @override
+  String get adminFeeSettingsFormHeadFee => 'প্রধান ফি';
+
+  @override
+  String get adminFeeSettingsFormAdditionalHeadFee => 'অতিরিক্ত প্রধান ফি';
+
+  @override
+  String get adminFeeSettingsFormAdditionalHeadFeeHint =>
+      'প্রতিটি অতিরিক্ত প্রধানের (স্বামী/স্ত্রী, সন্তান, অতিথি) জন্য চার্জ করা হয়।';
+
+  @override
+  String get adminFeeSettingsFormBoundsHint =>
+      'সর্বনিম্ন সীমা না থাকলে খালি রাখুন।';
+
+  @override
+  String get adminFeeSettingsTableTitle => 'কনফিগার করা ফিসমূহ';
+
+  @override
+  String get adminFeeSettingsTableEdit => 'সম্পাদনা';
+
+  @override
+  String get adminFeeSettingsTableSearchPlaceholder =>
+      'নাম বা কী দিয়ে খুঁজুন…';
+
+  @override
+  String get adminFeeSettingsCalculatorAdditionalHeads => 'অতিরিক্ত প্রধান';
+
+  @override
+  String get adminFeeSettingsCalculatorAmount => 'পরিমাণ';
+
+  @override
+  String get adminFeeSettingsNewFeeButton => '+ নতুন ফি যোগ করুন';
+
+  @override
+  String get adminFeeSettingsNewFeeTitle => 'নতুন ফি যোগ করুন';
+
+  @override
+  String get adminFeeSettingsNewFeeSubtitle =>
+      'ফি-টি কীভাবে গণনা ও গোষ্ঠীভুক্ত হবে তা নির্ধারণ করুন।';
+
+  @override
+  String get adminFeeSettingsNewFeeLabelBn => 'শিরোনাম (বাংলা)';
+
+  @override
+  String get adminFeeSettingsNewFeeLabelEn => 'শিরোনাম (ইংরেজি)';
+
+  @override
+  String get adminFeeSettingsNewFeeKey => 'কী';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyHint =>
+      'অনন্য শনাক্তকারী, ইংরেজি শিরোনাম থেকে স্বয়ংক্রিয়ভাবে পূরণ হয়। শুধু ছোট হাতের অক্ষর, সংখ্যা ও আন্ডারস্কোর।';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyTaken =>
+      'এই কী দিয়ে ইতিমধ্যে একটি ফি যোগ করা আছে।';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyInvalid =>
+      'কী অবশ্যই অক্ষর দিয়ে শুরু হবে এবং শুধু ছোট হাতের অক্ষর, সংখ্যা ও আন্ডারস্কোর থাকবে।';
+
+  @override
+  String get adminFeeSettingsNewFeeCalcType => 'হিসাবের ধরন';
+
+  @override
+  String get adminFeeSettingsNewFeeGroup => 'ফি গ্রুপ';
+
+  @override
+  String get adminFeeSettingsNewFeeRecurring => 'পুনরাবৃত্ত';
+
+  @override
+  String get adminFeeSettingsNewFeePayOnce => 'একবার প্রদেয়';
+
+  @override
+  String get adminFeeSettingsNewFeeSubmit => 'ফি তৈরি করুন';
+
+  @override
+  String get adminFeeSettingsEditFeeTitle => 'ফি সম্পাদনা করুন';
+
+  @override
+  String get adminFeeSettingsEditFeeSubmit => 'পরিবর্তন সংরক্ষণ করুন';
+
+  @override
+  String get adminFeeSettingsCalcTypesFixed => 'নির্দিষ্ট পরিমাণ';
+
+  @override
+  String get adminFeeSettingsCalcTypesTiered =>
+      'জমির আয়তন অনুযায়ী স্তরভিত্তিক';
+
+  @override
+  String get adminFeeSettingsCalcTypesHeadAdditional =>
+      'প্রধান + অতিরিক্ত প্রধান';
+
+  @override
+  String get adminFeeSettingsCalcTypesVariable => 'পরিবর্তনশীল পরিমাণ';
+
+  @override
+  String get adminFeeSettingsCalcTypesFixedHint =>
+      'প্রতি সদস্যের জন্য একক পরিমাণ।';
+
+  @override
+  String get adminFeeSettingsCalcTypesTieredHint =>
+      'একটি থ্রেশহোল্ড পর্যন্ত বেস পরিমাণ, এরপর প্রতি অতিরিক্ত ডেসিমেলে হার - মাসিক চাঁদার মতো।';
+
+  @override
+  String get adminFeeSettingsCalcTypesHeadAdditionalHint =>
+      'প্রতি প্রধান ফি এবং অতিরিক্ত প্রধানের জন্য আলাদা হার - পিকনিক ফির মতো।';
+
+  @override
+  String get adminFeeSettingsCalcTypesVariableHint =>
+      'সদস্যরা নিজেরাই পরিমাণ লিখবেন (যেমন দান); ঐচ্ছিক সর্বনিম্ন/সর্বোচ্চ সীমা দেওয়া যায়।';
+
+  @override
+  String get adminFeeSettingsGroupsInstallment => 'কিস্তির ফি';
+
+  @override
+  String get adminFeeSettingsGroupsOther => 'অন্যান্য ফি';
+
+  @override
+  String adminFeeSettingsFixedSummary(Object value) {
+    return 'নির্দিষ্ট: ৳$value';
+  }
+
+  @override
+  String adminFeeSettingsHeadSummary(Object head, Object additional) {
+    return 'প্রধান: $head, অতিরিক্ত: $additional';
+  }
+
+  @override
+  String adminFeeSettingsVariableRange(Object min, Object max) {
+    return 'পরিবর্তনশীল পরিমাণ (৳$min – ৳$max)';
+  }
+
+  @override
+  String adminFeeSettingsVariableMin(Object min) {
+    return 'পরিবর্তনশীল পরিমাণ (সর্বনিম্ন ৳$min)';
+  }
+
+  @override
+  String adminFeeSettingsVariableMax(Object max) {
+    return 'পরিবর্তনশীল পরিমাণ (সর্বোচ্চ ৳$max)';
+  }
+
+  @override
+  String get adminFeeSettingsNoVersion => 'ভার্সন নেই';
+
+  @override
+  String get adminFeeSettingsVersionSaved => 'নতুন ফি ভার্সন সংরক্ষিত হয়েছে।';
+
+  @override
+  String get adminFeeSettingsFeeTypeCreated =>
+      'নতুন ফি তৈরি হয়েছে - নিচে এর প্রথম ভার্সন দিন।';
+
+  @override
+  String get adminFeeSettingsFeeTypeUpdated => 'ফি হালনাগাদ হয়েছে।';
+
+  @override
+  String get adminFeeSettingsFeeActivated => 'ফি সক্রিয় করা হয়েছে।';
+
+  @override
+  String get adminFeeSettingsFeeDeactivated => 'ফি নিষ্ক্রিয় করা হয়েছে।';
+
+  @override
+  String get adminFeeSettingsDeactivateConfirmTitle => 'ফি নিষ্ক্রিয় করুন';
+
+  @override
+  String adminFeeSettingsDeactivateConfirmMessage(Object count) {
+    return 'এই ফির জন্য $countটি পেমেন্ট রেকর্ড আছে। নিষ্ক্রিয় করলে এটি সদস্য পেমেন্ট পৃষ্ঠা থেকে সরে যাবে, তবে ইতিহাস সংরক্ষিত থাকবে। চালিয়ে যাবেন?';
+  }
+
+  @override
+  String get adminFeeSettingsDeactivateConfirmButton => 'নিষ্ক্রিয় করুন';
+
+  @override
+  String get adminFeeSettingsCalcMin => 'সর্বনিম্ন (ঐচ্ছিক)';
+
+  @override
+  String get adminFeeSettingsCalcMax => 'সর্বোচ্চ (ঐচ্ছিক)';
+
+  @override
+  String get adminFeeSettingsCalcButton => 'হিসাব করুন';
+
+  @override
+  String get adminFeeSettingsCalcUnavailable =>
+      'এই ফির এখনও কোনো সক্রিয় ভার্সন নেই, তাই হিসাব করা যাচ্ছে না।';
+
+  @override
+  String adminFeeSettingsWizardStep(Object current, Object total) {
+    return 'ধাপ $current / $total';
+  }
+
+  @override
+  String get adminFeeSettingsWizardNoFees =>
+      'রেট বদলানোর মতো কোনো সক্রিয় ফি নেই।';
+
+  @override
+  String get adminFeeSettingsWizardOtherHint =>
+      'ধাপে ধাপে, মাথাপিছু বা পরিবর্তনশীল ফির রেট বদলাতে নিচের ‘আরও অপশন’ ব্যবহার করুন।';
+
+  @override
+  String adminFeeSettingsWizardCurrent(Object amount, Object date) {
+    return 'বর্তমান রেট: $amount ($date থেকে)';
+  }
+
+  @override
+  String get adminFeeSettingsWizardNoCurrent =>
+      'এই ফির কোনো রেট এখনো নির্ধারিত নেই।';
+
+  @override
+  String adminFeeSettingsWizardScheduled(Object amount, Object date) {
+    return 'একটি নতুন রেট আগেই নির্ধারিত আছে: $amount, $date থেকে কার্যকর। সেটি চালু হওয়ার পর আবার বদলাতে পারবেন।';
+  }
+
+  @override
+  String get adminFeeSettingsWizardSame =>
+      'নতুন রেট বর্তমান রেটের সমান। অন্য একটি অঙ্ক লিখুন।';
+
+  @override
+  String get adminFeeSettingsWizardDateLabel => 'কার্যকর হওয়ার তারিখ';
+
+  @override
+  String adminFeeSettingsWizardSummaryNoOld(Object newValue, Object date) {
+    return 'নতুন $newValue, কার্যকর $date';
+  }
+
+  @override
+  String adminFeeSettingsWizardDone(Object date) {
+    return 'নতুন রেট সংরক্ষিত হয়েছে। $date থেকে কার্যকর হবে।';
+  }
+
+  @override
+  String get adminFeeSettingsWizardAgain => 'আরেকটি রেট বদলান';
+
+  @override
+  String get adminFeeSettingsWizardHistoryError => 'রেটের তথ্য আনা যায়নি।';
+
+  @override
+  String get adminFeeSettingsWizardRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get adminFeeSettingsWizardAdvancedHint =>
+      'ধাপে ধাপে বা মাথাপিছু ফি এবং পুরোনো সব টুল এখানে আছে।';
+
+  @override
+  String get adminFeeSettingsStatsActiveFees => 'সক্রিয় ফি খাত';
+
+  @override
+  String get adminFinanceManagementFormSubtitle =>
+      'অনুমোদনের পর লেনদেনটি খতিয়ানে যুক্ত হবে।';
+
+  @override
+  String get adminFinanceManagementOverviewTitle => 'এই মাসের আর্থিক চিত্র';
+
+  @override
+  String get adminFinanceManagementOverviewMonthIncome => 'এই মাসে আয়';
+
+  @override
+  String get adminFinanceManagementOverviewMonthExpense => 'এই মাসে ব্যয়';
+
+  @override
+  String get adminFinanceManagementOverviewDeficit => 'ঘাটতি';
+
+  @override
+  String get adminFinanceManagementOverviewViewPending => 'দেখুন';
+
+  @override
+  String get adminFinanceManagementOverviewLoadFailed =>
+      'আর্থিক সারাংশ আনা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get adminFinanceManagementLedgerSecondApprover =>
+      'দ্বিতীয় অনুমোদনকারী';
+
+  @override
+  String get adminFinanceManagementLedgerIncomeSource => 'আয়ের উৎস';
+
+  @override
+  String get adminFinanceManagementLedgerForeignFunding => 'বিদেশি অর্থায়ন';
+
+  @override
+  String get adminFinanceManagementFormSectionDocs => 'রেফারেন্স ও সংযুক্তি';
+
+  @override
+  String get adminFinanceManagementFormSectionIncome => 'আয়ের শ্রেণিবিন্যাস';
+
+  @override
+  String get adminFinanceManagementActionsAwaitingSecondary =>
+      'দ্বিতীয় অনুমোদন অপেক্ষমাণ';
+
+  @override
+  String get adminFinanceManagementActionsSecondaryApprove =>
+      'দ্বিতীয় অনুমোদন';
+
+  @override
+  String get adminFinanceManagementModalsApproveReceiptRequired =>
+      'এই ব্যয়ে রসিদ/ভাউচার সংযুক্ত নেই — অনুমোদনের আগে রসিদ আপলোড করুন।';
+
+  @override
+  String get adminFinanceManagementErrorsJustificationRequired =>
+      '\'অন্যান্য\' আয়ের উৎসের জন্য যুক্তি লেখা আবশ্যক।';
+
+  @override
+  String get adminFinanceManagementErrorsGovRefRequired =>
+      'বিদেশি অর্থায়নের জন্য সরকার অনুমোদনের রেফারেন্স আবশ্যক।';
+
+  @override
+  String get adminFinanceManagementIncomeSourceLabel => 'আয়ের উৎস';
+
+  @override
+  String get adminFinanceManagementIncomeSourceUnspecified => 'উল্লেখ নেই';
+
+  @override
+  String get adminFinanceManagementIncomeSourceJustification =>
+      'আয়ের উৎসের যুক্তি (আবশ্যক)';
+
+  @override
+  String get adminFinanceManagementIncomeSourceForeign => 'বিদেশি অর্থায়ন';
+
+  @override
+  String get adminFinanceManagementIncomeSourceGovRef =>
+      'সরকার অনুমোদনের রেফারেন্স';
+
+  @override
+  String get adminFinanceManagementTopDuesTitle => 'সর্বোচ্চ বকেয়া';
+
+  @override
+  String get adminFinanceManagementTopDuesNone => 'কারও বকেয়া নেই।';
+
+  @override
+  String get adminPaymentVerificationsAccount => 'হিসাব';
+
+  @override
+  String get adminPaymentVerificationsKindInstallment => 'কিস্তি';
+
+  @override
+  String get adminPaymentVerificationsKindCostShare => 'খরচের ভাগ';
+
+  @override
+  String get adminPaymentVerificationsKindOtherFee => 'অন্যান্য ফি';
+
+  @override
+  String get adminPaymentVerificationsCostTitle => 'খরচ';
+
+  @override
+  String get adminPaymentVerificationsRemaining => 'বাকি আছে';
+
+  @override
+  String get adminPaymentVerificationsSearchPlaceholder =>
+      'নাম / সদস্য আইডি / TrxID';
+
+  @override
+  String get adminPaymentVerificationsStatusLabel => 'অবস্থা';
+
+  @override
+  String get adminPaymentVerificationsMethodAll => 'সব মাধ্যম';
+
+  @override
+  String get adminPaymentVerificationsMethodsBkash => 'বিকাশ';
+
+  @override
+  String get adminPaymentVerificationsMethodsNagad => 'নগদ';
+
+  @override
+  String get adminPaymentVerificationsMethodsRocket => 'রকেট';
+
+  @override
+  String get adminPaymentVerificationsMethodsBank => 'ব্যাংক';
+
+  @override
+  String get adminPaymentVerificationsMethodsCash => 'নগদ টাকা';
+
+  @override
+  String get adminPaymentVerificationsMethodsOther => 'অন্যান্য';
+
+  @override
+  String get adminPaymentVerificationsTrxId => 'TrxID';
+
+  @override
+  String get adminPaymentVerificationsSubmittedOn => 'জমার তারিখ';
+
+  @override
+  String get adminPaymentVerificationsProof => 'প্রমাণ';
+
+  @override
+  String get adminPaymentVerificationsNoProof => 'প্রমাণ নেই';
+
+  @override
+  String get adminPaymentVerificationsCopyTrx => 'TrxID কপি করুন';
+
+  @override
+  String get adminPaymentVerificationsCopied => 'TrxID কপি হয়েছে';
+
+  @override
+  String get adminPaymentVerificationsCopyFailed =>
+      'কপি করা যায়নি — নিজে বেছে নিয়ে কপি করুন';
+
+  @override
+  String get adminPaymentVerificationsEmptyQueue =>
+      'যাচাই করার মতো কোনো পেমেন্ট নেই';
+
+  @override
+  String get adminPaymentVerificationsEmptyStatus =>
+      'এই অবস্থায় কোনো পেমেন্ট নেই';
+
+  @override
+  String get adminPaymentVerificationsNoMatch =>
+      'খোঁজ বা ফিল্টারের সাথে কোনো পেমেন্ট মেলেনি।';
+
+  @override
+  String get adminPaymentVerificationsClearFilters => 'ফিল্টার মুছুন';
+
+  @override
+  String get adminPaymentVerificationsReview => 'যাচাই করুন';
+
+  @override
+  String get adminPaymentVerificationsDetails => 'বিস্তারিত';
+
+  @override
+  String get adminPaymentVerificationsClearSelection => 'বাছাই মুছুন';
+
+  @override
+  String get adminPaymentVerificationsAcceptAction => 'গ্রহণ করুন';
+
+  @override
+  String get adminPaymentVerificationsRejectAction => 'বাতিল করুন';
+
+  @override
+  String get adminPaymentVerificationsRejectConfirm => 'কারণসহ বাতিল করুন';
+
+  @override
+  String get adminPaymentVerificationsDrawerTitle => 'পেমেন্ট যাচাই';
+
+  @override
+  String get adminPaymentVerificationsDrawerProof => 'পেমেন্টের প্রমাণ';
+
+  @override
+  String get adminPaymentVerificationsDrawerProofAlt =>
+      'সদস্যের জমা দেওয়া পেমেন্টের স্ক্রিনশট';
+
+  @override
+  String get adminPaymentVerificationsDrawerNoProof =>
+      'সদস্য কোনো প্রমাণ জমা দেননি';
+
+  @override
+  String get adminPaymentVerificationsDrawerZoomIn => 'বড় করুন';
+
+  @override
+  String get adminPaymentVerificationsDrawerZoomOut => 'ছোট করুন';
+
+  @override
+  String get adminPaymentVerificationsDrawerRotate => 'ঘোরান';
+
+  @override
+  String get adminPaymentVerificationsDrawerItems => 'যার জন্য পরিশোধ';
+
+  @override
+  String get adminPaymentVerificationsDrawerMemberNote => 'সদস্যের নোট';
+
+  @override
+  String get adminPaymentVerificationsDrawerReasonRequired =>
+      'বাতিল করলে কারণ আবশ্যক — সদস্য এই কারণটি দেখবেন।';
+
+  @override
+  String get adminPaymentVerificationsChecklistTitle => 'মিলিয়ে দেখুন';
+
+  @override
+  String get adminPaymentVerificationsChecklistAidNote =>
+      'শুধু আপনার সুবিধার জন্য তালিকা — এটি কোথাও সংরক্ষণ হয় না।';
+
+  @override
+  String get adminPaymentVerificationsChecklistAmount => 'পরিমাণ মিলেছে';
+
+  @override
+  String get adminPaymentVerificationsChecklistTrx => 'TrxID স্টেটমেন্টে আছে';
+
+  @override
+  String get adminPaymentVerificationsChecklistDate => 'তারিখ ঠিক আছে';
+
+  @override
+  String get adminFeesManagementTitle => 'ফি পরিশোধ তালিকা';
+
+  @override
+  String get adminFeesManagementSubtitle =>
+      'সদস্যদের রেকর্ড করা সকল ফি পরিশোধ (কিস্তি, পিকনিক, অতিরিক্ত ইত্যাদি) এক জায়গায়।';
+
+  @override
+  String get adminFeesManagementLoadError =>
+      'ফি পরিশোধ লোড করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get adminFeesManagementFeeTypeFilter => 'ফি-র ধরন';
+
+  @override
+  String get adminFeesManagementAllTypes => 'সব ধরন';
+
+  @override
+  String get adminFeesManagementDateRange => 'তারিখের পরিসর';
+
+  @override
+  String get adminFeesManagementApply => 'প্রয়োগ করুন';
+
+  @override
+  String get adminFeesManagementReset => 'রিসেট';
+
+  @override
+  String get adminFeesManagementTotalCollected => 'মোট আদায়';
+
+  @override
+  String get adminFeesManagementCount => 'পরিশোধ সংখ্যা';
+
+  @override
+  String get adminFeesManagementDateColumn => 'তারিখ';
+
+  @override
+  String get adminFeesManagementMethodColumn => 'মাধ্যম';
+
+  @override
+  String get adminFeesManagementReceiptColumn => 'রশিদ নম্বর';
+
+  @override
+  String get adminFeesManagementNoteColumn => 'মন্তব্য';
+
+  @override
+  String get adminFeesManagementEmptyState =>
+      'এই ফিল্টারে কোনো ফি পরিশোধ পাওয়া যায়নি।';
+
+  @override
+  String get adminFeesManagementMemberFilter => 'সদস্য আইডি';
+
+  @override
+  String get adminHelplineTitle => 'হেল্পলাইন';
+
+  @override
+  String get adminHelplineHint =>
+      'সদস্যদের সাহায্য বাটনে এই নম্বর দেখা যাবে। ফাঁকা রাখলে বাটন দেখা যাবে না।';
+
+  @override
+  String get adminHelplinePhone => 'ফোন নম্বর';
+
+  @override
+  String get adminHelplineWhatsapp => 'হোয়াটসঅ্যাপ নম্বর';
+
+  @override
+  String get adminHelplineHours => 'কখন পাওয়া যাবে';
+
+  @override
+  String get adminHelplineSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get adminHelplineSaved => 'সংরক্ষিত হয়েছে';
+
+  @override
+  String get adminHelplineLoadError => 'হেল্পলাইনের তথ্য লোড করা যায়নি।';
+
+  @override
+  String get idCardButton => 'আইডি কার্ড';
+
+  @override
+  String get idCardTitle => 'সদস্য পরিচয়পত্র';
+
+  @override
+  String get idCardSocietyName => 'উত্তর কাউন্দিয়া সোসাইটি';
+
+  @override
+  String get idCardSocietyOrg => 'উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটি';
+
+  @override
+  String get idCardCardTitleEn => 'Member ID Card';
+
+  @override
+  String get idCardFooter => 'সদস্য পরিচয়পত্র · ২০২৬';
+
+  @override
+  String get idCardVerify => 'কিউআর কোড দিয়ে যাচাই করা যায়';
+
+  @override
+  String get idCardFront => 'সামনের পিঠ';
+
+  @override
+  String get idCardBack => 'পিছনের পিঠ';
+
+  @override
+  String get idCardBackTitle => 'সদস্য পরিচয়পত্র';
+
+  @override
+  String get idCardDob => 'জন্ম তারিখ';
+
+  @override
+  String get idCardMobile => 'মোবাইল';
+
+  @override
+  String get idCardAddress => 'ঠিকানা';
+
+  @override
+  String get idCardSectionPersonal => 'ব্যক্তিগত তথ্য';
+
+  @override
+  String get idCardFather => 'পিতা/স্বামী';
+
+  @override
+  String get idCardNid => 'এনআইডি';
+
+  @override
+  String get idCardSectionContact => 'যোগাযোগ';
+
+  @override
+  String get idCardEmergency => 'জরুরি যোগাযোগ';
+
+  @override
+  String get idCardSectionMembership => 'সদস্যপদ';
+
+  @override
+  String get idCardIssuedOn => 'ইস্যুর তারিখ';
+
+  @override
+  String get idCardReceiptNo => 'রসিদ নম্বর';
+
+  @override
+  String get idCardTerms =>
+      'এই কার্ডটি উত্তর কাউন্দিয়া আবাসন মালিক কল্যাণ সোসাইটির সম্পত্তি। কর্তৃপক্ষের অনুরোধে কার্ডটি প্রদর্শন করতে হবে এবং সদস্যপদ শেষ হলে ফেরত দিতে হবে। কার্ডটি হারিয়ে গেলে দ্রুত কর্তৃপক্ষকে জানান।';
+
+  @override
+  String get idCardAuthority => 'কর্তৃপক্ষ';
+
+  @override
+  String get idCardDownload => 'কার্ড ডাউনলোড (PNG)';
+
+  @override
+  String get idCardPreparing => 'তৈরি হচ্ছে...';
+
+  @override
+  String get idCardDownloadError => 'কার্ড তৈরি করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get idCardLoadError => 'প্রোফাইল তথ্য লোড করা যায়নি।';
+
+  @override
+  String get idCardStatusApproved => 'সদস্য';
+
+  @override
+  String get idCardStatusApplicant => 'আবেদনকারী';
+
+  @override
+  String get idCardStatusPending => 'অপেক্ষমাণ';
+
+  @override
+  String get idCardStatusRejected => 'বাতিল';
+
+  @override
+  String get idCardFlipHint => 'কার্ডে চাপ দিলে অন্য পিঠ দেখা যাবে';
+
+  @override
+  String get idCardQrAlt => 'যাচাইয়ের কিউআর কোড';
+
+  @override
+  String get membershipGovTitle => 'সদস্যপদ ও আবেদন';
+
+  @override
+  String get membershipGovSubtitle =>
+      'আপনার আবেদন, আপিল, চাঁদা ছাড় ও নোটিশ — সব এক জায়গায়।';
+
+  @override
+  String get membershipGovMyApplications => 'আমার আবেদনসমূহ';
+
+  @override
+  String get membershipGovMyAppeals => 'আমার আপিল';
+
+  @override
+  String get membershipGovMyWaivers => 'আমার ছাড়/কিস্তির আবেদন';
+
+  @override
+  String get membershipGovSubmittedAt => 'জমার তারিখ';
+
+  @override
+  String get membershipGovRejectionReason => 'বাতিলের কারণ';
+
+  @override
+  String get membershipGovAppealThis => 'এই সিদ্ধান্তের বিরুদ্ধে আপিল করুন';
+
+  @override
+  String get membershipGovActionNo => 'পদক্ষেপ';
+
+  @override
+  String get membershipGovTabsApplications => 'আবেদন';
+
+  @override
+  String get membershipGovTabsAppeals => 'আপিল';
+
+  @override
+  String get membershipGovTabsWaivers => 'ছাড়/কিস্তি';
+
+  @override
+  String get membershipGovTabsNotices => 'নোটিশ ও জবাব';
+
+  @override
+  String get membershipGovApplyTitle => 'নতুন আবেদন';
+
+  @override
+  String get membershipGovApplyFullName => 'পূর্ণ নাম';
+
+  @override
+  String get membershipGovApplyFatherName => 'পিতা/স্বামীর নাম';
+
+  @override
+  String get membershipGovApplyMotherName => 'মাতার নাম';
+
+  @override
+  String get membershipGovApplyMobile => 'মোবাইল';
+
+  @override
+  String get membershipGovApplyEmail => 'ইমেইল';
+
+  @override
+  String get membershipGovApplyOwnershipType => 'মালিকানার ধরন';
+
+  @override
+  String get membershipGovApplyAddress => 'ঠিকানা (বাড়ি/রোড)';
+
+  @override
+  String get membershipGovApplyNidDoc => 'জাতীয় পরিচয়পত্র (ছবি/পিডিএফ)';
+
+  @override
+  String get membershipGovApplyOwnershipDoc => 'মালিকানা দলিল (ছবি/পিডিএফ)';
+
+  @override
+  String get membershipGovApplyConsent =>
+      'আমি প্রদত্ত তথ্যের সঠিকতা নিশ্চিত করছি এবং সোসাইটির গঠনতন্ত্র মেনে চলার সম্মতি দিচ্ছি।';
+
+  @override
+  String get membershipGovApplySubmit => 'আবেদন জমা দিন';
+
+  @override
+  String get membershipGovApplySuccess => 'সদস্যপদের আবেদন সফলভাবে জমা হয়েছে।';
+
+  @override
+  String get membershipGovApplyDocumentsNotSent =>
+      'আবেদন জমা হয়েছে, কিন্তু কাগজ পাঠানো যায়নি। নতুন আবেদন করবেন না, শুধু কাগজ আবার পাঠান।';
+
+  @override
+  String get membershipGovApplyResendDocuments => 'কাগজ আবার পাঠান';
+
+  @override
+  String get membershipGovOwnershipOwner => 'মালিক';
+
+  @override
+  String get membershipGovOwnershipCoOwner => 'যৌথ মালিক';
+
+  @override
+  String get membershipGovOwnershipInheritance => 'উত্তরাধিকার';
+
+  @override
+  String get membershipGovOwnershipPurchased => 'ক্রয়';
+
+  @override
+  String get membershipGovOwnershipOther => 'অন্যান্য';
+
+  @override
+  String get membershipGovStatusesReceived => 'গৃহীত';
+
+  @override
+  String get membershipGovStatusesUnderReview => 'পর্যালোচনাধীন';
+
+  @override
+  String get membershipGovStatusesApproved => 'অনুমোদিত';
+
+  @override
+  String get membershipGovStatusesRejected => 'বাতিল';
+
+  @override
+  String get membershipGovStatusesDecided => 'সিদ্ধান্ত হয়েছে';
+
+  @override
+  String get membershipGovAppealStatusesSubmitted => 'দাখিল';
+
+  @override
+  String get membershipGovAppealStatusesUnderReview => 'পর্যালোচনাধীন';
+
+  @override
+  String get membershipGovAppealStatusesUpheld => 'মূল সিদ্ধান্ত বহাল';
+
+  @override
+  String get membershipGovAppealStatusesOverturned => 'সিদ্ধান্ত বাতিল';
+
+  @override
+  String get membershipGovWaiverStatusesPending => 'অপেক্ষমাণ';
+
+  @override
+  String get membershipGovWaiverStatusesApproved => 'অনুমোদিত';
+
+  @override
+  String get membershipGovWaiverStatusesRejected => 'প্রত্যাখ্যাত';
+
+  @override
+  String get membershipGovActionStatusesDraft => 'খসড়া';
+
+  @override
+  String get membershipGovActionStatusesNoticed => 'নোটিশ দেওয়া হয়েছে';
+
+  @override
+  String get membershipGovActionStatusesAwaitingResponse => 'জবাবের অপেক্ষায়';
+
+  @override
+  String get membershipGovActionStatusesDecided => 'সিদ্ধান্ত হয়েছে';
+
+  @override
+  String get membershipGovActionStatusesCancelled => 'বাতিল';
+
+  @override
+  String get membershipGovEventsSubmitted => 'আবেদন জমা';
+
+  @override
+  String get membershipGovEventsMembershipApplicationStartReview =>
+      'পর্যালোচনা শুরু';
+
+  @override
+  String get membershipGovEventsReviewedApproved => 'অনুমোদিত';
+
+  @override
+  String get membershipGovEventsReviewedRejected => 'বাতিল';
+
+  @override
+  String get membershipGovAppealsFile => 'আপিল দাখিল';
+
+  @override
+  String get membershipGovAppealsTarget => 'যে সিদ্ধান্তের বিরুদ্ধে আপিল';
+
+  @override
+  String get membershipGovAppealsSelectTarget => 'নির্বাচন করুন';
+
+  @override
+  String get membershipGovAppealsGrounds => 'আপিলের কারণ';
+
+  @override
+  String get membershipGovAppealsWindowNote =>
+      'সিদ্ধান্তের ৩০ দিনের মধ্যে আপিল করতে হবে।';
+
+  @override
+  String get membershipGovAppealsWindow => 'আপিলের শেষ তারিখ';
+
+  @override
+  String get membershipGovAppealsDecision => 'সিদ্ধান্ত';
+
+  @override
+  String get membershipGovAppealsReviewer => 'পর্যালোচক';
+
+  @override
+  String get membershipGovAppealsSubmit => 'আপিল জমা দিন';
+
+  @override
+  String get membershipGovAppealsWindowClosed =>
+      'আপিলের সময়সীমা পেরিয়ে গেছে।';
+
+  @override
+  String get membershipGovWaiversApply => 'ছাড় বা কিস্তির আবেদন';
+
+  @override
+  String get membershipGovWaiversType => 'ধরন';
+
+  @override
+  String get membershipGovWaiversTypewaiver => 'ছাড়';
+
+  @override
+  String get membershipGovWaiversTypeinstallment => 'কিস্তি';
+
+  @override
+  String get membershipGovWaiversReason => 'কারণ (আবশ্যক)';
+
+  @override
+  String get membershipGovWaiversMonths => 'মাস সংখ্যা';
+
+  @override
+  String get membershipGovWaiversNote => 'কমিটির মন্তব্য';
+
+  @override
+  String get membershipGovWaiversSubmit => 'আবেদন জমা দিন';
+
+  @override
+  String get membershipGovWaiversReasonRequired => 'কারণ লিখতে হবে।';
+
+  @override
+  String get membershipGovNoticesTitle => 'সাসপেনশন/বহিষ্কার নোটিশ';
+
+  @override
+  String get membershipGovNoticesTypesuspend => 'সাসপেনশন';
+
+  @override
+  String get membershipGovNoticesTypeterminate => 'বহিষ্কার';
+
+  @override
+  String get membershipGovNoticesReason => 'কারণ';
+
+  @override
+  String get membershipGovNoticesDeadline => 'জবাবের শেষ তারিখ';
+
+  @override
+  String get membershipGovNoticesRespond => 'আপনার জবাব';
+
+  @override
+  String get membershipGovNoticesSendResponse => 'জবাব পাঠান';
+
+  @override
+  String get membershipGovNoticesResponseClosed =>
+      'জবাব দেওয়ার সময় শেষ হয়েছে বা এই নোটিশের জবাব আর নেওয়া হচ্ছে না।';
+
+  @override
+  String get membershipGovEmptyApplications =>
+      'এখনো কোনো আবেদন নেই। উপরের ফর্ম থেকে আবেদন করুন।';
+
+  @override
+  String get membershipGovEmptyAppeals => 'কোনো আপিল নেই।';
+
+  @override
+  String get membershipGovEmptyWaivers => 'কোনো ছাড়ের আবেদন নেই।';
+
+  @override
+  String get membershipGovEmptyNotices => 'আপনার বিরুদ্ধে কোনো নোটিশ নেই।';
+
+  @override
+  String get complaintsModuleSlaAck => 'স্বীকৃতির সময়সীমা';
+
+  @override
+  String get complaintsModuleSlaUpdate => 'আপডেটের সময়সীমা';
+
+  @override
+  String get complaintsModuleResolution => 'সমাধান';
+
+  @override
+  String get complaintsModuleDownloadFormCopy => 'ফর্মের কপি (পিডিএফ)';
+
+  @override
+  String get complaintsModuleNewCategory => 'ধরন';
+
+  @override
+  String get membershipReviewTitle => 'সদস্য আবেদন পর্যালোচনা';
+
+  @override
+  String get membershipReviewNo => 'আবেদন নম্বর';
+
+  @override
+  String get membershipReviewDetails => 'বিস্তারিত';
+
+  @override
+  String get membershipReviewFather => 'পিতা';
+
+  @override
+  String get membershipReviewMother => 'মাতা';
+
+  @override
+  String get membershipReviewEmail => 'ইমেইল';
+
+  @override
+  String get membershipReviewOwnership => 'মালিকানা';
+
+  @override
+  String get membershipReviewStartReview => 'পর্যালোচনা শুরু';
+
+  @override
+  String get membershipReviewApprove => 'অনুমোদন';
+
+  @override
+  String get membershipReviewReject => 'বাতিল';
+
+  @override
+  String get membershipReviewConfirmReject => 'বাতিল নিশ্চিত করুন';
+
+  @override
+  String get membershipReviewRejectReason => 'বাতিলের কারণ (আবশ্যক)';
+
+  @override
+  String get membershipReviewPdf => 'চিঠি (পিডিএফ)';
+
+  @override
+  String get membershipReviewEmpty => 'এই তালিকায় কোনো আবেদন নেই।';
+
+  @override
+  String get membershipReviewFiltersReceived => 'নতুন';
+
+  @override
+  String get membershipReviewFiltersUnderReview => 'পর্যালোচনাধীন';
+
+  @override
+  String get membershipReviewFiltersApproved => 'অনুমোদিত';
+
+  @override
+  String get membershipReviewFiltersRejected => 'বাতিল';
+
+  @override
+  String get membershipReviewFiltersAll => 'সব';
+
+  @override
+  String get membershipGovernanceTitle => 'সদস্য শাসন ব্যবস্থা';
+
+  @override
+  String get membershipGovernanceSubtitle =>
+      'ছাড়, সাসপেনশন, আপিল, তথ্য সংশোধন ও বকেয়া — সদস্য শাসনের সব কার্যক্রম এক জায়গায়।';
+
+  @override
+  String get membershipGovernanceMemberId => 'সদস্য আইডি';
+
+  @override
+  String get membershipGovernanceApprove => 'অনুমোদন';
+
+  @override
+  String get membershipGovernanceReject => 'প্রত্যাখ্যান';
+
+  @override
+  String get membershipGovernanceTabsWaivers => 'ছাড়/কিস্তি';
+
+  @override
+  String get membershipGovernanceTabsActions => 'সাসপেনশন/বহিষ্কার';
+
+  @override
+  String get membershipGovernanceTabsAppeals => 'আপিল';
+
+  @override
+  String get membershipGovernanceTabsCorrections => 'তথ্য সংশোধন';
+
+  @override
+  String get membershipGovernanceTabsArrears => 'চাঁদা বকেয়া';
+
+  @override
+  String get membershipGovernanceWaiversTitle => 'ছাড়/কিস্তির আবেদন';
+
+  @override
+  String get membershipGovernanceWaiversSub =>
+      'সদস্যদের ছাড় ও কিস্তির আবেদন পর্যালোচনা করে সিদ্ধান্ত নিন।';
+
+  @override
+  String get membershipGovernanceWaiversMonthsShort => 'মাস';
+
+  @override
+  String get membershipGovernanceActionsTitle => 'সাসপেনশন/বহিষ্কার প্রক্রিয়া';
+
+  @override
+  String get membershipGovernanceActionsIssueNotice => 'লিখিত নোটিশ ইস্যু';
+
+  @override
+  String get membershipGovernanceActionsNoticeSub =>
+      'সাসপেনশন/বহিষ্কারের প্রথম ধাপ — সদস্যকে লিখিত নোটিশ পাঠান।';
+
+  @override
+  String get membershipGovernanceActionsNoticeSuccess =>
+      'নোটিশ সফলভাবে পাঠানো হয়েছে।';
+
+  @override
+  String get membershipGovernanceActionsListSub =>
+      'লিখিত নোটিশ থেকে চূড়ান্ত সিদ্ধান্ত পর্যন্ত প্রক্রিয়াধীন মামলার তালিকা।';
+
+  @override
+  String get membershipGovernanceActionsSuspendConfirm =>
+      'এই সদস্যের সাসপেনশন নিশ্চিত করতে চান? সিদ্ধান্ত কার্যকর হলে সদস্য আপিল করতে পারবেন।';
+
+  @override
+  String get membershipGovernanceActionsReason => 'কারণ';
+
+  @override
+  String get membershipGovernanceActionsSendNotice => 'নোটিশ পাঠান';
+
+  @override
+  String get membershipGovernanceActionsConfirmSuspend => 'সাসপেনশন নিশ্চিত';
+
+  @override
+  String get membershipGovernanceActionsDrop => 'পদক্ষেপ বাতিল';
+
+  @override
+  String get membershipGovernanceActionsMarkNoticed => 'নোটিশ হিসেবে চিহ্নিত';
+
+  @override
+  String get membershipGovernanceActionsCancel => 'বাতিল';
+
+  @override
+  String get membershipGovernanceAppealsTitle => 'আপিল ব্যবস্থাপনা';
+
+  @override
+  String get membershipGovernanceAppealsSub =>
+      'প্রতিটি আপিলে পর্যালোচক নির্ধারণ করুন ও সিদ্ধান্তের অবস্থা দেখুন।';
+
+  @override
+  String get membershipGovernanceAppealsFiledAt => 'আপিলের তারিখ';
+
+  @override
+  String get membershipGovernanceAppealsReviewerRule =>
+      'নিয়ম: মূল সিদ্ধান্তদাতা নিজে আপিল পর্যালোচনা করতে পারবেন না (সার্ভারেও প্রযোজ্য)।';
+
+  @override
+  String get membershipGovernanceAppealsReviewerId => 'পর্যালোচকের আইডি';
+
+  @override
+  String get membershipGovernanceAppealsAssign => 'দায়িত্ব দিন';
+
+  @override
+  String get membershipGovernanceCorrectionsTitle => 'তথ্য সংশোধনের অনুরোধ';
+
+  @override
+  String get membershipGovernanceCorrectionsSub =>
+      'সদস্যদের তথ্য সংশোধনের অনুরোধ যাচাই করে প্রয়োগ বা প্রত্যাখ্যান করুন।';
+
+  @override
+  String get membershipGovernanceCorrectionsField => 'ঘর';
+
+  @override
+  String get membershipGovernanceCorrectionsApply => 'প্রয়োগ';
+
+  @override
+  String get membershipGovernanceArrearsTitle => 'চাঁদা বকেয়া';
+
+  @override
+  String get membershipGovernanceArrearsSub =>
+      'সদস্যদের চাঁদা পরিশোধের বর্তমান অবস্থা ও মোট হিসাব।';
+
+  @override
+  String get membershipGovernanceArrearsMonths => 'মাস';
+
+  @override
+  String get membershipGovernanceArrearsExpected => 'প্রত্যাশিত';
+
+  @override
+  String get membershipGovernanceArrearsPaid => 'পরিশোধিত';
+
+  @override
+  String get membershipGovernanceArrearsDue => 'বকেয়া';
+
+  @override
+  String get membershipGovernanceArrearsTotalExpected => 'মোট প্রত্যাশিত';
+
+  @override
+  String get membershipGovernanceArrearsTotalPaid => 'মোট পরিশোধিত';
+
+  @override
+  String get membershipGovernanceArrearsTotalDue => 'মোট বকেয়া';
+
+  @override
+  String get membershipGovernanceEmptyWaivers => 'কোনো আবেদন নেই।';
+
+  @override
+  String get membershipGovernanceEmptyActions => 'কোনো পদক্ষেপ নেই।';
+
+  @override
+  String get membershipGovernanceEmptyAppeals => 'কোনো আপিল নেই।';
+
+  @override
+  String get membershipGovernanceEmptyCorrections => 'কোনো অনুরোধ নেই।';
+
+  @override
+  String get membershipGovernanceEmptyArrears => 'তথ্য নেই।';
+
+  @override
+  String get complaintsAdminTitle => 'অভিযোগ ব্যবস্থাপনা';
+
+  @override
+  String get complaintsAdminSubtitle =>
+      'সদস্যদের অভিযোগ গ্রহণ, দায়িত্ব দেওয়া ও নিষ্পত্তি — এসএলএ সময়সীমা সহ।';
+
+  @override
+  String complaintsAdminOverdueNotice(Object count) {
+    return '$countটি অভিযোগে এসএলএ সময়শেষ হয়েছে — দ্রুত ব্যবস্থা নিন।';
+  }
+
+  @override
+  String get complaintsAdminAssignee => 'দায়িত্বপ্রাপ্ত';
+
+  @override
+  String get complaintsAdminAssigneeId =>
+      'দায়িত্বপ্রাপ্তের আইডি (অভিযুক্ত নিজে নয়)';
+
+  @override
+  String get complaintsAdminAssign => 'দায়িত্ব দিন';
+
+  @override
+  String get complaintsAdminAcknowledge => 'স্বীকৃতি দিন';
+
+  @override
+  String get complaintsAdminWork => 'কার্যক্রম';
+
+  @override
+  String get complaintsAdminUpdateNote => 'আপডেট নোট';
+
+  @override
+  String get complaintsAdminSendUpdate => 'আপডেট পাঠান';
+
+  @override
+  String get complaintsAdminResolve => 'নিষ্পত্তি';
+
+  @override
+  String get complaintsAdminClose => 'বন্ধ করুন';
+
+  @override
+  String get complaintsAdminDownloadEvidence => 'প্রমাণ ডাউনলোড';
+
+  @override
+  String get complaintsAdminEmpty => 'এই তালিকায় কোনো অভিযোগ নেই।';
+
+  @override
+  String get complaintsAdminDetailsTitle => 'অভিযোগের বিবরণ ও কার্যক্রম';
+
+  @override
+  String get complaintsAdminMetaSubmitted => 'জমার সময়';
+
+  @override
+  String get complaintsAdminMetaAcknowledged => 'স্বীকৃতির সময়';
+
+  @override
+  String get complaintsAdminFiltersSubmitted => 'নতুন';
+
+  @override
+  String get complaintsAdminFiltersAcknowledged => 'স্বীকৃত';
+
+  @override
+  String get complaintsAdminFiltersInvestigating => 'তদন্তাধীন';
+
+  @override
+  String get complaintsAdminFiltersResolved => 'নিষ্পত্তি';
+
+  @override
+  String get complaintsAdminFiltersClosed => 'বন্ধ';
+
+  @override
+  String get complaintsAdminFiltersAll => 'সব';
+
+  @override
+  String get myDataTitle => 'আমার তথ্য দেখুন / সংশোধনের অনুরোধ';
+
+  @override
+  String get myDataDocuments => 'আমার জমা দেওয়া কাগজ';
+
+  @override
+  String get myDataNoDocuments => 'কোনো কাগজ জমা নেই।';
+
+  @override
+  String get myDataDocKindsPhoto => 'সদস্যের ছবি';
+
+  @override
+  String get myDataDocKindsReceipt => 'পেমেন্ট রসিদ';
+
+  @override
+  String get myDataDocKindsNid => 'জাতীয় পরিচয়পত্র';
+
+  @override
+  String get myDataDocKindsOwnership => 'মালিকানার কাগজ';
+
+  @override
+  String get myDataDownloadError => 'ডাউনলোড ব্যর্থ হয়েছে।';
+
+  @override
+  String get myDataRequestCorrection => 'সংশোধনের অনুরোধ করুন';
+
+  @override
+  String get myDataField => 'ঘর (যেমন: mobile)';
+
+  @override
+  String get myDataRequestedValue => 'সঠিক মান';
+
+  @override
+  String get myDataReason => 'কারণ';
+
+  @override
+  String get myDataSubmit => 'অনুরোধ পাঠান';
+
+  @override
+  String get myDataSubmitSuccess =>
+      'আপনার সংশোধনের অনুরোধ জমা হয়েছে — কমিটি দ্রুত দেখবেন।';
+
+  @override
+  String get myDataMyRequests => 'আমার অনুরোধসমূহ';
+
+  @override
+  String get myDataNoRequests => 'কোনো সংশোধনের অনুরোধ নেই।';
+
+  @override
+  String get myDataStatusesPending => 'অপেক্ষমাণ';
+
+  @override
+  String get myDataStatusesApplied => 'প্রয়োগ করা হয়েছে';
+
+  @override
+  String get myDataStatusesRejected => 'প্রত্যাখ্যাত';
+
+  @override
+  String get electionsAdminTitle => 'নির্বাচন ব্যবস্থাপনা';
+
+  @override
+  String get electionsAdminSubtitle =>
+      'নির্বাচনের সময়সূচি, মনোনয়ন, ভোটগ্রহণ ও ফলাফল।';
+
+  @override
+  String get electionsAdminCreateSub =>
+      'নির্বাচনের শিরোনাম দিন এবং মনোনয়ন ও ভোটগ্রহণের সময়সীমা নির্ধারণ করুন।';
+
+  @override
+  String get electionsAdminCreated => 'নির্বাচন সফলভাবে তৈরি হয়েছে।';
+
+  @override
+  String get electionsAdminProcessLabel => 'নির্বাচনের ধাপসমূহ';
+
+  @override
+  String get electionsAdminLeading => 'এগিয়ে আছেন';
+
+  @override
+  String electionsAdminListSub(Object count) {
+    return 'মোট $count টি নির্বাচন';
+  }
+
+  @override
+  String get electionsAdminCreateTitle => 'নতুন নির্বাচন';
+
+  @override
+  String get electionsAdminElectionTitle => 'নির্বাচনের শিরোনাম';
+
+  @override
+  String get electionsAdminWindowOrderHint =>
+      'ক্রম ঠিক রাখুন: মনোনয়ন শেষ ≤ ভোট শুরু ≤ ভোট শেষ।';
+
+  @override
+  String get electionsAdminCreate => 'নির্বাচন তৈরি করুন';
+
+  @override
+  String get electionsAdminListTitle => 'সব নির্বাচন';
+
+  @override
+  String get electionsAdminEmpty => 'এখনো কোনো নির্বাচন তৈরি করা হয়নি।';
+
+  @override
+  String get electionsAdminManage => 'পরিচালনা';
+
+  @override
+  String electionsAdminEligibleVoters(Object count) {
+    return 'হিমায়িত ভোটার তালিকায় যোগ্য সদস্য: $count জন';
+  }
+
+  @override
+  String get electionsAdminOpenNominations => 'মনোনয়ন খুলুন';
+
+  @override
+  String get electionsAdminCloseNominations => 'মনোনয়ন বন্ধ করুন';
+
+  @override
+  String get electionsAdminCloseNominationsHint =>
+      'মনোনয়ন বন্ধ করলে ভোটার তালিকা হিমায়িত হবে — পরে আর পরিবর্তন হবে না।';
+
+  @override
+  String get electionsAdminOpenVoting => 'ভোটগ্রহণ শুরু করুন';
+
+  @override
+  String get electionsAdminOpenVotingHint =>
+      'কমপক্ষে একজন অনুমোদিত প্রার্থী থাকতে হবে।';
+
+  @override
+  String get electionsAdminTabulate => 'ভোট গণনা করুন';
+
+  @override
+  String get electionsAdminConfirmResults => 'ফলাফল নিশ্চিত করুন';
+
+  @override
+  String electionsAdminConfirmedAt(Object date) {
+    return 'নিশ্চিত করা হয়েছে: $date';
+  }
+
+  @override
+  String get electionsAdminCancelledNote => 'এই নির্বাচনটি বাতিল করা হয়েছে।';
+
+  @override
+  String get electionsAdminResultSheet => 'ফলাফল শিট (PDF)';
+
+  @override
+  String get electionsAdminCancel => 'বাতিল করুন';
+
+  @override
+  String get electionsAdminNominationsTitle => 'মনোনয়ন';
+
+  @override
+  String get electionsAdminApprove => 'অনুমোদন';
+
+  @override
+  String get electionsAdminReject => 'বাতিল';
+
+  @override
+  String get electionsAdminCountsTitle => 'পদভিত্তিক ভোটের হিসাব';
+
+  @override
+  String get electionsAdminComplaintsTitle => 'নির্বাচনী অভিযোগ';
+
+  @override
+  String get electionsAdminEmptyComplaints => 'কোনো নির্বাচনী অভিযোগ নেই।';
+
+  @override
+  String get electionsAdminComplaintSubject => 'অভিযোগের বিষয়';
+
+  @override
+  String get electionsAdminAgainst => 'বিরুদ্ধে';
+
+  @override
+  String get electionsAdminResolution => 'নিষ্পত্তি';
+
+  @override
+  String get electionsAdminResolve => 'নিষ্পত্তি করুন';
+
+  @override
+  String get electionsAdminPost => 'পদ';
+
+  @override
+  String get electionsAdminFreezeWarning =>
+      'মনোনয়ন বন্ধ করলে এখনকার যোগ্য সদস্যদের নিয়ে ভোটার তালিকা চিরতরে হিমায়িত হবে। নিশ্চিত?';
+
+  @override
+  String get electionsAdminConfirmWarning =>
+      'ফলাফল নিশ্চিত করলে বিজয়ীরা কমিটি রেজিস্ট্রিতে যুক্ত হবেন এবং প্রকাশ্য নোটিশ প্রকাশ হবে। নিশ্চিত?';
+
+  @override
+  String get electionsAdminCancelWarning =>
+      'নির্বাচন বাতিল করা হলে আর ফিরিয়ে আনা যাবে না। নিশ্চিত?';
+
+  @override
+  String get electionsAdminPdfError => 'ফলাফল শিট ডাউনলোড করা যায়নি।';
+
+  @override
+  String get electionsMemberComplaintTitle => 'নির্বাচনী অভিযোগ';
+
+  @override
+  String get electionsMemberAgainstOptional => 'বিরুদ্ধে (ঐচ্ছিক)';
+
+  @override
+  String get electionsMemberComplaintDetails => 'বিস্তারিত';
+
+  @override
+  String get electionsMemberFileComplaint => 'অভিযোগ দাখিল করুন';
+
+  @override
+  String get electionsMemberComplaintFiled => 'অভিযোগ দাখিল হয়েছে।';
+
+  @override
+  String get electionsWindowsNominationStart => 'মনোনয়ন শুরু';
+
+  @override
+  String get electionsWindowsNominationEnd => 'মনোনয়ন শেষ';
+
+  @override
+  String get electionsWindowsVotingStart => 'ভোট শুরু';
+
+  @override
+  String get electionsWindowsVotingEnd => 'ভোট শেষ';
+
+  @override
+  String get electionsStatusesDraft => 'খসড়া';
+
+  @override
+  String get electionsStatusesCancelled => 'বাতিল';
+
+  @override
+  String get electionsPostsPresident => 'সভাপতি';
+
+  @override
+  String get electionsPostsVicePresident => 'সহ-সভাপতি';
+
+  @override
+  String get electionsPostsGeneralSecretary => 'সাধারণ সম্পাদক';
+
+  @override
+  String get electionsPostsJointSecretary => 'যুগ্ম সম্পাদক';
+
+  @override
+  String get electionsPostsOrganizingSecretary => 'সাংগঠনিক সম্পাদক';
+
+  @override
+  String get electionsPostsTreasurer => 'কোষাধ্যক্ষ';
+
+  @override
+  String get electionsPostsSportsCultureSecretary =>
+      'ক্রীড়া ও সাংস্কৃতিক সম্পাদক';
+
+  @override
+  String get electionsPostsReligionWelfareSecretary =>
+      'ধর্মীয় ও সমাজকল্যাণ সম্পাদক';
+
+  @override
+  String get electionsPostsPublicitySecretary => 'প্রচার সম্পাদক';
+
+  @override
+  String get electionsPostsExecutiveMember => 'কার্যকরী সদস্য';
+
+  @override
+  String get electionsPostsStandingCouncilMember => 'স্থায়ী পরিষদ সদস্য';
+
+  @override
+  String get amendmentsAdminTitle => 'গঠনতন্ত্র সংশোধনী ট্র্যাকার';
+
+  @override
+  String get amendmentsAdminSubtitle =>
+      'প্রস্তাব → যথাযথ নোটিশপ্রাপ্ত সভায় উত্থাপন → ভোট → নতুন সংস্করণ।';
+
+  @override
+  String get amendmentsProposedText => 'প্রস্তাবিত পাঠ';
+
+  @override
+  String get amendmentsDissolutionNotice =>
+      'বিলুপ্তি প্রক্রিয়া আইনগত পরামর্শে ম্যানুয়ালি সম্পন্ন হবে; এই সিস্টেমে স্বয়ংক্রিয় বিলুপ্তি হয় না।';
+
+  @override
+  String get amendmentsNoProposals => 'কোনো প্রস্তাব নেই।';
+
+  @override
+  String get amendmentsStatusesAll => 'সব অবস্থা';
+
+  @override
+  String get amendmentsMajoritySimple => 'সাধারণ সংখ্যাগরিষ্ঠতা';
+
+  @override
+  String get amendmentsMajorityFourFifths => 'চার-পঞ্চমাংশ';
+
+  @override
+  String get amendmentsDecisionNote => 'সিদ্ধান্তের নোট';
+
+  @override
+  String get amendmentsVersionsTitle => 'গঠনতন্ত্রের সংস্করণসমূহ';
+
+  @override
+  String get amendmentsVersionsAdminHint =>
+      'সংস্করণ রেজিস্টার শুধু বাড়ে — সম্পাদনা করা যায় না। নতুন সংস্করণ আসে শুধু গৃহীত সংশোধনী থেকে।';
+
+  @override
+  String get amendmentsLoadError => 'তথ্য লোড করা যায়নি।';
+
+  @override
+  String get amendmentsAdminCreate => 'প্রস্তাব তৈরি করুন';
+
+  @override
+  String amendmentsProposedBy(Object name) {
+    return 'প্রস্তাবক: $name';
+  }
+
+  @override
+  String amendmentsMeetingRef(Object meeting) {
+    return 'সভা: $meeting';
+  }
+
+  @override
+  String get amendmentsPickMeeting => 'সভা নির্বাচন করুন';
+
+  @override
+  String get amendmentsMeetingNotNoticed => 'নোটিশ প্রকাশিত হয়নি';
+
+  @override
+  String get amendmentsSchedule => 'সভায় নির্ধারণ করুন';
+
+  @override
+  String get amendmentsRecordVotes => 'ভোট রেকর্ড করুন';
+
+  @override
+  String get amendmentsVotesFor => 'পক্ষে';
+
+  @override
+  String get amendmentsVotesAgainst => 'বিপক্ষে';
+
+  @override
+  String get amendmentsVotesAbstain => 'সংযত';
+
+  @override
+  String amendmentsVotesLine(Object votesFor, Object against, Object abstain) {
+    return 'ভোট — পক্ষে $votesFor, বিপক্ষে $against, সংযত $abstain';
+  }
+
+  @override
+  String get amendmentsDecide => 'ভোট প্রয়োগ করুন';
+
+  @override
+  String get amendmentsSimpleHint =>
+      'সাধারণ সংখ্যাগরিষ্ঠতা: পক্ষে > বিপক্ষে এবং পক্ষে অন্তত অর্ধেক + ১।';
+
+  @override
+  String get amendmentsFourFifthsHint =>
+      'বিলুপ্তি প্রস্তাবে চার-পঞ্চমাংশ লাগবে: পক্ষে অন্যতম (পক্ষে+বিপক্ষে)-এর ৮০%।';
+
+  @override
+  String get amendmentsReject => 'বাতিল করুন';
+
+  @override
+  String get amendmentsRejectReason => 'বাতিলের কারণ';
+
+  @override
+  String get amendmentsCertificate => 'সনদপত্র (PDF)';
+
+  @override
+  String get amendmentsSeedHint =>
+      'গঠনতন্ত্রের প্রথম (v1) পাঠ এখানে যোগ করুন। এরপর নতুন সংস্করণ শুধু গৃহীত সংশোধনী থেকেই তৈরি হবে।';
+
+  @override
+  String get amendmentsSeedText => 'গঠনতন্ত্রের মূল পাঠ';
+
+  @override
+  String get amendmentsSeed => 'সংস্করণ-১ তৈরি করুন';
+
+  @override
+  String get amendmentsSubmitSuccess => 'প্রস্তাব সফলভাবে জমা হয়েছে।';
+
+  @override
+  String get adminConsoleBulkConfirmYes => 'হ্যাঁ, অনুমোদন করুন';
+
+  @override
+  String get adminConsoleBulkConfirmNo => 'না, ফিরে যান';
+
+  @override
+  String get adminConsoleBulkSelectAll => 'সব বেছে নিন';
+
+  @override
+  String get commonPreviousPage => 'আগের পৃষ্ঠা';
+
+  @override
+  String get commonNextPage => 'পরের পৃষ্ঠা';
+
+  @override
+  String get commonLoadFailed => 'তথ্য আনা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get commonSaveFailed => 'সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get profileSecurityTitle => 'নিরাপত্তা';
+
+  @override
+  String get profileAccountTitle => 'আমার সদস্যপদ';
+
+  @override
+  String get homeGreetingMorning => 'শুভ সকাল';
+
+  @override
+  String get homeGreetingAfternoon => 'শুভ অপরাহ্ন';
+
+  @override
+  String get homeGreetingEvening => 'শুভ সন্ধ্যা';
+
+  @override
+  String get homeMemberIdLabel => 'সদস্য আইডি';
+
+  @override
+  String get homeAllPayments => 'সব পেমেন্ট দেখুন';
+
+  @override
+  String get homeDetails => 'বিস্তারিত';
+
+  @override
+  String get homeTilesTitle => 'দ্রুত সেবা';
+
+  @override
+  String get homeTilesComplaints => 'অভিযোগ / সাহায্য';
+
+  @override
+  String get homeTilesResolutions => 'সভার সিদ্ধান্ত';
+
+  @override
+  String get memberFundTransparencyFiltersTitle => 'লেনদেন ফিল্টার';
+
+  @override
+  String get memberFundTransparencyFiltersShowAdvanced => 'আরও ফিল্টার';
+
+  @override
+  String get memberFundTransparencyFiltersHideAdvanced => 'ফিল্টার কমান';
+
+  @override
+  String get memberFundTransparencyReadOnlyNote =>
+      'শুধু দেখার জন্য — এখানে কিছু পরিবর্তন করা যায় না';
+
+  @override
+  String get memberFundTransparencyVsPrevious => 'আগের সময়ের তুলনায়';
+
+  @override
+  String get welfareFundDecisionLetter => 'সিদ্ধান্ত পত্র (PDF)';
+
+  @override
+  String get welfareFundLetterError => 'সিদ্ধান্ত পত্র ডাউনলোড করা যায়নি।';
+
+  @override
+  String auditReportsFyLabel(Object fy) {
+    return 'অর্থবছর $fy';
+  }
+
+  @override
+  String get auditReportsPublished => 'প্রকাশিত';
+
+  @override
+  String get auditReportsNoSummary => 'সারসংক্ষেপ লেখা হয়নি।';
+
+  @override
+  String get auditReportsDownload => 'ফাইল ডাউনলোড';
+
+  @override
+  String get auditReportsMemberTitle => 'বার্ষিক অডিট সারসংক্ষেপ';
+
+  @override
+  String get auditReportsMemberHint =>
+      'কমিটি প্রকাশিত অডিট রিপোর্টের সারসংক্ষেপ এখানে পাওয়া যায়।';
+
+  @override
+  String get auditReportsMemberEmpty =>
+      'এখনো কোনো অডিট সারসংক্ষেপ প্রকাশিত হয়নি।';
+
+  @override
+  String get auditReportsMemberEmptyHint =>
+      'কমিটি বার্ষিক অডিট প্রকাশ করলে সারসংক্ষেপ ও ফাইল এখানে দেখা যাবে।';
+
+  @override
+  String auditReportsMemberCount(Object count) {
+    return '$countটি রিপোর্ট';
+  }
+
+  @override
+  String get auditReportsNoFile => 'কোনো ফাইল সংযুক্ত নেই';
+
+  @override
+  String get auditReportsLoadError => 'অডিট রিপোর্ট লোড করা যায়নি।';
+
+  @override
+  String get auditReportsDownloadError => 'ফাইল ডাউনলোড করা যায়নি।';
+
+  @override
+  String welfareActivitiesParticipants(Object count) {
+    return 'অংশগ্রহণকারী: $count জন';
+  }
+
+  @override
+  String get welfareActivitiesTypesTraining => 'প্রশিক্ষণ';
+
+  @override
+  String get welfareActivitiesTypesWelfare => 'কল্যাণমূলক';
+
+  @override
+  String get welfareActivitiesTypesOther => 'অন্যান্য';
+
+  @override
+  String get welfareActivitiesMemberTitle => 'সাম্প্রতিক কল্যাণমূলক কার্যক্রম';
+
+  @override
+  String get welfareActivitiesMemberHint =>
+      'কমিটি আয়োজিত সাম্প্রতিক কার্যক্রমসমূহ।';
+
+  @override
+  String get memberNeighboursSearchPlaceholder =>
+      'নাম বা দাগ নম্বর দিয়ে খুঁজুন';
+
+  @override
+  String get memberNeighboursNoSearchResults =>
+      'আপনার খোঁজার সাথে কোনো মালিক মেলেনি।';
+
+  @override
+  String get registrationPropertyTypeOptionsLand => 'জমি';
+
+  @override
+  String get registrationPropertyTypeOptionsHouse => 'বাড়ি';
+
+  @override
+  String get registrationPropertyTypeOptionsFlat => 'ফ্ল্যাট';
+
+  @override
+  String get registrationPropertyTypeOptionsPlot => 'প্লট';
+
+  @override
+  String get registrationPropertyTypeOptionsOther => 'অন্যান্য';
+
+  @override
+  String get registrationPropertyOwnershipOptionsSingle => 'একক';
+
+  @override
+  String get registrationPropertyOwnershipOptionsJoint => 'যৌথ';
+
+  @override
+  String get hubMyLandPropertiesTitle => 'আমার সম্পত্তি';
+
+  @override
+  String get hubMyLandEmpty => 'এখনো কোনো সম্পত্তি যোগ করা হয়নি';
+
+  @override
+  String get hubMyLandEmptyHint =>
+      'নতুন সম্পত্তির আবেদন করে আপনার জমির তথ্য যোগ করুন।';
+
+  @override
+  String get hubMyLandKhatian => 'খতিয়ান নং';
+
+  @override
+  String get hubMyLandCoOwners => 'শরিক';
+
+  @override
+  String hubMyLandCoOwnersCount(Object count) {
+    return '$count জন';
+  }
+
+  @override
+  String get hubMyLandStatusPending => 'যাচাই চলছে';
+
+  @override
+  String get hubMyLandStatusNeedsDag => 'দাগ নম্বর দরকার';
+
+  @override
+  String get hubMyLandRequestEdit => 'সম্পাদনার অনুরোধ';
+
+  @override
+  String get hubMyLandDocsTitle => 'কাগজপত্র';
+
+  @override
+  String get hubMyLandDocUploaded => 'জমা আছে';
+
+  @override
+  String get hubMyLandDocMissing => 'বাকি';
+
+  @override
+  String get hubMyLandUpload => 'আপলোড করুন';
+
+  @override
+  String hubMyLandDocProperty(Object n) {
+    return 'সম্পত্তি $n';
+  }
+
+  @override
+  String hubMyLandPropertyLabel(Object n) {
+    return 'সম্পত্তি $n';
+  }
+
+  @override
+  String get hubComplaintsHelp => 'অভিযোগ / সাহায্য';
+
+  @override
+  String get hubMore => 'আরও';
+
+  @override
+  String get hubElectionActive => 'নির্বাচন চলছে';
+
+  @override
+  String hubElectionNominationsClose(Object date) {
+    return 'মনোনয়ন জমার শেষ তারিখ: $date';
+  }
+
+  @override
+  String hubElectionVotingClose(Object date) {
+    return 'ভোট গ্রহণের শেষ তারিখ: $date';
+  }
+
+  @override
+  String get hubElectionViewDetails => 'বিস্তারিত দেখুন';
+
+  @override
+  String get hubTileDescNotices => 'সমিতির সর্বশেষ ঘোষণা';
+
+  @override
+  String get hubTileDescEvents => 'আসন্ন সভা ও অনুষ্ঠান';
+
+  @override
+  String get hubTileDescResolutionBook => 'সভার সিদ্ধান্ত ও উপস্থিতি';
+
+  @override
+  String get hubTileDescAccounts => 'সমিতির আয়-ব্যয়ের প্রকাশিত হিসাব';
+
+  @override
+  String get hubTileDescRoadmap => 'সমিতির উন্নয়ন পরিকল্পনা';
+
+  @override
+  String get hubTileDescCommitteeRegistry => 'কমিটির সদস্যদের তালিকা';
+
+  @override
+  String get hubTileDescElections => 'মনোনয়ন ও ভোট দিন';
+
+  @override
+  String get hubTileDescWelfareFund => 'সহায়তার জন্য আবেদন করুন';
+
+  @override
+  String get hubTileDescComplaints => 'অভিযোগ জানান ও অবস্থা দেখুন';
+
+  @override
+  String get hubTileDescLandProtection => 'জমি দখল বা ক্ষতির খবর দিন';
+
+  @override
+  String get hubTileDescServiceStandard => 'কোন সেবা কত দিনে পাবেন';
+
+  @override
+  String get hubTileDescEmergencyHelp => 'জরুরি যোগাযোগের নম্বর';
+
+  @override
+  String get hubTileDescPetitions => 'সদস্যদের সম্মিলিত আবেদন';
+
+  @override
+  String get hubTileDescAmendments => 'গঠনতন্ত্র সংশোধনের প্রস্তাব';
+
+  @override
+  String get hubTileDescNeighbours => 'পাশের দাগের মালিকদের তথ্য';
+
+  @override
+  String get hubTileDescPlotMap => 'ম্যাপে আপনার প্লটের সীমানা দেখুন';
+
+  @override
+  String get plotMapValidationAreaExceeds =>
+      'আঁকা এলাকা আপনার ঘোষিত জমির পরিমাণের চেয়ে বেশি। এটি বেশি হতে পারবে না - আউটলাইনটি ছোট করুন।';
+
+  @override
+  String get memberOtherFeesTitle => 'অন্যান্য ফি';
+
+  @override
+  String get memberOtherFeesSubtitle =>
+      'ভর্তি ফি, পিকনিক ফি, উন্নয়ন ফি, অনুদানসহ সব অ-কিস্তি ফি এক জায়গায় পরিশোধ করুন।';
+
+  @override
+  String get memberOtherFeesTypeLabel => 'ফি-র ধরন';
+
+  @override
+  String get memberOtherFeesPaidSuffix => 'পরিশোধিত';
+
+  @override
+  String memberOtherFeesAlreadyPaid(Object type) {
+    return '$type ইতিমধ্যে পরিশোধিত - আর পরিশোধের প্রয়োজন নেই।';
+  }
+
+  @override
+  String get memberOtherFeesAmountLabel => 'পরিমাণ';
+
+  @override
+  String get memberOtherFeesAmountInvalid => 'শূন্যের বেশি সঠিক পরিমাণ লিখুন।';
+
+  @override
+  String get memberOtherFeesNoTypes => 'এখন পরিশোধ করার মতো কোনো ফি নেই।';
+
+  @override
+  String get memberOtherFeesFixedAmountHint =>
+      'পরিমাণটি কমিটি নির্ধারিত হার অনুযায়ী স্থির - পরিবর্তন করা যাবে না।';
+
+  @override
+  String get memberOtherFeesVariableAmountHint =>
+      'আপনি যে পরিমাণ পরিশোধ করছেন তা লিখুন (শূন্যের বেশি হতে হবে)।';
+
+  @override
+  String get memberOtherFeesNoteLabel => 'নোট / উদ্দেশ্য (ঐচ্ছিক)';
+
+  @override
+  String memberOtherFeesSaveSuccess(Object total) {
+    return '৳ $total পরিশোধ রেকর্ড হয়েছে। ধন্যবাদ!';
+  }
+
+  @override
+  String get memberOtherFeesHistoryTitle => 'পরিশোধের ইতিহাস';
+
+  @override
+  String get memberOtherFeesFilterAll => 'সব ধরন';
+
+  @override
+  String get memberOtherFeesFilterApply => 'প্রয়োগ';
+
+  @override
+  String get memberOtherFeesFilterReset => 'রিসেট';
+
+  @override
+  String get memberOtherFeesSummaryTotal => 'মোট পরিশোধ';
+
+  @override
+  String memberOtherFeesDetailsHeads(Object n) {
+    return '+$n অতিরিক্ত সদস্য';
+  }
+
+  @override
+  String get memberOtherFeesDetailsAdmission => 'নিবন্ধনের সময় রেকর্ড হয়েছে';
+
+  @override
+  String get memberOtherFeesEmptyState => 'এখনো কোনো অন্যান্য ফি-র পরিশোধ নেই।';
+
+  @override
+  String get memberOtherFeesEmptyStateFiltered =>
+      'নির্বাচিত ফিল্টারের সাথে কোনো পরিশোধ মেলেনি।';
+
+  @override
+  String get memberOtherFeesPrevPage => 'পূর্ববর্তী';
+
+  @override
+  String get memberOtherFeesNextPage => 'পরবর্তী';
+
+  @override
+  String get memberOtherFeesMethodsCash => 'নগদ';
+
+  @override
+  String get memberOtherFeesMethodsBKash => 'বিকাশ';
+
+  @override
+  String get memberOtherFeesMethodsNagad => 'নগদ (Nagad)';
+
+  @override
+  String get memberOtherFeesMethodsBankTransfer => 'ব্যাংক ট্রান্সফার';
+
+  @override
+  String get memberOtherFeesMethodsOther => 'অন্যান্য';
+
+  @override
+  String get membershipGovEventsDocumentsUploaded => 'কাগজ জমা দেওয়া হয়েছে';
+
+  @override
+  String get membershipReviewDocumentProvided => 'দেওয়া হয়েছে';
+
+  @override
+  String get membershipReviewApproveConfirmTitle => 'আবেদন অনুমোদন করবেন?';
+
+  @override
+  String membershipReviewApproveConfirmMessage(Object name, Object no) {
+    return '$name (আবেদন নম্বর $no) সাধারণ সদস্য হিসেবে অনুমোদিত হবেন।';
+  }
+
+  @override
+  String membershipGovernanceDecideTitle(Object action) {
+    return '$action করবেন?';
+  }
+
+  @override
+  String membershipGovernanceDecideMessage(Object member) {
+    return '$member-এর আবেদনের এই সিদ্ধান্ত পরে আর বদলানো যাবে না।';
+  }
+
+  @override
+  String get membershipGovernanceActionsNoticeNoEmail =>
+      'নোটিশ নথিভুক্ত হয়েছে, কিন্তু ইমেইল পাঠানো যায়নি। সদস্যকে অন্যভাবে জানান।';
+
+  @override
+  String get membershipGovernanceActionsTerminateConfirm =>
+      'এই সদস্যের বহিষ্কার নিশ্চিত করতে চান? সিদ্ধান্তটি নথিতে থাকবে, সদস্যকে ইমেইলে জানানো হবে এবং তিনি আপিল করতে পারবেন।';
+
+  @override
+  String membershipGovernanceActionsNoticeConfirm(Object member) {
+    return '$member-কে ইমেইলে লিখিত নোটিশ পাঠানো হবে এবং জবাব দেওয়ার সময় গণনা শুরু হবে।';
+  }
+
+  @override
+  String get membershipGovernanceActionsConfirmTerminate => 'বহিষ্কার নিশ্চিত';
+
+  @override
+  String membershipGovernanceActionsDropConfirm(Object member) {
+    return '$member-এর বিরুদ্ধে পদক্ষেপটি বন্ধ হবে এবং সদস্যকে ইমেইলে জানানো হবে।';
+  }
+
+  @override
+  String membershipGovernanceActionsCancelConfirm(Object member) {
+    return '$member-এর বিরুদ্ধে খসড়া পদক্ষেপটি বাতিল হবে। এটি আর ফেরানো যাবে না।';
+  }
+
+  @override
+  String membershipGovernanceCorrectionsApplyConfirm(Object member) {
+    return '$member-এর অনুরোধটি প্রয়োগ করা হয়েছে বলে চিহ্নিত হবে। সদস্যের তথ্য নিজে থেকে বদলাবে না।';
+  }
+
+  @override
+  String get adminFinanceManagementErrorsSecondApproverSame =>
+      'প্রথম অনুমোদনকারী দ্বিতীয় অনুমোদন দিতে পারেন না — কমিটির অন্য একজন সদস্যকে অনুমোদন দিতে হবে।';
+
+  @override
+  String get paymentAccountsFormQrNotKept =>
+      'অ্যাকাউন্ট সংরক্ষিত হয়েছে, কিন্তু সার্ভার QR ছবিটি যুক্ত করেনি।';
+
+  @override
+  String get paymentAccountsErrorsAccountNumberLength =>
+      'হিসাব নম্বর ৬ থেকে ২৪ সংখ্যার হতে হবে।';
+
+  @override
+  String get memberFeesTypesInstallmentLabel => 'কিস্তি ফি';
+
+  @override
+  String get memberFeesTypesPicnicLabel => 'পিকনিক ফি';
+
+  @override
+  String get memberFeesTypesMaintenanceLabel => 'রক্ষণাবেক্ষণ ফি';
+
+  @override
+  String get memberFeesTypesDevelopmentLabel => 'উন্নয়ন ফি';
+
+  @override
+  String get memberFeesTypesDonationLabel => 'অনুদান';
+
+  @override
+  String get memberFeesTypesExtraLabel => 'অতিরিক্ত ফি';
+
+  @override
+  String get plotBoundariesSubtitle =>
+      'সদস্যদের আঁকা প্লট সীমানা পর্যালোচনা করুন';
+
+  @override
+  String get plotBoundariesDisputesSubtitle =>
+      'একটির উপর আরেকটি পড়া সীমানার মতবিরোধ';
+
+  @override
+  String get plotBoundariesTabQueue => 'পর্যালোচনার তালিকা';
+
+  @override
+  String get plotBoundariesTabDisputes => 'মতবিরোধ';
+
+  @override
+  String get plotBoundariesSearch => 'দাগ বা সদস্যের নাম দিয়ে খুঁজুন';
+
+  @override
+  String plotBoundariesCount(String count) {
+    return '$count টি পাওয়া গেছে';
+  }
+
+  @override
+  String get plotBoundariesEmpty => 'এই ফিল্টারে কোনো সীমানা পাওয়া যায়নি।';
+
+  @override
+  String get plotBoundariesLoadFailed => 'সীমানা লোড করা যায়নি।';
+
+  @override
+  String plotBoundariesVersionNo(String version) {
+    return 'সংস্করণ $version';
+  }
+
+  @override
+  String plotBoundariesSqm(String area) {
+    return '$area বর্গমিটার';
+  }
+
+  @override
+  String get plotBoundariesBackToList => 'তালিকায় ফিরুন';
+
+  @override
+  String get plotBoundariesPreviewTitle => 'সীমানা';
+
+  @override
+  String get plotBoundariesNoGeometry =>
+      'এই সীমানার জন্য এখনো কোনো আকৃতি আঁকা হয়নি।';
+
+  @override
+  String get plotBoundariesPendingNotice =>
+      'একটি সদস্যের জমা যাচাইয়ের অপেক্ষায় আছে; সিদ্ধান্তের আগ পর্যন্ত অনুমোদিত সীমানা অন্যদের কাছে প্রদর্শিত থাকবে।';
+
+  @override
+  String get plotBoundariesRejectionNote => 'বাতিলের নোট';
+
+  @override
+  String get plotBoundariesDeletedReason => 'মুছে ফেলার কারণ';
+
+  @override
+  String get plotBoundariesMember => 'সদস্য';
+
+  @override
+  String get plotBoundariesKhatian => 'খতিয়ান';
+
+  @override
+  String get plotBoundariesDag => 'দাগ';
+
+  @override
+  String get plotBoundariesProperty => 'প্রপার্টি';
+
+  @override
+  String get plotBoundariesRsMatch => 'RS দাগ মিল';
+
+  @override
+  String plotBoundariesRsMatchValue(String dag, String percent) {
+    return 'RS দাগ নং $dag · $percent% মিল';
+  }
+
+  @override
+  String get plotBoundariesRsNoMatch => 'কোনো RS দাগের সাথে এই আকৃতি মিলছে না';
+
+  @override
+  String get plotBoundariesApprove => 'অনুমোদন';
+
+  @override
+  String get plotBoundariesReject => 'বাতিল করুন';
+
+  @override
+  String get plotBoundariesAdd => 'সীমানা যোগ করুন';
+
+  @override
+  String get plotBoundariesEdit => 'আকার সম্পাদনা';
+
+  @override
+  String get plotBoundariesDelete => 'সীমানা মুছুন';
+
+  @override
+  String get plotBoundariesVersions => 'সংস্করণ ইতিহাস';
+
+  @override
+  String get plotBoundariesVersionsEmpty => 'এখনো কোনো সংস্করণ নেই।';
+
+  @override
+  String get plotBoundariesEvidence => 'প্রমাণ ডাউনলোড';
+
+  @override
+  String get plotBoundariesChangeCreate => 'নতুন আঁকা';
+
+  @override
+  String get plotBoundariesChangeEdit => 'সম্পাদনা';
+
+  @override
+  String get plotBoundariesChangeDelete => 'মুছে ফেলা';
+
+  @override
+  String plotBoundariesByAdmin(String id) {
+    return 'কমিটি #$id';
+  }
+
+  @override
+  String plotBoundariesByMember(String id) {
+    return 'সদস্য #$id';
+  }
+
+  @override
+  String get plotBoundariesNoteOptional => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get plotBoundariesNoteRequired => 'নোট (আবশ্যক)';
+
+  @override
+  String get plotBoundariesNoteNeeded => 'বাতিল করতে নোট দেওয়া আবশ্যক।';
+
+  @override
+  String get plotBoundariesNoteShort => 'কমপক্ষে ৫ অক্ষরের নোট লিখুন।';
+
+  @override
+  String get plotBoundariesReasonRequired => 'কারণ (আবশ্যক)';
+
+  @override
+  String get plotBoundariesReasonShort => 'কমপক্ষে ৩ অক্ষরের কারণ লিখুন।';
+
+  @override
+  String get plotBoundariesDeleteWarning =>
+      'সদস্য সাথে সাথে এই সীমানা আর দেখতে পাবেন না, তবে প্রমাণ হিসেবে সংস্করণ ইতিহাস থেকে যাবে।';
+
+  @override
+  String get plotBoundariesApproved => 'সীমানা অনুমোদিত হয়েছে।';
+
+  @override
+  String get plotBoundariesRejected => 'সীমানা বাতিল করা হয়েছে।';
+
+  @override
+  String get plotBoundariesDeleted => 'সীমানা মুছে ফেলা হয়েছে।';
+
+  @override
+  String get plotBoundariesSaved => 'সীমানা সংরক্ষিত হয়েছে।';
+
+  @override
+  String get plotBoundariesDisputeClosed =>
+      'মতবিরোধের সিদ্ধান্ত সংরক্ষিত হয়েছে।';
+
+  @override
+  String get plotBoundariesActionFailed =>
+      'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get plotBoundariesForbidden => 'এই কাজের অনুমতি আপনার নেই।';
+
+  @override
+  String get plotBoundariesNotFound =>
+      'এই সীমানা, সদস্য বা প্রপার্টি পাওয়া যায়নি।';
+
+  @override
+  String get plotBoundariesAlreadyDecided =>
+      'অন্য কেউ এর মধ্যে সিদ্ধান্ত নিয়েছেন। তালিকা নতুন করে আনা হয়েছে।';
+
+  @override
+  String get plotBoundariesWrongProperty => 'প্রপার্টিটি এই সদস্যের নয়।';
+
+  @override
+  String get plotBoundariesOverlapConfirm =>
+      'এই আকারটি অনুমোদিত সীমানার উপর পড়েছে। সংরক্ষণ করে মতবিরোধ খুলতে নিচে নিশ্চিত করুন।';
+
+  @override
+  String get plotBoundariesOverlapAccept => 'তবুও সংরক্ষণ করে মতবিরোধ খুলুন';
+
+  @override
+  String get plotBoundariesOverlapArea => 'একটির উপর আরেকটি';
+
+  @override
+  String get plotBoundariesMemberId => 'সদস্য আইডি (নম্বর)';
+
+  @override
+  String get plotBoundariesPropertyId => 'প্রপার্টি আইডি (নম্বর)';
+
+  @override
+  String get plotBoundariesDrawHint =>
+      'পয়েন্ট বসাতে ম্যাপে ট্যাপ করুন, সরাতে টানুন, মুছতে চেপে ধরে রাখুন।';
+
+  @override
+  String get plotBoundariesDrawAgain => 'আবার আঁকুন';
+
+  @override
+  String get plotBoundariesDisputesEmpty => 'এই ফিল্টারে কোনো মতবিরোধ নেই।';
+
+  @override
+  String get plotBoundariesDisputeOpen => 'খোলা';
+
+  @override
+  String get plotBoundariesDisputeResolved => 'মীমাংসা হয়েছে';
+
+  @override
+  String get plotBoundariesDisputeDismissed => 'উপেক্ষা করা হয়েছে';
+
+  @override
+  String get plotBoundariesResolve => 'মীমাংসা করুন';
+
+  @override
+  String get plotBoundariesDismiss => 'উপেক্ষা করুন';
+
+  @override
+  String get plotBoundariesResolutionNote => 'সিদ্ধান্ত';
+
+  @override
+  String get complaintsAdminAssigneeNotFound =>
+      'এই আইডির কোনো অ্যাডমিন পাওয়া যায়নি। আইডিটি আবার দেখে নিন।';
+
+  @override
+  String get complaintsAdminAssigneeAccused =>
+      'যাঁর বিরুদ্ধে অভিযোগ, তাঁকে এই দায়িত্ব দেওয়া যাবে না।';
+
+  @override
+  String get complaintsAdminResolveWarning =>
+      'অভিযোগকারী এই লেখা দেখতে পাবেন। নিষ্পত্তির পর আর আপডেট পাঠানো যাবে না।';
+
+  @override
+  String get complaintsAdminCloseWarning =>
+      'বন্ধ করলে অভিযোগটি আর চালু করা যাবে না। বন্ধ করবেন?';
+
+  @override
+  String get electionsAdminDecisionWarning =>
+      'এই সিদ্ধান্ত পরে আর বদলানো যাবে না।';
+
+  @override
+  String get electionsAdminStepWarning =>
+      'এই ধাপ শুরু হলে আগের ধাপে আর ফেরা যাবে না। নিশ্চিত?';
+
+  @override
+  String get electionsAdminTabulateWarning =>
+      'গণনা শুরু করলে ভোটগ্রহণ তখনই শেষ হবে, আর কেউ ভোট দিতে পারবেন না। নিশ্চিত?';
+
+  @override
+  String get amendmentsMeetingsUnavailable =>
+      'সভার তালিকা আনা যায়নি বা কোনো সভা নেই। পাতাটি টেনে নতুন করে দেখুন।';
+
+  @override
+  String get amendmentsDecideWarning =>
+      'ভোটে পাস হলে সঙ্গে সঙ্গে গঠনতন্ত্রের নতুন সংস্করণ হবে ও নোটিশ প্রকাশ হবে। পরে আর ফেরানো যাবে না।';
+
+  @override
+  String get amendmentsRejectWarning =>
+      'বাতিল করা প্রস্তাব আর চালু করা যাবে না।';
+
+  @override
+  String get registersRetry => 'আবার চেষ্টা করুন';
+
+  @override
+  String get registersLoadFailed => 'তথ্য আনা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get registersRequired => 'এই ঘরটি পূরণ করুন';
+
+  @override
+  String get registersSaved => 'সংরক্ষিত হয়েছে';
+
+  @override
+  String get registersReasonLabel => 'কারণ';
+
+  @override
+  String get registersAssetTitle => 'সম্পদ রেজিস্টার';
+
+  @override
+  String get registersAssetSubtitle =>
+      'সোসাইটির সকল স্থাবর/অস্থাবর সম্পদের হিসাব।';
+
+  @override
+  String get registersAssetPdf => 'রেজিস্টার (PDF)';
+
+  @override
+  String get registersAssetAdd => 'নতুন সম্পদ';
+
+  @override
+  String get registersAssetAddTitle => 'সম্পদ যোগ করুন';
+
+  @override
+  String get registersAssetEditTitle => 'সম্পদ সম্পাদনা';
+
+  @override
+  String get registersAssetSearch => 'নাম/কোড/খাত দিয়ে খুঁজুন…';
+
+  @override
+  String get registersAssetIncludeInactive => 'বাতিল সম্পদও দেখান';
+
+  @override
+  String get registersAssetEmpty => 'সম্পদ রেজিস্টার খালি।';
+
+  @override
+  String get registersAssetCode => 'কোড';
+
+  @override
+  String get registersAssetName => 'সম্পদের নাম';
+
+  @override
+  String get registersAssetCategory => 'খাত';
+
+  @override
+  String get registersAssetAcquired => 'অর্জনের তারিখ';
+
+  @override
+  String get registersAssetValue => 'মূল্য (টাকা)';
+
+  @override
+  String get registersAssetCondition => 'অবস্থা';
+
+  @override
+  String get registersAssetInactive => 'বাতিল';
+
+  @override
+  String get registersAssetLocation => 'অবস্থান';
+
+  @override
+  String get registersAssetDescription => 'বিবরণ';
+
+  @override
+  String get registersAssetDeactivateReason =>
+      'রেজিস্টার থেকে বাদ দেওয়ার কারণ:';
+
+  @override
+  String get registersAssetLoadError => 'সম্পদ লোড করা যায়নি।';
+
+  @override
+  String get registersAssetFormSubtitle => 'সম্পদের সঠিক তথ্য পূরণ করুন।';
+
+  @override
+  String get registersAssetValueInvalid => 'সঠিক মূল্য লিখুন';
+
+  @override
+  String get registersConditionGood => 'ভালো';
+
+  @override
+  String get registersConditionFair => 'মোটামুটি';
+
+  @override
+  String get registersConditionPoor => 'নষ্টপ্রায়';
+
+  @override
+  String get registersConditionLost => 'হারানো';
+
+  @override
+  String get registersActTitle => 'কল্যাণমূলক কার্যক্রম';
+
+  @override
+  String get registersActSubtitle =>
+      'প্রশিক্ষণ, কল্যাণ ও অন্যান্য কার্যক্রমের রেকর্ড।';
+
+  @override
+  String get registersActPdf => 'তালিকা (PDF)';
+
+  @override
+  String get registersActAdd => 'নতুন কার্যক্রম';
+
+  @override
+  String get registersActAddTitle => 'কার্যক্রম যোগ করুন';
+
+  @override
+  String get registersActEditTitle => 'কার্যক্রম সম্পাদনা';
+
+  @override
+  String get registersActFormHint =>
+      'কার্যক্রমের তথ্য কল্যাণমূলক রেকর্ডে দেখা যাবে।';
+
+  @override
+  String get registersActAllTypes => 'সব ধরন';
+
+  @override
+  String get registersActType => 'ধরন';
+
+  @override
+  String get registersActTitleLabel => 'কার্যক্রমের শিরোনাম';
+
+  @override
+  String get registersActDate => 'তারিখ';
+
+  @override
+  String get registersActParticipantsLabel => 'অংশগ্রহণকারীর সংখ্যা';
+
+  @override
+  String registersActParticipants(String count) {
+    return 'অংশগ্রহণকারী: $count জন';
+  }
+
+  @override
+  String get registersActOrganizer => 'আয়োজক';
+
+  @override
+  String get registersActOutcome => 'ফলাফল';
+
+  @override
+  String get registersActEmpty => 'কোনো কার্যক্রম নিবন্ধিত হয়নি।';
+
+  @override
+  String get registersActLoadError => 'কার্যক্রম লোড করা যায়নি।';
+
+  @override
+  String get registersActDeleteConfirm => 'এই কার্যক্রমটি মুছে ফেলবেন?';
+
+  @override
+  String get registersActCountInvalid => '০ বা তার বেশি সংখ্যা লিখুন';
+
+  @override
+  String get registersActivityTypeTraining => 'প্রশিক্ষণ';
+
+  @override
+  String get registersActivityTypeWelfare => 'কল্যাণমূলক';
+
+  @override
+  String get registersActivityTypeOther => 'অন্যান্য';
+
+  @override
+  String get fundControlsTitle => 'তহবিল নিয়ন্ত্রণ ও অডিট';
+
+  @override
+  String get fundControlsSubtitle =>
+      'আয়ের উৎস, বড় ব্যয়ের দ্বৈত অনুমোদন, ব্যাংক স্বাক্ষরকারী ও বার্ষিক অডিট — সবকিছু এক জায়গায়।';
+
+  @override
+  String get fundControlsTabIncomePolicy => 'আয়ের নীতি';
+
+  @override
+  String get fundControlsTabThreshold => 'দ্বৈত অনুমোদন সীমা';
+
+  @override
+  String get fundControlsTabSignatories => 'ব্যাংক স্বাক্ষরকারী';
+
+  @override
+  String get fundControlsTabAudit => 'বার্ষিক অডিট';
+
+  @override
+  String get fundControlsTabWelfare => 'কল্যাণ তহবিলের আবেদন';
+
+  @override
+  String fundControlsReminderTitle(String fy) {
+    return 'বার্ষিক অডিট রিপোর্ট প্রস্তুত করুন (অর্থবছর $fy)';
+  }
+
+  @override
+  String get fundControlsReminderBody =>
+      'অর্থবছর শেষ হয়েছে কিন্তু এই বছরের অডিট রিপোর্ট এখনো জমা পড়েনি। জুন মাস থেকে এই তাগাদ দেখানো হয়।';
+
+  @override
+  String get fundControlsIncomeTitle => 'আয়ের উৎস নীতি';
+
+  @override
+  String get fundControlsIncomeHint =>
+      'গঠনতন্ত্র অনুযায়ী সোসাইটির আয় শুধু নিচের উৎসগুলো থেকে হতে পারে। \'অন্যান্য\' উৎসের জন্য লিখিত যুক্তি দিতে হয়।';
+
+  @override
+  String get fundControlsNeedsJustification => 'যুক্তি আবশ্যক';
+
+  @override
+  String get fundControlsForeignTitle => 'বিদেশি অর্থায়ন';
+
+  @override
+  String get fundControlsForeignBody =>
+      'বিদেশি অর্থায়ন সরকার অনুমোদন ছাড়া গ্রহণযোগ্য নয় — সরকারি অনুমোদনের রেফারেন্স ছাড়া সিস্টেম এই ধরনের লেনদেন গ্রহণ করবে না।';
+
+  @override
+  String get fundControlsThresholdTitle => 'বড় ব্যয়ে দ্বিতীয় অনুমোদনের সীমা';
+
+  @override
+  String get fundControlsThresholdHint =>
+      'এই পরিমাণের বেশি ব্যয় অনুমোদনে দুইজনের সই লাগবে — দ্বিতীয় সইদাতা হবেন fund.approve_secondary অনুমতির অন্য এক কর্তাপক্ষ।';
+
+  @override
+  String get fundControlsDefaultTag => 'নীতি-নির্ধারিত ডিফল্ট';
+
+  @override
+  String get fundControlsNewThreshold => 'নতুন সীমা (টাকা)';
+
+  @override
+  String get fundControlsThresholdSave => 'সংরক্ষণ করুন';
+
+  @override
+  String get fundControlsAmountInvalid => 'সঠিক পরিমাণ লিখুন';
+
+  @override
+  String get fundControlsSgTitle => 'ব্যাংক স্বাক্ষরকারী ব্যক্তিবর্গ';
+
+  @override
+  String get fundControlsSgBankLetter => 'ব্যাংক চিঠি (PDF)';
+
+  @override
+  String get fundControlsSgAdd => 'নতুন স্বাক্ষরকারী';
+
+  @override
+  String get fundControlsSgEmpty => 'কোনো স্বাক্ষরকারী নিবন্ধিত নেই।';
+
+  @override
+  String get fundControlsSgMember => 'সদস্য';
+
+  @override
+  String get fundControlsSgBank => 'ব্যাংক';
+
+  @override
+  String get fundControlsSgBranch => 'শাখা';
+
+  @override
+  String get fundControlsSgAccountName => 'হিসাবের নাম';
+
+  @override
+  String get fundControlsSgValidity => 'মেয়াদ';
+
+  @override
+  String get fundControlsSgInactive => 'নিষ্ক্রিয়';
+
+  @override
+  String get fundControlsSgAddTitle => 'স্বাক্ষরকারী যোগ করুন';
+
+  @override
+  String get fundControlsSgEditTitle => 'স্বাক্ষরকারী সম্পাদনা';
+
+  @override
+  String get fundControlsSgLast4 => 'হিসাব নম্বরের শেষ ৪ ডিজিট';
+
+  @override
+  String get fundControlsSgLast4Hint =>
+      'পুরো হিসাব নম্বর কখনো সংরক্ষণ করা হয় না — শুধু শেষ ৪ ডিজিট রাখা হয়।';
+
+  @override
+  String get fundControlsSgLast4Invalid => 'ঠিক ৪টি ডিজিট লিখুন';
+
+  @override
+  String get fundControlsSgScope => 'স্বাক্ষরের ক্ষমতা (যৌথ/একক ইত্যাদি)';
+
+  @override
+  String get fundControlsSgTermId => 'কমিটি মেয়াদের আইডি (ঐচ্ছিক)';
+
+  @override
+  String get fundControlsSgValidFrom => 'মেয়াদ শুরু';
+
+  @override
+  String get fundControlsSgValidTo => 'মেয়াদ শেষ (ঐচ্ছিক)';
+
+  @override
+  String get fundControlsSgMemberRequired => 'একজন সদস্য নির্বাচন করুন।';
+
+  @override
+  String get fundControlsSgDeactivateReason => 'নিষ্ক্রিয় করার কারণ লিখুন:';
+
+  @override
+  String get fundControlsAuUploadTitle => 'অডিট রিপোর্ট আপলোড';
+
+  @override
+  String get fundControlsAuFiscalYear => 'অর্থবছর (যেমন 2025-26)';
+
+  @override
+  String get fundControlsAuReportDate => 'রিপোর্টের তারিখ';
+
+  @override
+  String get fundControlsAuFile => 'ফাইল (PDF/ছবি)';
+
+  @override
+  String get fundControlsAuPickFile => 'ফাইল বাছুন';
+
+  @override
+  String get fundControlsAuSummary => 'সারসংক্ষেপ';
+
+  @override
+  String get fundControlsAuUpload => 'আপলোড করুন';
+
+  @override
+  String get fundControlsAuListTitle => 'অডিট রিপোর্টসমূহ';
+
+  @override
+  String get fundControlsAuEmpty => 'কোনো অডিট রিপোর্ট জমা পড়েনি।';
+
+  @override
+  String fundControlsAuFyLabel(String fy) {
+    return 'অর্থবছর $fy';
+  }
+
+  @override
+  String get fundControlsAuPublished => 'প্রকাশিত';
+
+  @override
+  String get fundControlsAuUnpublished => 'প্রকাশিত হয়নি';
+
+  @override
+  String get fundControlsAuNoSummary => 'সারসংক্ষেপ লেখা হয়নি।';
+
+  @override
+  String get fundControlsAuEditSummary => 'সারসংক্ষেপ সম্পাদনা';
+
+  @override
+  String get fundControlsAuDownload => 'ফাইল ডাউনলোড';
+
+  @override
+  String get fundControlsAuPublish => 'সদস্যদের জন্য প্রকাশ করুন';
+
+  @override
+  String get fundControlsWfAdminTitle => 'কল্যাণ তহবিলের আবেদন পর্যালোচনা';
+
+  @override
+  String get fundControlsWfNoAutoApproval =>
+      'মনে রাখুন: কোনো আবেদন স্বয়ংক্রিয়ভাবে অনুমোদিত হয় না; কমিটির লিখিত সিদ্ধান্তই চূড়ান্ত।';
+
+  @override
+  String get fundControlsWfStatusLabel => 'অবস্থা';
+
+  @override
+  String get fundControlsWfAllStatuses => 'সব অবস্থা';
+
+  @override
+  String get fundControlsWfEmpty => 'কোনো আবেদন নেই।';
+
+  @override
+  String get fundControlsWfStartReview => 'পর্যালোচনা শুরু';
+
+  @override
+  String get fundControlsWfDecide => 'সিদ্ধান্ত নিন';
+
+  @override
+  String get fundControlsWfDisburse => 'পরিশোধিত করুন';
+
+  @override
+  String fundControlsWfDecideTitle(String no) {
+    return 'সিদ্ধান্ত: $no';
+  }
+
+  @override
+  String fundControlsWfRequested(String amount) {
+    return 'আবেদনকৃত পরিমাণ: $amount';
+  }
+
+  @override
+  String fundControlsWfApproved(String amount) {
+    return 'অনুমোদিত: $amount';
+  }
+
+  @override
+  String get fundControlsWfApprovedAmount => 'অনুমোদিত পরিমাণ (টাকা)';
+
+  @override
+  String get fundControlsWfCommitteeReason =>
+      'কমিটির কারণ (আবশ্যক — অনুমোদন ও প্রত্যাখ্যান দুই ক্ষেত্রেই)';
+
+  @override
+  String get fundControlsWfReasonRequired => 'সিদ্ধান্তের কারণ লেখা আবশ্যক।';
+
+  @override
+  String get fundControlsWfAmountRequired => 'অনুমোদিত পরিমাণ লিখুন।';
+
+  @override
+  String get fundControlsWfRequestedReason => 'আবেদনের কারণ';
+
+  @override
+  String get fundControlsWfStatusSubmitted => 'জমা হয়েছে';
+
+  @override
+  String get fundControlsWfStatusUnderReview => 'পর্যালোচনাধীন';
+
+  @override
+  String get fundControlsWfStatusDisbursed => 'পরিশোধিত';
+
+  @override
+  String get fundControlsWfTypeMedical => 'চিকিৎসা';
+
+  @override
+  String get fundControlsWfTypeEmergency => 'জরুরি';
+
+  @override
+  String get fundControlsWfTypeEducation => 'শিক্ষা';
+
+  @override
+  String get fundControlsWfTypeOther => 'অন্যান্য';
+
+  @override
+  String get committeeRegistryTitle => 'নির্বাচিত কমিটি';
+
+  @override
+  String get committeeRegistrySubtitle =>
+      '১১ পদের পরিষদের দায়িত্বে থাকা সদস্য, মেয়াদ ও শূন্যপদের হিসাব।';
+
+  @override
+  String get committeeRegistryExpiredWarning =>
+      'মেয়াদোত্তীর্ণ পরিষদ শুধু নিয়মিত কাজ করতে পারে';
+
+  @override
+  String get committeeRegistryHolder => 'দায়িত্বে';
+
+  @override
+  String get committeeRegistryTermStart => 'মেয়াদ শুরু';
+
+  @override
+  String get committeeRegistryTermEnd => 'মেয়াদ শেষ';
+
+  @override
+  String get committeeRegistryTermEndHint =>
+      'খালি রাখলে শুরুর তারিখ থেকে ৩ বছর ধরে হিসাব হবে।';
+
+  @override
+  String get committeeRegistryHistory => 'ইতিহাস';
+
+  @override
+  String get committeeRegistryOngoing => 'চলমান';
+
+  @override
+  String get committeeRegistryEmptyHistory =>
+      'এই পদে এখনো কোনো মেয়াদের রেকর্ড নেই।';
+
+  @override
+  String get committeeRegistryEmptyVacancies =>
+      'কোনো শূন্যপদ বা পদত্যাগের মামলা নেই।';
+
+  @override
+  String get committeeRegistryEmptyVacanciesHint =>
+      'উপরের রেজিস্ট্রি থেকে পদত্যাগ বা অপসারণ নথিভুক্ত হলে সেই মামলা ও জবাবের সময়সীমা এখানে দেখা যাবে।';
+
+  @override
+  String get committeeRegistryFilterNoMatch => 'এই ফিল্টারে কোনো মামলা নেই।';
+
+  @override
+  String get committeeRegistryEditTerm => 'মেয়াদ সম্পাদনা';
+
+  @override
+  String get committeeRegistryCreateTermTitle => 'নতুন মেয়াদ তৈরি';
+
+  @override
+  String get committeeRegistrySaveTerm => 'মেয়াদ সংরক্ষণ';
+
+  @override
+  String get committeeRegistryMember => 'সদস্য';
+
+  @override
+  String get committeeRegistryMemberRequired => 'একজন সদস্য নির্বাচন করুন।';
+
+  @override
+  String get committeeRegistryCaretaker => 'তত্ত্বাবধায়ক মেয়াদ';
+
+  @override
+  String get committeeRegistryNotes => 'নোট (ঐচ্ছিক)';
+
+  @override
+  String get committeeRegistryVacanciesTitle => 'শূন্যপদ, পদত্যাগ ও অপসারণ';
+
+  @override
+  String get committeeRegistryVacanciesSubtitle =>
+      'পদত্যাগ ও অপসারণের মামলা — জবাবের শেষ তারিখ, সদস্যের জবাব ও চূড়ান্ত সিদ্ধান্তসহ।';
+
+  @override
+  String get committeeRegistryResponseDeadline => 'জবাবের শেষ তারিখ';
+
+  @override
+  String get committeeRegistryMemberResponse => 'সদস্যের জবাব';
+
+  @override
+  String get committeeRegistryAcknowledge => 'পদত্যাগ স্বীকার করুন';
+
+  @override
+  String get committeeRegistryRemovalNotice => 'অপসারণ নোটিশ';
+
+  @override
+  String get committeeRegistryInvestigationNote => 'তদন্তের নোট';
+
+  @override
+  String get committeeRegistryRemovalWindowHint =>
+      'নোটিশ দিলে সদস্য ১৫ কার্যদিবসের মধ্যে লিখিত জবাব দিতে পারবেন।';
+
+  @override
+  String get committeeRegistryIssueRemoval => 'অপসারণ প্রক্রিয়া শুরু করুন';
+
+  @override
+  String get committeeRegistryDecisionNote => 'সিদ্ধান্তের নোট';
+
+  @override
+  String get committeeRegistryDecideTitle => 'চূড়ান্ত সিদ্ধান্ত';
+
+  @override
+  String get committeeRegistryDecideRemoved => 'পদ থেকে অপসারণ';
+
+  @override
+  String get committeeRegistryDecideRetained => 'দায়িত্বে বহাল';
+
+  @override
+  String committeeRegistryDecideRemovedConfirm(String m) {
+    return '$m-কে পদ থেকে অপসারণ করা হবে এবং মেয়াদ শেষ করা হবে। নিশ্চিত?';
+  }
+
+  @override
+  String committeeRegistryDecideRetainedConfirm(String m) {
+    return '$m দায়িত্বে বহাল থাকবেন। নিশ্চিত?';
+  }
+
+  @override
+  String get committeeRegistryRecordResignation => 'পদত্যাগ রেকর্ড করুন';
+
+  @override
+  String committeeRegistryResignConfirm(String post) {
+    return '$post পদের দায়িত্বে থাকা সদস্যের পদত্যাগ রেকর্ড করা হবে (স্বীকৃতির অপেক্ষায় যাবে)।';
+  }
+
+  @override
+  String get committeeRegistryOpenVacancy => 'শূন্যপদ চলছে';
+
+  @override
+  String get committeeRegistryLoadError => 'কমিটি রেজিস্ট্রি লোড করা যায়নি।';
+
+  @override
+  String get committeeRegistryActionError =>
+      'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String get committeeRegistryVacant => 'শূন্যপদ';
+
+  @override
+  String committeeRegistryDaysLeft(String n) {
+    return '$n দিন বাকি';
+  }
+
+  @override
+  String committeeRegistryDaysOverdue(String n) {
+    return '$n দিন অতিবাহিত';
+  }
+
+  @override
+  String get committeeRegistryFilterAll => 'সব';
+
+  @override
+  String get committeeRegistryFilterPending => 'স্বীকৃতির অপেক্ষায়';
+
+  @override
+  String get committeeRegistryFilterProgress => 'চলমান';
+
+  @override
+  String get committeeRegistryFilterDecided => 'সিদ্ধান্ত হয়েছে';
+
+  @override
+  String get committeeRegistryTermStatusActive => 'চলমান';
+
+  @override
+  String get committeeRegistryTermStatusExpired => 'সময়সীমা উত্তীর্ণ';
+
+  @override
+  String get committeeRegistryTermStatusCaretaker => 'তত্ত্বাবধায়ক';
+
+  @override
+  String get committeeRegistryTermStatusVacant => 'শূন্যপদ';
+
+  @override
+  String get committeeRegistryVacancyTypeResignation => 'পদত্যাগ';
+
+  @override
+  String get committeeRegistryVacancyTypeRemoval => 'অপসারণ প্রক্রিয়া';
+
+  @override
+  String get committeeRegistryVacancyStatusPendingAcknowledgement =>
+      'স্বীকৃতির অপেক্ষায়';
+
+  @override
+  String get committeeRegistryVacancyStatusInvestigation => 'তদন্ত চলছে';
+
+  @override
+  String get committeeRegistryVacancyStatusAcknowledged => 'স্বীকৃত';
+
+  @override
+  String get committeeRegistryVacancyStatusDecided => 'সিদ্ধান্ত হয়েছে';
+
+  @override
+  String get committeeRegistrySlaOnTrack => 'সময়ে আছে';
+
+  @override
+  String get committeeRegistrySlaDueSoon => 'শিগগির শেষ';
+
+  @override
+  String get committeeRegistrySlaOverdue => 'সময় পেরিয়েছে';
+
+  @override
+  String get committeeRegistrySlaMet => 'সম্পন্ন';
+
+  @override
+  String get profileDisplayTheme => 'স্ক্রিনের রং';
+
+  @override
+  String get profileDisplayTextSizeLabel => 'লেখার আকার';
+
+  @override
+  String get profileDisplayTextSizeSm => 'ছোট';
+
+  @override
+  String get profileDisplayTextSizeMd => 'মাঝারি';
+
+  @override
+  String get profileDisplayTextSizeLg => 'বড়';
+
+  @override
+  String get langBn => 'বাংলা';
+
+  @override
+  String get langEn => 'English';
+
+  @override
+  String get themeLight => 'হালকা';
+
+  @override
+  String get themeDark => 'গাঢ়';
+
+  @override
+  String get themeSystem => 'ফোনের মতো';
+
+  @override
+  String get rbFormSavedFilesLeft =>
+      'সভাটি সংরক্ষিত হয়েছে। এখন শুধু নিচের ফাইলগুলো পাঠানো বাকি।';
+
+  @override
+  String get rbFormOpenMeeting => 'সভাটি দেখুন';
+
+  @override
+  String get regPayAccountQr => 'এই হিসাবের QR কোড';
+
+  @override
+  String get plotBoundariesDiscardTitle => 'আঁকা সীমানা বাদ দেবেন?';
+
+  @override
+  String get plotBoundariesDiscardConfirm => 'বাদ দিন';
+
+  @override
+  String get plotBoundariesDiscardMessage =>
+      'সংরক্ষণ না করা বিন্দুগুলো মুছে যাবে।';
+
+  @override
+  String get noticesSearchLabel => 'অনুসন্ধান';
+
+  @override
+  String get noticesSearchPlaceholder => 'নোটিশ খুঁজুন…';
+
+  @override
+  String get noticesNoMatch => 'আপনার খোঁজার সাথে মেলে এমন কোনো নোটিশ নেই';
+
+  @override
+  String get noticesLoadMore => 'আরও দেখুন';
+
+  @override
+  String get noticesReadMore => 'বিস্তারিত';
+
+  @override
+  String get noticesCopyLink => 'লিংক কপি করুন';
+
+  @override
+  String get noticesLinkCopied => 'লিংক কপি হয়েছে';
+
+  @override
+  String get noticesCopyFailed => 'লিংক কপি করা যায়নি';
+
+  @override
+  String get noticesMoreNotices => 'আরও নোটিশ';
+
+  @override
+  String get eventsDone => 'সম্পন্ন';
+
+  @override
+  String get homeLandingHowTitle => 'কীভাবে কাজ করে';
+
+  @override
+  String get homeLandingLatestNotices => 'সর্বশেষ নোটিশ';
+
+  @override
+  String get homeLandingAllNotices => 'সব নোটিশ দেখুন';
+
+  @override
+  String get homeLandingUpcomingEvents => 'আসন্ন অনুষ্ঠান';
+
+  @override
+  String get homeLandingAllEvents => 'সব অনুষ্ঠান দেখুন';
+
+  @override
+  String get homeLandingHelpSubtitle =>
+      'ফোন বা হোয়াটসঅ্যাপে অফিসের সাথে কথা বলুন';
+
+  @override
+  String get authPasswordRulesTitle => 'পাসওয়ার্ডের শর্ত';
+
+  @override
+  String get authPasswordRulesMinLength => 'কমপক্ষে ৮ অক্ষর';
+
+  @override
+  String get authPasswordRulesHasDigit => 'অন্তত একটি সংখ্যা';
+
+  @override
+  String get authPasswordRulesMatches => 'দুটি পাসওয়ার্ড মিলেছে';
+
+  @override
+  String get authPasswordRulesMet => 'পূরণ হয়েছে';
+
+  @override
+  String get authPasswordRulesUnmet => 'এখনো হয়নি';
+
+  @override
+  String regRemovePropertyConfirm(Object n) {
+    return 'সম্পত্তি #$n-এ তথ্য দেওয়া আছে। তবুও বাদ দিতে চান?';
+  }
+
+  @override
+  String regPropertyAdded(Object n) {
+    return 'সম্পত্তি #$n যোগ করা হয়েছে';
+  }
+
+  @override
+  String regPropertyRemoved(Object n) {
+    return 'সম্পত্তি #$n বাদ দেওয়া হয়েছে';
+  }
+
+  @override
+  String regPropertyMax(Object max) {
+    return 'সর্বোচ্চ $maxটি সম্পত্তি যোগ করা যাবে।';
+  }
+
+  @override
+  String get mpayDuesTitle => 'বকেয়া';
+
+  @override
+  String mpayDueBy(Object date) {
+    return 'শেষ তারিখ $date';
+  }
+
+  @override
+  String memberRoadmapImageMore(Object n) {
+    return '+ $nটি আরও';
+  }
+
+  @override
+  String get committeeBoardTitle => 'কার্যনির্বাহী পরিষদ';
+
+  @override
+  String get committeeBoardStandingCouncil => 'স্থায়ী পরিষদ';
+
+  @override
+  String get committeeBoardMemberId => 'সদস্য নং';
+
+  @override
+  String get committeeBoardStatPosts => 'মোট পদ';
+
+  @override
+  String get committeeBoardStatFilled => 'দায়িত্বে';
+
+  @override
+  String get committeeBoardStatVacant => 'শূন্যপদ';
+
+  @override
+  String get committeeBoardStatAttention => 'সতর্কতা প্রয়োজন';
+
+  @override
+  String get committeeBoardFilterFilled => 'দায়িত্বে';
+
+  @override
+  String get committeeBoardFilterVacant => 'শূন্যপদ';
+
+  @override
+  String get committeeBoardSearchPlaceholder => 'নাম বা পদ খুঁজুন…';
+
+  @override
+  String get committeeBoardNoMatch => 'এই ফিল্টারে কোনো পদ নেই।';
+
+  @override
+  String get committeeBoardAssignMember => 'সদস্য যোগ করুন';
 }

@@ -53,7 +53,7 @@ class FundControlsRepository {
 
   // Audit ------------------------------------------------------------------
   Future<List<AuditReport>> auditReports() async =>
-      [for (final r in jsonList(await _api.getUri('$_base/audit-reports'))) _report(jsonMap(r))];
+      [for (final r in jsonList(await _api.getUri('$_base/audit-reports'))) auditReportFromApi(jsonMap(r))];
 
   Future<AuditReminder> auditReminder() async {
     final m = jsonMap(await _api.getUri('$_base/audit-reminder'));
@@ -77,14 +77,14 @@ class FundControlsRepository {
       'report_date': reportDate,
       if (summary != null) 'summary_text': summary,
     });
-    return _report(jsonMap(await _api.postMultipart('$_base/audit-reports', form)));
+    return auditReportFromApi(jsonMap(await _api.postMultipart('$_base/audit-reports', form)));
   }
 
-  Future<AuditReport> updateAuditSummary(int id, String summaryText) async => _report(jsonMap(
+  Future<AuditReport> updateAuditSummary(int id, String summaryText) async => auditReportFromApi(jsonMap(
       await _api.patch('$_base/audit-reports/$id/summary', {'summary_text': summaryText})));
 
   Future<AuditReport> publishAuditReport(int id) async =>
-      _report(jsonMap(await _api.post('$_base/audit-reports/$id/publish', <String, dynamic>{})));
+      auditReportFromApi(jsonMap(await _api.post('$_base/audit-reports/$id/publish', <String, dynamic>{})));
 
   Future<List<int>> auditFile(int id) => _api.downloadBytes('$_base/audit-reports/$id/file');
 
@@ -155,17 +155,6 @@ class FundControlsRepository {
         isActive: m['is_active'] == true,
       );
 
-  static AuditReport _report(Map<dynamic, dynamic> m) => AuditReport(
-        id: jsonInt(m['id']),
-        fiscalYear: jsonStr(m['fiscal_year']),
-        reportDate: jsonStr(m['report_date']),
-        summaryText: jsonStrN(m['summary_text']),
-        hasFile: m['has_file'] == true,
-        originalName: jsonStrN(m['original_name']),
-        publishedNoticeId: jsonIntN(m['published_notice_id']),
-        publishedAt: jsonStrN(m['published_at']),
-      );
-
   static WelfareFundRequest _welfare(Map<dynamic, dynamic> m) => WelfareFundRequest(
         id: jsonInt(m['id']),
         requestNo: jsonStr(m['request_no']),
@@ -179,3 +168,14 @@ class FundControlsRepository {
         approvedAmount: jsonNumN(m['approved_amount']),
       );
 }
+
+AuditReport auditReportFromApi(Map<dynamic, dynamic> m) => AuditReport(
+      id: jsonInt(m['id']),
+      fiscalYear: jsonStr(m['fiscal_year']),
+      reportDate: jsonStr(m['report_date']),
+      summaryText: jsonStrN(m['summary_text']),
+      hasFile: m['has_file'] == true,
+      originalName: jsonStrN(m['original_name']),
+      publishedNoticeId: jsonIntN(m['published_notice_id']),
+      publishedAt: jsonStrN(m['published_at']),
+    );

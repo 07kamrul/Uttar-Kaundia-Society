@@ -64,8 +64,8 @@ PaymentSummary sampleSummary({
             OtherFeeType(key: 'id_card', label: 'আইডি কার্ড', calculation: 'fixed', amount: 100),
           ],
       accounts: const [
-        PaymentAccount(method: 'bkash', details: '01711111111 (Personal)'),
-        PaymentAccount(method: 'bank', details: 'Islami Bank 1071193760001'),
+        PaymentAccount(id: 11, method: 'bkash', label: 'bKash (Personal)', number: '01711111111'),
+        PaymentAccount(id: 21, method: 'bank', label: 'Society', bankName: 'Islami Bank', number: '1071193760001'),
       ],
     );
 

@@ -22,64 +22,88 @@ class ProfileField {
   bool get isPresent => (value ?? '').trim().isNotEmpty;
 }
 
-/// Avatar, name, member id, contact chips, status and the edit action.
+/// Avatar, name, member id, contact chips, status and the page's actions.
 class ProfileIdentityCard extends StatelessWidget {
   const ProfileIdentityCard({
     super.key,
     required this.profile,
     required this.status,
     required this.onEdit,
+    required this.onPay,
+    this.onIdCard,
   });
 
   final MemberProfile profile;
   final Widget status;
   final VoidCallback onEdit;
+  final VoidCallback onPay;
+
+  /// Null until the membership is approved: there is no card yet.
+  final VoidCallback? onIdCard;
+
+  /// Below this width the avatar goes above the details.
+  static const _narrow = 420.0;
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final edit = AppButton(
-      label: loc.memberProfileEditButton,
-      icon: Icons.edit_outlined,
-      onPressed: onEdit,
-    );
     return AppCard(
       padding: const EdgeInsets.all(20),
       child: LayoutBuilder(
         builder: (context, c) {
-          // Phones: avatar above centred details; wider: avatar beside them.
-          if (c.maxWidth < 420) {
+          final actions = _actions(AppLocalizations.of(context));
+          if (c.maxWidth < _narrow) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(child: ProfileAvatar(profile: profile, radius: 40)),
                 const SizedBox(height: 12),
                 _details(theme, centered: true),
-                const SizedBox(height: 16),
-                edit,
+                const SizedBox(height: 8),
+                for (final action in actions) Padding(padding: const EdgeInsets.only(top: 8), child: action),
               ],
             );
           }
-          final wide = c.maxWidth >= 600;
-          final info = Row(
-            children: [
-              ProfileAvatar(profile: profile, radius: 40),
-              const SizedBox(width: 16),
-              Expanded(child: _details(theme, centered: false)),
-            ],
-          );
-          if (wide) {
-            return Row(children: [Expanded(child: info), const SizedBox(width: 16), edit]);
-          }
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [info, const SizedBox(height: 16), edit],
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                ProfileAvatar(profile: profile, radius: 40),
+                const SizedBox(width: 16),
+                Expanded(child: _details(theme, centered: false)),
+              ]),
+              const SizedBox(height: 16),
+              Wrap(spacing: 8, runSpacing: 8, children: actions),
+            ],
           );
         },
       ),
     );
   }
+
+  List<Widget> _actions(AppLocalizations loc) => [
+        if (onIdCard != null)
+          AppButton(
+            key: const Key('profileIdCard'),
+            label: loc.idCardButton,
+            icon: Icons.badge_outlined,
+            onPressed: onIdCard,
+          ),
+        AppButton(
+          key: const Key('profileEdit'),
+          label: loc.memberProfileEditButton,
+          icon: Icons.edit_outlined,
+          variant: AppButtonVariant.secondary,
+          onPressed: onEdit,
+        ),
+        AppButton(
+          key: const Key('profilePay'),
+          label: loc.memberPayDuesPayNow,
+          icon: Icons.payments_outlined,
+          variant: AppButtonVariant.secondary,
+          onPressed: onPay,
+        ),
+      ];
 
   Widget _details(ThemeData theme, {required bool centered}) {
     final align = centered ? WrapAlignment.center : WrapAlignment.start;
@@ -166,7 +190,7 @@ class ProfileAvatar extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.gold, width: 2),
+        border: Border.all(color: AppTones.of(context).gold, width: 2),
       ),
       child: CircleAvatar(
         radius: radius,

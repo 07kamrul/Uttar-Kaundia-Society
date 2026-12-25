@@ -1,5 +1,6 @@
 import '../../../core/network/api_client.dart';
 import '../domain/roadmap_entities.dart';
+import '../../registers/domain/registers_entities.dart';
 
 String _str(dynamic v) => v?.toString() ?? '';
 String? _s(dynamic v) => v?.toString();
@@ -64,4 +65,19 @@ class RoadmapRepository {
 
   /// Server-rendered A4 handout bytes (GET /roadmap/export.pdf).
   Future<List<int>> downloadPdf() => _api.downloadBytes('/roadmap/export.pdf');
+
+  /// Recent welfare activities (member read-only, GET /member/welfare-activities).
+  Future<List<WelfareActivity>> memberActivities({int limit = 20}) async {
+    final rows = await _api.getUri('/member/welfare-activities',
+        query: {'limit': '$limit'}) as List<dynamic>? ?? const [];
+    return [for (final row in rows) _activity(row as Map<dynamic, dynamic>)];
+  }
+
+  static WelfareActivity _activity(Map<dynamic, dynamic> m) => WelfareActivity(
+        id: _int(m['id']),
+        activityDate: _str(m['activity_date']),
+        title: _str(m['title']),
+        activityType: _str(m['activity_type']),
+        participantsCount: _int(m['participants_count']),
+      );
 }

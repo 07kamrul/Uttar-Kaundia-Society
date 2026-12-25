@@ -23,7 +23,9 @@ Future<T?> showFormSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    // A swipe skips PopScope and would lose the form, even during a save.
+    enableDrag: false,
+    showDragHandle: false,
     constraints: const BoxConstraints(maxWidth: kFormSheetMaxWidth),
     builder: builder,
   );
@@ -39,12 +41,16 @@ class FormSheet extends StatelessWidget {
     this.actions = const [],
     this.icon,
     this.subtitle,
+    this.error,
   });
 
   final String title;
   final String? subtitle;
   final IconData? icon;
   final List<Widget> children;
+
+  /// Shown above the actions; a toast would be hidden behind the sheet.
+  final String? error;
 
   /// Rendered side by side with equal width (primary action last).
   final List<Widget> actions;
@@ -69,6 +75,14 @@ class FormSheet extends StatelessWidget {
               ),
             ),
           ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            ),
           if (actions.isNotEmpty) _FormSheetActions(actions: actions),
         ],
       ),
@@ -87,7 +101,7 @@ class _FormSheetHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+      padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
       child: Row(
         children: [
           if (icon != null) ...[

@@ -1,6 +1,8 @@
 // Entities of the Batch 5 admin console pages (phone fixes, cache stats,
 // membership applications). Shapes follow the backend responses.
 
+import '../../governance/domain/membership_entities.dart' show MembershipEvent;
+
 String? _s(Object? v) => v?.toString();
 
 /// One stored number the E.164 migration could not convert.
@@ -82,6 +84,14 @@ class MembershipApplication {
     required this.slaState,
     required this.slaDaysRemaining,
     required this.rejectionReason,
+    this.fatherName = '',
+    this.motherName = '',
+    this.email = '',
+    this.ownershipType = '',
+    this.address = '',
+    this.hasNidDocument = false,
+    this.hasOwnershipDocument = false,
+    this.timeline = const [],
   });
 
   factory MembershipApplication.fromJson(Map<dynamic, dynamic> j) {
@@ -96,8 +106,24 @@ class MembershipApplication {
       slaState: sla is Map ? _s(sla['state']) : null,
       slaDaysRemaining: sla is Map ? (sla['days_remaining'] as num?)?.toInt() : null,
       rejectionReason: _s(j['rejection_reason']),
+      fatherName: _s(j['father_name']) ?? '',
+      motherName: _s(j['mother_name']) ?? '',
+      email: _s(j['email']) ?? '',
+      ownershipType: _s(j['ownership_type']) ?? '',
+      address: _address(j),
+      hasNidDocument: j['has_nid_document'] == true,
+      hasOwnershipDocument: j['has_ownership_document'] == true,
+      timeline: [
+        for (final e in (j['timeline'] as List? ?? const []).whereType<Map>())
+          MembershipEvent(event: _s(e['event']) ?? '', at: _s(e['at']) ?? '', actor: _s(e['actor']), note: _s(e['note'])),
+      ],
     );
   }
+
+  static String _address(Map<dynamic, dynamic> j) => [
+        for (final part in const ['house', 'road', 'post_office', 'upazila', 'district', 'division'])
+          if ((_s(j['address_$part']) ?? '').trim().isNotEmpty) _s(j['address_$part'])!.trim(),
+      ].join(', ');
 
   final int id;
   final String applicationNo;
@@ -110,6 +136,22 @@ class MembershipApplication {
   final String? slaState;
   final int? slaDaysRemaining;
   final String? rejectionReason;
+  final String fatherName;
+  final String motherName;
+  final String email;
+
+  /// `owner`, `co_owner`, `inheritance`, `purchased` or `other`.
+  final String ownershipType;
+  final String address;
+
+  /// The server only tells reviewers whether the papers exist; it has no
+  /// endpoint that lets an admin open them.
+  final bool hasNidDocument;
+  final bool hasOwnershipDocument;
+  final List<MembershipEvent> timeline;
 
   bool get isOpen => status == 'received' || status == 'under_review';
+
+  /// Late work: past its deadline and still without a decision.
+  bool get isOverdue => isOpen && slaState == 'overdue';
 }

@@ -250,6 +250,31 @@ void main() {
       expect(find.text('পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে'), findsWidgets);
     });
 
+    for (final v2 in [true, false]) {
+      testWidgets('the password rules tick off while typing (v2: $v2)', (tester) async {
+        tester.view.physicalSize = const Size(600, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final semantics = tester.ensureSemantics();
+        await open(tester, v2: v2);
+        Finder rule(String text, {required bool met}) => find.bySemanticsLabel(
+            '$text: ${met ? bn.authPasswordRulesMet : bn.authPasswordRulesUnmet}');
+        expect(find.text(bn.authPasswordRulesTitle), findsOneWidget);
+        expect(rule(bn.authPasswordRulesMinLength, met: false), findsOneWidget);
+        expect(rule(bn.authPasswordRulesMatches, met: false), findsOneWidget, reason: 'two empty fields do not match');
+        await tester.enterText(find.byType(TextField).at(0), 'abcdefgh');
+        await tester.pump();
+        expect(rule(bn.authPasswordRulesMinLength, met: true), findsOneWidget);
+        expect(rule(bn.authPasswordRulesHasDigit, met: false), v2 ? findsNothing : findsOneWidget);
+        await tester.enterText(find.byType(TextField).at(0), 'abcdefg1');
+        await tester.enterText(find.byType(TextField).at(1), 'abcdefg1');
+        await tester.pump();
+        expect(rule(bn.authPasswordRulesHasDigit, met: true), v2 ? findsNothing : findsOneWidget);
+        expect(rule(bn.authPasswordRulesMatches, met: true), findsOneWidget);
+        semantics.dispose();
+      });
+    }
+
     testWidgets('v2 sends a length-8 password with no digit', (tester) async {
       when(() => repo.resetPassword(any(), any())).thenAnswer((_) async {});
       await open(tester, v2: true);

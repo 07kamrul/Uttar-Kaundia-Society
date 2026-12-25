@@ -139,7 +139,8 @@ void main() {
             adminConsole: true))
           for (final i in g.items) i.route,
       ];
-      expect(routes, ['/phone-fixes']);
+      // The committee registry is open to every signed-in account.
+      expect(routes, ['/phone-fixes', '/committee-registry']);
     });
 
     test('with admin_console on no route appears twice', () {
@@ -317,6 +318,12 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => repo.startReview(1)).called(1);
       await tester.tap(find.byKey(const Key('maApprove_2')));
+      await tester.pumpAndSettle();
+      // Making someone a member asks first.
+      verifyNever(() => repo.approve(any()));
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(bn.membershipReviewApprove)));
       await tester.pumpAndSettle();
       verify(() => repo.approve(2)).called(1);
       verify(() => repo.list(

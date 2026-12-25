@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/di/injector.dart';
 import '../../core/feature_flags/feature_flag.dart';
 import '../../core/feature_flags/feature_flag_builder.dart';
-import '../../core/format/bn_format.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
@@ -14,14 +13,15 @@ import '../../shared/widgets/widgets.dart';
 import '../member/data/member_repository.dart';
 import '../member/data/payments_repository.dart';
 import '../member/domain/merged_payment_entities.dart';
+import '../member/pages/id_card_page.dart';
 import '../member/presentation/widgets/pay_flow_sheet.dart';
 import '../public_content/data/content_repository.dart';
-import '../public_content/domain/content_entities.dart';
+import 'home_status_cards.dart';
 import 'home_status_cubit.dart';
 
-/// "আমার অবস্থা": the five-area home (nav_five_areas). A next-step card, dues,
-/// latest notice, next event and six big buttons. No tables; every card
-/// loads on its own with a skeleton and a retry.
+/// "আমার অবস্থা": the five-area home (nav_five_areas, Angular
+/// HomeStatusComponent). Greeting, next step, dues, latest notice, next event
+/// and big shortcuts. Every card loads on its own with its own retry.
 class HomeStatusPage extends StatelessWidget {
   const HomeStatusPage({
     super.key,
@@ -29,6 +29,10 @@ class HomeStatusPage extends StatelessWidget {
     this.memberRepository,
     this.contentRepository,
     this.mergedPayments,
+    this.can,
+    this.now = DateTime.now,
+    this.onOpen,
+    this.onIdCard,
   });
 
   final PaymentsRepository? paymentsRepository;
@@ -37,6 +41,14 @@ class HomeStatusPage extends StatelessWidget {
 
   /// pay_merged_page; read from the flag service when null.
   final bool? mergedPayments;
+
+  /// Defaults to the signed-in session.
+  final bool Function(String)? can;
+  final DateTime Function() now;
+
+  /// Test seams; the router and the ID card page by default.
+  final ValueChanged<String>? onOpen;
+  final VoidCallback? onIdCard;
 
   @override
   Widget build(BuildContext context) {
@@ -49,20 +61,40 @@ class HomeStatusPage extends StatelessWidget {
         contentRepository: contentRepository ?? ContentRepository(apiClient: sl<ApiClient>()),
         mergedPayments: merged,
       )..load(),
-      child: _HomeView(payments: payments, merged: merged),
+      child: _HomeView(
+        payments: payments,
+        merged: merged,
+        hour: now().hour,
+        can: can ?? sl<SessionManager>().session?.can ?? (_) => false,
+        onOpen: onOpen ?? (route) => context.go(route),
+        onIdCard: onIdCard ?? () => openIdCard(context),
+      ),
     );
   }
 }
 
 class _HomeView extends StatelessWidget {
-  const _HomeView({required this.payments, required this.merged});
+  const _HomeView({
+    required this.payments,
+    required this.merged,
+    required this.hour,
+    required this.can,
+    required this.onOpen,
+    required this.onIdCard,
+  });
 
   final PaymentsRepository payments;
   final bool merged;
+  final int hour;
+  final bool Function(String) can;
+  final ValueChanged<String> onOpen;
+  final VoidCallback onIdCard;
+
+  String get _payRoute => merged ? '/payments' : '/installments';
 
   Future<void> _pay(BuildContext context, PaymentSummary summary) async {
     if (!merged) {
-      context.go('/installments');
+      onOpen('$_payRoute?pay=1');
       return;
     }
     final cubit = context.read<HomeStatusCubit>();
@@ -75,197 +107,68 @@ class _HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final cubit = context.read<HomeStatusCubit>();
     return BlocBuilder<HomeStatusCubit, HomeState>(
       builder: (context, state) => PageBody(
         onRefresh: cubit.load,
         children: [
-          PageHeader(title: l10n.homeMyStatus, icon: Icons.home_outlined),
-          _StatusCard(state: state, onPay: (s) => _pay(context, s)),
-          _DuesCard(state: state),
-          _NoticeCard(card: state.notice),
-          _EventCard(card: state.event),
-          _BigButtons(merged: merged),
+          HomeGreeting(profile: state.profile.data, hour: hour),
+          HomeNextStepCard(state: state, onPay: (s) => _pay(context, s), onRetry: cubit.retryNextStep),
+          HomeDuesCard(
+            card: state.dues,
+            knowsPaid: merged,
+            onRetry: cubit.loadDues,
+            onAll: () => onOpen(_payRoute),
+          ),
+          HomeNoticeCard(card: state.notice, onRetry: cubit.loadNotice, onOpen: (n) => onOpen('/notices/${n.id}')),
+          HomeEventCard(card: state.event, onRetry: cubit.loadEvent, onOpen: (e) => onOpen('/events/${e.id}')),
+          SectionTitle(AppLocalizations.of(context).homeTilesTitle),
+          _Shortcuts(
+            payRoute: '$_payRoute?pay=1',
+            seesMap: can('boundary.view'),
+            onOpen: onOpen,
+            onIdCard: onIdCard,
+          ),
         ],
       ),
     );
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.state, required this.onPay});
-
-  final HomeState state;
-  final void Function(PaymentSummary) onPay;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final step = state.nextStep;
-    final summary = state.dues.data;
-    final text = switch (step) {
-      HomeNextStep.loading => '',
-      HomeNextStep.pending => l10n.homeStatusPending,
-      HomeNextStep.needsDag => l10n.homeStatusNeedsDag,
-      HomeNextStep.dues => l10n.homeStatusDues(taka(summary!.totalDue, locale: l10n.localeName)),
-      HomeNextStep.allGood => l10n.homeStatusAllGood,
-    };
-    return AppCard(
-      key: const Key('homeStatusCard'),
-      title: l10n.homeNextStep,
-      child: step == HomeNextStep.loading
-          ? const SkeletonLoader(key: Key('homeStatusSkeleton'), lines: 1, height: 40)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(text, key: const Key('homeStatusText'), style: theme.textTheme.titleMedium),
-                if (step == HomeNextStep.dues) ...[
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    key: const Key('homePayButton'),
-                    icon: const Icon(Icons.payments_outlined),
-                    label: Text(l10n.mpayPayNow),
-                    onPressed: () => onPay(summary!),
-                  ),
-                ],
-              ],
-            ),
-    );
-  }
-}
-
-class _CardError extends StatelessWidget {
-  const _CardError({required this.name, required this.onRetry});
+class _Shortcut {
+  const _Shortcut(this.name, this.icon, this.label, this.onTap);
 
   final String name;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Row(
-      children: [
-        Expanded(child: Text(l10n.homeCardError)),
-        TextButton.icon(
-          key: Key('homeRetry_$name'),
-          icon: const Icon(Icons.refresh, size: 18),
-          label: Text(l10n.commonRetry),
-          onPressed: onRetry,
-        ),
-      ],
-    );
-  }
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 }
 
-class _DuesCard extends StatelessWidget {
-  const _DuesCard({required this.state});
+/// Grid of big icon buttons, two in a row.
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts({
+    required this.payRoute,
+    required this.seesMap,
+    required this.onOpen,
+    required this.onIdCard,
+  });
 
-  final HomeState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final cubit = context.read<HomeStatusCubit>();
-    final card = state.dues;
-    return AppCard(
-      key: const Key('homeDuesCard'),
-      title: l10n.mpayMyDue,
-      child: switch (card.status) {
-        CardStatus.loading => const SkeletonLoader(key: Key('homeDuesSkeleton'), lines: 1, height: 40),
-        CardStatus.error => _CardError(name: 'dues', onRetry: cubit.loadDues),
-        CardStatus.loaded => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                taka(card.data!.totalDue, locale: l10n.localeName),
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              if (card.data!.pendingCount > 0)
-                Text('${l10n.mpayVerifying} ${taka(card.data!.pendingAmount, locale: l10n.localeName)}',
-                    style: theme.textTheme.bodyMedium),
-            ],
-          ),
-      },
-    );
-  }
-}
-
-class _NoticeCard extends StatelessWidget {
-  const _NoticeCard({required this.card});
-
-  final AsyncCard<Notice?> card;
+  final String payRoute;
+  final bool seesMap;
+  final ValueChanged<String> onOpen;
+  final VoidCallback onIdCard;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cubit = context.read<HomeStatusCubit>();
-    final notice = card.data;
-    return AppCard(
-      key: const Key('homeNoticeCard'),
-      title: l10n.homeLatestNotice,
-      onTap: notice == null ? null : () => context.go('/notices/${notice.id}'),
-      child: switch (card.status) {
-        CardStatus.loading => const SkeletonLoader(lines: 1, height: 40),
-        CardStatus.error => _CardError(name: 'notice', onRetry: cubit.loadNotice),
-        CardStatus.loaded => Text(notice == null ? l10n.homeNoNotice : notice.title),
-      },
-    );
-  }
-}
-
-class _EventCard extends StatelessWidget {
-  const _EventCard({required this.card});
-
-  final AsyncCard<EventItem?> card;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final cubit = context.read<HomeStatusCubit>();
-    final event = card.data;
-    final start = event == null ? null : DateTime.tryParse(event.startAt)?.toLocal();
-    return AppCard(
-      key: const Key('homeEventCard'),
-      title: l10n.homeNextEvent,
-      onTap: event == null ? null : () => context.go('/events/${event.id}'),
-      child: switch (card.status) {
-        CardStatus.loading => const SkeletonLoader(lines: 1, height: 40),
-        CardStatus.error => _CardError(name: 'event', onRetry: cubit.loadEvent),
-        CardStatus.loaded => event == null
-            ? Text(l10n.homeNoEvent)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(event.title),
-                  if (start != null) Text(bnDate(start, locale: l10n.localeName)),
-                ],
-              ),
-      },
-    );
-  }
-}
-
-/// 2x3 grid of big icon buttons.
-class _BigButtons extends StatelessWidget {
-  const _BigButtons({required this.merged});
-
-  final bool merged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final tiles = <(String, IconData, String, String)>[
-      ('payments', Icons.payments_outlined, l10n.mpayPayNow, merged ? '/payments' : '/installments'),
-      ('land', Icons.landscape_outlined, l10n.navAreaLand, '/my-land'),
-      ('notices', Icons.campaign_outlined, l10n.navNotices, '/notices'),
-      ('events', Icons.event_outlined, l10n.navEvents, '/events'),
-      ('organisation', Icons.account_balance_outlined, l10n.navAreaOrganisation, '/organisation'),
-      ('profile', Icons.person_outline, l10n.navAreaProfile, '/profile'),
+    final tiles = [
+      _Shortcut('payments', Icons.payments_outlined, l10n.mpayPayNow, () => onOpen(payRoute)),
+      _Shortcut('id-card', Icons.badge_outlined, l10n.idCardButton, onIdCard),
+      _Shortcut('land', Icons.landscape_outlined, l10n.navAreaLand, () => onOpen('/my-land')),
+      if (seesMap) _Shortcut('plot-map', Icons.map_outlined, l10n.navPlotMap, () => onOpen('/plot-map')),
+      _Shortcut('complaints', Icons.support_agent, l10n.homeTilesComplaints, () => onOpen('/complaints')),
+      _Shortcut('resolutions', Icons.menu_book_outlined, l10n.homeTilesResolutions, () => onOpen('/resolution-book')),
     ];
-    final theme = Theme.of(context);
     return Padding(
       key: const Key('homeGrid'),
       padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 8),
@@ -275,35 +178,38 @@ class _BigButtons extends StatelessWidget {
           return Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: [
-              for (final (name, icon, label, route) in tiles)
-                SizedBox(
-                  width: width,
-                  child: Material(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: InkWell(
-                      key: Key('homeTile_$name'),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      onTap: () => context.go(route),
-                      child: Container(
-                        constraints: const BoxConstraints(minHeight: 96),
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(icon, size: 36, color: theme.colorScheme.primary),
-                            const SizedBox(height: 8),
-                            Text(label, textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+            children: [for (final t in tiles) SizedBox(width: width, child: _ShortcutTile(tile: t))],
           );
         },
+      ),
+    );
+  }
+}
+
+class _ShortcutTile extends StatelessWidget {
+  const _ShortcutTile({required this.tile});
+
+  final _Shortcut tile;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        key: Key('homeTile_${tile.name}'),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        onTap: tile.onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.all(12),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(tile.icon, size: 36, color: theme.colorScheme.primary),
+            const SizedBox(height: 8),
+            Text(tile.label, textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
+          ]),
+        ),
       ),
     );
   }

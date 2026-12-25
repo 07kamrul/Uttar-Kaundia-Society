@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/format/bn_format.dart';
 import '../../core/di/injector.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/network/api_client.dart';
@@ -11,13 +11,13 @@ import 'data/content_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/widgets.dart';
 import 'bloc/events_bloc.dart';
+import 'content_feed_widgets.dart';
 import 'domain/content_entities.dart';
 import 'public_content_widgets.dart';
 
 /// Port of Angular `event-detail-page.component.*`: no single-row public read,
-/// so the detail view picks its row out of the events feed. Shows a "past"
-/// badge, start/end/location rows and the description. Category chips are
-/// omitted (config lists not ported yet).
+/// so the detail view picks its row out of the events feed. Shows whether it is
+/// over, its category, start/end/location rows and the description.
 class EventDetailPage extends StatelessWidget {
   final String? id;
   final String? propertyId;
@@ -69,7 +69,10 @@ class EventDetailPage extends StatelessWidget {
               maxWidth: Breakpoints.formMaxWidth,
               children: [
                 BackToListLink(label: loc.eventsBackToList, route: '/events'),
-                _EventArticle(event: matches.first),
+                _EventArticle(
+                  event: matches.first,
+                  category: state.categories[matches.first.categoryId],
+                ),
               ],
             );
           },
@@ -80,18 +83,18 @@ class EventDetailPage extends StatelessWidget {
 }
 
 class _EventArticle extends StatelessWidget {
-  const _EventArticle({required this.event});
+  const _EventArticle({required this.event, required this.category});
 
   final EventItem event;
+  final String? category;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final start = DateTime.tryParse(event.startAt)?.toLocal();
+    final start = event.start;
     final end = event.endAt == null ? null : DateTime.tryParse(event.endAt!)?.toLocal();
     final isPast = start != null && start.isBefore(DateTime.now());
-    final df = DateFormat('EEEE, MMM d, y, h:mm a');
     final location = event.location ?? '';
     final description = event.description ?? '';
 
@@ -111,10 +114,15 @@ class _EventArticle extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (isPast) ...[
-                      StatusBadge(kind: StatusKind.neutral, label: loc.eventsPast),
-                      const SizedBox(height: 8),
-                    ],
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        ContentChip(isPast ? loc.eventsDone : loc.eventsUpcoming, muted: isPast),
+                        if (category != null) ContentChip(category!, muted: true),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
                     SelectableText(
                       event.title,
                       style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary),
@@ -137,13 +145,13 @@ class _EventArticle extends StatelessWidget {
                   if (start != null)
                     DetailRow(
                       label: loc.eventsDetailStartsAt,
-                      value: df.format(start),
+                      value: bnDateTime(start, locale: loc.localeName),
                       icon: Icons.play_circle_outline,
                     ),
                   if (end != null)
                     DetailRow(
                       label: loc.eventsDetailEndsAt,
-                      value: df.format(end),
+                      value: bnDateTime(end, locale: loc.localeName),
                       icon: Icons.stop_circle_outlined,
                     ),
                   if (location.isNotEmpty)

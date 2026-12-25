@@ -51,7 +51,7 @@ void main() {
   tearDown(() => bloc.close());
 
   group('split preview (dry_run)', () {
-    test('equal-method preview seeds manual amounts and returns no rows',
+    test('equal-method preview shows the shares and names the members for manual',
         () async {
       when(() => api.post('/admin/society-costs/3/split', any()))
           .thenAnswer((_) async => [
@@ -63,7 +63,7 @@ void main() {
 
       expect(bloc.state.splitCost, isNotNull);
       expect(bloc.state.splitMethod, CostSplitMethod.equal);
-      expect(bloc.state.splitPreview, isEmpty);
+      expect(bloc.state.splitPreview.map((r) => r.amountDue), [500, 500]);
       expect(bloc.state.manualAmounts.map((m) => m.memberName), ['এক', 'দুই']);
 
       final body =

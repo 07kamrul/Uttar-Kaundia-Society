@@ -1,8 +1,9 @@
 import '../../../core/network/api_client.dart';
+import '../domain/bulk_entities.dart';
 import '../domain/cost_share_verification_entities.dart';
 
 /// Committee side of member cost-share payments plus the combined pending
-/// count (Angular CostSharePaymentService).
+/// count and bulk approve (Angular CostSharePaymentService).
 class CostSharePaymentRepository {
   CostSharePaymentRepository({required ApiClient apiClient}) : _api = apiClient;
 
@@ -27,5 +28,21 @@ class CostSharePaymentRepository {
   Future<PendingVerificationCounts> pendingCounts() async {
     final data = await _api.getUri('/admin/payment-verifications/pending-count');
     return PendingVerificationCounts.fromJson(data as Map);
+  }
+
+  /// Approves [items] of any kind in one request. [expectedCount] and
+  /// [expectedTotal] are the stale guard: the server answers 409 and writes
+  /// nothing when they no longer match. Results come back per item.
+  Future<BulkApproveResult> bulkApprove(
+    List<Map<String, Object>> items, {
+    required int expectedCount,
+    required String expectedTotal,
+  }) async {
+    final data = await _api.post('/admin/payment-verifications/bulk-approve', {
+      'items': items,
+      'expected_count': expectedCount,
+      'expected_total': expectedTotal,
+    });
+    return BulkApproveResult.fromJson(data as Map);
   }
 }

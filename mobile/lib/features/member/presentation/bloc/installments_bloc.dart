@@ -121,6 +121,7 @@ class InstallmentsBloc extends Bloc<InstallmentsEvent, InstallmentsState> {
       await _paymentRepository.submit(PaymentSubmission(
         installmentIds: event.submission.installmentIds,
         method: event.submission.method,
+        paymentAccountId: event.submission.paymentAccountId,
         transactionRef: event.submission.transactionRef,
         paidOn: event.submission.paidOn,
         senderAccount: event.submission.senderAccount,

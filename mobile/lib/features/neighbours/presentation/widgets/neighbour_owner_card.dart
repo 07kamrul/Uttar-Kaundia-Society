@@ -15,12 +15,16 @@ class NeighbourOwnerCard extends StatelessWidget {
     super.key,
     required this.owner,
     required this.digits,
+    required this.landText,
     required this.onCall,
     required this.onWhatsApp,
   });
 
   final NeighbourOwner owner;
   final DigitFormatter digits;
+
+  /// Land quantity with its unit when it is a plain number.
+  final DigitFormatter landText;
   final VoidCallback onCall;
   final VoidCallback onWhatsApp;
 
@@ -41,7 +45,7 @@ class NeighbourOwnerCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  owner.ownerName,
+                  owner.ownerName.isEmpty ? '—' : owner.ownerName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium
@@ -89,7 +93,7 @@ class NeighbourOwnerCard extends StatelessWidget {
             label: loc.memberNeighboursTableLandQuantity,
             value: land == null || land.isEmpty
                 ? '—'
-                : loc.memberNeighboursLandUnit(digits(land)),
+                : landText(land),
           ),
           _InfoLine(
             icon: Icons.tag,

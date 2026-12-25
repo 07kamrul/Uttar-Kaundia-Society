@@ -1,6 +1,7 @@
 part of 'registration_bloc.dart';
 
-enum RegistrationStatus { loading, ready }
+/// [loadFailed] and [locked] only occur while correcting a stored application.
+enum RegistrationStatus { loading, ready, loadFailed, locked }
 
 enum FeeStatus { loading, loaded, error }
 
@@ -50,6 +51,8 @@ class RegistrationState extends Equatable {
     this.consentVersion = '',
     this.paymentAccounts = const [],
     this.configLoaded = false,
+    this.configFailed = false,
+    this.correction,
   });
 
   final RegistrationStatus status;
@@ -85,6 +88,20 @@ class RegistrationState extends Equatable {
   final List<PaymentAccount> paymentAccounts;
   final bool configLoaded;
 
+  /// The society accounts could not be loaded; payment offers a retry.
+  final bool configFailed;
+
+  /// Why the application came back; null for a new registration.
+  final CorrectionContext? correction;
+
+  /// Document types to list for [property]: the configured ones plus any it
+  /// already holds, so a file of a type retired since is not hidden.
+  List<String> documentTypesFor(PropertyItem property) => {
+        ...documentOptions,
+        for (final doc in property.applicableDocs)
+          if (doc.hasFile) doc.type,
+      }.toList();
+
   bool get hasAdmissionFee => admissionFee != null && admissionFee! > 0;
   bool get hasSubscription => quote != null && quoteStatus == QuoteStatus.loaded && quote!.total > 0;
 
@@ -111,10 +128,13 @@ class RegistrationState extends Equatable {
     bool clearFileError = false,
     bool? draftRestored,
     String? draftLastSaved,
+    bool clearDraftLastSaved = false,
     RegFlags? flags,
     String? consentVersion,
     List<PaymentAccount>? paymentAccounts,
     bool? configLoaded,
+    bool? configFailed,
+    CorrectionContext? correction,
   }) =>
       RegistrationState(
         status: status ?? this.status,
@@ -137,11 +157,13 @@ class RegistrationState extends Equatable {
         submitErrors: submitErrors ?? this.submitErrors,
         fileError: clearFileError ? null : (fileError ?? this.fileError),
         draftRestored: draftRestored ?? this.draftRestored,
-        draftLastSaved: draftLastSaved ?? this.draftLastSaved,
+        draftLastSaved: clearDraftLastSaved ? null : (draftLastSaved ?? this.draftLastSaved),
         flags: flags ?? this.flags,
         consentVersion: consentVersion ?? this.consentVersion,
         paymentAccounts: paymentAccounts ?? this.paymentAccounts,
         configLoaded: configLoaded ?? this.configLoaded,
+        configFailed: configFailed ?? this.configFailed,
+        correction: correction ?? this.correction,
       );
 
   @override
@@ -171,5 +193,7 @@ class RegistrationState extends Equatable {
         consentVersion,
         paymentAccounts,
         configLoaded,
+        configFailed,
+        correction,
       ];
 }

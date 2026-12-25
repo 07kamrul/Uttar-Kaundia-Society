@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/enums/enums.dart';
@@ -34,7 +35,15 @@ class RegistrationDraftService {
 
   final AppPreferences _preferences;
 
-  /// Returns the saved draft, or null when absent or its schema is stale.
+  static const _keepFor = Duration(days: 14);
+
+  /// A forgotten draft holds NID, phone and address of whoever used the phone.
+  static bool _isExpired(RegistrationDraft draft) {
+    final saved = DateTime.tryParse(draft.lastSaved);
+    return saved == null || DateTime.now().difference(saved) > _keepFor;
+  }
+
+  /// Returns the saved draft, or null when absent, outdated or its schema is stale.
   RegistrationDraft? peekDraft() {
     final raw = _preferences.registrationDraft;
     if (raw == null) return null;
@@ -47,6 +56,10 @@ class RegistrationDraftService {
         lastSaved: (decoded['lastSaved'] ?? '').toString(),
         formValue: Map<String, dynamic>.from(decoded['formValue'] as Map? ?? const {}),
       );
+      if (_isExpired(draft)) {
+        unawaited(clear());
+        return null;
+      }
       if (draft.schemaVersion != draftSchemaVersion || draft.formValue.isEmpty) return null;
       return draft;
     } catch (_) {
@@ -111,6 +124,7 @@ class RegistrationDraftService {
         ],
         'receiptNo': form.receiptNo,
         'paymentMethod': form.paymentMethod.name,
+        'paymentAccountId': form.paymentAccountId,
         'receiptFile': form.receiptFile == null ? null : {'fileName': form.receiptFile!.fileName},
         'memberPhoto': form.memberPhoto == null ? null : {'fileName': form.memberPhoto!.fileName},
         'memberSignature': '',
@@ -213,6 +227,7 @@ class RegistrationDraftService {
       nominees: nominees.isEmpty ? const [Nominee()] : nominees,
       receiptNo: (value['receiptNo'] ?? '').toString(),
       paymentMethod: _paymentMethodFromName((value['paymentMethod'] ?? '').toString()),
+      paymentAccountId: (value['paymentAccountId'] as num?)?.toInt(),
       receiptFile: fileRefJson(value['receiptFile']),
       memberPhoto: fileRefJson(value['memberPhoto']),
       // memberSignature is never restored (a drawing cannot be persisted).

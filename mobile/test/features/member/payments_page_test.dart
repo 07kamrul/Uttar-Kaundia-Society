@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/format/bn_format.dart';
 import 'package:kaundia_app/core/network/api_exception.dart';
 import 'package:kaundia_app/features/member/domain/merged_payment_entities.dart';
 import 'package:kaundia_app/features/member/pages/payments_page.dart';
+import 'package:kaundia_app/features/member/presentation/bloc/pay_flow_cubit.dart';
+import 'package:kaundia_app/features/member/presentation/widgets/pay_flow_sheet.dart';
+import 'package:kaundia_app/features/registration/domain/registration_form.dart' show PaymentMethod;
 import 'package:kaundia_app/l10n/app_localizations_bn.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -59,6 +65,27 @@ void main() {
               onFiltersChanged: onChanged));
 
   group('summary and history', () {
+    testWidgets('lists every open due with its kind, last date and amount', (tester) async {
+      when(() => repo.summary()).thenAnswer((_) async => sampleSummary(dues: const [
+            PaymentDue(kind: PaymentKind.installment, refId: '41', title: 'জানুয়ারি ২০২৬', amount: 510, dueDate: '2026-01-31', pending: false),
+            PaymentDue(kind: PaymentKind.costShare, refId: '7', title: 'মসজিদ মেরামত', amount: 520, dueDate: null, pending: true),
+          ]));
+      await open(tester);
+      expect(find.text(bn.mpayDuesTitle), findsOneWidget);
+      Finder inDue(String key, Finder f) => find.descendant(of: find.byKey(Key('due_$key')), matching: f);
+      expect(inDue('installment:41', find.text('জানুয়ারি ২০২৬')), findsOneWidget);
+      expect(inDue('installment:41', find.textContaining(bn.mpayKindInstallment)), findsOneWidget);
+      expect(inDue('installment:41', find.textContaining(bn.mpayDueBy(bnDate(DateTime(2026, 1, 31), short: true)))), findsOneWidget);
+      expect(inDue('installment:41', find.text(taka(510))), findsOneWidget);
+      expect(inDue('installment:41', find.text(bn.mpayStatusPending)), findsNothing);
+      expect(inDue('cost_share:7', find.text(bn.mpayStatusPending)), findsOneWidget);
+    });
+
+    testWidgets('a past payment names its method and reference', (tester) async {
+      await open(tester);
+      expect(find.textContaining('${bn.regPayBkash} • TRX1111'), findsOneWidget);
+    });
+
     testWidgets(
         'shows dues, paid and a verifying chip in taka with Bangla digits',
         (tester) async {
@@ -205,6 +232,30 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('the sheet stays open while a payment is being sent', (tester) async {
+      final sending = Completer<void>();
+      when(() => repo.submitInstallments(any())).thenAnswer((_) => sending.future);
+      await openSheet(tester);
+      final cubit = BlocProvider.of<PayFlowCubit>(tester.element(find.text(bn.mpayForWhat)));
+      cubit
+        ..next()
+        ..selectMethod(PaymentMethod.bkash)
+        ..setReference('ABCD1234');
+      unawaited(cubit.submit());
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.binding.handlePopRoute();
+      await tester.fling(find.byType(PayFlowSheet), const Offset(0, 800), 3000);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PayFlowSheet), findsOneWidget);
+
+      sending.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(PayFlowSheet), findsNothing);
+      verify(() => repo.summary()).called(greaterThan(1));
+    });
+
     testWidgets('step 1 lists pre-ticked dues, fee types and a live total',
         (tester) async {
       await openSheet(tester);
@@ -246,7 +297,7 @@ void main() {
     });
 
     testWidgets(
-        'step 2 shows the account and a TrxID label for MFS, receipt number for cash',
+        'step 2 shows the account and a TrxID label for MFS, receipt number for bank; no cash for dues',
         (tester) async {
       await openSheet(tester);
       await tester.tap(find.byKey(const Key('payNext')));
@@ -257,14 +308,16 @@ void main() {
 
       await tester.tap(find.byKey(const Key('payMethod_bkash')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('paymentAccounts')), findsOneWidget);
+      expect(find.byKey(const Key('payAccount_11')), findsOneWidget);
       expect(find.textContaining('01711111111'), findsWidgets);
       expect(find.text(bn.regPayRefTrx), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('payMethod_cash')));
+      // Installments are ticked: the server takes them only into an account.
+      expect(find.byKey(const Key('payMethod_cash')), findsNothing);
+      await tester.tap(find.byKey(const Key('payMethod_bank')));
       await tester.pumpAndSettle();
       expect(find.text(bn.regPayRefReceipt), findsOneWidget);
-      expect(find.byKey(const Key('paymentAccounts')), findsNothing);
+      expect(find.byKey(const Key('payAccount_11')), findsNothing);
     });
 
     testWidgets('submit stays disabled until method and reference are valid',
@@ -279,7 +332,7 @@ void main() {
               .onPressed !=
           null;
       expect(enabled(), isFalse);
-      await tester.tap(find.byKey(const Key('payMethod_nagad')));
+      await tester.tap(find.byKey(const Key('payMethod_bkash')));
       await tester.pump();
       expect(enabled(), isFalse);
       await tester.enterText(
@@ -328,6 +381,15 @@ void main() {
       expect(find.byKey(const Key('payNext')), findsNothing);
       expect(find.text(bn.mpaySubmitted), findsOneWidget);
       verify(() => repo.summary()).called(2);
+    });
+
+    testWidgets('?pay=1 opens the sheet once with the dues pre-ticked', (tester) async {
+      await pumpBn(tester, PaymentsPage(repository: repo, openPayOnLoad: true));
+      final due = tester.widget<CheckboxListTile>(find.byKey(const Key('payDue_installment:41')));
+      expect(due.value, isTrue);
+      Navigator.of(tester.element(find.byKey(const Key('payDue_installment:41')))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('payDue_installment:41')), findsNothing);
     });
 
     testWidgets('?fee=picnic opens the sheet with picnic preselected',

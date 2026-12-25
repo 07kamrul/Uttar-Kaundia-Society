@@ -168,6 +168,7 @@ class FinanceLedgerFilters extends Equatable {
     this.minAmount,
     this.maxAmount,
     this.reference,
+    this.approvedByName,
     this.search,
     this.limit,
     this.offset,
@@ -180,6 +181,7 @@ class FinanceLedgerFilters extends Equatable {
   final num? minAmount;
   final num? maxAmount;
   final String? reference;
+  final String? approvedByName;
   final String? search;
   final int? limit;
   final int? offset;
@@ -195,9 +197,10 @@ class FinanceLedgerFilters extends Equatable {
     if (cat != null && cat.isNotEmpty) params['category_id'] = cat;
     if (dateFrom != null && dateFrom!.isNotEmpty) params['date_from'] = dateFrom!;
     if (dateTo != null && dateTo!.isNotEmpty) params['date_to'] = dateTo!;
-    if (minAmount != null && minAmount! > 0) params['min_amount'] = '${minAmount!.toInt()}';
-    if (maxAmount != null && maxAmount! > 0) params['max_amount'] = '${maxAmount!.toInt()}';
+    if (minAmount != null && minAmount! > 0) params['min_amount'] = _plainAmount(minAmount!);
+    if (maxAmount != null && maxAmount! > 0) params['max_amount'] = _plainAmount(maxAmount!);
     if (reference != null && reference!.isNotEmpty) params['reference'] = reference!;
+    if (approvedByName != null && approvedByName!.isNotEmpty) params['approved_by_name'] = approvedByName!;
     if (search != null && search!.isNotEmpty) params['search'] = search!;
     if (limit != null) params['limit'] = '$limit';
     if (offset != null) params['offset'] = '$offset';
@@ -207,9 +210,11 @@ class FinanceLedgerFilters extends Equatable {
   @override
   List<Object?> get props => [
         type, categoryId, dateFrom, dateTo, minAmount, maxAmount, reference,
-        search, limit, offset,
+        approvedByName, search, limit, offset,
       ];
 }
+
+String _plainAmount(num value) => value == value.toInt() ? '${value.toInt()}' : '$value';
 
 // Bangla-first money formatting mirrors finance.service.ts helpers.
 

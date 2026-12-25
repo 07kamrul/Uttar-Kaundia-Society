@@ -72,7 +72,7 @@ void main() {
       List<String> routes(int g) => groups[g].items.map((i) => i.route).toList();
       expect(routes(0), containsAll(['/submissions', '/members', '/property-requests']));
       expect(routes(1), containsAll(
-          ['/payment-verifications', '/installments-management', '/society-costs', '/finance-management']));
+          ['/payment-verifications', '/installments-management', '/finance-management', '/society-costs']));
       expect(routes(2), containsAll(['/notices-management', '/events-management']));
       expect(routes(3), contains('/fee-settings'));
       expect(routes(4), containsAll(['/config-lists', '/roles', '/audit-log']));

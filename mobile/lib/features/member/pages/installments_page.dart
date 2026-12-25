@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/enums/enums.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/payment_method_widgets.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/member_repository.dart';
 import '../data/payment_repository.dart';
-import '../domain/finance_entities.dart';
 import '../domain/member_entities.dart';
 import '../domain/payment_entities.dart';
 import '../presentation/bloc/installments_bloc.dart';
@@ -25,7 +26,10 @@ class InstallmentsPage extends StatelessWidget {
   final String? propertyId;
   final String? returnUrl;
 
-  const InstallmentsPage({super.key, this.id, this.propertyId, this.returnUrl});
+  /// `?pay=1`: open the pay dialog as soon as the dues are loaded.
+  final bool openPayOnLoad;
+
+  const InstallmentsPage({super.key, this.id, this.propertyId, this.returnUrl, this.openPayOnLoad = false});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class InstallmentsPage extends StatelessWidget {
       create: (_) => InstallmentsBloc(
         memberRepository: MemberRepository(apiClient: sl<ApiClient>()),
         paymentRepository: MemberPaymentRepository(apiClient: sl<ApiClient>()),
-      )..add(const InstallmentsLoaded()),
+      )..add(InstallmentsLoaded(openPayDialog: openPayOnLoad)),
       child: const _InstallmentsView(),
     );
   }
@@ -110,8 +114,8 @@ class _InstallmentsView extends StatelessWidget {
         ),
         if (state.canPay)
           _PayBanner(
-            title: loc.memberPayDuesBannerTitle(state.payableCount),
-            amount: '৳ ${_grouped(state.payable!.totalDue)}',
+            title: loc.memberPayDuesBannerTitle(bnNumber(state.payableCount, locale: loc.localeName)),
+            amount: taka(state.payable!.totalDue, locale: loc.localeName),
             onPay: () => bloc.add(const PayDuesDialogOpened()),
           ),
         Gutter(vertical: 6, child: _SummaryTiles(state: state)),
@@ -167,7 +171,7 @@ class _PayBanner extends StatelessWidget {
     final loc = AppLocalizations.of(context);
     final info = Row(
       children: [
-        const LeadingIcon(icon: Icons.notifications_active_outlined, color: AppColors.gold, size: 44),
+        LeadingIcon(icon: Icons.notifications_active_outlined, color: AppTones.of(context).gold, size: 44),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -228,20 +232,20 @@ class _SummaryTiles extends StatelessWidget {
       children: [
         StatTile(
           label: loc.memberInstallmentsSummaryPaid,
-          value: '৳ ${_grouped(state.paidTotal)}',
+          value: taka(state.paidTotal, locale: loc.localeName),
           icon: Icons.check_circle_outline,
         ),
         StatTile(
           label: loc.memberInstallmentsSummaryDue,
-          value: '৳ ${_grouped(state.dueTotal)}',
+          value: taka(state.dueTotal, locale: loc.localeName),
           icon: Icons.pending_actions_outlined,
           accent: Theme.of(context).colorScheme.error,
         ),
         StatTile(
           label: loc.memberInstallmentsSummaryPayments,
-          value: '${state.paidCount} / ${state.filtered.length}',
+          value: bnNumber('${state.paidCount} / ${state.filtered.length}', locale: loc.localeName),
           icon: Icons.receipt_long_outlined,
-          accent: AppColors.gold,
+          accent: AppTones.of(context).gold,
         ),
       ],
     );
@@ -272,7 +276,7 @@ class _YearFilter extends StatelessWidget {
           for (final y in state.years) ...[
             const SizedBox(width: 8),
             ChoiceChip(
-              label: Text('$y'),
+              label: Text(bnNumber(y, locale: loc.localeName)),
               selected: state.selectedYear == y,
               onSelected: (_) => bloc.add(InstallmentsYearFilterChanged(y)),
             ),
@@ -295,7 +299,7 @@ class _InstallmentCard extends StatelessWidget {
     final theme = Theme.of(context);
     final i = installment;
     final (StatusKind kind, String label, IconData icon, Color color) = pending
-        ? (StatusKind.pending, loc.memberPayDuesStatusPending, Icons.hourglass_top, AppColors.gold)
+        ? (StatusKind.pending, loc.memberPayDuesStatusPending, Icons.hourglass_top, AppTones.of(context).gold)
         : i.isPaid
             ? (StatusKind.approved, loc.memberInstallmentsStatusPaid, Icons.check, theme.colorScheme.primary)
             : (StatusKind.rejected, loc.memberInstallmentsStatusDue, Icons.schedule, theme.colorScheme.error);
@@ -310,18 +314,18 @@ class _InstallmentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${monthLabel(i.month, loc)} ${i.year}',
+                  '${monthLabel(i.month, loc)} ${bnNumber(i.year, locale: loc.localeName)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '৳ ${_grouped(i.amount)}',
+                  taka(i.amount, locale: loc.localeName),
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (i.paidAt != null)
                   Text(
-                    '${loc.memberInstallmentsPaidAtColumn}: ${i.paidAt}',
+                    '${loc.memberInstallmentsPaidAtColumn}: ${bnIsoDate(i.paidAt!, locale: loc.localeName)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall,
@@ -357,7 +361,7 @@ class _PaymentCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  p.installments.map((i) => '${monthLabel(i.month, loc)} ${i.year}').join(', '),
+                  p.installments.map((i) => '${monthLabel(i.month, loc)} ${bnNumber(i.year, locale: loc.localeName)}').join(', '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
@@ -369,7 +373,7 @@ class _PaymentCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${p.method} · ${p.transactionRef} · ${p.paidOn}',
+            '${storedMethodLabel(loc, p.method)} · ${p.transactionRef} · ${bnIsoDate(p.paidOn, locale: loc.localeName)}',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall,
@@ -384,7 +388,7 @@ class _PaymentCard extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(
-            '৳ ${_grouped(p.amount)}',
+            taka(p.amount, locale: loc.localeName),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
               color: theme.colorScheme.primary,
@@ -406,4 +410,3 @@ class _PaymentCard extends StatelessWidget {
   }
 }
 
-String _grouped(num value) => NumberFormatLike.enInGrouped(value.round());

@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/enums/enums.dart';
 import 'package:kaundia_app/core/network/api_exception.dart';
+import 'package:kaundia_app/core/payments/payment_account.dart';
 import 'package:kaundia_app/core/storage/app_preferences.dart';
 import 'package:kaundia_app/features/registration/data/config_list_repository.dart';
 import 'package:kaundia_app/features/registration/data/fee_repository.dart';
@@ -95,7 +96,8 @@ RegistrationForm validForm({int properties = 1}) => RegistrationForm(
 /// State where all client-side step validations pass.
 RegistrationState submitReadyState() => RegistrationState(
       status: RegistrationStatus.ready,
-      form: validForm().copyWith(declarationAccepted: true),
+      form: validForm().copyWith(declarationAccepted: true, paymentAccountId: () => 21),
+      paymentAccounts: const [PaymentAccount(id: 21, method: 'bank', label: 'Society')],
       feeStatus: FeeStatus.loaded,
       admissionFee: 500,
       quoteStatus: QuoteStatus.loaded,
@@ -326,7 +328,7 @@ void main() {
     'Started restores a saved draft (schema v1) at its last step without fee values',
     setUp: () {
       final draftJson =
-          '{"schemaVersion":1,"currentStep":4,"lastSaved":"2026-10-07T10:00:00Z","formValue":{'
+          '{"schemaVersion":1,"currentStep":4,"lastSaved":"${DateTime.now().toUtc().toIso8601String()}","formValue":{'
           '"fullName":"Md Kamrul","admissionFee":999,"subscription":123,'
           '"nominees":[{"name":"N","relation":"","mobile":"","address":""}],'
           '"properties":[]}}';

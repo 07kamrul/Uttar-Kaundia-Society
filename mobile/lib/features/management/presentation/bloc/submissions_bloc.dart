@@ -34,20 +34,26 @@ class SubmissionsBloc extends Bloc<SubmissionsEvent, SubmissionsState> {
 
   final AdminRepository _repository;
 
+  /// The latest list asked for; answers to earlier ones are ignored.
+  int _request = 0;
+
   /// Re-typed view of the current state (emits go through the base copyWith).
   /// Current state; copyWith returns the base state type, so never
   /// downcast here (that would silently reset to defaults).
   SubmissionsState get _d => state;
 
   Future<void> _load(Emitter<SubmissionsState> emit) async {
+    final request = ++_request;
     emit(_d.copyWith(loading: true, error: () => null));
     try {
       final items = await _repository.listSubmissions(
         status: state.filter,
         search: state.search.isEmpty ? null : state.search,
       );
+      if (request != _request) return;
       emit(_d.copyWith(items: items, loading: false));
     } catch (e) {
+      if (request != _request) return;
       emit(_d.copyWith(loading: false, error: () => e));
     }
   }

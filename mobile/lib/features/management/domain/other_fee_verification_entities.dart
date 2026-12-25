@@ -1,4 +1,5 @@
 import '../../../core/config/app_config.dart';
+import 'bulk_entities.dart';
 
 /// `fee` = fee_payments, `picnic` = picnic_payments (their ids overlap).
 enum OtherFeeKind { fee, picnic }
@@ -24,6 +25,8 @@ class AdminOtherFeePayment {
     required this.proofUrl,
     required this.status,
     required this.rejectionReason,
+    this.accountSnapshot,
+    this.createdAt,
   });
 
   factory AdminOtherFeePayment.fromJson(Map<dynamic, dynamic> j) {
@@ -42,6 +45,8 @@ class AdminOtherFeePayment {
       proofUrl: proof == null || proof.isEmpty ? null : AppConfig.fileUrl(proof),
       status: j['status']?.toString() ?? 'pending',
       rejectionReason: j['rejection_reason']?.toString(),
+      accountSnapshot: j['payment_account_snapshot']?.toString(),
+      createdAt: j['created_at']?.toString(),
     );
   }
 
@@ -58,17 +63,18 @@ class AdminOtherFeePayment {
   final String status;
   final String? rejectionReason;
 
+  /// Masked society account paid into. The list endpoint computes it but does
+  /// not send it yet; it shows here as soon as it does.
+  final String? accountSnapshot;
+
+  /// When the member sent the payment in (ISO timestamp).
+  final String? createdAt;
+
   /// Unique per row: `picnic:4`.
   String get key => '${kind.apiValue}:$id';
 
   bool get isPending => status == 'pending';
 }
 
-/// Exact total of [rows] as "1500.00" (summed in cents).
-String otherFeeTotalString(Iterable<AdminOtherFeePayment> rows) {
-  var cents = 0;
-  for (final r in rows) {
-    cents += (r.amount * 100).round();
-  }
-  return '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
-}
+/// [exactTotal] of other-fee payments.
+String otherFeeTotalString(Iterable<AdminOtherFeePayment> rows) => exactTotal(rows.map((r) => r.amount));

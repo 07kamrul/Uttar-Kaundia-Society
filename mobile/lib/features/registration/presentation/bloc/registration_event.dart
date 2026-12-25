@@ -227,6 +227,19 @@ final class PaymentMethodSelected extends RegistrationEvent {
   List<Object?> get props => [method];
 }
 
+final class PaymentAccountSelected extends RegistrationEvent {
+  const PaymentAccountSelected(this.accountId);
+  final int accountId;
+
+  @override
+  List<Object?> get props => [accountId];
+}
+
+/// Loads the society accounts again after a failure.
+final class RegistrationConfigRetryRequested extends RegistrationEvent {
+  const RegistrationConfigRetryRequested();
+}
+
 final class FeeRetryRequested extends RegistrationEvent {
   const FeeRetryRequested();
 }

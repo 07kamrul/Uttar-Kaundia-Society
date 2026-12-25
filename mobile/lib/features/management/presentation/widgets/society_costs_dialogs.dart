@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/validation/bd_input.dart';
+import '../../../../core/format/bn_format.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/finance_entities.dart';
@@ -14,7 +16,9 @@ import 'society_costs_widgets.dart';
 
 /// Create / edit cost, split-with-preview and record-share-payment sheets.
 
-final _amountFormatter = FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'));
+final _amountFormatter = FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]'));
+
+num? _parseAmount(String text) => num.tryParse(toAsciiDigits(text.trim()));
 
 Future<void> showSocietyCostSheet(
   BuildContext context, {
@@ -52,6 +56,7 @@ class _SocietyCostFormState extends State<_SocietyCostForm> {
   late CostPaymentSource _source =
       widget.editing?.paymentSource ?? CostPaymentSource.societyFund;
   String? _receiptPath;
+  String? _error;
 
   @override
   void dispose() {
@@ -68,6 +73,7 @@ class _SocietyCostFormState extends State<_SocietyCostForm> {
     return BlocBuilder<SocietyCostsBloc, SocietyCostsState>(
       builder: (context, state) => FormSheet(
         icon: Icons.receipt_outlined,
+        error: _error,
         title: widget.editing == null
             ? loc.adminSocietyCostsCreateTitle
             : loc.adminSocietyCostsEditTitle,
@@ -168,12 +174,13 @@ class _SocietyCostFormState extends State<_SocietyCostForm> {
 
   Future<void> _save() async {
     final loc = AppLocalizations.of(context);
-    final amount = num.tryParse(_amount.text);
+    final amount = _parseAmount(_amount.text);
     final error = _validate(loc, amount);
     if (error != null) {
-      showAppToast(context, error, error: true);
+      setState(() => _error = error);
       return;
     }
+    setState(() => _error = null);
     String? optional(TextEditingController c) =>
         c.text.trim().isEmpty ? null : c.text.trim();
     final category = _categoryId;
@@ -194,7 +201,9 @@ class _SocietyCostFormState extends State<_SocietyCostForm> {
         ),
       ),
     );
-    if (ok && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (ok) return Navigator.of(context).pop();
+    setState(() => _error = loc.adminSocietyCostsErrorsSaveFailed);
   }
 }
 
@@ -245,7 +254,7 @@ class _SplitSheet extends StatelessWidget {
             Text(
               loc.adminSocietyCostsSplitSummaryLine(
                 societySplitMethodLabel(loc, state.splitMethod),
-                formatAmount(cost.totalAmount),
+                taka(cost.totalAmount, locale: loc.localeName),
               ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -328,7 +337,7 @@ class _SplitBody extends StatelessWidget {
                   child: Text(row.memberName, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
                 Text(
-                  formatAmount(row.amountDue),
+                  taka(row.amountDue, locale: loc.localeName),
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
@@ -363,10 +372,10 @@ class _ManualAmounts extends StatelessWidget {
             textAlign: TextAlign.end,
             decoration: InputDecoration(labelText: m.memberName, prefixText: '৳ '),
             onChanged: (v) => bloc.add(
-                SocietyManualAmountChanged(memberId: m.memberId, amount: num.tryParse(v))),
+                SocietyManualAmountChanged(memberId: m.memberId, amount: _parseAmount(v))),
           ),
         Text(
-          '${loc.adminSocietyCostsSplitRunningTotal}: ${formatAmount(bloc.manualTotal)}',
+          '${loc.adminSocietyCostsSplitRunningTotal}: ${taka(bloc.manualTotal, locale: loc.localeName)}',
           textAlign: TextAlign.end,
           style: theme.textTheme.titleSmall,
         ),
@@ -415,6 +424,7 @@ class _PaymentFormState extends State<_PaymentForm> {
   late final _amount = TextEditingController(text: '${_remaining > 0 ? _remaining : 0}');
   late final _receipt = TextEditingController(text: widget.share.receiptNo ?? '');
   String? _amountError;
+  bool _isSaveFailed = false;
 
   @override
   void dispose() {
@@ -430,9 +440,10 @@ class _PaymentFormState extends State<_PaymentForm> {
     return BlocBuilder<SocietyCostsBloc, SocietyCostsState>(
       builder: (context, state) => FormSheet(
         icon: Icons.payments_outlined,
+        error: _isSaveFailed ? loc.adminSocietyCostsErrorsPaymentFailed : null,
         title: loc.adminSocietyCostsPaymentTitle,
         subtitle:
-            '${share.memberName ?? '#${share.memberId}'} · ${loc.adminSocietyCostsPaymentRemaining}: ${formatAmount(_remaining)}',
+            '${share.memberName ?? '#${share.memberId}'} · ${loc.adminSocietyCostsPaymentRemaining}: ${taka(_remaining, locale: loc.localeName)}',
         actions: [
           AppButton(
             label: loc.adminSocietyCostsRecordPayment,
@@ -466,7 +477,7 @@ class _PaymentFormState extends State<_PaymentForm> {
   }
 
   Future<void> _submit() async {
-    final amount = num.tryParse(_amount.text);
+    final amount = _parseAmount(_amount.text);
     if (amount == null || amount < 0) {
       setState(() => _amountError = AppLocalizations.of(context).adminSocietyCostsErrorsAmountRequired);
       return;
@@ -481,6 +492,8 @@ class _PaymentFormState extends State<_PaymentForm> {
         receiptNo: receipt.isEmpty ? null : receipt,
       ),
     );
-    if (ok && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (ok) return Navigator.of(context).pop();
+    setState(() => _isSaveFailed = true);
   }
 }

@@ -1,13 +1,20 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/injector.dart';
+import '../../../core/format/bn_format.dart';
+import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/utils/download_utils.dart';
+import '../../../shared/widgets/download_button.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/admin_repository.dart';
 import '../domain/finance_entities.dart';
 import '../presentation/bloc/society_costs_bloc.dart';
+import '../presentation/society_costs_csv.dart';
 import '../presentation/widgets/management_page_kit.dart';
 import '../presentation/widgets/management_widgets.dart';
 import '../presentation/widgets/society_costs_dialogs.dart';
@@ -20,7 +27,15 @@ class SocietyCostsPage extends StatefulWidget {
   final String? propertyId;
   final String? returnUrl;
 
-  const SocietyCostsPage({super.key, this.id, this.propertyId, this.returnUrl});
+  final FileOpener openFile;
+
+  const SocietyCostsPage({
+    super.key,
+    this.id,
+    this.propertyId,
+    this.returnUrl,
+    this.openFile = saveAndOpenFile,
+  });
 
   @override
   State<SocietyCostsPage> createState() => _SocietyCostsPageState();
@@ -47,7 +62,11 @@ class _SocietyCostsPageState extends State<SocietyCostsPage> {
         listenWhen: (a, b) => a.actionError != b.actionError,
         listener: (context, state) {
           if (state.actionError != null) {
-            showAppToast(context, loc.adminSocietyCostsErrorsSaveFailed,
+            showAppToast(
+                context,
+                state.actionError is ReceiptUploadFailure
+                    ? loc.adminSocietyCostsErrorsReceiptUploadFailed
+                    : loc.adminSocietyCostsErrorsSaveFailed,
                 error: true);
           }
         },
@@ -69,7 +88,7 @@ class _SocietyCostsPageState extends State<SocietyCostsPage> {
         onRefresh: () => reloadAndWait<SocietyCostsEvent, SocietyCostsState>(
           bloc,
           const SocietyRefreshRequested(),
-          (s) => s.loading,
+          whileLoading: (s) => s.loading,
         ),
         children: [
           PageHeader(
@@ -121,6 +140,20 @@ class _SocietyCostsPageState extends State<SocietyCostsPage> {
     }
     return [
       ReloadingBar(visible: state.loading),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.pageGutter, vertical: 4),
+          child: DownloadButton(
+            label: loc.adminSocietyCostsExportCsv,
+            // The mark at the start makes Excel read the Bangla correctly.
+            fetch: () async => utf8.encode('\ufeff${societyCostsCsv(loc, state.costs)}'),
+            fileName: 'society-costs-${isoDate(DateTime.now())}.csv',
+            failedMessage: loc.memberRoadmapExportError,
+            openFile: widget.openFile,
+          ),
+        ),
+      ),
       CardGrid(
         minItemWidth: 380,
         maxColumns: 2,

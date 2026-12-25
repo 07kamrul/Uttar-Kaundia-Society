@@ -1,3 +1,5 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -5,6 +7,7 @@ import '../../../../core/di/injector.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/utils/download_utils.dart';
+import '../../../../shared/utils/file_utils.dart' show FileTooLargeError;
 import '../../data/resolution_book_repository.dart';
 import '../../domain/resolution_book_entities.dart';
 import 'resolution_book_bloc.dart' show ResolutionBookStatus;
@@ -24,9 +27,25 @@ class ResolutionBookDetailBloc
     on<ResolutionBookDetailPdfDownloadRequested>(_onPdfDownloadRequested);
     on<ResolutionBookDetailPdfSavedPathCleared>(_onPdfSavedPathCleared);
     on<ResolutionBookDetailResolutionStatusChanged>(_onResolutionStatusChanged);
+    on<ResolutionBookDetailNoticePublished>((e, emit) => _runAction(emit, MeetingAction.notice,
+        (m) => _repository.publishNotice(m.id, override: e.force)));
+    on<ResolutionBookDetailCompleted>((e, emit) => _runAction(emit, MeetingAction.complete,
+        (m) => _repository.completeMeeting(m.id, acknowledgeNoQuorum: e.acknowledgeNoQuorum)));
+    on<ResolutionBookDetailRecordingAdded>((e, emit) => _runAction(emit, MeetingAction.upload, (m) async {
+          if (e.file.isTooLarge) throw const FileTooLargeError();
+          final added = await _repository.uploadRecording(m.id, e.file);
+          return m.copyWith(recordings: [...m.recordings, added]);
+        }));
+    on<ResolutionBookDetailVoteModeChanged>((e, emit) => _changeVote(
+        emit, e.resolutionId, () => _repository.updateVoteMode(e.resolutionId, e.mode)));
+    on<ResolutionBookDetailCastingVoteChanged>((e, emit) => _changeVote(
+        emit, e.resolutionId, () => _repository.updateCastingVote(e.resolutionId, e.vote)));
   }
 
   final ResolutionBookRepository _repository;
+
+  /// Exposed so the page can download recordings without another dependency.
+  ResolutionBookRepository get repository => _repository;
 
   Future<void> _onLoadRequested(
     ResolutionBookDetailLoadRequested event,
@@ -42,8 +61,63 @@ class ResolutionBookDetailBloc
           clearError: true));
     } on ApiException {
       emit(state.copyWith(status: ResolutionBookStatus.failure, error: true));
+      return;
+    }
+    await _loadQuorum(emit);
+  }
+
+  /// Only a hint on the page; the server checks the quorum itself.
+  Future<void> _loadQuorum(Emitter<ResolutionBookDetailState> emit) async {
+    if (state.councilQuorum != null || state.meeting?.status != MeetingStatus.scheduled) return;
+    try {
+      final quorum = await _repository.councilQuorum();
+      emit(state.copyWith(councilQuorum: quorum));
+    } on ApiException {
+      // Shown as unknown.
     }
   }
+
+  Future<void> _runAction(
+    Emitter<ResolutionBookDetailState> emit,
+    MeetingAction action,
+    Future<MeetingDetail> Function(MeetingDetail meeting) run,
+  ) async {
+    final meeting = state.meeting;
+    if (meeting == null || state.busyAction != null) return;
+    emit(state.copyWith(clearAction: true, busyAction: action));
+    try {
+      final updated = await run(meeting);
+      emit(state.copyWith(clearAction: true, meeting: updated));
+    } catch (e) {
+      emit(state.copyWith(clearAction: true, failedAction: action, actionError: e));
+    }
+  }
+
+  Future<void> _changeVote(
+    Emitter<ResolutionBookDetailState> emit,
+    String id,
+    Future<Resolution> Function() save,
+  ) async {
+    emit(state.copyWith(statusSavingId: id));
+    final otherErrors = {
+      for (final e in state.resolutionErrors.entries)
+        if (e.key != id) e.key: e.value,
+    };
+    try {
+      final updated = await save();
+      emit(state.copyWith(
+        meeting: _withResolution(state.meeting, updated),
+        clearStatusSaving: true,
+        resolutionErrors: otherErrors,
+      ));
+    } on ApiException catch (e) {
+      emit(state.copyWith(clearStatusSaving: true, resolutionErrors: {...otherErrors, id: e}));
+    }
+  }
+
+  static MeetingDetail? _withResolution(MeetingDetail? meeting, Resolution updated) => meeting?.copyWith(
+        resolutions: [for (final r in meeting.resolutions) r.id == updated.id ? updated : r],
+      );
 
   Future<void> _onPdfDownloadRequested(
     ResolutionBookDetailPdfDownloadRequested event,
@@ -79,48 +153,12 @@ class ResolutionBookDetailBloc
     try {
       final updated = await _repository.updateResolutionStatus(
           event.resolutionId, event.status);
-      final meeting = state.meeting;
-      if (meeting != null) {
-        emit(state.copyWith(
-          meeting: MeetingDetailShim.apply(meeting, updated),
-          clearStatusSaving: true,
-        ));
-      } else {
-        emit(state.copyWith(clearStatusSaving: true));
-      }
+      emit(state.copyWith(
+        meeting: _withResolution(state.meeting, updated),
+        clearStatusSaving: true,
+      ));
     } on ApiException {
       emit(state.copyWith(clearStatusSaving: true, statusSaveFailed: true));
     }
-  }
-}
-
-/// Pure helper replacing the Angular spread-update idiom.
-class MeetingDetailShim {
-  const MeetingDetailShim._();
-
-  static MeetingDetail apply(MeetingDetail meeting, Resolution updated) {
-    return MeetingDetail(
-      id: meeting.id,
-      meetingNo: meeting.meetingNo,
-      date: meeting.date,
-      time: meeting.time,
-      meetingType: meeting.meetingType,
-      chairperson: meeting.chairperson,
-      nextMeetingDate: meeting.nextMeetingDate,
-      status: meeting.status,
-      resolutionCount: meeting.resolutionCount,
-      attendancePresent: meeting.attendancePresent,
-      attendanceTotal: meeting.attendanceTotal,
-      attendancePercent: meeting.attendancePercent,
-      agenda: meeting.agenda,
-      summary: meeting.summary,
-      createdBy: meeting.createdBy,
-      updatedAt: meeting.updatedAt,
-      resolutions: [
-        for (final r in meeting.resolutions) r.id == updated.id ? updated : r,
-      ],
-      attendance: meeting.attendance,
-      recordings: meeting.recordings,
-    );
   }
 }

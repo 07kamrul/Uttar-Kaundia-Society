@@ -87,6 +87,13 @@ class FinanceTransaction {
     this.linkedPaymentId,
     this.createdByName,
     this.isActive = true,
+    this.requiresSecondary = false,
+    this.secondApprovedByName,
+    this.secondApprovedAt,
+    this.incomeSource,
+    this.incomeJustification,
+    this.isForeignFunding = false,
+    this.governmentApprovalRef,
   });
 
   final int id;
@@ -111,6 +118,16 @@ class FinanceTransaction {
   final int? linkedPaymentId;
   final String? createdByName;
   final bool isActive;
+
+  /// Over the two-person limit: the first approval is in, a second one by
+  /// somebody else is still needed.
+  final bool requiresSecondary;
+  final String? secondApprovedByName;
+  final String? secondApprovedAt;
+  final String? incomeSource;
+  final String? incomeJustification;
+  final bool isForeignFunding;
+  final String? governmentApprovalRef;
 }
 
 class FinanceLedgerPage {
@@ -189,6 +206,10 @@ class FinanceTransactionInput {
     this.status,
     this.linkedPaymentType,
     this.linkedPaymentId,
+    this.incomeSource,
+    this.incomeJustification,
+    this.isForeignFunding = false,
+    this.governmentApprovalRef,
   });
 
   final String txnDate;
@@ -203,6 +224,12 @@ class FinanceTransactionInput {
   final FinanceStatus? status;
   final PaymentSourceType? linkedPaymentType;
   final int? linkedPaymentId;
+
+  /// Income only.
+  final String? incomeSource;
+  final String? incomeJustification;
+  final bool isForeignFunding;
+  final String? governmentApprovalRef;
 }
 
 /// A pending member-reported installment payment awaiting committee review.
@@ -224,6 +251,7 @@ class AdminInstallmentPayment {
     this.reviewedAt,
     this.memberName,
     this.memberDisplayId,
+    this.accountSnapshot,
   });
 
   final int id;
@@ -243,6 +271,9 @@ class AdminInstallmentPayment {
   final int memberId;
   final String? memberName;
   final String? memberDisplayId;
+
+  /// Masked society account the member says they paid into; null for cash.
+  final String? accountSnapshot;
   final List<PayableInstallment> installments;
 }
 

@@ -209,6 +209,7 @@ class OtherFeePaymentSubmission {
     this.note,
     this.amount,
     this.additionalHeads,
+    this.paymentAccountId,
   });
 
   final String feeType;
@@ -222,4 +223,7 @@ class OtherFeePaymentSubmission {
 
   /// Only for the picnic calculation.
   final int? additionalHeads;
+
+  /// Society account paid into; null for cash.
+  final int? paymentAccountId;
 }

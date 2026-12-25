@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/feature_flags/feature_flag.dart';
 import '../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
@@ -62,7 +62,7 @@ class _SubmissionsView extends StatelessWidget {
         final bloc = context.read<SubmissionsBloc>();
         return PageBody(
           onRefresh: () => reloadAndWait(
-              bloc, const SubmissionsLoadRequested(), (s) => s.loading),
+              bloc, const SubmissionsLoadRequested(), whileLoading: (s) => s.loading),
           children: [
             PageHeader(
               icon: Icons.assignment_outlined,
@@ -180,7 +180,7 @@ class SubmissionListCard extends StatelessWidget {
         InfoRow(
           label: loc.adminSubmissionsListTableHeadersDate,
           value:
-              date == null ? s.createdAt : DateFormat('yyyy-MM-dd').format(date),
+              date == null ? s.createdAt : bnDate(date, locale: loc.localeName),
         ),
       ],
     );

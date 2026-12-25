@@ -28,6 +28,10 @@ adapted to mobile idioms, NOT pixel-copied web layouts. Do not change backend co
   (e.g. `registration.stepTitles.member` → `registrationStepTitlesMember`).
   Add MISSING keys to BOTH `lib/l10n/app_bn.arb` (template, Bangla) and `app_en.arb`, then run
   `flutter gen-l10n`. Bangla default. NEVER hard-code user-visible strings outside ARB.
+  gen-l10n orders parameters by placeholder, not by sentence: check the generated signature.
+- Numbers, dates and money: `bnNumber`, `bnDate`, `bnDateTime`, `taka` from
+  `lib/core/format/bn_format.dart` with `locale: loc.localeName`, so digits follow the language.
+- Errors shown to people: `apiErrorMessage` (never raw server text).
 - Router: `lib/core/router/app_router.dart` — pages already routed with `id` / `propertyId` /
   `returnUrl` params. Use `context.go('/path')`. Guards/permissions already wired in
   `lib/core/router/guards.dart`.
@@ -36,10 +40,11 @@ adapted to mobile idioms, NOT pixel-copied web layouts. Do not change backend co
 ## Shared widgets (`lib/shared/widgets/widgets.dart`)
 `PageHeader`, `AppCard`, `AppButton` (primary/secondary/danger/ghost), `StatusBadge`
 (`StatusKind.pending/approved/rejected/neutral`), `EmptyState`, `InlineError(message, onRetry)`,
-`SkeletonLoader`, `AppTabs`, `AppCheckbox` (white fill/black border/black check),
+`SkeletonLoader`, `AppTabs`, `AppCheckbox` (whole row is one labelled tap target),
 `AppDialog.confirm`, `showAppToast(context, msg, error:)`, `AppDataTableCards` (mobile
 list-cards instead of wide tables). Need more shared widgets? Put them in a NEW file
-`lib/shared/widgets/widgets_<area>.dart` — never edit `widgets.dart` (parallel agents).
+`lib/shared/widgets/widgets_<area>.dart`; edit `widgets.dart` only to fix an existing widget.
+Charts are drawn by hand in `lib/shared/charts/` (no chart package).
 
 ## Every async screen must have
 loading skeleton → data → `EmptyState` when list empty → `InlineError` with retry on failure.
@@ -64,5 +69,7 @@ Touch targets ≥ 48dp. No overflow with Bangla text (taller glyphs) or in dark 
   network).
 - Mappers: assert EVERY field incl. snake_case spelling (write the raw JSON literal yourself).
 - Repository: mock `ApiClient` with `mocktail` (mock `getUri` etc.).
-- Widget tests for critical interactions only.
+- Widget tests for critical interactions only; helpers in `test/support/` (`pumpBn`, `useFlags`,
+  `pumpAppRouter`).
+- `test/conventions/source_text_test.dart` fails on hard-coded amounts and Bangla/English label pairs.
 Run: `flutter analyze` (must be clean) and `flutter test` (all green) before finishing.

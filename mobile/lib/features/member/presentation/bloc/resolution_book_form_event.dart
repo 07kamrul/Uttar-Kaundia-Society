@@ -36,6 +36,12 @@ class ResolutionBookFormChanged extends ResolutionBookFormEvent {
     this.summary,
     this.nextMeetingDate,
     this.status,
+    this.chairpersonId,
+    this.councilType,
+    this.scheduledDate,
+    this.scheduledTime,
+    this.acknowledgeNoQuorum,
+    this.notify,
   });
 
   final String? meetingNo;
@@ -47,6 +53,12 @@ class ResolutionBookFormChanged extends ResolutionBookFormEvent {
   final String? summary;
   final String? nextMeetingDate;
   final MeetingStatus? status;
+  final String? chairpersonId;
+  final CouncilType? councilType;
+  final String? scheduledDate;
+  final String? scheduledTime;
+  final bool? acknowledgeNoQuorum;
+  final bool? notify;
 
   @override
   List<Object?> get props => [
@@ -59,6 +71,12 @@ class ResolutionBookFormChanged extends ResolutionBookFormEvent {
         summary,
         nextMeetingDate,
         status,
+        chairpersonId,
+        councilType,
+        scheduledDate,
+        scheduledTime,
+        acknowledgeNoQuorum,
+        notify,
       ];
 }
 
@@ -83,6 +101,40 @@ class ResolutionBookFormResolutionChanged extends ResolutionBookFormEvent {
 
   @override
   List<Object?> get props => [index, row];
+}
+
+/// The people picked for the attendance list; new ones start as absent.
+class ResolutionBookFormAttendeesPicked extends ResolutionBookFormEvent {
+  const ResolutionBookFormAttendeesPicked(this.members);
+
+  final List<MemberRef> members;
+
+  @override
+  List<Object?> get props => [members];
+}
+
+/// Marks [memberId], or everyone when it is null.
+class ResolutionBookFormAttendanceMarked extends ResolutionBookFormEvent {
+  const ResolutionBookFormAttendanceMarked(this.status, {this.memberId});
+
+  final AttendanceStatus status;
+  final String? memberId;
+
+  @override
+  List<Object?> get props => [status, memberId];
+}
+
+class ResolutionBookFormFilesChanged extends ResolutionBookFormEvent {
+  const ResolutionBookFormFilesChanged(this.files);
+
+  final List<MeetingFile> files;
+
+  @override
+  List<Object?> get props => [files];
+}
+
+class ResolutionBookFormDraftDiscarded extends ResolutionBookFormEvent {
+  const ResolutionBookFormDraftDiscarded();
 }
 
 class ResolutionBookFormSubmitted extends ResolutionBookFormEvent {

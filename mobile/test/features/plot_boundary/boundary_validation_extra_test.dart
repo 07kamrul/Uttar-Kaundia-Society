@@ -37,10 +37,23 @@ void main() {
   group('area mismatch warning', () {
     final drawn = validate(_square).areaShotangsho;
 
-    test('is raised when the drawn area is far from the declared one', () {
-      final v = validate(_square, declaredShotangsho: drawn / 3);
+    test('is raised when the drawn area is far below the declared one', () {
+      final v = validate(_square, declaredShotangsho: drawn * 3);
       expect(v.areaMismatch, isTrue);
       expect(v.canSave, isTrue, reason: 'a warning must never block saving');
+    });
+
+    test('a drawing larger than the declared land blocks saving', () {
+      final v = validate(_square, declaredShotangsho: drawn / 1.1);
+      expect(v.areaExceeds, isTrue);
+      expect(v.areaMismatch, isFalse, reason: 'one message, not two');
+      expect(v.canSave, isFalse);
+    });
+
+    test('GPS noise of up to 1% above the declared land is accepted', () {
+      final v = validate(_square, declaredShotangsho: drawn / 1.005);
+      expect(v.areaExceeds, isFalse);
+      expect(v.canSave, isTrue);
     });
 
     test('is not raised within the 35% tolerance', () {

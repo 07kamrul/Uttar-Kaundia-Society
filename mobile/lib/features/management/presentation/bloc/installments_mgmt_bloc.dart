@@ -11,13 +11,9 @@ part 'installments_mgmt_state.dart';
 
 // ----- Installments management (member picker + month cards) -----
 
-// Sentinel used by copyWith to distinguish 'not passed' from 'set to null'.
-// ignore: unused_element
-T _same<T>() => throw UnsupportedError('sentinel');
-
 class InstallmentsMgmtBloc
     extends Bloc<InstallmentsMgmtEvent, InstallmentsMgmtState> {
-  InstallmentsMgmtBloc({required AdminRepository repository})
+  InstallmentsMgmtBloc({required AdminRepository repository, this.initialMemberId})
       : _repository = repository,
         super(const InstallmentsMgmtState()) {
     on<InstallmentsMembersLoadRequested>(_onMembersLoadRequested);
@@ -27,6 +23,9 @@ class InstallmentsMgmtBloc
   }
 
   final AdminRepository _repository;
+
+  /// Opened first when that member is in the list.
+  final String? initialMemberId;
 
   Member? get selectedMember {
     final id = state.selectedMemberId;
@@ -48,7 +47,8 @@ class InstallmentsMgmtBloc
           .toList();
       emit(state.copyWith(members: members, loadingMembers: false));
       if (members.isNotEmpty) {
-        await _selectMember(members.first.id, emit);
+        final wanted = members.where((m) => m.id == initialMemberId).firstOrNull;
+        await _selectMember((wanted ?? members.first).id, emit);
       }
     } catch (e) {
       emit(state.copyWith(loadingMembers: false, error: () => e));

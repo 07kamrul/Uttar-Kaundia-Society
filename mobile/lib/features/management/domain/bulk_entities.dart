@@ -1,5 +1,10 @@
 import 'finance_entities.dart';
 
+/// Unique over the three queues. Other-fee ids need [idRef] (`picnic:4`)
+/// because fee and picnic ids overlap; without it the row is a plain fee.
+String verificationKey(String kind, int id, String? idRef) =>
+    kind == 'other_fee' ? '$kind:${idRef ?? 'fee:$id'}' : '$kind:$id';
+
 /// One payment the bulk approve accepted.
 class BulkApprovedItem {
   const BulkApprovedItem({required this.kind, required this.id, this.amount, this.idRef});
@@ -17,6 +22,8 @@ class BulkApprovedItem {
 
   /// Other-fee items only: `fee:<id>` or `picnic:<id>` (the ids overlap).
   final String? idRef;
+
+  String get rowKey => verificationKey(kind, id, idRef);
 }
 
 /// One payment the bulk approve could not approve, with the server's code
@@ -35,6 +42,8 @@ class BulkFailedItem {
   final int id;
   final String code;
   final String? idRef;
+
+  String get rowKey => verificationKey(kind, id, idRef);
 }
 
 /// POST /admin/payment-verifications/bulk-approve: per-item results.
@@ -71,14 +80,13 @@ class BulkApproveResult {
   List<int> get approvedIds => [for (final a in approved) a.id];
 }
 
-/// Exact total of [payments] as "1500.00": summed in cents so 0.1 + 0.2 is
-/// 0.30. It is the stale guard the server compares with its own total.
-String bulkTotalString(Iterable<AdminInstallmentPayment> payments) {
-  var cents = 0;
-  for (final p in payments) {
-    cents += (p.amount * 100).round();
-  }
-  final whole = cents ~/ 100;
-  final frac = (cents % 100).toString().padLeft(2, '0');
-  return '$whole.$frac';
+/// Exact total as "1500.00": summed in cents so 0.1 + 0.2 is 0.30. It is the
+/// stale guard the server compares with its own total.
+String exactTotal(Iterable<num> amounts) {
+  final cents = amounts.fold<int>(0, (sum, amount) => sum + (amount * 100).round());
+  return '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
 }
+
+/// [exactTotal] of installment payments.
+String bulkTotalString(Iterable<AdminInstallmentPayment> payments) =>
+    exactTotal(payments.map((p) => p.amount));

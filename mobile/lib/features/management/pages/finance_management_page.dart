@@ -6,153 +6,145 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../governance/pages/governance_widgets.dart';
+import '../../registers/pages/register_widgets.dart' show sessionPermissions;
 import '../data/admin_repository.dart';
 import '../domain/finance_entities.dart';
-import '../presentation/bloc/bloc_actions.dart';
 import '../presentation/bloc/finance_bloc.dart';
-import '../presentation/widgets/finance_management_dialogs.dart';
-import '../presentation/widgets/finance_management_widgets.dart';
+import '../presentation/widgets/finance_decisions.dart';
+import '../presentation/widgets/finance_filter_panel.dart';
+import '../presentation/widgets/finance_notice_dialog.dart';
+import '../presentation/widgets/finance_overview.dart';
+import '../presentation/widgets/finance_txn_card.dart';
 import '../presentation/widgets/management_page_kit.dart';
 import '../presentation/widgets/management_widgets.dart';
+import 'finance_transaction_form.dart';
 
-/// Finance management (Angular finance-management): overview tiles, filters,
-/// ledger with pagination, transaction CRUD + workflow actions, unlinked
-/// payment linking, report notice publishing.
-class FinanceManagementPage extends StatefulWidget {
-  final String? id;
-  final String? propertyId;
-  final String? returnUrl;
+const _secondApprovalPermission = 'fund.approve_secondary';
+const _allMembersPermission = 'member.view_all';
+const _settingsPermission = 'manage_system_config';
 
-  const FinanceManagementPage(
-      {super.key, this.id, this.propertyId, this.returnUrl});
+/// Finance management (Angular finance-management): summary, filters, ledger
+/// and the steps from draft to approval, including the second approval of
+/// large expenses.
+class FinanceManagementPage extends StatelessWidget {
+  const FinanceManagementPage({
+    super.key,
+    this.adminRepository,
+    this.financeRepository,
+    this.permissions,
+    this.pickReceipt,
+    this.now = DateTime.now,
+  });
 
-  @override
-  State<FinanceManagementPage> createState() => _FinanceManagementPageState();
-}
-
-class _FinanceManagementPageState extends State<FinanceManagementPage> {
-  final _searchController = TextEditingController();
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
+  /// Test seams; the live services by default.
+  final AdminRepository? adminRepository;
+  final FinanceRepository? financeRepository;
+  final Set<String>? permissions;
+  final ReceiptPicker? pickReceipt;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
+    final granted = permissions ?? sessionPermissions();
     return BlocProvider(
       create: (_) => FinanceBloc(
-        adminRepository: AdminRepository(apiClient: sl<ApiClient>()),
-        financeRepository: FinanceRepository(apiClient: sl<ApiClient>()),
+        adminRepository: adminRepository ?? AdminRepository(apiClient: sl<ApiClient>()),
+        financeRepository: financeRepository ?? FinanceRepository(apiClient: sl<ApiClient>()),
+        canSeeDues: granted.contains(_allMembersPermission),
       )..add(const FinanceInitRequested()),
-      child: BlocConsumer<FinanceBloc, FinanceState>(
-        listenWhen: (a, b) => a.actionError != b.actionError,
-        listener: (context, state) {
-          if (state.actionError != null) {
-            showAppToast(context, describeApiError(context, state.actionError),
-                error: true);
-          }
-        },
-        builder: (context, state) => _buildScaffold(context, state),
+      child: BlocBuilder<FinanceBloc, FinanceState>(
+        builder: (context, state) => _Ledger(
+          bloc: context.read<FinanceBloc>(),
+          state: state,
+          granted: granted,
+          pickReceipt: pickReceipt,
+          now: now(),
+        ),
       ),
     );
   }
+}
 
-  Widget _buildScaffold(BuildContext context, FinanceState state) {
-    final loc = AppLocalizations.of(context);
-    final bloc = context.read<FinanceBloc>();
+class _Ledger extends StatelessWidget {
+  const _Ledger({
+    required this.bloc,
+    required this.state,
+    required this.granted,
+    required this.pickReceipt,
+    required this.now,
+  });
+
+  final FinanceBloc bloc;
+  final FinanceState state;
+  final Set<String> granted;
+  final ReceiptPicker? pickReceipt;
+  final DateTime now;
+
+  void _openForm(BuildContext context, [FinanceTransaction? editing]) => showFinanceTransactionForm(
+        context,
+        bloc: bloc,
+        editing: editing,
+        canAddCategory: granted.contains(_settingsPermission),
+        pickReceipt: pickReceipt,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       floatingActionButton: AddFab(
-        label: loc.adminFinanceManagementCreate,
-        onPressed: () => showFinanceTransactionSheet(context, bloc: bloc),
+        label: l10n.adminFinanceManagementCreate,
+        onPressed: state.busy ? null : () => _openForm(context),
       ),
       body: PageBody(
         padding: const EdgeInsets.only(bottom: kFabClearance),
         onRefresh: () => reloadAndWait<FinanceEvent, FinanceState>(
           bloc,
           const FinanceInitRequested(),
-          (s) => s.loading,
+          whileLoading: (s) => s.loading,
         ),
         children: [
           PageHeader(
             icon: Icons.account_balance_outlined,
-            title: loc.adminFinanceManagementTitle,
-            subtitle: loc.adminFinanceManagementSubtitle,
-            actions: [_publishNoticeButton(context, state, bloc)],
+            title: l10n.adminFinanceManagementTitle,
+            subtitle: l10n.adminFinanceManagementSubtitle,
+            actions: [_noticeButton(context, l10n)],
           ),
-          if (state.overview != null) FinanceOverviewTiles(overview: state.overview!),
-          _filters(state, bloc),
-          ..._ledger(context, state, bloc),
+          FinanceOverviewSection(
+            overview: state.overview,
+            failed: state.overviewFailed,
+            topDues: state.topDues,
+            onRetry: () => bloc.add(const FinanceOverviewLoadRequested()),
+            onViewPending: () => bloc.add(const FinanceFiltersChanged(statusFilter: FinanceStatus.pending)),
+          ),
+          FinanceFilterPanel(bloc: bloc, state: state),
+          ..._rows(context, l10n),
         ],
       ),
     );
   }
 
-  Widget _publishNoticeButton(
-      BuildContext context, FinanceState state, FinanceBloc bloc) {
-    final loc = AppLocalizations.of(context);
-    final label = state.noticeDone
-        ? loc.adminFinanceManagementNoticeDone
-        : loc.adminFinanceManagementNoticePublish;
+  Widget _noticeButton(BuildContext context, AppLocalizations l10n) {
+    final label =
+        state.noticeDone ? l10n.adminFinanceManagementNoticeDone : l10n.adminFinanceManagementNoticePublish;
     final icon = state.noticeDone ? Icons.check_circle_outline : Icons.campaign_outlined;
-    final onPressed =
-        state.busy ? null : () => bloc.add(const FinanceReportNoticePublished());
+    final onPressed = state.busy ? null : () => showFinanceNoticeDialog(context, bloc);
+    const key = Key('financeNotice');
     if (context.isCompact) {
-      return IconButton.filledTonal(
-        tooltip: label,
-        icon: Icon(icon),
-        onPressed: onPressed,
-      );
+      return IconButton.filledTonal(key: key, tooltip: label, icon: Icon(icon), onPressed: onPressed);
     }
     return AppButton(
-      label: label,
-      icon: icon,
-      variant: AppButtonVariant.secondary,
-      onPressed: onPressed,
-    );
+        key: key, label: label, icon: icon, variant: AppButtonVariant.secondary, onPressed: onPressed);
   }
 
-  Widget _filters(FinanceState state, FinanceBloc bloc) {
-    void search() => bloc.add(FinanceFiltersChanged(
-          statusFilter: state.statusFilter,
-          typeFilter: state.typeFilter,
-          search: _searchController.text,
-        ));
-    void dateChanged({String? from, String? to}) {
-      bloc
-        ..add(FinanceDateRangeChanged(from: from, to: to))
-        ..add(const FinanceRefreshRequested());
-    }
-
-    return FinanceFilterPanel(
-      statusFilter: state.statusFilter,
-      typeFilter: state.typeFilter,
-      dateFrom: state.dateFrom,
-      dateTo: state.dateTo,
-      searchController: _searchController,
-      onStatusChanged: (v) => bloc.add(FinanceFiltersChanged(
-          statusFilter: v, typeFilter: state.typeFilter)),
-      onTypeChanged: (v) => bloc.add(FinanceFiltersChanged(
-          statusFilter: state.statusFilter, typeFilter: v)),
-      onDateFromChanged: (v) => dateChanged(from: v),
-      onDateToChanged: (v) => dateChanged(to: v),
-      onSearch: search,
-      onReset: () {
-        _searchController.clear();
-        bloc.add(const FinanceFiltersReset());
-      },
-    );
-  }
-
-  List<Widget> _ledger(BuildContext context, FinanceState state, FinanceBloc bloc) {
-    final loc = AppLocalizations.of(context);
+  List<Widget> _rows(BuildContext context, AppLocalizations l10n) {
     final ledger = state.ledger;
     if (state.loading && ledger == null) return const [SkeletonLoader(lines: 6)];
     if (state.error != null) {
       return [
         InlineError(
-          message: loc.adminFinanceManagementErrorsLoadFailed,
+          message: l10n.adminFinanceManagementErrorsLoadFailed,
           onRetry: () => bloc.add(const FinanceRefreshRequested()),
         ),
       ];
@@ -161,103 +153,38 @@ class _FinanceManagementPageState extends State<FinanceManagementPage> {
       return [
         EmptyState(
           icon: Icons.receipt_long_outlined,
-          message:
-              '${loc.adminFinanceManagementLedgerEmpty}\n${loc.adminFinanceManagementLedgerEmptyHint}',
+          message: '${l10n.adminFinanceManagementLedgerEmpty}\n${l10n.adminFinanceManagementLedgerEmptyHint}',
         ),
       ];
     }
     return [
-      SectionTitle(loc.adminFinanceManagementLedgerCount(ledger.total)),
+      SectionTitle(l10n.adminFinanceManagementLedgerCount(govNumber(context, ledger.total))),
       ReloadingBar(visible: state.loading),
-      CardGrid(
-        minItemWidth: 380,
-        maxColumns: 2,
-        children: [
-          for (final txn in ledger.items) _txnCard(context, state, bloc, txn),
-        ],
-      ),
-      PageStepper(
-        label: loc.adminFinanceManagementLedgerPage(state.page, bloc.totalPages),
-        onPrevious: state.page > 1
-            ? () => bloc.add(FinancePageChanged(delta: -1))
-            : null,
-        onNext: state.page < bloc.totalPages
-            ? () => bloc.add(FinancePageChanged(delta: 1))
-            : null,
-      ),
+      ManagementRecordGrid(children: [for (final txn in ledger.items) _row(context, txn)]),
+      _pager(context, l10n),
     ];
   }
 
-  Widget _txnCard(BuildContext context, FinanceState state, FinanceBloc bloc,
-      FinanceTransaction txn) {
-    return FinanceTxnCard(
-      key: ValueKey(txn.id),
-      txn: txn,
-      expanded: state.expandedId == txn.id,
-      busy: state.busy,
-      onToggle: () => bloc.add(FinanceRowToggled(id: txn.id)),
-      actions: FinanceTxnActions(
-        onSubmit: () => bloc.add(FinanceDraftSubmitted(txn: txn)),
-        onApprove: () => _approve(context, bloc, txn),
-        onReject: () => _withReason(context, bloc, txn, _ReasonAction.reject),
-        onReverse: () => _withReason(context, bloc, txn, _ReasonAction.reverse),
-        onDelete: () => _withReason(context, bloc, txn, _ReasonAction.delete),
-        onEdit: () => showFinanceTransactionSheet(context, bloc: bloc, editing: txn),
-      ),
-    );
-  }
+  Widget _pager(BuildContext context, AppLocalizations l10n) => PageStepper(
+        label: l10n.adminFinanceManagementLedgerPage(
+            govNumber(context, state.page), govNumber(context, bloc.totalPages)),
+        onPrevious: state.page > 1 ? () => bloc.add(const FinancePageChanged(delta: -1)) : null,
+        onNext: state.page < bloc.totalPages ? () => bloc.add(const FinancePageChanged(delta: 1)) : null,
+      );
 
-  Future<void> _approve(
-      BuildContext context, FinanceBloc bloc, FinanceTransaction txn) async {
-    final loc = AppLocalizations.of(context);
-    final confirmed = await confirmDialog(
-      context,
-      title: loc.adminFinanceManagementModalsApproveTitle,
-      message: loc.adminFinanceManagementModalsApproveConfirm,
-    );
-    if (confirmed && context.mounted) {
-      await dispatchForBool(bloc, (c) => FinanceApproved(txn: txn, completer: c));
-    }
-  }
-
-  Future<void> _withReason(BuildContext context, FinanceBloc bloc,
-      FinanceTransaction txn, _ReasonAction action) async {
-    final loc = AppLocalizations.of(context);
-    final (title, label) = switch (action) {
-      _ReasonAction.reject => (
-          loc.adminFinanceManagementModalsRejectTitle,
-          loc.adminFinanceManagementModalsRejectReason,
+  Widget _row(BuildContext context, FinanceTransaction txn) => FinanceTxnCard(
+        key: ValueKey(txn.id),
+        txn: txn,
+        isExpanded: state.expandedId == txn.id,
+        incomeSources: state.incomeSources,
+        onToggle: () => bloc.add(FinanceRowToggled(id: txn.id)),
+        actions: FinanceTxnActions(
+          txn: txn,
+          bloc: bloc,
+          isBusy: state.busy,
+          canSecondApprove: granted.contains(_secondApprovalPermission),
+          onEdit: () => _openForm(context, txn),
+          now: now,
         ),
-      _ReasonAction.reverse => (
-          loc.adminFinanceManagementModalsReverseTitle,
-          loc.adminFinanceManagementModalsReverseReason,
-        ),
-      _ReasonAction.delete => (
-          loc.adminFinanceManagementModalsDeleteTitle,
-          loc.adminFinanceManagementModalsDeleteReason,
-        ),
-    };
-    final reason = await showReasonDialog(
-      context,
-      title: title,
-      label: label,
-      summary: txn.description,
-      confirmLabel: loc.commonConfirmAction,
-      validator: (text) =>
-          text.isEmpty ? loc.adminFinanceManagementErrorsReasonRequired : null,
-    );
-    if (reason == null || reason.isEmpty || !context.mounted) return;
-    final ok = switch (action) {
-      _ReasonAction.reject => await dispatchForBool(
-          bloc, (c) => FinanceRejected(txn: txn, reason: reason, completer: c)),
-      _ReasonAction.reverse => await dispatchForBool(
-          bloc, (c) => FinanceReversed(txn: txn, reason: reason, completer: c)),
-      _ReasonAction.delete => await dispatchForBool(
-          bloc, (c) => FinanceDeleted(txn: txn, reason: reason, completer: c)),
-    };
-    if (ok && context.mounted) showAppToast(context, loc.commonSave);
-  }
+      );
 }
-
-/// Reject / reverse / delete all require a reason.
-enum _ReasonAction { reject, reverse, delete }

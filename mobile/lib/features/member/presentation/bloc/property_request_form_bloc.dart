@@ -7,8 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injector.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/phone/phone.dart';
+import '../../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../../shared/utils/file_utils.dart';
+import '../../../registration/data/config_list_repository.dart';
+import '../../../registration/domain/registration_form.dart' show defaultPropertyTypes;
 import '../../data/member_repository.dart';
 import '../../domain/member_entities.dart';
 
@@ -17,15 +19,13 @@ part 'property_request_form_state.dart';
 
 class PropertyRequestFormBloc
     extends Bloc<PropertyRequestFormEvent, PropertyRequestFormState> {
-  PropertyRequestFormBloc({MemberRepository? repository})
+  PropertyRequestFormBloc({MemberRepository? repository, ConfigListRepository? configLists})
       : _repository =
             repository ?? MemberRepository(apiClient: sl<ApiClient>()),
+        _configLists = configLists,
         super(const PropertyRequestFormState()) {
     on<PropertyRequestFormInitialized>(_onInitialized);
     on<PropertyRequestFormFieldChanged>(_onFieldChanged);
-    on<PropertyRequestFormCoOwnerAdded>(_onCoOwnerAdded);
-    on<PropertyRequestFormCoOwnerRemoved>(_onCoOwnerRemoved);
-    on<PropertyRequestFormCoOwnerChanged>(_onCoOwnerChanged);
     on<PropertyRequestFormDocAdded>(_onDocAdded);
     on<PropertyRequestFormDocRemoved>(_onDocRemoved);
     on<PropertyRequestFormDocChanged>(_onDocChanged);
@@ -35,7 +35,19 @@ class PropertyRequestFormBloc
 
   final MemberRepository _repository;
 
+  /// Editable option lists; the built-in types are kept when null.
+  final ConfigListRepository? _configLists;
+
   Future<void> _onInitialized(
+    PropertyRequestFormInitialized event,
+    Emitter<PropertyRequestFormState> emit,
+  ) async {
+    await _loadProperty(event, emit);
+    final types = await _configLists?.getValues('property_type', defaultPropertyTypes);
+    if (types != null) emit(state.copyWith(propertyTypes: types));
+  }
+
+  Future<void> _loadProperty(
     PropertyRequestFormInitialized event,
     Emitter<PropertyRequestFormState> emit,
   ) async {
@@ -77,9 +89,10 @@ class PropertyRequestFormBloc
         landQuantity: property.landQuantity ?? '',
         myShareQuantity: property.myShareQuantity ?? '',
         ownership: property.ownership ?? '',
+        jointOwnerCount: () => property!.jointOwnerCount,
         coOwners: [
           for (final c in property.coOwners)
-            FormCoOwnerRow(ownerName: c.ownerName, ownerPhone: c.ownerPhone),
+            PropertyRequestCoOwner(ownerName: c.ownerName, ownerPhone: c.ownerPhone),
         ],
         existingDocs: [
           for (final d in property.applicableDocs)
@@ -106,33 +119,9 @@ class PropertyRequestFormBloc
       landQuantity: event.landQuantity,
       myShareQuantity: event.myShareQuantity,
       ownership: event.ownership,
+      jointOwnerCount: event.jointOwnerCount,
       clearSubmitError: true,
     ));
-  }
-
-  void _onCoOwnerAdded(
-    PropertyRequestFormCoOwnerAdded event,
-    Emitter<PropertyRequestFormState> emit,
-  ) {
-    emit(state.copyWith(coOwners: [...state.coOwners, const FormCoOwnerRow()]));
-  }
-
-  void _onCoOwnerRemoved(
-    PropertyRequestFormCoOwnerRemoved event,
-    Emitter<PropertyRequestFormState> emit,
-  ) {
-    final rows = [...state.coOwners]..removeAt(event.index);
-    emit(state.copyWith(coOwners: rows));
-  }
-
-  void _onCoOwnerChanged(
-    PropertyRequestFormCoOwnerChanged event,
-    Emitter<PropertyRequestFormState> emit,
-  ) {
-    final rows = [...state.coOwners];
-    if (event.index < 0 || event.index >= rows.length) return;
-    rows[event.index] = event.row;
-    emit(state.copyWith(coOwners: rows));
   }
 
   void _onDocAdded(
@@ -215,17 +204,11 @@ class PropertyRequestFormBloc
           dagNoCs: state.dagNoCs.trim(),
           dagNoRs: state.dagNoRs.trim(),
           holdingNumber: state.holdingNumber.trim(),
-          landQuantity: state.landQuantity.trim(),
-          myShareQuantity: state.myShareQuantity.trim(),
+          landQuantity: toAsciiDigits(state.landQuantity).trim(),
+          myShareQuantity: toAsciiDigits(state.myShareQuantity).trim(),
           ownership: state.ownership,
-          coOwners: [
-            for (final c in state.coOwners)
-              if (c.ownerName.trim().isNotEmpty)
-                PropertyRequestCoOwner(
-                  ownerName: c.ownerName.trim(),
-                  ownerPhone: c.ownerPhone.trim(),
-                ),
-          ],
+          jointOwnerCount: state.isJoint ? state.jointOwnerCount : null,
+          coOwners: state.isJoint ? state.coOwners : const [],
           docs: docs,
         ),
         newDocFiles: files,

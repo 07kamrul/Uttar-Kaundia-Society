@@ -58,7 +58,8 @@ Map<String, dynamic> buildRegistrationPayload(
     'admission_fee': admissionFee,
     'subscription': subscription,
     'receipt_no': form.receiptNo,
-    'payment_method': flags.simplifiedUi ? form.paymentMethod.canonicalKey : form.paymentMethod.apiValue,
+    'payment_method': form.paymentMethod.canonicalKey,
+    if (form.paymentAccountId != null) 'payment_account_id': form.paymentAccountId,
     'member_signature': form.memberSignature,
     'submission_date': form.submissionDate,
     'properties': [
@@ -79,7 +80,11 @@ Map<String, dynamic> buildRegistrationPayload(
           'joint_owner_count': p.isJoint ? p.jointOwnerCount : null,
           'applicable_docs': [
             for (final doc in p.applicableDocs)
-              if (!flags.minOneProof || doc.hasFile) {'doc_type': doc.type},
+              if (!flags.minOneProof || doc.hasFile) 
+                {
+                  'doc_type': doc.type,
+                  if (!doc.hasUpload && doc.hasFile) 'existing_file_path': doc.storedPath,
+                },
           ],
         },
     ],

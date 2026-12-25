@@ -20,11 +20,14 @@ class BoundaryValidation {
   /// server computes the geodesic area.
   final double areaSqm;
 
-  /// Warning only (never blocks saving): the drawn area differs a lot from
-  /// the declared land quantity.
+  /// Warning only (never blocks saving): the drawn area is far below the
+  /// declared land quantity.
   final bool areaMismatch;
 
   double get areaShotangsho => sqmToShotangsho(areaSqm);
+
+  /// The drawing is larger than the declared land.
+  bool get areaExceeds => error == BoundaryError.areaExceeds;
 
   bool get canSave => error == null;
 
@@ -32,6 +35,9 @@ class BoundaryValidation {
 
   /// Areas differing by more than this fraction trigger the warning.
   static const double areaMismatchTolerance = 0.35;
+
+  /// Share above the declared quantity still accepted (GPS noise).
+  static const double areaExceedTolerance = 0.01;
 }
 
 enum BoundaryError {
@@ -40,6 +46,9 @@ enum BoundaryError {
   outsideSociety,
   zeroArea,
   tooManyVertices,
+
+  /// Larger than the declared land quantity.
+  areaExceeds,
 }
 
 BoundaryError? validateVertices(
@@ -63,20 +72,19 @@ BoundaryValidation validate(
   SocietyBbox? bbox,
   double? declaredShotangsho,
 }) {
-  final error = validateVertices(vertices, bbox: bbox);
-  final area = error == BoundaryError.tooFewPoints
+  final shapeError = validateVertices(vertices, bbox: bbox);
+  final area = shapeError == BoundaryError.tooFewPoints
       ? 0.0
       : estimateAreaSqm(vertices);
-  final drawn = sqmToShotangsho(area);
-  final mismatch = declaredShotangsho != null &&
-      declaredShotangsho > 0 &&
-      area > 0 &&
-      (drawn - declaredShotangsho).abs() / declaredShotangsho >
-          BoundaryValidation.areaMismatchTolerance;
+  // How much larger (+) or smaller (-) than declared; null when unknown.
+  final difference = declaredShotangsho == null || declaredShotangsho <= 0 || area <= 0
+      ? null
+      : (sqmToShotangsho(area) - declaredShotangsho) / declaredShotangsho;
+  final exceeds = difference != null && difference > BoundaryValidation.areaExceedTolerance;
   return BoundaryValidation(
-    error: error,
+    error: shapeError ?? (exceeds ? BoundaryError.areaExceeds : null),
     areaSqm: area,
-    areaMismatch: mismatch,
+    areaMismatch: difference != null && difference < -BoundaryValidation.areaMismatchTolerance,
   );
 }
 

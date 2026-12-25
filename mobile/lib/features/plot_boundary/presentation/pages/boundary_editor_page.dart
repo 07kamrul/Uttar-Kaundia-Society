@@ -1,5 +1,3 @@
-import 'dart:math' show Point;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -26,6 +24,7 @@ import '../widgets/map/map_tile_gate.dart';
 import '../widgets/map/plot_map_canvas.dart'
     show kMapBoundsPadding, kMapMaxZoom, kMapMinZoom;
 import '../widgets/short_disclaimer.dart';
+import '../widgets/vertex_marker.dart';
 
 /// Tap-to-draw polygon editor: vertices are added by tapping the map, moved
 /// by dragging their markers, removed via long-press / list. Save POSTs (or
@@ -310,7 +309,7 @@ class _PropertyPicker extends StatelessWidget {
                 value: p.propertyId,
                 child: Text(
                   'RS ${p.rsDag ?? '—'} / CS ${p.csDag ?? '—'}'
-                  '${p.landQuantity == null ? '' : ' · ${p.landQuantity} শতাংশ'}',
+                  '${p.landQuantity == null ? '' : ' · ${p.landQuantity} ${loc.plotMapDetailsShotangsho}'}',
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -434,44 +433,18 @@ class _EditorMap extends StatelessWidget {
     BoundaryEditorBloc bloc,
     int index,
     LatLng point,
-  ) {
-    return Marker(
-      point: point,
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      child: GestureDetector(
-        onPanStart:
-            wizard ? (_) => bloc.add(EditorVertexMoveStarted(index)) : null,
-        onPanEnd:
-            wizard ? (_) => bloc.add(const EditorVertexMoveEnded()) : null,
-        onPanCancel:
-            wizard ? () => bloc.add(const EditorVertexMoveEnded()) : null,
-        onPanUpdate: (details) {
-          // Convert the pixel delta to a geographic offset around the vertex.
-          final camera = mapController.camera;
-          final projected = camera.project(point);
-          final moved = camera.pointToLatLng(
-            projected +
-                Point<double>(
-                  details.delta.dx.toDouble(),
-                  details.delta.dy.toDouble(),
-                ),
-          );
-          bloc.add(EditorVertexMoved(index, moved));
-        },
-        onLongPress: () => bloc.add(EditorVertexRemoved(index)),
-        child: Tooltip(
-          message: '${index + 1}',
-          child: Icon(
-            Icons.location_on,
-            color: Theme.of(context).colorScheme.primary,
-            size: 32,
-          ),
-        ),
-      ),
-    );
-  }
+  ) =>
+      vertexMarker(
+        context,
+        controller: mapController,
+        index: index,
+        point: point,
+        onMoveStart:
+            wizard ? () => bloc.add(EditorVertexMoveStarted(index)) : null,
+        onMoveEnd: wizard ? () => bloc.add(const EditorVertexMoveEnded()) : null,
+        onMoved: (moved) => bloc.add(EditorVertexMoved(index, moved)),
+        onRemove: () => bloc.add(EditorVertexRemoved(index)),
+      );
 }
 
 /// map_wizard: the RS plot(s) found in step 1, outlined on the map.
@@ -511,6 +484,7 @@ class _EditorToolbar extends StatelessWidget {
     final bloc = context.read<BoundaryEditorBloc>();
     final theme = Theme.of(context);
     final validation = state.validation;
+    final declared = state.selectedProperty?.landQuantity;
 
     return SafeArea(
       top: false,
@@ -570,6 +544,11 @@ class _EditorToolbar extends StatelessWidget {
                 ),
               ],
             ),
+            if (declared != null && declared.isNotEmpty)
+              Text(
+                loc.mapWizardDeclaredLand(_digits(context, declared)),
+                style: theme.textTheme.bodySmall,
+              ),
             if (validation.error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

@@ -8,6 +8,7 @@ class ApiException implements Exception {
     this.statusCode,
     this.businessMessage,
     this.errorCode,
+    this.responseBody,
   });
 
   final ApiExceptionType type;
@@ -16,6 +17,9 @@ class ApiException implements Exception {
   /// Machine-readable code from a structured FastAPI `detail`
   /// (`{"detail": {"code": "...", "message": "..."}}`); null otherwise.
   final String? errorCode;
+
+  /// Decoded error body, for callers that need more than the common fields.
+  final Object? responseBody;
 
   /// 422-style errors: raw (snake_case) field name -> localized message key/raw text.
   final Map<String, String> fieldErrors;
@@ -46,6 +50,7 @@ class ApiException implements Exception {
         fieldErrors: _extractFieldErrors(data),
         message: _extractDetail(data),
         errorCode: _extractCode(data),
+        responseBody: data as Object?,
       );
     }
     if (code == 401) {
@@ -54,6 +59,7 @@ class ApiException implements Exception {
         statusCode: code,
         message: _extractDetail(data),
         errorCode: _extractCode(data),
+        responseBody: data as Object?,
       );
     }
     if (code == 400) {
@@ -62,6 +68,7 @@ class ApiException implements Exception {
         statusCode: code,
         businessMessage: _extractDetail(data),
         errorCode: _extractCode(data),
+        responseBody: data as Object?,
       );
     }
     return ApiException(
@@ -69,13 +76,18 @@ class ApiException implements Exception {
       statusCode: code,
       message: _extractDetail(data),
       errorCode: _extractCode(data),
+      responseBody: data as Object?,
     );
   }
 
-  /// `{"detail": {"code": "SOME_CODE", ...}}` -> "SOME_CODE".
+  /// Codes the server sends as the whole detail, e.g. PAYMENT_ACCOUNT_REQUIRED.
+  static final _bareCode = RegExp(r'^[A-Z0-9]+(_[A-Z0-9]+)+$');
+
+  /// `{"detail": {"code": "SOME_CODE", ...}}` or `{"detail": "SOME_CODE"}` -> "SOME_CODE".
   static String? _extractCode(dynamic data) {
     if (data is! Map) return null;
     final detail = data['detail'];
+    if (detail is String && _bareCode.hasMatch(detail)) return detail;
     // Usually inside `detail`; some endpoints (e.g. the login 409) may put it
     // at the top level.
     final code = detail is Map ? detail['code'] : data['code'];

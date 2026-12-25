@@ -12,6 +12,7 @@ import '../presentation/governance_errors.dart';
 import '../presentation/list_form_cubit.dart';
 import 'governance_labels.dart';
 import 'governance_widgets.dart';
+import 'post_counts_card.dart';
 
 /// Elections: pick an election, see eligibility, stand as a candidate, cast a
 /// secret vote per post and read the results once they are out.
@@ -71,8 +72,14 @@ class _ElectionViewState extends State<_ElectionView> {
   final _picks = <String, int>{};
   String? _nominatePost;
   GovAction _lastAction = GovAction.other;
+  String? _votedPost;
 
   MyElection get _my => widget.my;
+
+  /// The last failed request, shown only next to the button that caused it.
+  Widget _errorFor(GovAction action) => _lastAction == action
+      ? GovActionError(error: widget.state.actionError, action: action)
+      : const SizedBox.shrink();
 
   @override
   void dispose() {
@@ -110,7 +117,10 @@ class _ElectionViewState extends State<_ElectionView> {
       action: l10n.govElectionsCastVote,
     );
     if (!yes || !mounted) return;
-    setState(() => _lastAction = GovAction.vote);
+    setState(() {
+      _lastAction = GovAction.vote;
+      _votedPost = postKey;
+    });
     final ok = await context.read<ElectionsCubit>().vote(postKey, nominationId);
     if (!mounted) return;
     if (ok) {
@@ -141,10 +151,20 @@ class _ElectionViewState extends State<_ElectionView> {
           Text(l10n.govElectionsVotingWindow(govDate(context, e.votingStart), govDate(context, e.votingEnd))),
         ]),
       ),
-      GovActionError(error: widget.state.actionError, action: _lastAction),
       if (my.nominationsOpen) _nominateCard(l10n),
       if (my.votingOpen) _voteCard(l10n),
-      if (my.results != null && my.results!.isNotEmpty) _resultsCard(l10n, my.results!),
+      if (my.results != null && my.results!.isNotEmpty)
+        PostCountsCard(
+          title: l10n.govElectionsResults,
+          results: my.results!,
+          postLabel: _postLabel,
+          candidateName: (c) => c.name ?? govNumber(context, c.memberId),
+        ),
+      _ComplaintCard(
+        busy: widget.state.busy,
+        error: _errorFor(GovAction.other),
+        onStart: () => setState(() => _lastAction = GovAction.other),
+      ),
     ]);
   }
 
@@ -180,6 +200,7 @@ class _ElectionViewState extends State<_ElectionView> {
           lines: 3,
           maxLength: 2000,
         ),
+        _errorFor(GovAction.nominate),
         AppButton(
           key: const Key('nominateSubmit'),
           label: l10n.govElectionsNominateSubmit,
@@ -221,6 +242,7 @@ class _ElectionViewState extends State<_ElectionView> {
     final theme = Theme.of(context);
     final voted = _my.hasVoted(bucket.postKey);
     return Padding(
+      key: Key('voteBlock_${bucket.postKey}'),
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -232,6 +254,7 @@ class _ElectionViewState extends State<_ElectionView> {
           Text(l10n.govElectionsAlreadyVoted, style: theme.textTheme.bodySmall)
         else ...[
           for (final c in bucket.candidates) _candidateTile(bucket.postKey, c),
+          if (_votedPost == bucket.postKey) _errorFor(GovAction.vote),
           const SizedBox(height: 4),
           AppButton(
             key: Key('castVote_${bucket.postKey}'),
@@ -273,45 +296,95 @@ class _ElectionViewState extends State<_ElectionView> {
       ),
     );
   }
+}
 
-  Widget _resultsCard(AppLocalizations l10n, List<PostCounts> results) {
-    final theme = Theme.of(context);
+/// A complaint about the election itself: subject, whom it is against
+/// (optional) and the details.
+class _ComplaintCard extends StatefulWidget {
+  const _ComplaintCard({required this.busy, required this.error, required this.onStart});
+
+  final bool busy;
+  final Widget error;
+
+  /// Tells the page that the next error belongs to this card.
+  final VoidCallback onStart;
+
+  @override
+  State<_ComplaintCard> createState() => _ComplaintCardState();
+}
+
+class _ComplaintCardState extends State<_ComplaintCard> {
+  final _form = GlobalKey<FormState>();
+  final _subject = TextEditingController();
+  final _against = TextEditingController();
+  final _details = TextEditingController();
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    _against.dispose();
+    _details.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    widget.onStart();
+    final ok = await context.read<ElectionsCubit>().fileComplaint(
+          subject: _subject.text.trim(),
+          details: _details.text.trim(),
+          against: _against.text.trim(),
+        );
+    if (!ok || !mounted) return;
+    for (final field in [_subject, _against, _details]) {
+      field.clear();
+    }
+    showAppToast(context, AppLocalizations.of(context).electionsMemberComplaintFiled);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GovCard(
-      title: l10n.govElectionsResults,
-      icon: Icons.bar_chart_outlined,
+      key: const Key('electionComplaintCard'),
+      title: l10n.electionsMemberComplaintTitle,
+      icon: Icons.shield_outlined,
       children: [
-        for (final bucket in results)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(_postLabel(bucket.postKey), style: theme.textTheme.titleSmall),
-              const SizedBox(height: 6),
-              for (final c in bucket.candidates)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(
-                          c.name ?? govNumber(context, c.memberId),
-                          style: c.votes == bucket.topVotes && c.votes > 0
-                              ? theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)
-                              : theme.textTheme.bodyLarge,
-                        ),
-                      ),
-                      Text(l10n.govElectionsVotes(govNumber(context, c.votes))),
-                    ]),
-                    const SizedBox(height: 4),
-                    LinearProgressIndicator(
-                      value: bucket.topVotes == 0 ? 0 : c.votes / bucket.topVotes,
-                      minHeight: 6,
-                    ),
-                  ]),
-                ),
-              Text(l10n.govElectionsVotesTotal(govNumber(context, bucket.votesTotal)),
-                  style: theme.textTheme.bodySmall),
-            ]),
-          ),
+        Form(
+          key: _form,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            GovField(
+              key: const Key('electionComplaintSubject'),
+              controller: _subject,
+              label: l10n.electionsAdminComplaintSubject,
+              maxLength: 255,
+            ),
+            GovField(
+              key: const Key('electionComplaintAgainst'),
+              controller: _against,
+              label: l10n.electionsMemberAgainstOptional,
+              required: false,
+              maxLength: 255,
+            ),
+            GovField(
+              key: const Key('electionComplaintDetails'),
+              controller: _details,
+              label: l10n.electionsMemberComplaintDetails,
+              lines: 4,
+              maxLength: 5000,
+            ),
+            widget.error,
+            AppButton(
+              key: const Key('electionComplaintSubmit'),
+              label: l10n.electionsMemberFileComplaint,
+              icon: Icons.send_outlined,
+              variant: AppButtonVariant.secondary,
+              expanded: true,
+              loading: widget.busy,
+              onPressed: _submit,
+            ),
+          ]),
+        ),
       ],
     );
   }

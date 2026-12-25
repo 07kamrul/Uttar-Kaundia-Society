@@ -3,23 +3,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../core/config/app_config.dart';
+import '../../core/payments/payment_account.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/registration/domain/registration_form.dart' show PaymentMethod, PaymentMethodX;
 import '../../l10n/app_localizations.dart';
+import 'widgets.dart' show InlineError;
 
 /// Payment UI shared by the registration payment step (Batch 1) and the member
-/// pay flow (Batch 2): method cards, the society's account with copy buttons,
+/// pay flow (Batch 2): method cards, the society's accounts to pick from,
 /// the reference label by method, the abroad note and the proof picker.
 
-/// Methods offered as cards, in display order (canonical contract keys).
-const kPaymentCardMethods = [
-  PaymentMethod.cash,
-  PaymentMethod.bkash,
-  PaymentMethod.nagad,
-  PaymentMethod.rocket,
-  PaymentMethod.bank,
-  PaymentMethod.other,
-];
+/// Mobile-banking methods offered as cards when the society has such an account.
+const _mobileBankingMethods = [PaymentMethod.bkash, PaymentMethod.nagad, PaymentMethod.rocket];
+
+/// Cash always; bank and each mobile-banking service only while the society has
+/// an active account for it (Angular topLevelMethods + provider row).
+List<PaymentMethod> availablePaymentMethods(List<PaymentAccount> accounts, {bool cashAllowed = true}) {
+  bool has(PaymentMethod m) => accounts.any((a) => a.method == m.canonicalKey);
+  return [
+    if (cashAllowed) PaymentMethod.cash,
+    if (has(PaymentMethod.bank)) PaymentMethod.bank,
+    for (final m in _mobileBankingMethods)
+      if (has(m)) m,
+  ];
+}
+
+List<PaymentAccount> accountsFor(PaymentMethod? method, List<PaymentAccount> accounts) =>
+    [for (final a in accounts) if (a.method == method?.canonicalKey) a];
+
+/// Preselected account for a newly chosen method; null when it has none (cash).
+int? firstAccountId(PaymentMethod method, List<PaymentAccount> accounts) =>
+    accountsFor(method, accounts).firstOrNull?.id;
 
 String paymentMethodLabel(AppLocalizations l10n, PaymentMethod m) => switch (m) {
       PaymentMethod.cash => l10n.regPayCash,
@@ -31,6 +46,13 @@ String paymentMethodLabel(AppLocalizations l10n, PaymentMethod m) => switch (m) 
       PaymentMethod.mfs => l10n.regPayBkash,
       PaymentMethod.unknown => '',
     };
+
+/// The server also stores plain "mfs"; anything it does not name stays as sent.
+String storedMethodLabel(AppLocalizations l10n, String method) {
+  if (method == 'mfs') return l10n.registrationSimplifiedPaymentMethodsMfs;
+  final label = paymentMethodLabel(l10n, PaymentMethodX.fromApi(method));
+  return label.isEmpty ? method : label;
+}
 
 /// "ট্রানজেকশন আইডি (TrxID)" for mobile banking, "রসিদ নম্বর" otherwise.
 String paymentReferenceLabel(AppLocalizations l10n, PaymentMethod m) =>
@@ -55,7 +77,9 @@ Future<void> copyToClipboardWithToast(BuildContext context, String text) async {
 
 /// Tappable method cards. [selected] may be null (nothing chosen yet).
 class PaymentMethodCards extends StatelessWidget {
-  const PaymentMethodCards({super.key, required this.selected, required this.onSelected});
+  const PaymentMethodCards({super.key, required this.methods, required this.selected, required this.onSelected});
+
+  final List<PaymentMethod> methods;
 
   final PaymentMethod? selected;
   final ValueChanged<PaymentMethod> onSelected;
@@ -73,7 +97,7 @@ class PaymentMethodCards extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final m in kPaymentCardMethods)
+            for (final m in methods)
               SizedBox(
                 width: width,
                 child: Semantics(
@@ -123,44 +147,134 @@ class PaymentMethodCards extends StatelessWidget {
   }
 }
 
-/// One society account to display. Empty strings are skipped.
-class PaymentAccountLine {
-  const PaymentAccountLine({this.accountName = '', this.label = '', this.number = ''});
+/// Method cards plus the society's active accounts for the chosen method. The
+/// payer picks which account received the money (Angular PaymentMethodPicker).
+class PaymentMethodPicker extends StatelessWidget {
+  const PaymentMethodPicker({
+    super.key,
+    required this.method,
+    required this.accounts,
+    required this.selectedAccountId,
+    required this.onMethodSelected,
+    required this.onAccountSelected,
+    this.loadFailed = false,
+    this.cashAllowed = true,
+    this.onRetry,
+  });
 
-  final String accountName;
-  final String label;
-  final String number;
+  final PaymentMethod? method;
+  final List<PaymentAccount> accounts;
+  final int? selectedAccountId;
+  final ValueChanged<PaymentMethod> onMethodSelected;
+  final ValueChanged<int> onAccountSelected;
+  final bool loadFailed;
+  final bool cashAllowed;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (loadFailed) return InlineError(message: l10n.paymentAccountsLoadFailed, onRetry: onRetry);
+    final options = accountsFor(method, accounts);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PaymentMethodCards(
+          methods: availablePaymentMethods(accounts, cashAllowed: cashAllowed),
+          selected: method,
+          onSelected: onMethodSelected,
+        ),
+        if (accounts.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.registrationSimplifiedPaymentNoAccountsNote),
+          ),
+        if (options.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Text(l10n.regPayAccountTitle, style: Theme.of(context).textTheme.labelLarge),
+          for (final account in options)
+            PaymentAccountTile(
+              account: account,
+              selected: account.id == selectedAccountId,
+              onSelected: () => onAccountSelected(account.id),
+            ),
+        ],
+      ],
+    );
+  }
 }
 
-/// The society's account(s) for the chosen method, each value with a copy button.
-class PaymentAccountsBox extends StatelessWidget {
-  const PaymentAccountsBox({super.key, required this.accounts});
+/// One society account: details to pay with, a copy button and a radio mark.
+class PaymentAccountTile extends StatelessWidget {
+  const PaymentAccountTile({super.key, required this.account, required this.selected, required this.onSelected});
 
-  final List<PaymentAccountLine> accounts;
+  static const double _qrSize = 160;
+
+  final PaymentAccount account;
+  final bool selected;
+  final VoidCallback onSelected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Container(
-      key: const Key('paymentAccounts'),
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l10n.regPayAccountTitle, style: theme.textTheme.labelLarge),
-          for (final a in accounts) ...[
-            const SizedBox(height: 6),
-            if (a.accountName.isNotEmpty) _CopyRow(label: l10n.regPayAccountName, value: a.accountName, copyable: false),
-            if (a.label.isNotEmpty) SelectableText(a.label, style: theme.textTheme.titleSmall),
-            if (a.number.isNotEmpty) _CopyRow(label: l10n.regPayAccountNumber, value: a.number),
-          ],
-        ],
+    final scheme = theme.colorScheme;
+    final bank = [account.bankName, account.branchName].where((t) => t.isNotEmpty).join(', ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: selected,
+        child: Material(
+          color: selected ? scheme.primaryContainer : scheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            side: BorderSide(color: selected ? scheme.primary : scheme.outline, width: selected ? 2 : 1),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: Key('payAccount_${account.id}'),
+            onTap: onSelected,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 4, 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2, right: 12),
+                    child: Icon(
+                      selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                      color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(account.label, style: theme.textTheme.titleSmall),
+                        if (bank.isNotEmpty) Text(bank),
+                        if (account.accountName.isNotEmpty)
+                          _CopyRow(label: l10n.regPayAccountName, value: account.accountName, copyable: false),
+                        if (account.number.isNotEmpty) _CopyRow(label: l10n.regPayAccountNumber, value: account.number),
+                        if (account.routingNumber.isNotEmpty)
+                          _CopyRow(label: l10n.registrationPaymentRoutingNumberLabel, value: account.routingNumber),
+                        if (account.instructions.isNotEmpty) Text(account.instructions),
+                        if (account.qrImagePath.isNotEmpty)
+                          Image.network(
+                            AppConfig.fileUrl(account.qrImagePath),
+                            height: _qrSize,
+                            alignment: Alignment.centerLeft,
+                            semanticLabel: l10n.regPayAccountQr,
+                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

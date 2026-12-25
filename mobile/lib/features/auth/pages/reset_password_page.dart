@@ -35,6 +35,8 @@ class ResetPasswordPage extends StatefulWidget {
 }
 
 class _ResetPasswordPageState extends State<ResetPasswordPage> {
+  static const _minLength = 8;
+
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _confirmFocus = FocusNode();
@@ -63,7 +65,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       _newPasswordController.text != _confirmPasswordController.text;
 
   /// v2 only: the blocklist stays on the server, the client checks length.
-  bool get _tooShort => _v2 && _newPasswordController.text.length < 8;
+  bool get _tooShort => _v2 && _newPasswordController.text.length < _minLength;
 
   String? _newPasswordError(AppLocalizations loc) {
     if (!_submitAttempted) return null;
@@ -80,6 +82,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     if (_mismatch) return loc.authResetPasswordMismatchError;
     return null;
   }
+
+  /// Every rule with whether it is met. The digit rule went away with v2.
+  List<(String, bool)> _rules(AppLocalizations loc) => [
+        (loc.authPasswordRulesMinLength, _newPasswordController.text.length >= _minLength),
+        if (!_v2) (loc.authPasswordRulesHasDigit, _newPasswordController.text.contains(RegExp(r'\d'))),
+        (loc.authPasswordRulesMatches, _confirmPasswordController.text.isNotEmpty && !_mismatch),
+      ];
 
   void _submit() {
     setState(() {
@@ -186,6 +195,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _submit(),
           ),
+          const SizedBox(height: 16),
+          _PasswordRules(rules: _rules(loc)),
           const SizedBox(height: 20),
           AppButton(
             label: loading
@@ -255,6 +266,44 @@ class _PasswordField extends StatelessWidget {
           onPressed: onToggle,
         ),
       ),
+    );
+  }
+}
+
+/// The rules, ticked off while the person types.
+class _PasswordRules extends StatelessWidget {
+  const _PasswordRules({required this.rules});
+
+  final List<(String, bool)> rules;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(loc.authPasswordRulesTitle, style: theme.textTheme.titleSmall),
+        for (final (text, isMet) in rules)
+          Semantics(
+            container: true,
+            label: '$text: ${isMet ? loc.authPasswordRulesMet : loc.authPasswordRulesUnmet}',
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(children: [
+                Icon(
+                  isMet ? Icons.check_circle : Icons.radio_button_unchecked,
+                  size: 18,
+                  color: isMet ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+              ]),
+            ),
+          ),
+      ],
     );
   }
 }

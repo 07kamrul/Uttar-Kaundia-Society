@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/network/api_error_messages.dart';
 import 'package:kaundia_app/core/network/api_exception.dart';
@@ -56,6 +57,21 @@ void main() {
   });
   test('client-side FileTooLargeError -> file too large', () {
     expect(apiErrorMessage(bn, const FileTooLargeError()), bn.apiErrorFileTooLarge);
+  });
+  test('a code sent as a plain detail string is recognised; prose is not', () {
+    ApiException from(String detail) => ApiException.fromDio(DioException(
+          requestOptions: RequestOptions(path: '/x'),
+          type: DioExceptionType.badResponse,
+          response: Response(
+            requestOptions: RequestOptions(path: '/x'),
+            statusCode: 422,
+            data: {'detail': detail},
+          ),
+        ));
+    expect(apiErrorMessage(bn, from('PAYMENT_ACCOUNT_INACTIVE')), bn.paymentAccountsErrorsInactive);
+    expect(apiErrorMessage(bn, from('PAYMENT_ACCOUNT_REQUIRED')), bn.paymentAccountsRequired);
+    expect(from('Installment not found').errorCode, isNull);
+    expect(from('Unauthorized').errorCode, isNull);
   });
   test('never leaks raw server detail', () {
     const secret = 'SQL: relation "members" does not exist';

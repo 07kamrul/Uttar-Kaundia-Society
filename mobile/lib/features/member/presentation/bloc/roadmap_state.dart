@@ -13,6 +13,7 @@ class RoadmapState extends Equatable {
     this.pdfDownloading = false,
     this.exportError = false,
     this.pdfSavedPath,
+    this.activities = const [],
   });
 
   final RoadmapPageStatus status;
@@ -22,6 +23,9 @@ class RoadmapState extends Equatable {
   final bool pdfDownloading;
   final bool exportError;
   final String? pdfSavedPath;
+
+  /// Recent welfare activities; hidden when empty.
+  final List<WelfareActivity> activities;
 
   int get currentIndex {
     final data = roadmap;
@@ -57,6 +61,8 @@ class RoadmapState extends Equatable {
     bool? exportError,
     String? pdfSavedPath,
     bool clearPdfSavedPath = false,
+    List<WelfareActivity>? activities,
+    bool clearActivities = false,
   }) {
     return RoadmapState(
       status: status ?? this.status,
@@ -67,6 +73,7 @@ class RoadmapState extends Equatable {
       exportError: clearExportError ? false : (exportError ?? this.exportError),
       pdfSavedPath:
           clearPdfSavedPath ? null : (pdfSavedPath ?? this.pdfSavedPath),
+      activities: clearActivities ? const [] : (activities ?? this.activities),
     );
   }
 
@@ -79,5 +86,6 @@ class RoadmapState extends Equatable {
         pdfDownloading,
         exportError,
         pdfSavedPath,
+        activities,
       ];
 }

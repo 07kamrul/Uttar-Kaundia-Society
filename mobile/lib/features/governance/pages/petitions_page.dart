@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../member/presentation/widgets/member_ui.dart';
@@ -144,7 +145,7 @@ class _SignFormState extends State<_SignForm> {
   }
 
   Future<void> _sign() async {
-    final id = int.tryParse(_id.text.trim());
+    final id = int.tryParse(toAsciiDigits(_id.text.trim()));
     if (id == null || id <= 0) return;
     setState(() => _mine = true);
     final ok = await context.read<PetitionsCubit>().sign(id);
@@ -165,7 +166,7 @@ class _SignFormState extends State<_SignForm> {
           key: const Key('petitionId'),
           controller: _id,
           keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9০-৯]'))],
           decoration: InputDecoration(labelText: l10n.govPetitionsId),
         ),
         const SizedBox(height: 12),
@@ -197,13 +198,22 @@ class _PetitionCard extends StatelessWidget {
       title: p.title,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(p.petitionNo, style: theme.textTheme.bodySmall),
+        if (p.justification.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(p.justification)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
           GovBadge(p.status == 'rejected' ? GovTone.bad : GovTone.neutral, petitionStatusLabel(l10n, p.status)),
           if (p.sla != null) GovBadge(slaTone(p.sla!.state), slaLabel(l10n, p.sla!.state)),
         ]),
         const SizedBox(height: 8),
-        Text(l10n.govPetitionsSignatures(govNumber(context, p.signatureCount), govNumber(context, p.requiredCount))),
+        Row(children: [
+          Expanded(
+            child: Text(
+              l10n.govPetitionsSignatures(govNumber(context, p.signatureCount), govNumber(context, p.requiredCount)),
+            ),
+          ),
+          Text('${govNumber(context, p.progressPercent)}%', style: theme.textTheme.titleSmall),
+        ]),
         const SizedBox(height: 4),
         LinearProgressIndicator(value: p.progressPercent / 100, minHeight: 8),
         if (p.responseDue != null)

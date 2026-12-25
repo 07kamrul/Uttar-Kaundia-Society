@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injector.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/validation/bd_input.dart';
 import '../../../../shared/utils/download_utils.dart';
 import '../../data/finance_repository.dart';
 import '../../domain/finance_entities.dart';
@@ -17,10 +18,19 @@ class FundTransparencyBloc
       : _repository =
             repository ?? FinanceRepository(apiClient: sl<ApiClient>()),
         super(const FundTransparencyState()) {
-    on<FundStarted>(_onPeriodApplied);
-    on<FundPeriodChanged>(_onPeriodApplied);
+    on<FundStarted>(
+        (e, emit) => _applyPeriod(emit, e.period, from: e.dateFrom, to: e.dateTo));
+    on<FundPeriodChanged>(
+        (e, emit) => _applyPeriod(emit, e.period, from: e.dateFrom, to: e.dateTo));
+    on<FundReloaded>((_, emit) => _applyPeriod(emit, state.period,
+        from: state.customFrom, to: state.customTo));
     on<FundLedgerFiltersChanged>(_onFiltersChanged);
+    on<FundLedgerFiltersCleared>(_onFiltersCleared);
     on<FundLedgerPageChanged>(_onPageChanged);
+    on<FundLedgerPageSizeChanged>((e, emit) async {
+      emit(state.copyWith(pageSize: e.pageSize, page: 1));
+      await _loadLedger(emit);
+    });
     on<FundReportDownloaded>(_onReportDownloaded);
     on<FundPdfSavedPathCleared>(
       (_, emit) => emit(state.copyWith(clearPdfSavedPath: true)),
@@ -32,44 +42,51 @@ class FundTransparencyBloc
   /// Monotonic ledger request id: only the latest request may write state, so
   /// a slow stale response cannot overwrite newer filters/page results.
   int _ledgerRequestSeq = 0;
+  int _summaryRequestSeq = 0;
+  int _filterChangeSeq = 0;
 
   /// Loads the summary, then chains the ledger with the summary's date bounds
   /// (mirrors Angular loadLedgerWithPeriodDates).
-  Future<void> _onPeriodApplied(
-    FundTransparencyEvent e,
+  /// An incomplete or reversed custom range is ignored.
+  Future<void> _applyPeriod(
     Emitter<FundTransparencyState> emit,
-  ) async {
-    final period = switch (e) {
-      FundStarted(:final period, :final dateFrom, :final dateTo) ||
-      FundPeriodChanged(:final period, :final dateFrom, :final dateTo) =>
-        (period, dateFrom, dateTo),
-      _ => (state.period, null as String?, null as String?),
-    };
-    if (period.$1 == FinancePeriod.custom &&
-        ((period.$2 ?? '').isEmpty ||
-            (period.$3 ?? '').isEmpty ||
-            period.$2!.compareTo(period.$3!) > 0)) {
-      // Caller surfaces the inline period error.
+    FinancePeriod period, {
+    String? from,
+    String? to,
+  }) async {
+    final isCustom = period == FinancePeriod.custom;
+    if (isCustom &&
+        ((from ?? '').isEmpty || (to ?? '').isEmpty || from!.compareTo(to!) > 0)) {
       return;
     }
+    final requestId = ++_summaryRequestSeq;
     emit(state.copyWith(
-        status: FundStatus.loading, clearError: true, period: period.$1));
+      status: FundStatus.loading,
+      clearError: true,
+      period: period,
+      customFrom: isCustom ? from : null,
+      customTo: isCustom ? to : null,
+    ));
     try {
       final summary = await _repository.getSummary(
-        period.$1,
-        dateFrom: period.$1 == FinancePeriod.custom ? period.$2 : null,
-        dateTo: period.$1 == FinancePeriod.custom ? period.$3 : null,
+        period,
+        dateFrom: isCustom ? from : null,
+        dateTo: isCustom ? to : null,
       );
+      if (requestId != _summaryRequestSeq) return;
       emit(state.copyWith(
         status: FundStatus.loaded,
         summary: summary,
         clearError: true,
-        ledgerDateFrom: summary.periodDateFrom,
-        ledgerDateTo: summary.periodDateTo,
+        // '' = no bound: the all-time summary has no dates, and keeping the
+        // earlier period's would hide most of the ledger.
+        ledgerDateFrom: summary.periodDateFrom ?? '',
+        ledgerDateTo: summary.periodDateTo ?? '',
         page: 1,
       ));
       await _loadLedger(emit);
     } catch (_) {
+      if (requestId != _summaryRequestSeq) return;
       emit(state.copyWith(status: FundStatus.failure, error: true));
     }
   }
@@ -78,15 +95,39 @@ class FundTransparencyBloc
     FundLedgerFiltersChanged e,
     Emitter<FundTransparencyState> emit,
   ) async {
+    final changeId = ++_filterChangeSeq;
     emit(state.copyWith(
       typeFilter: e.type,
       clearTypeFilter: e.type == null,
       search: e.search,
       clearSearch: e.search == null,
+      categoryId: e.categoryId,
+      minAmount: e.minAmount,
+      maxAmount: e.maxAmount,
+      reference: e.reference,
+      approvedByName: e.approvedByName,
+      ledgerDateFrom: e.dateFrom,
+      ledgerDateTo: e.dateTo,
       page: 1,
     ));
+    if (e.wait > Duration.zero) {
+      await Future<void>.delayed(e.wait);
+      if (changeId != _filterChangeSeq) return;
+    }
     await _loadLedger(emit);
   }
+
+  Future<void> _onFiltersCleared(
+    FundLedgerFiltersCleared e,
+    Emitter<FundTransparencyState> emit,
+  ) =>
+      _onFiltersChanged(
+        FundLedgerFiltersChanged(
+          dateFrom: state.summary?.periodDateFrom ?? '',
+          dateTo: state.summary?.periodDateTo ?? '',
+        ),
+        emit,
+      );
 
   Future<void> _onPageChanged(
     FundLedgerPageChanged e,
@@ -123,10 +164,12 @@ class FundTransparencyBloc
       final bytes = await _repository.downloadReport(
         period: state.period,
         filters: state.ledgerFilters,
-        dateFrom:
-            state.period == FinancePeriod.custom ? state.ledgerDateFrom : null,
-        dateTo:
-            state.period == FinancePeriod.custom ? state.ledgerDateTo : null,
+        dateFrom: state.period == FinancePeriod.custom
+            ? state.summary?.periodDateFrom ?? state.ledgerDateFrom
+            : null,
+        dateTo: state.period == FinancePeriod.custom
+            ? state.summary?.periodDateTo ?? state.ledgerDateTo
+            : null,
       );
       final file = await saveDownload(bytes, 'fund-transparency-report.pdf');
       emit(state.copyWith(pdfDownloading: false, pdfSavedPath: file.path));

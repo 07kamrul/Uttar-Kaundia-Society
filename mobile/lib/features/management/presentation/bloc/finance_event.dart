@@ -42,15 +42,17 @@ final class FinanceFiltersChanged extends FinanceEvent {
   const FinanceFiltersChanged({
     this.statusFilter,
     this.typeFilter,
+    this.categoryFilter,
     this.search,
   });
 
   final FinanceStatus? statusFilter;
   final FinanceType? typeFilter;
+  final int? categoryFilter;
   final String? search;
 
   @override
-  List<Object?> get props => [statusFilter, typeFilter, search];
+  List<Object?> get props => [statusFilter, typeFilter, categoryFilter, search];
 }
 
 final class FinanceDateRangeChanged extends FinanceEvent {
@@ -138,6 +140,20 @@ final class FinanceApproved extends FinanceEvent {
   List<Object?> get props => [txn];
 }
 
+/// Second person's approval of an expense over the two-person limit.
+final class FinanceSecondApproved extends FinanceEvent {
+  const FinanceSecondApproved({
+    required this.txn,
+    this.completer,
+  });
+
+  final FinanceTransaction txn;
+  final Completer<bool>? completer;
+
+  @override
+  List<Object?> get props => [txn];
+}
+
 final class FinanceRejected extends FinanceEvent {
   const FinanceRejected({
     required this.txn,
@@ -199,14 +215,18 @@ final class FinanceUnlinkedPaymentsRequested extends FinanceEvent {
 final class FinanceCategoryAdded extends FinanceEvent {
   const FinanceCategoryAdded({
     required this.label,
+    this.type,
     this.completer,
   });
 
   final String label;
+
+  /// The ledger's type filter when null.
+  final FinanceType? type;
   final Completer<FinanceCategory?>? completer;
 
   @override
-  List<Object?> get props => [label];
+  List<Object?> get props => [label, type];
 }
 
 final class FinanceReportNoticePublished extends FinanceEvent {

@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../shared/utils/download_utils.dart' show fileExtensionOf;
 import '../../../shared/widgets/widgets.dart';
 import '../../governance/pages/governance_labels.dart' show GovTone;
 import '../../governance/pages/governance_widgets.dart' show GovBadge, GovCard, GovField;
@@ -216,7 +217,9 @@ class _ReportCardState extends State<_ReportCard> {
               icon: Icons.download_outlined,
               variant: AppButtonVariant.secondary,
               onPressed: () => downloadWith(context,
-                  fetch: () => cubit.auditFile(r), fileName: 'audit-report-${r.fiscalYear}.pdf', open: widget.openFile),
+                  fetch: () => cubit.auditFile(r),
+                  fileName: 'audit-report-${r.fiscalYear}',
+                  open: (bytes, name) => widget.openFile(bytes, '$name${fileExtensionOf(bytes)}')),
             ),
           if (!r.isPublished)
             AppButton(

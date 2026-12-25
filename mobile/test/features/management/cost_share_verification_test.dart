@@ -5,7 +5,7 @@ import 'package:kaundia_app/features/management/data/admin_repository.dart';
 import 'package:kaundia_app/features/management/data/cost_share_payment_repository.dart';
 import 'package:kaundia_app/features/management/domain/cost_share_verification_entities.dart';
 import 'package:kaundia_app/features/management/pages/payment_verifications_page.dart';
-import 'package:kaundia_app/features/management/presentation/bloc/cost_share_verification_cubit.dart';
+import 'package:kaundia_app/l10n/app_localizations_bn.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/pump_app.dart';
@@ -83,48 +83,6 @@ void main() {
     });
   });
 
-  group('cubit', () {
-    late _MockRepo repo;
-    setUp(() {
-      repo = _MockRepo();
-      when(() => repo.list(status: any(named: 'status')))
-          .thenAnswer((_) async => [
-                AdminCostSharePayment.fromJson(_json(4)),
-                AdminCostSharePayment.fromJson(_json(5))
-              ]);
-    });
-
-    test('approve removes the row; reject sends the reason', () async {
-      when(() => repo.approve(any()))
-          .thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(4)));
-      when(() => repo.reject(any(), any()))
-          .thenAnswer((_) async => AdminCostSharePayment.fromJson(_json(5)));
-      final c = CostShareVerificationCubit(repository: repo);
-      await c.load();
-      await c.approve(c.state.rows.first);
-      expect(c.state.rows.map((r) => r.id), [5]);
-      await c.reject(c.state.rows.first, 'ভুল আইডি');
-      verify(() => repo.reject(5, 'ভুল আইডি')).called(1);
-      expect(c.state.rows, isEmpty);
-    });
-
-    test('a failed approve keeps the error and reloads', () async {
-      when(() => repo.approve(any())).thenThrow(Exception('x'));
-      final c = CostShareVerificationCubit(repository: repo);
-      await c.load();
-      await c.approve(c.state.rows.first);
-      expect(c.state.rows, hasLength(2));
-      verify(() => repo.list(status: 'pending')).called(2);
-    });
-
-    test('setStatus reloads with the new filter', () async {
-      final c = CostShareVerificationCubit(repository: repo);
-      await c.setStatus('approved');
-      expect(c.state.statusFilter, 'approved');
-      verify(() => repo.list(status: 'approved')).called(1);
-    });
-  });
-
   group('page tab', () {
     late _MockInstallments installments;
     late _MockRepo shares;
@@ -159,6 +117,9 @@ void main() {
       expect(find.byKey(const Key('costShareCard_4')), findsOneWidget);
       expect(find.text('রাস্তা মেরামত'), findsOneWidget);
       await tester.tap(find.byKey(const Key('costShareApprove_4')));
+      await tester.pumpAndSettle();
+      verifyNever(() => shares.approve(any()));
+      await tester.tap(find.text(AppLocalizationsBn().adminConsoleBulkConfirmYes));
       await tester.pumpAndSettle();
       verify(() => shares.approve(4)).called(1);
       expect(find.byKey(const Key('costShareCard_4')), findsNothing);

@@ -11,7 +11,7 @@ part 'events_event.dart';
 part 'events_state.dart';
 
 class EventsBloc extends Bloc<EventsEvent, EventsState> {
-  EventsBloc({ContentRepository? repository, DateTime? now})
+  EventsBloc({ContentRepository? repository})
       : _repo = repository ?? ContentRepository(apiClient: sl<ApiClient>()),
         super(const EventsInitial()) {
     on<EventsRequested>(_onRequested);
@@ -23,7 +23,10 @@ class EventsBloc extends Bloc<EventsEvent, EventsState> {
     emit(const EventsLoading());
     try {
       final events = await _repo.listEvents();
-      emit(EventsLoaded(events: events, now: DateTime.now()));
+      final loaded = EventsLoaded(events: events, now: DateTime.now());
+      emit(loaded);
+      final labels = await _repo.categoryLabels('event_category');
+      emit(EventsLoaded(events: events, now: loaded.now, categories: labels));
     } on ApiException catch (err) {
       emit(EventsFailure(error: err));
     }

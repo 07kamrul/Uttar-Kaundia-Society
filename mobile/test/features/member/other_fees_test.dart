@@ -10,6 +10,7 @@ import 'package:kaundia_app/features/member/presentation/bloc/other_fees_cubit.d
 import 'package:kaundia_app/l10n/app_localizations_bn.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../support/flags.dart';
 import '../../support/pump_app.dart';
 
 class _MockApi extends Mock implements ApiClient {}
@@ -389,6 +390,25 @@ void main() {
       expect(find.byKey(const Key('otherFeesHistory_4')), findsOneWidget);
     });
 
+    test('an amount typed in Bangla digits counts', () {
+      expect(const OtherFeesState(amountText: ' ২৫০.৫ ').parsedAmount, 250.5);
+    });
+
+    testWidgets('the extra heads are numbered in Bangla', (tester) async {
+      await pumpBn(tester, OtherFeesPage(initialType: 'picnic', repository: repo));
+      await tester.tap(find.byIcon(Icons.add).first);
+      await tester.pumpAndSettle();
+      expect(find.text(bn.memberPicnicHeadNameLabel('১')), findsOneWidget);
+    });
+
+    testWidgets('heads, prices and pages are counted in Bangla', (tester) async {
+      await pumpBn(tester, OtherFeesPage(initialType: 'picnic', repository: repo));
+      expect(find.textContaining('১ × ৳'), findsOneWidget);
+      expect(find.text('০'), findsOneWidget);
+      expect(find.textContaining('০ থেকে ২০'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^[0-9]+( / [0-9]+)?$')), findsNothing);
+    });
+
     testWidgets('switching to a fixed type hides the head stepper',
         (tester) async {
       await pumpBn(
@@ -427,6 +447,93 @@ void main() {
       expect(input.feeType, 'maintenance');
       expect(input.amount, isNull);
       expect(find.byKey(const Key('otherFeesSuccess')), findsOneWidget);
+    });
+
+    testWidgets('a settled one-time fee is marked paid and cannot be chosen', (tester) async {
+      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
+          .thenAnswer((_) async => [_maintenance, _admission]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      final chip = tester.widget<ChoiceChip>(find.byKey(const Key('otherFeesType_admission')));
+      expect((chip.label as Text).data, contains(bn.memberOtherFeesPaidSuffix));
+      expect(chip.onSelected, isNull);
+    });
+
+    testWidgets('a member whose only fee is settled reads which one', (tester) async {
+      when(() => repo.getFeeTypes(paymentDate: any(named: 'paymentDate')))
+          .thenAnswer((_) async => [_admission]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      expect(find.text(bn.memberOtherFeesAlreadyPaid('ভর্তি')), findsOneWidget);
+      expect(find.byKey(const Key('otherFeesSubmit')), findsNothing);
+    });
+
+    testWidgets('a fixed fee explains why its amount cannot be changed', (tester) async {
+      await pumpBn(tester, OtherFeesPage(initialType: 'maintenance', repository: repo));
+      expect(find.text(bn.memberOtherFeesFixedAmountHint), findsOneWidget);
+    });
+
+    OtherFeePayment payment(int id, {String type = 'donation', String? note, String status = 'approved', String? reason, int? heads}) =>
+        OtherFeePayment(
+          id: id,
+          source: 'other',
+          feeType: type,
+          amount: 100,
+          paymentDate: '2026-10-01',
+          additionalHeads: heads,
+          receiptNo: null,
+          paymentMethod: 'Cash',
+          note: note,
+          createdAt: '2026-10-01T10:00:00',
+          status: status,
+          rejectionReason: reason,
+          proofUrl: null,
+        );
+
+    void history(List<OtherFeePayment> items) => when(() => repo.getPayments(any(),
+            page: any(named: 'page'), pageSize: any(named: 'pageSize')))
+        .thenAnswer((_) async => OtherFeeHistoryPage(
+              items: items,
+              total: items.length,
+              page: 1,
+              pageSize: 10,
+              summary: const OtherFeeHistorySummary(totalPaid: 0, byType: {}),
+            ));
+
+    testWidgets('history shows the note, the admission text, method and Bangla date', (tester) async {
+      history([payment(1, note: 'মসজিদ'), payment(2, type: 'admission')]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      expect(find.textContaining('মসজিদ'), findsOneWidget);
+      expect(find.textContaining(bn.memberOtherFeesDetailsAdmission), findsOneWidget);
+      expect(find.textContaining(bn.memberOtherFeesMethodsCash), findsWidgets);
+      expect(find.textContaining('২০২৬'), findsWidgets);
+    });
+
+    testWidgets('a past picnic payment counts its extra heads and pages in Bangla', (tester) async {
+      history([payment(1, type: 'picnic', heads: 2)]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      expect(find.textContaining(bn.memberOtherFeesDetailsHeads('২')), findsOneWidget);
+      expect(find.text('১ / ১'), findsOneWidget);
+    });
+
+    testWidgets('a rejected payment says why', (tester) async {
+      await useFlags({'pay_verify_other_fees': true});
+      history([payment(1, status: 'rejected', reason: 'রসিদ অস্পষ্ট')]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      expect(find.textContaining('রসিদ অস্পষ্ট'), findsOneWidget);
+    });
+
+    testWidgets('an empty history tells filters from nothing paid yet', (tester) async {
+      history([]);
+      await pumpBn(tester, OtherFeesPage(repository: repo));
+      expect(find.text(bn.memberOtherFeesEmptyState), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const ValueKey('otherFeesFilterType-null')));
+      await tester.tap(find.byKey(const ValueKey('otherFeesFilterType-null')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('পিকনিক').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(bn.memberOtherFeesFilterApply));
+      await tester.pumpAndSettle();
+      expect(find.text(bn.memberOtherFeesEmptyStateFiltered), findsOneWidget);
     });
   });
 }

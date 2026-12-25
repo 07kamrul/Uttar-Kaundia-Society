@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/feature_flags/feature_flag.dart';
 import '../../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
 import '../../../../core/layout/responsive.dart';
@@ -12,9 +13,9 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/phone_display.dart';
 import '../../../../shared/widgets/plain_confirm.dart';
-import '../../../../shared/widgets/widgets.dart';
 
 export 'management_record_widgets.dart';
+export 'reason_dialog.dart';
 
 /// Max width of management dialogs so they never stretch across tablets.
 const double _dialogMaxWidth = 480;
@@ -24,34 +25,19 @@ const double _dialogMaxWidth = 480;
 const Duration _refreshTimeout = Duration(seconds: 20);
 
 /// Localized text for an [ApiException] (mirrors the Angular error boxes).
-String describeApiError(BuildContext context, Object? error) {
-  final loc = AppLocalizations.of(context);
-  if (error is ApiException) {
-    final byCode = apiErrorCodeMessage(loc, error.errorCode);
-    if (byCode != null) return byCode;
-    if (error.isNetwork) return loc.commonNetworkError;
-    if (error.isUnauthorized) return loc.commonUnauthorized;
-    if (error.isBusiness && error.businessMessage != null) {
-      return error.businessMessage!;
-    }
-    if (error.isServer && error.message != null && error.message!.isNotEmpty) {
-      return error.message!;
-    }
-    return loc.commonServerError;
-  }
-  return error is Exception ? loc.commonServerError : loc.commonServerError;
-}
+String describeApiError(BuildContext context, Object? error) =>
+    apiErrorMessage(AppLocalizations.of(context), error ?? Object());
 
-/// Pull-to-refresh helper: dispatches [event] and completes once [isLoading]
-/// reports the reload finished, so the [RefreshIndicator] spinner tracks the
+/// Pull-to-refresh helper: dispatches [event] and completes once
+/// [whileLoading] is no longer true, so the [RefreshIndicator] spinner tracks the
 /// real request.
 Future<void> reloadAndWait<E, S>(
   Bloc<E, S> bloc,
-  E event,
-  bool Function(S state) isLoading,
-) async {
+  E event, {
+  required bool Function(S state) whileLoading,
+}) async {
   final finished =
-      bloc.stream.firstWhere((s) => !isLoading(s)).timeout(_refreshTimeout);
+      bloc.stream.firstWhere((s) => !whileLoading(s)).timeout(_refreshTimeout);
   bloc.add(event);
   try {
     await finished;
@@ -166,20 +152,6 @@ class SectionHeading extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Taka amount with South-Asian (lakh) grouping: 1250000 -> "৳ 12,50,000".
-String formatTaka(num value, {int decimals = 0}) {
-  final fmt = NumberFormat.currency(
-      locale: 'en_IN', symbol: '৳ ', decimalDigits: decimals);
-  return fmt.format(value);
-}
-
-String formatAmount(num value, {int decimals = 2}) {
-  final fmt = NumberFormat.decimalPattern('en_IN')
-    ..minimumFractionDigits = decimals
-    ..maximumFractionDigits = decimals;
-  return fmt.format(value);
 }
 
 /// Full-screen image preview dialog (zoomable) with error fallback.
@@ -325,13 +297,21 @@ class DateField extends StatefulWidget {
 }
 
 class _DateFieldState extends State<DateField> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.value);
+  final TextEditingController _controller = TextEditingController();
+
+  void _showValue() =>
+      _controller.text = bnIsoDate(widget.value, locale: AppLocalizations.of(context).localeName);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showValue();
+  }
 
   @override
   void didUpdateWidget(DateField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text) _controller.text = widget.value;
+    if (widget.value != oldWidget.value) _showValue();
   }
 
   @override
@@ -421,166 +401,4 @@ Future<bool> confirmDialog(
       ],
     ),
   ).then((value) => value == true);
-}
-
-/// Asks for a free-text reason (reject / cancel flows). Returns the trimmed
-/// text, or null when dismissed. [validator] errors are shown inline and keep
-/// the dialog open.
-Future<String?> showReasonDialog(
-  BuildContext context, {
-  required String title,
-  required String confirmLabel,
-  String? label,
-  String? hint,
-  String? summary,
-  String? cancelLabel,
-  int maxLength = 500,
-  String? Function(String text)? validator,
-  List<String> suggestions = const [],
-}) {
-  return showDialog<String>(
-    context: context,
-    builder: (_) => _ReasonDialog(
-      suggestions: suggestions,
-      title: title,
-      confirmLabel: confirmLabel,
-      label: label,
-      hint: hint,
-      summary: summary,
-      cancelLabel: cancelLabel,
-      maxLength: maxLength,
-      validator: validator,
-    ),
-  );
-}
-
-class _ReasonDialog extends StatefulWidget {
-  const _ReasonDialog({
-    required this.title,
-    required this.confirmLabel,
-    required this.maxLength,
-    this.suggestions = const [],
-    this.label,
-    this.hint,
-    this.summary,
-    this.cancelLabel,
-    this.validator,
-  });
-
-  /// Canned reasons (admin_console): tapping one fills the editable text.
-  final List<String> suggestions;
-  final String title;
-  final String confirmLabel;
-  final String? label;
-  final String? hint;
-  final String? summary;
-  final String? cancelLabel;
-  final int maxLength;
-  final String? Function(String text)? validator;
-
-  @override
-  State<_ReasonDialog> createState() => _ReasonDialogState();
-}
-
-class _ReasonDialogState extends State<_ReasonDialog> {
-  final _controller = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final text = _controller.text.trim();
-    final error = widget.validator?.call(text);
-    if (error != null) {
-      setState(() => _error = error);
-      return;
-    }
-    Navigator.of(context).pop(text);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final loc = AppLocalizations.of(context);
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _dialogMaxWidth),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(widget.title, style: theme.textTheme.titleLarge),
-              if (widget.summary != null) ...[
-                const SizedBox(height: 8),
-                Text(widget.summary!,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
-              ],
-              const SizedBox(height: 16),
-              if (widget.suggestions.isNotEmpty) ...[
-                Text(loc.reasonPickerLabel, style: theme.textTheme.labelMedium),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final reason in widget.suggestions)
-                      ActionChip(
-                        label: Text(reason),
-                        onPressed: () => setState(() {
-                          _controller.text = reason;
-                          _controller.selection =
-                              TextSelection.collapsed(offset: reason.length);
-                          _error = null;
-                        }),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-              ],
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                minLines: 3,
-                maxLines: 5,
-                maxLength: widget.maxLength,
-                decoration: InputDecoration(
-                  labelText: widget.label,
-                  hintText: widget.hint,
-                  errorText: _error,
-                  alignLabelWithHint: true,
-                ),
-                onChanged: (_) {
-                  if (_error != null) setState(() => _error = null);
-                },
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(widget.cancelLabel ?? loc.commonCancel),
-                  ),
-                  AppButton(
-                    label: widget.confirmLabel,
-                    variant: AppButtonVariant.danger,
-                    onPressed: _submit,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

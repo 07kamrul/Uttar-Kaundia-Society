@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/di/injector.dart';
+import '../../../core/format/bn_format.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
@@ -35,7 +36,13 @@ class InstallmentsManagementPage extends StatelessWidget {
   final String? returnUrl;
 
   const InstallmentsManagementPage(
-      {super.key, this.id, this.propertyId, this.returnUrl});
+      {super.key, this.id, this.propertyId, this.returnUrl, this.memberId, this.repository});
+
+  /// The member to open first (`?memberId=`).
+  final String? memberId;
+
+  /// Injected in tests; defaults to the app ApiClient.
+  final AdminRepository? repository;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +50,8 @@ class InstallmentsManagementPage extends StatelessWidget {
         sl<SessionManager>().session?.can('member.manage') ?? false;
     return BlocProvider(
       create: (_) => InstallmentsMgmtBloc(
-          repository: AdminRepository(apiClient: sl<ApiClient>()))
+          repository: repository ?? AdminRepository(apiClient: sl<ApiClient>()),
+          initialMemberId: memberId)
         ..add(const InstallmentsMembersLoadRequested()),
       child: _InstallmentsView(canManage: canManage),
     );
@@ -100,10 +108,10 @@ class _InstallmentsView extends StatelessWidget {
     final selected = bloc.state.selectedMemberId;
     if (selected == null) {
       return reloadAndWait(bloc, const InstallmentsMembersLoadRequested(),
-          (s) => s.loadingMembers);
+          whileLoading: (s) => s.loadingMembers);
     }
     return reloadAndWait(bloc, InstallmentsMemberSelected(memberId: selected),
-        (s) => s.loadingInstallments);
+        whileLoading: (s) => s.loadingInstallments);
   }
 
   List<Widget> _content(BuildContext context, AppLocalizations loc,
@@ -236,7 +244,7 @@ class _SelectedMemberPanel extends StatelessWidget {
         children: [
           for (final i in state.installments)
             InstallmentMonthCard(
-              label: '${monthLabelOf(loc, i.month)} ${i.year}',
+              label: '${monthLabelOf(loc, i.month)} ${bnNumber(i.year, locale: loc.localeName)}',
               installment: i,
               canManage: canManage,
               busy: state.markingId == i.id,

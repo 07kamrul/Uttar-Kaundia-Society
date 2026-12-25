@@ -11,6 +11,7 @@ import '../domain/admin_entities.dart';
 import '../presentation/bloc/bloc_actions.dart';
 import '../presentation/bloc/config_lists_bloc.dart';
 import '../presentation/widgets/config_lists_widgets.dart';
+import '../presentation/widgets/helpline_card.dart';
 import '../presentation/widgets/management_widgets.dart';
 
 /// Config list management (Angular config-lists): category tabs, add item,
@@ -80,7 +81,7 @@ class _ConfigListsPageState extends State<ConfigListsPage> {
           final bloc = context.read<ConfigListsBloc>();
           return PageBody(
             onRefresh: () => reloadAndWait(
-                bloc, const ConfigListsLoadRequested(), (s) => s.loading),
+                bloc, const ConfigListsLoadRequested(), whileLoading: (s) => s.loading),
             children: [
               PageHeader(
                 icon: Icons.tune,
@@ -95,6 +96,7 @@ class _ConfigListsPageState extends State<ConfigListsPage> {
                 onSelected: (c) => bloc.add(ConfigListsCategorySelected(c)),
               ),
               const SizedBox(height: 8),
+              if (canManage) const HelplineCard(),
               _body(context, loc, bloc, state, canManage),
             ],
           );

@@ -44,7 +44,7 @@ void main() {
     when(() => configRepo.load()).thenAnswer((_) async => const RegistrationConfig(
           consentVersion: '2026-10',
           paymentAccounts: [
-            PaymentAccount(method: 'bkash', label: 'bKash', number: '01700000000', accountName: 'Society'),
+            PaymentAccount(id: 11, method: 'bkash', label: 'bKash', number: '01700000000', accountName: 'Society'),
           ],
         ));
   });
@@ -64,14 +64,14 @@ void main() {
     final bloc = build(flags);
     addTearDown(bloc.close);
     bloc.add(const RegistrationStarted());
-    await bloc.stream.firstWhere((s) => s.geoData != null && s.configLoaded == flags.simplifiedUi);
+    await bloc.stream.firstWhere((s) => s.geoData != null && s.configLoaded);
     return bloc;
   }
 
   Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 20));
 
   group('flags off keeps today\'s behaviour', () {
-    test('no defaults, no config request, no preset property', () async {
+    test('no defaults and no preset property; society accounts still load', () async {
       final bloc = build(RegFlags.off);
       addTearDown(bloc.close);
       bloc.add(const RegistrationStarted());
@@ -83,8 +83,7 @@ void main() {
       expect(f.sameAsCurrentAddress, isFalse);
       expect(f.hasWhatsapp, isNull);
       expect(f.properties, isEmpty);
-      expect(bloc.state.paymentAccounts, isEmpty);
-      verifyNever(() => configRepo.load());
+      expect(bloc.state.paymentAccounts.single.id, 11);
     });
 
     test('Bangla digits are kept as typed and current edits do not touch permanent', () async {
@@ -119,7 +118,7 @@ void main() {
 
     test('a restored draft is not overwritten by the defaults', () async {
       when(() => prefs.registrationDraft).thenReturn(
-          '{"schemaVersion":1,"currentStep":2,"lastSaved":"x","formValue":{"fullName":"A","currentAddress":{"division":"রাজশাহী"}}}');
+          '{"schemaVersion":1,"currentStep":2,"lastSaved":"${DateTime.now().toUtc().toIso8601String()}","formValue":{"fullName":"A","currentAddress":{"division":"রাজশাহী"}}}');
       final bloc = await started(flags);
       expect(bloc.state.form.currentAddress.division, 'রাজশাহী');
       expect(bloc.state.form.sameAsCurrentAddress, isFalse);

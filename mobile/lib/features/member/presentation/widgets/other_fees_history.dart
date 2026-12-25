@@ -2,23 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/feature_flags/feature_flag.dart';
 import '../../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../domain/other_fees_entities.dart';
 import '../bloc/other_fees_cubit.dart';
-import '../other_fees_strings.dart';
 import 'member_ui.dart';
-import 'other_fees_form_cards.dart' show otherFeeTypeLabel;
+import 'other_fees_form_cards.dart' show otherFeeMethodLabel, otherFeeTypeLabel;
 
 /// History section of the Other Fees page (Angular history table): filters,
 /// per-type summary, payment cards and pagination.
 List<Widget> otherFeesHistory(BuildContext context, OtherFeesState state, OtherFeesCubit cubit) {
-  final s = OtherFeesStrings.of(context);
   final loc = AppLocalizations.of(context);
   final history = state.history;
   return [
-    SectionTitle(s.historyTitle),
+    SectionTitle(loc.memberOtherFeesHistoryTitle),
     _HistoryFilters(state: state, cubit: cubit),
     if (history != null) _SummaryChips(state: state, history: history),
     if (state.historyLoading)
@@ -34,7 +33,9 @@ List<Widget> otherFeesHistory(BuildContext context, OtherFeesState state, OtherF
         ),
       )
     else if (history == null || history.items.isEmpty)
-      EmptyState(message: s.historyEmpty, icon: Icons.receipt_long_outlined)
+      EmptyState(
+        message: state.isHistoryFiltered ? loc.memberOtherFeesEmptyStateFiltered : loc.memberOtherFeesEmptyState,
+        icon: Icons.receipt_long_outlined)
     else ...[
       Gutter(
         child: ResponsiveGrid(
@@ -56,7 +57,7 @@ class _HistoryFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = OtherFeesStrings.of(context);
+    final loc = AppLocalizations.of(context);
     final f = state.filter;
     return AppCard(
       child: Column(
@@ -66,9 +67,9 @@ class _HistoryFilters extends StatelessWidget {
             key: ValueKey('otherFeesFilterType-${f.feeType}'),
             initialValue: f.feeType ?? '',
             isExpanded: true,
-            decoration: InputDecoration(labelText: s.feeTypeLabel, prefixIcon: const Icon(Icons.filter_list)),
+            decoration: InputDecoration(labelText: loc.memberOtherFeesTypeLabel, prefixIcon: const Icon(Icons.filter_list)),
             items: [
-              DropdownMenuItem(value: '', child: Text(s.allTypes)),
+              DropdownMenuItem(value: '', child: Text(loc.memberOtherFeesFilterAll)),
               for (final k in state.filterTypeKeys)
                 DropdownMenuItem(value: k, child: Text(otherFeeTypeLabel(state, k))),
             ],
@@ -78,12 +79,12 @@ class _HistoryFilters extends StatelessWidget {
           FieldGrid(
             children: [
               DatePickerField(
-                label: s.dateFrom,
+                label: loc.memberFundTransparencyFiltersDateFrom,
                 value: f.dateFrom ?? '',
                 onPicked: (v) => cubit.setFilter(f.copyWith(dateFrom: () => v.isEmpty ? null : v)),
               ),
               DatePickerField(
-                label: s.dateTo,
+                label: loc.memberFundTransparencyFiltersDateTo,
                 value: f.dateTo ?? '',
                 onPicked: (v) => cubit.setFilter(f.copyWith(dateTo: () => v.isEmpty ? null : v)),
               ),
@@ -94,8 +95,8 @@ class _HistoryFilters extends StatelessWidget {
             alignment: WrapAlignment.end,
             spacing: 8,
             children: [
-              TextButton(onPressed: cubit.resetFilters, child: Text(s.reset)),
-              FilledButton.tonal(onPressed: cubit.applyFilters, child: Text(s.apply)),
+              TextButton(onPressed: cubit.resetFilters, child: Text(loc.memberOtherFeesFilterReset)),
+              FilledButton.tonal(onPressed: cubit.applyFilters, child: Text(loc.memberOtherFeesFilterApply)),
             ],
           ),
         ],
@@ -112,7 +113,7 @@ class _SummaryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = OtherFeesStrings.of(context);
+    final loc = AppLocalizations.of(context);
     final summary = history.summary;
     return Gutter(
       vertical: 4,
@@ -120,8 +121,8 @@ class _SummaryChips extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          Chip(label: Text(s.totalPaid(summary.totalPaid))),
-          for (final e in summary.byType.entries) Chip(label: Text('${otherFeeTypeLabel(state, e.key)}: ৳ ${e.value}')),
+          Chip(label: Text('${loc.memberOtherFeesSummaryTotal}: ${taka(summary.totalPaid, locale: loc.localeName)}')),
+          for (final e in summary.byType.entries) Chip(label: Text('${otherFeeTypeLabel(state, e.key)}: ${taka(e.value, locale: loc.localeName)}')),
         ],
       ),
     );
@@ -137,15 +138,13 @@ class _HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final s = OtherFeesStrings.of(context);
     final theme = Theme.of(context);
     final p = payment;
-    final heads = p.additionalHeads;
     final details = [
       otherFeeTypeLabel(state, p.feeType),
-      if (p.feeType == 'picnic' && heads != null) s.detailsHeads(heads),
+      if (_details(loc, p) case final String text) text,
       if (p.receiptNo != null && p.receiptNo!.isNotEmpty) '${loc.memberPicnicReceiptColumn}: ${p.receiptNo}',
-      if (p.paymentMethod != null && p.paymentMethod!.isNotEmpty) p.paymentMethod!,
+      if (p.paymentMethod != null && p.paymentMethod!.isNotEmpty) otherFeeMethodLabel(loc, p.paymentMethod!),
     ].join(' · ');
     final showStatus = flagEnabled(FeatureFlag.payVerifyOtherFees);
     return AppCard(
@@ -159,21 +158,42 @@ class _HistoryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.paymentDate, style: theme.textTheme.titleSmall),
+                Text(_date(context, p.paymentDate), style: theme.textTheme.titleSmall),
                 Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
                 if (showStatus) ...[
                   const SizedBox(height: 4),
-                  StatusBadge(kind: _statusKind(p.status), label: s.status(p.status)),
+                  StatusBadge(kind: _statusKind(p.status), label: _statusLabel(loc, p)),
                 ],
               ],
             ),
           ),
           const SizedBox(width: 8),
-          Text('৳ ${p.amount}', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(taka(p.amount, locale: loc.localeName), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         ],
       ),
     );
   }
+
+  static String _date(BuildContext context, String iso) {
+    final date = DateTime.tryParse(iso);
+    return date == null ? iso : bnDate(date, locale: Localizations.localeOf(context).languageCode);
+  }
+
+  /// What the payment was for (Angular `detailsText`).
+  static String? _details(AppLocalizations loc, OtherFeePayment p) {
+    if (p.feeType == 'admission') return loc.memberOtherFeesDetailsAdmission;
+    final heads = p.additionalHeads ?? 0;
+    if (heads > 0) return loc.memberOtherFeesDetailsHeads(bnNumber(heads, locale: loc.localeName));
+    final note = p.note?.trim() ?? '';
+    return note.isEmpty ? null : note;
+  }
+
+  static String _statusLabel(AppLocalizations loc, OtherFeePayment p) => switch (p.status) {
+        'pending' => loc.mpayStatusPending,
+        'rejected' => loc.mpayStatusRejected(p.rejectionReason ?? '—'),
+        'recorded' => loc.mpayStatusRecorded,
+        _ => loc.mpayStatusApproved,
+      };
 
   static StatusKind _statusKind(String raw) => switch (raw) {
         'pending' => StatusKind.pending,
@@ -190,7 +210,7 @@ class _Pagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = OtherFeesStrings.of(context);
+    final loc = AppLocalizations.of(context);
     final page = state.historyPage;
     final pages = state.totalPages;
     return Gutter(
@@ -199,13 +219,13 @@ class _Pagination extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
-            tooltip: s.previous,
+            tooltip: loc.memberOtherFeesPrevPage,
             onPressed: page > 1 ? () => cubit.goToPage(page - 1) : null,
             icon: const Icon(Icons.chevron_left),
           ),
-          Text(s.pageOf(page, pages)),
+          Text(bnNumber('$page / $pages', locale: loc.localeName)),
           IconButton(
-            tooltip: s.next,
+            tooltip: loc.memberOtherFeesNextPage,
             onPressed: page < pages ? () => cubit.goToPage(page + 1) : null,
             icon: const Icon(Icons.chevron_right),
           ),

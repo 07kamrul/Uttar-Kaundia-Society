@@ -35,7 +35,7 @@ class AsyncCard<T> extends Equatable {
   List<Object?> get props => [status, data, error];
 }
 
-enum HomeNextStep { loading, pending, needsDag, dues, allGood }
+enum HomeNextStep { loading, unknown, pending, needsDag, dues, allGood }
 
 class HomeState extends Equatable {
   const HomeState({
@@ -59,18 +59,17 @@ class HomeState extends Equatable {
         (x) => (x.dagNoCs ?? '').trim().isEmpty && (x.dagNoRs ?? '').trim().isEmpty,
       );
 
-  /// pending, then needs-dag, then dues, otherwise all in order. A card that
-  /// failed to load is skipped rather than blocking the rest.
+  /// pending, then needs-dag, then dues, otherwise all in order. Something that
+  /// could not be read is [HomeNextStep.unknown], never "all in order".
   HomeNextStep get nextStep {
     if (profile.isLoading || dues.isLoading) return HomeNextStep.loading;
     final p = profile.data;
-    if (p != null) {
-      if (p.memberStatus == MemberStatus.pending) return HomeNextStep.pending;
-      if (needsDag(p)) return HomeNextStep.needsDag;
-    }
+    if (p == null) return HomeNextStep.unknown;
+    if (p.memberStatus == MemberStatus.pending) return HomeNextStep.pending;
+    if (needsDag(p)) return HomeNextStep.needsDag;
     final d = dues.data;
-    if (d != null && d.totalDue > 0) return HomeNextStep.dues;
-    return HomeNextStep.allGood;
+    if (d == null) return HomeNextStep.unknown;
+    return d.totalDue > 0 ? HomeNextStep.dues : HomeNextStep.allGood;
   }
 
   HomeState copyWith({
@@ -113,10 +112,19 @@ class HomeStatusCubit extends Cubit<HomeState> {
 
   Future<void> load() => Future.wait([loadProfile(), loadDues(), loadNotice(), loadEvent()]);
 
+  /// Reads again whatever the next step could not be worked out from.
+  Future<void> retryNextStep() => Future.wait([
+        if (state.profile.data == null) loadProfile(),
+        if (state.dues.data == null) loadDues(),
+      ]);
+
   Future<void> loadProfile() async {
     emit(state.copyWith(profile: const AsyncCard.loading()));
     try {
-      emit(state.copyWith(profile: AsyncCard.loaded(await _member.getProfile())));
+      // Awaited first: `state` must be the newest one, or cards that loaded in
+      // the meantime go back to loading.
+      final profile = await _member.getProfile();
+      emit(state.copyWith(profile: AsyncCard.loaded(profile)));
     } catch (e) {
       emit(state.copyWith(profile: AsyncCard.error(e)));
     }

@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../data/other_fees_repository.dart';
 import '../../domain/merged_payment_entities.dart';
 import '../../domain/other_fees_entities.dart';
@@ -81,7 +82,7 @@ class OtherFeesState extends Equatable {
 
   bool get isPayOncePaid => selectedType?.payOnce == true && selectedType?.alreadyPaid == true;
 
-  num? get parsedAmount => num.tryParse(amountText.trim());
+  num? get parsedAmount => num.tryParse(toAsciiDigits(amountText).trim());
 
   bool get amountValid {
     final type = selectedType;
@@ -109,6 +110,8 @@ class OtherFeesState extends Equatable {
     final pages = (h.total / otherFeesPageSize).ceil();
     return pages < 1 ? 1 : pages;
   }
+
+  bool get isHistoryFiltered => filter != const OtherFeeHistoryFilter();
 
   /// Payable types plus any type already in the member's history.
   List<String> get filterTypeKeys => {

@@ -8,41 +8,39 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/phone_field.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../../core/validation/bd_input.dart' show toAsciiDigits;
+import '../../registration/data/config_list_repository.dart';
+import '../../registration/domain/registration_form.dart' show defaultDocumentOptions;
 import '../data/member_repository.dart';
 import '../presentation/bloc/property_request_form_bloc.dart';
+import '../presentation/property_type_label.dart';
 import '../presentation/widgets/member_ui.dart';
 
 /// Port of Angular PropertyRequestFormComponent: add/edit property change
-/// request — property details, co-owners, kept existing docs + new doc uploads,
+/// request — property details, kept existing docs + new doc uploads,
 /// submitted as multipart (action / property_id / payload JSON / doc_files[]).
 class PropertyRequestFormPage extends StatelessWidget {
   final String? id;
   final String? propertyId;
   final String? returnUrl;
 
-  const PropertyRequestFormPage({super.key, this.id, this.propertyId, this.returnUrl});
+  const PropertyRequestFormPage({super.key, this.id, this.propertyId, this.returnUrl, this.repository, this.configLists});
+
+  /// Injected in tests; default to the app ApiClient.
+  final MemberRepository? repository;
+  final ConfigListRepository? configLists;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => PropertyRequestFormBloc(
-        repository: MemberRepository(apiClient: sl<ApiClient>()),
+        repository: repository ?? MemberRepository(apiClient: sl<ApiClient>()),
+        configLists: configLists ?? ConfigListRepository(apiClient: sl<ApiClient>()),
       )..add(PropertyRequestFormInitialized(propertyId: propertyId)),
       child: const _FormView(),
     );
   }
-}
-
-const _propertyTypeOptions = ['land', 'flat', 'commercial', 'other'];
-const _docTypeOptions = ['khatian', 'mutation', 'ra_deed', 'other'];
-
-/// 'ra_deed' -> 'Ra deed' — display only; the raw value is what gets sent.
-String _humanize(String raw) {
-  if (raw.isEmpty) return raw;
-  final spaced = raw.replaceAll('_', ' ');
-  return spaced[0].toUpperCase() + spaced.substring(1);
 }
 
 class _FormView extends StatelessWidget {
@@ -109,7 +107,6 @@ class _FormView extends StatelessWidget {
           icon: Icons.home_work_outlined,
         ),
         _PropertyCard(state: state, bloc: bloc),
-        _CoOwnersCard(state: state, bloc: bloc),
         if (state.isEdit) _ExistingDocsCard(state: state, bloc: bloc),
         _NewDocsCard(state: state, bloc: bloc),
         Gutter(
@@ -148,6 +145,7 @@ class _PropertyCard extends StatelessWidget {
           FieldGrid(children: _fields(loc)),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
+            key: const Key('ownershipField'),
             initialValue: state.ownership.isEmpty ? null : state.ownership,
             isExpanded: true,
             decoration: InputDecoration(
@@ -155,12 +153,26 @@ class _PropertyCard extends StatelessWidget {
               prefixIcon: const Icon(Icons.people_outline),
               errorText: state.ownershipMissing ? loc.registrationPropertyOwnershipRequired : null,
             ),
-            items: const [
-              DropdownMenuItem(value: 'একক', child: Text('একক')),
-              DropdownMenuItem(value: 'যৌথ', child: Text('যৌথ')),
+            items: [
+              DropdownMenuItem(value: 'একক', child: Text(loc.registrationPropertyOwnershipOptionsSingle)),
+              DropdownMenuItem(value: jointOwnership, child: Text(loc.registrationPropertyOwnershipOptionsJoint)),
             ],
             onChanged: (v) => _set(PropertyRequestFormFieldChanged(ownership: v ?? '')),
           ),
+          if (state.isJoint) ...[
+            const SizedBox(height: 12),
+            SyncedTextField(
+              key: const Key('jointOwnerCount'),
+              label: loc.registrationPropertyJointOwnerCountLabel,
+              value: state.jointOwnerCount?.toString() ?? '',
+              icon: Icons.groups_outlined,
+              keyboardType: TextInputType.number,
+              errorText: state.jointOwnerCountMissing ? loc.registrationPropertyJointOwnerCountRequired : null,
+              onChanged: (v) => _set(PropertyRequestFormFieldChanged(
+                jointOwnerCount: () => int.tryParse(toAsciiDigits(v).trim()),
+              )),
+            ),
+          ],
         ],
       ),
     );
@@ -176,9 +188,9 @@ class _PropertyCard extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final t in _propertyTypeOptions)
+            for (final t in {...state.propertyTypes, ...state.propertyType})
               FilterChip(
-                label: Text(_humanize(t)),
+                label: Text(propertyTypeLabel(loc, t)),
                 selected: state.propertyType.contains(t),
                 onSelected: (sel) {
                   final next = [...state.propertyType];
@@ -189,13 +201,15 @@ class _PropertyCard extends StatelessWidget {
           ],
         ),
         if (state.propertyTypeMissing) _ErrorText(loc.registrationPropertyTypeRequired),
-        const SizedBox(height: 12),
-        SyncedTextField(
-          label: loc.registrationPropertyTypeOtherPlaceholder,
-          value: state.propertyTypeOther,
-          icon: Icons.edit_outlined,
-          onChanged: (v) => _set(PropertyRequestFormFieldChanged(propertyTypeOther: v)),
-        ),
+        if (state.propertyType.contains(otherPropertyType)) ...[
+          const SizedBox(height: 12),
+          SyncedTextField(
+            label: loc.registrationPropertyTypeOtherPlaceholder,
+            value: state.propertyTypeOther,
+            icon: Icons.edit_outlined,
+            onChanged: (v) => _set(PropertyRequestFormFieldChanged(propertyTypeOther: v)),
+          ),
+        ],
       ],
     );
   }
@@ -256,94 +270,6 @@ class _PropertyCard extends StatelessWidget {
   }
 }
 
-class _CoOwnersCard extends StatelessWidget {
-  const _CoOwnersCard({required this.state, required this.bloc});
-
-  final PropertyRequestFormState state;
-  final PropertyRequestFormBloc bloc;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    return AppCard(
-      title: loc.memberPropertyRequestsCoOwnersLabel,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < state.coOwners.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _CoOwnerRow(
-              index: i,
-              row: state.coOwners[i],
-              bloc: bloc,
-              phoneInvalid: state.coOwnerPhoneInvalid(i),
-            ),
-          ],
-          if (state.coOwnersInvalid) _ErrorText(loc.memberPropertyRequestsCoOwnerNameRequired),
-          AddItemButton(
-            label: loc.memberPropertyRequestsAddCoOwnerButton,
-            icon: Icons.person_add_alt_outlined,
-            onPressed: () => bloc.add(const PropertyRequestFormCoOwnerAdded()),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CoOwnerRow extends StatelessWidget {
-  const _CoOwnerRow({
-    required this.index,
-    required this.row,
-    required this.bloc,
-    required this.phoneInvalid,
-  });
-
-  final int index;
-  final FormCoOwnerRow row;
-  final PropertyRequestFormBloc bloc;
-
-  /// Submit was attempted and this row's phone cannot exist.
-  final bool phoneInvalid;
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: FieldGrid(
-            minFieldWidth: 200,
-            children: [
-              SyncedTextField(
-                label: loc.memberPropertyRequestsCoOwnerNamePlaceholder,
-                value: row.ownerName,
-                icon: Icons.person_outline,
-                keyboardType: TextInputType.name,
-                onChanged: (v) =>
-                    bloc.add(PropertyRequestFormCoOwnerChanged(index, row.copyWith(ownerName: v))),
-              ),
-              PhoneField(
-                label: loc.memberProfileMobileLabel,
-                value: row.ownerPhone,
-                errorText: phoneInvalid ? loc.phoneFieldInvalid : null,
-                onChanged: (v) =>
-                    bloc.add(PropertyRequestFormCoOwnerChanged(index, row.copyWith(ownerPhone: v))),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: loc.commonDelete,
-          icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-          onPressed: () => bloc.add(PropertyRequestFormCoOwnerRemoved(index)),
-        ),
-      ],
-    );
-  }
-}
-
 class _ExistingDocsCard extends StatelessWidget {
   const _ExistingDocsCard({required this.state, required this.bloc});
 
@@ -369,7 +295,7 @@ class _ExistingDocsCard extends StatelessWidget {
                       color: docs[i].keep ? null : Theme.of(context).colorScheme.error,
                       size: 36,
                     ),
-                    title: Text(_humanize(docs[i].docType)),
+                    title: Text(docs[i].docType),
                     subtitle: Text(docs[i].keep
                         ? loc.memberPropertyRequestsDocKept
                         : loc.memberPropertyRequestsDocDropped),
@@ -451,6 +377,7 @@ class _NewDocRow extends StatelessWidget {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  key: Key('newDocType_$index'),
                   initialValue: row.docType.isEmpty ? null : row.docType,
                   isExpanded: true,
                   decoration: InputDecoration(
@@ -458,8 +385,8 @@ class _NewDocRow extends StatelessWidget {
                     prefixIcon: const Icon(Icons.description_outlined),
                   ),
                   items: [
-                    for (final d in _docTypeOptions)
-                      DropdownMenuItem(value: d, child: Text(_humanize(d))),
+                    for (final d in {...defaultDocumentOptions, if (row.docType.isNotEmpty) row.docType})
+                      DropdownMenuItem(value: d, child: Text(d)),
                   ],
                   onChanged: (v) =>
                       bloc.add(PropertyRequestFormDocChanged(index, row.copyWith(docType: v ?? ''))),

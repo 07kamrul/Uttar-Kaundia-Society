@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../../core/format/bn_format.dart';
 import '../../core/layout/responsive.dart';
 import '../../core/theme/app_theme.dart';
 
@@ -103,6 +104,7 @@ class DateBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lang = AppLocalizations.of(context).localeName;
     final bg = muted ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.primary;
     final fg = muted ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.onPrimary;
     return Container(
@@ -116,15 +118,16 @@ class DateBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            DateFormat.MMM().format(date).toUpperCase(),
+            bnMonthName(date.month, locale: lang),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: muted ? fg : AppColors.amber200,
+              color: fg,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
             ),
           ),
           Text(
-            DateFormat.d().format(date),
+            bnNumber(date.day, locale: lang),
             style: theme.textTheme.titleLarge?.copyWith(color: fg, height: 1.1),
           ),
         ],

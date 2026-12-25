@@ -6,10 +6,13 @@ import 'package:kaundia_app/core/network/api_exception.dart';
 import 'package:kaundia_app/features/member/data/member_repository.dart';
 import 'package:kaundia_app/features/member/domain/member_entities.dart';
 import 'package:kaundia_app/features/member/presentation/bloc/property_request_form_bloc.dart';
+import 'package:kaundia_app/features/registration/data/config_list_repository.dart';
 import 'package:kaundia_app/shared/utils/file_utils.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockRepo extends Mock implements MemberRepository {}
+
+class _MockLists extends Mock implements ConfigListRepository {}
 
 class _FakeInput extends Fake implements PropertyRequestInput {}
 
@@ -39,7 +42,8 @@ const _property = MemberProperty(
   holdingNumber: 'H1',
   landQuantity: '5',
   myShareQuantity: '2.5',
-  ownership: 'own',
+  ownership: 'যৌথ',
+  jointOwnerCount: 3,
   coOwners: [
     MemberCoOwner(id: 'c1', ownerName: 'Karim', ownerPhone: '+8801712345678'),
   ],
@@ -58,7 +62,7 @@ const _validForm = PropertyRequestFormState(
   holdingNumber: ' H ',
   landQuantity: '5',
   myShareQuantity: '2.5',
-  ownership: 'own',
+  ownership: 'একক',
 );
 
 void main() {
@@ -129,7 +133,8 @@ void main() {
             s.holdingNumber == 'H1' &&
             s.landQuantity == '5' &&
             s.myShareQuantity == '2.5' &&
-            s.ownership == 'own' &&
+            s.ownership == 'যৌথ' &&
+            s.jointOwnerCount == 3 &&
             s.coOwners.single.ownerName == 'Karim' &&
             s.existingDocs.single.filePath == 'uploads/d1.pdf' &&
             s.existingDocs.single.keep),
@@ -187,6 +192,21 @@ void main() {
     );
   });
 
+  blocTest<PropertyRequestFormBloc, PropertyRequestFormState>(
+    'offers the property types configured by the committee',
+    build: () {
+      final lists = _MockLists();
+      when(() => lists.getValues('property_type', any()))
+          .thenAnswer((_) async => ['জমি', 'দোকান']);
+      return PropertyRequestFormBloc(repository: repo, configLists: lists);
+    },
+    act: (b) => b.add(const PropertyRequestFormInitialized()),
+    verify: (b) {
+      expect(b.state.status, PropertyRequestFormStatus.ready);
+      expect(b.state.propertyTypes, ['জমি', 'দোকান']);
+    },
+  );
+
   group('field and row edits', () {
     blocTest<PropertyRequestFormBloc, PropertyRequestFormState>(
       'field change updates every provided field and clears submitError',
@@ -215,28 +235,6 @@ void main() {
             s.myShareQuantity == '2' &&
             s.ownership == 'w' &&
             s.submitError == null),
-      ],
-    );
-
-    blocTest<PropertyRequestFormBloc, PropertyRequestFormState>(
-      'adds, edits and removes co-owners (out-of-range edit ignored)',
-      build: build,
-      act: (b) {
-        b.add(const PropertyRequestFormCoOwnerAdded());
-        b.add(const PropertyRequestFormCoOwnerAdded());
-        b.add(const PropertyRequestFormCoOwnerChanged(
-            1, FormCoOwnerRow(ownerName: 'B', ownerPhone: '1')));
-        b.add(const PropertyRequestFormCoOwnerChanged(
-            9, FormCoOwnerRow(ownerName: 'X')));
-        b.add(const PropertyRequestFormCoOwnerRemoved(0));
-      },
-      expect: () => [
-        predicate<PropertyRequestFormState>((s) => s.coOwners.length == 1),
-        predicate<PropertyRequestFormState>((s) => s.coOwners.length == 2),
-        predicate<PropertyRequestFormState>(
-            (s) => s.coOwners[1].ownerName == 'B'),
-        predicate<PropertyRequestFormState>((s) =>
-            s.coOwners.length == 1 && s.coOwners.single.ownerName == 'B'),
       ],
     );
 
@@ -298,9 +296,8 @@ void main() {
       },
       seed: () => _validForm.copyWith(
         propertyId: 'ignored',
-        coOwners: const [
-          FormCoOwnerRow(ownerName: ' Karim ', ownerPhone: ' +8801712345678 '),
-        ],
+        jointOwnerCount: () => 4,
+        landQuantity: '৫.৫',
       ),
       act: (b) => b.add(const PropertyRequestFormSubmitted()),
       expect: () => [
@@ -317,8 +314,10 @@ void main() {
         expect(i.payload.khatianNo, 'K1');
         expect(i.payload.holdingNumber, 'H');
         expect(i.payload.propertyTypeOther, isNull);
-        expect(i.payload.coOwners.single.ownerName, 'Karim');
-        expect(i.payload.coOwners.single.ownerPhone, '+8801712345678');
+        expect(i.payload.landQuantity, '5.5');
+        expect(i.payload.jointOwnerCount, isNull,
+            reason: 'single ownership has no joint owners');
+        expect(i.payload.toApiJson()['joint_owner_count'], isNull);
         expect(i.newDocFiles, isEmpty);
       },
     );
@@ -344,8 +343,10 @@ void main() {
           newDocs: [FormDocRow(docType: 'map', localPath: f.path)],
         );
       },
-      act: (b) => b.add(const PropertyRequestFormSubmitted()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) async {
+        b.add(const PropertyRequestFormSubmitted());
+        await b.stream.firstWhere((s) => s.status == PropertyRequestFormStatus.submitted);
+      },
       verify: (b) {
         expect(b.state.status, PropertyRequestFormStatus.submitted);
         final i = captured();
@@ -360,6 +361,30 @@ void main() {
     );
 
     blocTest<PropertyRequestFormBloc, PropertyRequestFormState>(
+      'edit of a joint property keeps its owner count and named co-owners',
+      build: () {
+        stubCreate();
+        when(() => repo.getProfile())
+            .thenAnswer((_) async => _profile(const [_property]));
+        return build();
+      },
+      act: (b) async {
+        b.add(const PropertyRequestFormInitialized(propertyId: 'p1'));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        b.add(const PropertyRequestFormSubmitted());
+      },
+      wait: const Duration(milliseconds: 100),
+      verify: (_) {
+        // Approving an edit overwrites both on the server.
+        final json = captured().payload.toApiJson();
+        expect(json['joint_owner_count'], 3);
+        expect(json['co_owners'], [
+          {'owner_name': 'Karim', 'owner_phone': '+8801712345678'},
+        ]);
+      },
+    );
+
+    blocTest<PropertyRequestFormBloc, PropertyRequestFormState>(
       'oversized document stops the submit with docFileSizeError',
       build: build,
       seed: () {
@@ -368,8 +393,10 @@ void main() {
         return _validForm.copyWith(
             newDocs: [FormDocRow(docType: 'deed', localPath: f.path)]);
       },
-      act: (b) => b.add(const PropertyRequestFormSubmitted()),
-      wait: const Duration(milliseconds: 300),
+      act: (b) async {
+        b.add(const PropertyRequestFormSubmitted());
+        await b.stream.firstWhere((s) => s.submitError != null);
+      },
       verify: (b) {
         expect(b.state.status, PropertyRequestFormStatus.ready);
         expect(b.state.submitError, 'docFileSizeError');

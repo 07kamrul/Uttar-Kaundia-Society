@@ -94,7 +94,7 @@ class MyBoundariesState extends Equatable {
 Every async screen: skeleton (`SkeletonLoader`) → data → `EmptyState` when empty →
 `InlineError(message, onRetry)` on failure. Use shared widgets from
 `lib/shared/widgets/widgets.dart`; add new shared widgets in
-`lib/shared/widgets/widgets_<area>.dart`, never by editing `widgets.dart`.
+`lib/shared/widgets/widgets_<area>.dart`; edit `widgets.dart` only to fix an existing widget.
 
 ## Navigation
 

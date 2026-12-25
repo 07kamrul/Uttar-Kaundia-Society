@@ -120,10 +120,7 @@ void main() {
       },
       expect: () => [
         ..._startStates,
-        // role selected -> draft reset to the administrator role's keys
-        isA<RbacState>()
-            .having((s) => s.selectedRoleId, 'selectedRoleId', '2')
-            .having((s) => s.draftKeys, 'draftKeys', {'members_view'}),
+        // It already opened on this role, the first that can be edited.
         // toggle
         isA<RbacState>().having(
             (s) => s.draftKeys, 'draftKeys', {'members_view', 'roles_view'}),
@@ -148,6 +145,33 @@ void main() {
       },
     );
 
+    test('changes of two roles are saved together; the one that fails stays', () async {
+      _stubBase(client);
+      when(() => client.getUri('/admin/rbac/roles')).thenAnswer((_) async => [
+            _roleJson(_role('2', 'administrator', ['members_view'])),
+            _roleJson(_role('3', 'executive_committee', ['members_view'])),
+          ]);
+      when(() => client.put('/admin/rbac/roles/2/permissions', any()))
+          .thenAnswer((_) async => _roleJson(_role('2', 'administrator', const [])));
+      when(() => client.put('/admin/rbac/roles/3/permissions', any()))
+          .thenThrow(const ApiException(type: ApiExceptionType.server));
+      final bloc = RbacBloc(RbacRepository(client));
+      addTearDown(bloc.close);
+      bloc.add(const RbacStarted());
+      await pumpEventQueue();
+      bloc.add(const RbacPermissionToggled('members_view'));
+      bloc.add(const RbacRoleSelected('3'));
+      bloc.add(const RbacPermissionsSet(['members_view', 'roles_view'], isEnabled: true));
+      bloc.add(const RbacMatrixSaveRequested());
+      await pumpEventQueue();
+      expect(bloc.state.roleDrafts.keys, ['3']);
+      expect(bloc.state.changes.map((c) => (c.role.id, c.permissionKey, c.isEnabled)), [('3', 'roles_view', true)]);
+      expect(bloc.state.matrixSaveError, isTrue);
+      bloc.add(const RbacDraftsDiscarded());
+      await pumpEventQueue();
+      expect(bloc.state.changes, isEmpty);
+    });
+
     blocTest<RbacBloc, RbacState>(
       'super_admin role cannot be saved',
       setUp: () {
@@ -161,10 +185,12 @@ void main() {
         bloc.add(const RbacMatrixSaveRequested());
         await pumpEventQueue();
       },
-      expect: () => [..._startStates],
+      expect: () => [
+        ..._startStates,
+        isA<RbacState>().having((s) => s.selectedRoleId, 'selectedRoleId', '1'),
+      ],
       verify: (bloc) {
-        // Selecting the super_admin role is a no-op emit-wise (same keys), but
-        // the role is locked and no PUT may happen.
+        // The role is locked: no PUT may happen.
         expect(bloc.state.selectedRoleId, '1');
         expect(bloc.state.selectedRole!.isSuperAdmin, isTrue);
         verifyNever(() => client.put(any(), any()));
@@ -189,7 +215,6 @@ void main() {
       },
       expect: () => [
         ..._startStates,
-        isA<RbacState>().having((s) => s.selectedRoleId, 'selectedRoleId', '2'),
         isA<RbacState>().having(
             (s) => s.draftKeys, 'draftKeys', {'members_view', 'roles_view'}),
         isA<RbacState>().having((s) => s.savingMatrix, 'savingMatrix', true),

@@ -11,8 +11,9 @@ import '../../../core/layout/responsive.dart';
 import '../../../core/navigation/nav_items.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/net_status_banner.dart';
-import '../auth/bloc/auth_bloc.dart';
+import '../../shared/widgets/net_status_banner.dart';
+import '../auth/sign_out.dart';
+import '../member/pages/id_card_page.dart' show openIdCard;
 import 'help_fab.dart';
 import 'settings_bloc.dart';
 
@@ -303,7 +304,7 @@ class _Rail extends StatelessWidget {
               trailing: IconButton(
                 tooltip: loc.commonLogout,
                 icon: const Icon(Icons.logout),
-                onPressed: () => _logout(context),
+                onPressed: () => signOut(context),
               ),
             ),
           ),
@@ -349,7 +350,7 @@ class _NavPanel extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [theme.colorScheme.primary, AppColors.emerald900],
+                  colors: const [AppColors.emerald700, AppColors.emerald900],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -360,7 +361,7 @@ class _NavPanel extends StatelessWidget {
                   CircleAvatar(
                     radius: 24,
                     backgroundColor: theme.colorScheme.secondary,
-                    child: const Icon(Icons.diversity_3, color: Colors.white),
+                    child: Icon(Icons.diversity_3, color: theme.colorScheme.onSecondary),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -394,6 +395,7 @@ class _NavPanel extends StatelessWidget {
                           fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
                         ),
                       ),
+                      subtitle: visible[i].descriptionKey == null ? null : Text(visible[i].descriptionKey!(loc)),
                       selected: i == selected,
                       onTap: () => go(visible[i].route),
                     ),
@@ -411,7 +413,7 @@ class _NavPanel extends StatelessWidget {
               title: Text(loc.commonLogout, style: TextStyle(color: theme.colorScheme.error)),
               onTap: () {
                 if (popFirst) Navigator.of(context).pop();
-                _logout(context);
+                signOut(context);
               },
             ),
           ),
@@ -485,10 +487,19 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
             tooltip: loc.navProfile,
             icon: const Icon(Icons.account_circle_outlined),
             onSelected: (value) {
-              if (value == 'logout') _logout(context);
+              if (value == 'logout') signOut(context);
+              if (value == 'idCard') openIdCard(context);
               if (value == 'password') context.go('/change-password');
             },
             itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'idCard',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.badge_outlined),
+                  title: Text(loc.idCardButton),
+                ),
+              ),
               PopupMenuItem(
                 value: 'password',
                 child: ListTile(
@@ -535,9 +546,4 @@ class _LanguageSwitch extends StatelessWidget {
       onSelectionChanged: (s) => context.read<SettingsBloc>().add(SettingsLanguageChanged(s.first)),
     );
   }
-}
-
-void _logout(BuildContext context) {
-  context.read<AuthBloc>().add(const AuthLogoutRequested());
-  context.go('/login');
 }

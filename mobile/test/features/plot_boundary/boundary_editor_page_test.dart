@@ -57,9 +57,9 @@ void main() {
             propertyId: 'p1',
             rsDag: '120',
             csDag: '55',
-            landQuantity: '3',
+            landQuantity: '9000',
           ),
-          OwnProperty(propertyId: 'p2', rsDag: '121', landQuantity: '40'),
+          OwnProperty(propertyId: 'p2', rsDag: '121', landQuantity: '9000'),
         ]);
     when(repo.getMyBoundaries).thenAnswer((_) async => const []);
     when(() => repo.updateBoundary(
@@ -129,9 +129,12 @@ void main() {
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
   });
 
-  testWidgets('warns (without blocking) when area differs from declared land',
+  testWidgets('blocks a drawing larger than the declared land and says so',
       (tester) async {
-    // Plot p1 declares 3 shotangsho; the ~120 px triangle is far larger.
+    // Declares 3 shotangsho; the ~120 px triangle is far larger.
+    when(repo.getMyProperties).thenAnswer((_) async => const [
+          OwnProperty(propertyId: 'p1', rsDag: '120', landQuantity: '3'),
+        ]);
     await pump(tester, propertyId: 'p1');
 
     await _tapMap(tester, const Offset(-90, 90));
@@ -139,12 +142,11 @@ void main() {
     await _tapMap(tester, const Offset(0, -90));
 
     expect(
-      find.text(
-          'The drawn area differs a lot from your declared land quantity.'),
+      find.textContaining('larger than your declared land quantity'),
       findsOneWidget,
     );
     final submit = find.widgetWithText(FilledButton, 'Submit');
-    expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
   });
 
   testWidgets('editing a pending boundary asks before replacing it',

@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injector.dart';
 import '../../../core/enums/enums.dart';
+import '../../../core/feature_flags/feature_flag.dart';
+import '../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../registration/data/config_list_repository.dart';
 import '../data/admin_repository.dart';
 import '../domain/admin_entities.dart';
-import '../presentation/bloc/bloc_actions.dart';
+import '../presentation/bloc/review_history_cubit.dart';
 import '../presentation/bloc/submission_detail_bloc.dart';
 import '../presentation/widgets/management_widgets.dart';
 import '../presentation/widgets/submission_detail_widgets.dart';
+import '../presentation/widgets/submission_history_card.dart';
+import '../presentation/widgets/submission_review_bar.dart';
+import 'membership_applications_view.dart' show kApplicationRejectReasonCategory, kApplicationRejectReasonFallback;
 import 'submissions_list_page.dart';
 
 /// Full submission review (Angular submission-detail): every section of the
@@ -22,8 +27,14 @@ class SubmissionDetailPage extends StatelessWidget {
   final String? propertyId;
   final String? returnUrl;
 
+  /// Injected in tests; defaults to the app ApiClient.
+  final AdminRepository? repository;
+
+  /// Ready-made reasons; defaults to the committee's own list (admin_console).
+  final Future<List<String>> Function()? reasonSuggestions;
+
   const SubmissionDetailPage(
-      {super.key, this.id, this.propertyId, this.returnUrl});
+      {super.key, this.id, this.propertyId, this.returnUrl, this.repository, this.reasonSuggestions});
 
   @override
   Widget build(BuildContext context) {
@@ -34,29 +45,41 @@ class SubmissionDetailPage extends StatelessWidget {
       return EmptyState(
           message: loc.commonNoData, icon: Icons.assignment_late_outlined);
     }
-    return BlocProvider(
-      create: (_) => SubmissionDetailBloc(
-        repository: AdminRepository(apiClient: sl<ApiClient>()),
-        id: id,
-      )..add(const SubmissionDetailLoadRequested()),
-      child: const _SubmissionDetailView(),
+    final repository = this.repository ?? AdminRepository(apiClient: sl<ApiClient>());
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => SubmissionDetailBloc(repository: repository, id: id)
+            ..add(const SubmissionDetailLoadRequested()),
+        ),
+        BlocProvider(create: (_) => ReviewHistoryCubit(repository, id)..load()),
+      ],
+      // A decision adds a review round.
+      child: BlocListener<SubmissionDetailBloc, SubmissionDetailState>(
+        listenWhen: (before, now) =>
+            before.submission != null && before.submission?.status != now.submission?.status,
+        listener: (context, _) => context.read<ReviewHistoryCubit>().load(),
+        child: _SubmissionDetailView(reasonSuggestions: reasonSuggestions ?? _configuredReasons),
+      ),
     );
   }
+
+  static Future<List<String>> _configuredReasons() async => flagEnabled(FeatureFlag.adminConsole)
+      ? await ConfigListRepository(apiClient: sl<ApiClient>())
+          .getValues(kApplicationRejectReasonCategory, kApplicationRejectReasonFallback)
+      : const [];
 }
 
 class _SubmissionDetailView extends StatelessWidget {
-  const _SubmissionDetailView();
+  const _SubmissionDetailView({required this.reasonSuggestions});
+
+  final Future<List<String>> Function() reasonSuggestions;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     return BlocConsumer<SubmissionDetailBloc, SubmissionDetailState>(
-      listener: (context, state) {
-        if (state.actionError != null) {
-          showAppToast(context, describeApiError(context, state.actionError),
-              error: true);
-        }
-      },
+      listener: _onChange,
       builder: (context, state) {
         final bloc = context.read<SubmissionDetailBloc>();
         if (state.loading) {
@@ -74,19 +97,28 @@ class _SubmissionDetailView extends StatelessWidget {
         }
         final body = PageBody(
           onRefresh: () => reloadAndWait(
-              bloc, const SubmissionDetailLoadRequested(), (st) => st.loading),
+              bloc, const SubmissionDetailLoadRequested(), whileLoading: (st) => st.loading),
           children: _content(context, loc, bloc, state, s),
         );
         if (s.status != SubmissionStatus.pending) return body;
         return Column(
           children: [
             Expanded(child: body),
-            _ReviewActionBar(
-                bloc: bloc, busy: state.busy, applicantName: s.fullName),
+            SubmissionReviewBar(
+                bloc: bloc, busy: state.busy, submission: s, reasonSuggestions: reasonSuggestions),
           ],
         );
       },
     );
+  }
+
+  void _onChange(BuildContext context, SubmissionDetailState state) {
+    final error = state.actionError;
+    if (error == null) return;
+    final message = error == rejectEmailFailed
+        ? AppLocalizations.of(context).adminSubmissionDetailErrorsRejectEmailFailed
+        : describeApiError(context, error);
+    showAppToast(context, message, error: true);
   }
 
   List<Widget> _content(BuildContext context, AppLocalizations loc,
@@ -109,7 +141,7 @@ class _SubmissionDetailView extends StatelessWidget {
       DetailSectionsPadding(
         child: ManagementTwoPane(
           primary: [
-            if (state.rejectionNotice != null)
+            if (s.status == SubmissionStatus.rejected && s.isNotificationFailed)
               _ResendNotice(bloc: bloc, busy: state.busy),
             if (rejection != null && rejection.isNotEmpty)
               ManagementSectionCard(
@@ -141,6 +173,10 @@ class _SubmissionDetailView extends StatelessWidget {
                       dagNoCs: cs, dagNoRs: rs)),
             ),
             SubmissionNomineesCard(submission: s),
+            SubmissionHistoryCard(
+              resubmissionCount: s.resubmissionCount,
+              canResendLogin: s.canResendLogin,
+            ),
           ],
         ),
       ),
@@ -161,7 +197,7 @@ class _ResendNotice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: ManagementCallout(
-        message: loc.adminSubmissionDetailErrorsRejectEmailFailed,
+        message: loc.adminSubmissionDetailNotNotified,
         icon: Icons.mark_email_unread_outlined,
         error: true,
         action: Padding(
@@ -176,88 +212,6 @@ class _ResendNotice extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-enum _ReviewAction { approve, reject }
-
-/// Sticky approve (primary) / reject (danger) bar shown in review mode.
-class _ReviewActionBar extends StatefulWidget {
-  const _ReviewActionBar({
-    required this.bloc,
-    required this.busy,
-    required this.applicantName,
-  });
-
-  final SubmissionDetailBloc bloc;
-  final bool busy;
-  final String applicantName;
-
-  @override
-  State<_ReviewActionBar> createState() => _ReviewActionBarState();
-}
-
-class _ReviewActionBarState extends State<_ReviewActionBar> {
-  _ReviewAction? _active;
-
-  bool _isLoading(_ReviewAction action) => widget.busy && _active == action;
-
-  Future<void> _approve(AppLocalizations loc) async {
-    final confirmed = await confirmDialog(
-      context,
-      title: loc.adminSubmissionDetailApproveModalTitle,
-      message:
-          '${widget.applicantName} ${loc.adminSubmissionDetailApproveModalMessageSuffix}',
-      confirmLabel: loc.adminSubmissionDetailApproveModalConfirmLabel,
-    );
-    if (!confirmed || !mounted) return;
-    setState(() => _active = _ReviewAction.approve);
-    final ok = await dispatchForBool(widget.bloc,
-        (c) => SubmissionDetailApproveRequested(completer: c));
-    if (ok && mounted) context.go('/submissions');
-  }
-
-  Future<void> _reject(AppLocalizations loc) async {
-    final reason = await showReasonDialog(
-      context,
-      title: loc.adminSubmissionDetailRejectModalTitle,
-      summary:
-          '${widget.applicantName}${loc.adminSubmissionDetailRejectModalMessageSuffix}',
-      hint: loc.adminSubmissionDetailRejectModalPlaceholder,
-      confirmLabel: loc.adminSubmissionDetailRejectModalConfirmLabel,
-      validator: (text) =>
-          text.isEmpty ? loc.adminSubmissionDetailErrorsReasonRequired : null,
-    );
-    if (reason == null || reason.isEmpty || !mounted) return;
-    setState(() => _active = _ReviewAction.reject);
-    final emailSent = await dispatchForBool(widget.bloc,
-        (c) => SubmissionDetailRejectRequested(reason, completer: c));
-    if (emailSent && mounted) context.go('/submissions');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    final busy = widget.busy;
-    return ManagementActionBar(
-      children: [
-        AppButton(
-          label: loc.adminSubmissionDetailRejectButton,
-          variant: AppButtonVariant.danger,
-          icon: Icons.close,
-          expanded: true,
-          loading: _isLoading(_ReviewAction.reject),
-          onPressed: busy ? null : () => _reject(loc),
-        ),
-        AppButton(
-          label: loc.adminSubmissionDetailApproveButton,
-          icon: Icons.check,
-          expanded: true,
-          loading: _isLoading(_ReviewAction.approve),
-          onPressed: busy ? null : () => _approve(loc),
-        ),
-      ],
     );
   }
 }

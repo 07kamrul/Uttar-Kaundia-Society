@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../governance/domain/membership_entities.dart' show ArrearItem;
+import '../../../registers/domain/fund_controls_entities.dart' show IncomeSource;
 import '../../data/admin_repository.dart';
 import '../../domain/finance_entities.dart';
 
@@ -13,7 +15,9 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
   FinanceBloc({
     required AdminRepository adminRepository,
     required FinanceRepository financeRepository,
-  })  : _admin = adminRepository,
+    bool canSeeDues = false,
+  })  : _canSeeDues = canSeeDues,
+        _admin = adminRepository,
         _finance = financeRepository,
         super(const FinanceState()) {
     on<FinanceInitRequested>(_onInit);
@@ -34,34 +38,21 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
       );
       e.completer?.complete(result);
     });
-    on<FinanceDraftSubmitted>((e, emit) async {
-      final result =
-          await _action(() => _finance.submitTransaction(e.txn.id), emit);
-      e.completer?.complete(result);
-    });
-    on<FinanceApproved>((e, emit) async {
-      final result =
-          await _action(() => _finance.approveTransaction(e.txn.id), emit);
-      e.completer?.complete(result);
-    });
-    on<FinanceRejected>((e, emit) async {
-      final result = await _action(
-          () => _finance.rejectTransaction(e.txn.id, e.reason), emit);
-      e.completer?.complete(result);
-    });
-    on<FinanceReversed>((e, emit) async {
-      final result = await _action(
-          () => _finance.reverseTransaction(e.txn.id, e.reason), emit);
-      e.completer?.complete(result);
-    });
-    on<FinanceDeleted>((e, emit) async {
-      final result = await _action(
-          () => _finance.deleteTransaction(e.txn.id, e.reason), emit);
-      e.completer?.complete(result);
-    });
+    on<FinanceDraftSubmitted>((e, emit) =>
+        _action(() => _finance.submitTransaction(e.txn.id), emit, e.completer));
+    on<FinanceApproved>((e, emit) =>
+        _action(() => _finance.approveTransaction(e.txn.id), emit, e.completer));
+    on<FinanceSecondApproved>((e, emit) => _action(
+        () => _finance.secondaryApproveTransaction(e.txn.id), emit, e.completer));
+    on<FinanceRejected>((e, emit) => _action(
+        () => _finance.rejectTransaction(e.txn.id, e.reason), emit, e.completer));
+    on<FinanceReversed>((e, emit) => _action(
+        () => _finance.reverseTransaction(e.txn.id, e.reason), emit, e.completer));
+    on<FinanceDeleted>((e, emit) => _action(
+        () => _finance.deleteTransaction(e.txn.id, e.reason), emit, e.completer));
     on<FinanceUnlinkedPaymentsRequested>(_onUnlinkedPaymentsRequested);
     on<FinanceCategoryAdded>((e, emit) async {
-      final result = await _addCategory(e.label, emit);
+      final result = await _addCategory(e.label, e.type, emit);
       e.completer?.complete(result);
     });
     on<FinanceReportNoticePublished>((e, emit) async {
@@ -72,6 +63,9 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
 
   final AdminRepository _admin;
   final FinanceRepository _finance;
+  final bool _canSeeDues;
+  int _ledgerRequest = 0;
+  int _unlinkedRequest = 0;
 
   /// Loads categories, ledger and overview concurrently.
   Future<void> _onInit(
@@ -82,7 +76,29 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
       _loadCategories(emit),
       _refresh(emit),
       _loadOverview(emit),
+      _loadIncomeSources(emit),
+      if (_canSeeDues) _loadTopDues(emit),
     ]);
+  }
+
+  /// Without them the form simply offers no income source.
+  Future<void> _loadIncomeSources(Emitter<FinanceState> emit) async {
+    try {
+      final sources = await _finance.incomeSources();
+      emit(state.copyWith(incomeSources: sources));
+    } catch (_) {
+      return;
+    }
+  }
+
+  /// An extra on this page: when it fails the card stays hidden, as on the web.
+  Future<void> _loadTopDues(Emitter<FinanceState> emit) async {
+    try {
+      final dues = await _finance.topDues();
+      emit(state.copyWith(topDues: dues));
+    } catch (_) {
+      return;
+    }
   }
 
   Future<void> _loadCategories(Emitter<FinanceState> emit) async {
@@ -97,26 +113,36 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
   Future<void> _loadOverview(Emitter<FinanceState> emit) async {
     try {
       final overview = await _finance.overview();
-      emit(state.copyWith(overview: () => overview));
+      emit(state.copyWith(overview: () => overview, overviewFailed: false));
     } catch (_) {
-      emit(state.copyWith(overview: () => null));
+      emit(state.copyWith(overview: () => null, overviewFailed: true));
     }
   }
 
   Future<void> _refresh(Emitter<FinanceState> emit) async {
+    final request = ++_ledgerRequest;
     emit(state.copyWith(loading: true, error: () => null));
     try {
       final ledger = await _finance.adminTransactions(
         status: state.statusFilter,
         type: state.typeFilter,
+        categoryId: state.categoryFilter,
         dateFrom: state.dateFrom,
         dateTo: state.dateTo,
         search: state.search,
         limit: FinanceState.pageSize,
         offset: (state.page - 1) * FinanceState.pageSize,
       );
+      if (request != _ledgerRequest) return;
+      // The last row of the last page is gone: show the page before it.
+      final lastPage = (ledger.total / FinanceState.pageSize).ceil();
+      if (ledger.items.isEmpty && lastPage > 0 && state.page > lastPage) {
+        emit(state.copyWith(page: lastPage));
+        return await _refresh(emit);
+      }
       emit(state.copyWith(ledger: () => ledger, loading: false));
     } catch (e) {
+      if (request != _ledgerRequest) return;
       emit(state.copyWith(loading: false, error: () => e));
     }
   }
@@ -128,6 +154,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     emit(state.copyWith(
       statusFilter: () => event.statusFilter,
       typeFilter: () => event.typeFilter,
+      categoryFilter: () => event.categoryFilter,
       search: event.search ?? state.search,
       page: 1,
     ));
@@ -151,6 +178,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     emit(state.copyWith(
       statusFilter: () => null,
       typeFilter: () => null,
+      categoryFilter: () => null,
       dateFrom: '',
       dateTo: '',
       search: '',
@@ -179,45 +207,57 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
           expandedId: () => state.expandedId == event.id ? null : event.id));
 
   /// Creates (editingId == null) or updates a transaction, then uploads an
-  /// optional attachment. Returns success.
+  /// optional attachment. When only the upload failed, [FinanceState.unfinishedId]
+  /// names the saved transaction.
   Future<bool> _saveTransaction(
     Emitter<FinanceState> emit, {
     required FinanceTransactionInput input,
     int? editingId,
     String? attachmentPath,
   }) async {
-    emit(state.copyWith(busy: true, actionError: () => null));
+    if (state.busy) return false;
+    emit(state.copyWith(
+        busy: true, actionError: () => null, unfinishedId: () => editingId));
+    var isSaved = false;
     try {
       final txn = editingId == null
           ? await _finance.createTransaction(input)
           : await _finance.updateTransaction(editingId, input);
+      isSaved = true;
+      emit(state.copyWith(unfinishedId: () => txn.id));
       if (attachmentPath != null) {
         await _finance.uploadAttachment(txn.id, attachmentPath);
       }
-      emit(state.copyWith(busy: false));
-      await _refresh(emit);
-      await _loadOverview(emit);
+      emit(state.copyWith(busy: false, unfinishedId: () => null));
+      await _reload(emit);
       return true;
     } catch (e) {
       emit(state.copyWith(busy: false, actionError: () => e));
+      if (isSaved) await _reload(emit);
       return false;
     }
   }
 
-  Future<bool> _action(
+  Future<void> _reload(Emitter<FinanceState> emit) async {
+    await _refresh(emit);
+    await _loadOverview(emit);
+  }
+
+  Future<void> _action(
     Future<Object?> Function() run,
     Emitter<FinanceState> emit,
+    Completer<bool>? completer,
   ) async {
+    if (state.busy) return completer?.complete(false);
     emit(state.copyWith(busy: true, actionError: () => null));
     try {
       await run();
       emit(state.copyWith(busy: false));
-      await _refresh(emit);
-      await _loadOverview(emit);
-      return true;
+      await _reload(emit);
+      completer?.complete(true);
     } catch (e) {
       emit(state.copyWith(busy: false, actionError: () => e));
-      return false;
+      completer?.complete(false);
     }
   }
 
@@ -225,12 +265,15 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     FinanceUnlinkedPaymentsRequested event,
     Emitter<FinanceState> emit,
   ) async {
+    final request = ++_unlinkedRequest;
     emit(state.copyWith(unlinkedLoading: true));
     try {
       final payments = await _finance.unlinkedPayments(
           sourceType: event.sourceType, search: event.search);
+      if (request != _unlinkedRequest) return;
       emit(state.copyWith(unlinkedPayments: payments, unlinkedLoading: false));
     } catch (_) {
+      if (request != _unlinkedRequest) return;
       emit(state.copyWith(unlinkedPayments: const [], unlinkedLoading: false));
     }
   }
@@ -238,11 +281,12 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
   /// Adds a finance_*_category config item and returns the new category.
   Future<FinanceCategory?> _addCategory(
     String label,
+    FinanceType? type,
     Emitter<FinanceState> emit,
   ) async {
     final trimmed = label.trim();
     if (trimmed.isEmpty) return null;
-    final listKey = state.typeFilter == FinanceType.expense
+    final listKey = (type ?? state.typeFilter) == FinanceType.expense
         ? 'finance_expense_category'
         : 'finance_income_category';
     try {
@@ -268,6 +312,7 @@ class FinanceBloc extends Bloc<FinanceEvent, FinanceState> {
     Emitter<FinanceState> emit, {
     FinancePeriod period = FinancePeriod.month,
   }) async {
+    if (state.busy) return false;
     emit(
         state.copyWith(busy: true, actionError: () => null, noticeDone: false));
     try {

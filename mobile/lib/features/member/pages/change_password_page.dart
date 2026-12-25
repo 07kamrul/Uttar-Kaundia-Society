@@ -7,6 +7,7 @@ import '../../../core/feature_flags/feature_flag.dart';
 import '../../../core/feature_flags/feature_flag_builder.dart' show flagEnabled;
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_error_messages.dart';
+import '../../../core/router/guards.dart' show applicantHome;
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../data/member_repository.dart';
@@ -94,8 +95,9 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
           if (state.success && !_redirecting) {
             _redirecting = true;
             Future<void>.delayed(const Duration(milliseconds: 1500), () {
-              if (context.mounted && sl<SessionManager>().isAuthenticated) {
-                context.go('/dashboard');
+              final session = sl<SessionManager>().session;
+              if (context.mounted && session != null) {
+                context.go(session.isApplicant ? applicantHome : '/dashboard');
               }
             });
           }

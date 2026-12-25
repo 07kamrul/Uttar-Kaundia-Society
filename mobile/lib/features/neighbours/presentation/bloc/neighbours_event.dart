@@ -17,11 +17,3 @@ final class NeighboursDagTypeChanged extends NeighboursEvent {
   @override
   List<Object?> get props => [dagType];
 }
-
-/// Picks which own property's neighbours are shown (members with several plots).
-final class NeighboursPropertySelected extends NeighboursEvent {
-  const NeighboursPropertySelected(this.propertyId);
-  final String propertyId;
-  @override
-  List<Object?> get props => [propertyId];
-}

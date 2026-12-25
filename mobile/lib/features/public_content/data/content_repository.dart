@@ -1,4 +1,5 @@
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import 'content_dto.dart';
 import '../domain/content_entities.dart';
 
@@ -22,5 +23,20 @@ class ContentRepository {
     return rows
         .map((row) => EventDto.fromJson(row as Map<String, dynamic>).toEntity())
         .toList();
+  }
+
+  /// Labels by id for `notice_category` / `event_category`. The chip is
+  /// decoration, so a failed read is an empty map and never an error.
+  Future<Map<String, String>> categoryLabels(String category) async {
+    try {
+      final rows = await _api.getUri('/public/config-lists/$category');
+      return {
+        if (rows is List)
+          for (final row in rows)
+            if (row is Map && row['label'] != null) '${row['id']}': '${row['label']}',
+      };
+    } on ApiException {
+      return const {};
+    }
   }
 }

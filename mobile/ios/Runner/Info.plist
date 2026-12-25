@@ -54,6 +54,12 @@
 		<string>tel</string>
 		<string>whatsapp</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>জমির সীমানা ম্যাপে আপনার অবস্থান দেখানোর জন্য। (To show where you are on the plot map.)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>কাগজপত্র, রসিদ ও সদস্যের ছবি তোলার জন্য। (To photograph papers, receipts and the member.)</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>কাগজপত্র, রসিদ ও সদস্যের ছবি বেছে নেওয়ার জন্য। (To choose pictures of papers, receipts and the member.)</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

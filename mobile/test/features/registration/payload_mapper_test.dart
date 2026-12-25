@@ -124,7 +124,7 @@ void main() {
     expect(p['admission_fee'], '500');
     expect(p['subscription'], '120');
     expect(p['receipt_no'], 'RCPT-9');
-    expect(p['payment_method'], 'ব্যাংক');
+    expect(p['payment_method'], 'bank');
     expect(p['submission_date'], '2026-10-08');
 
     // Properties: dag_no_cs/dag_no_rs; joint_owner_count only when যৌথ.

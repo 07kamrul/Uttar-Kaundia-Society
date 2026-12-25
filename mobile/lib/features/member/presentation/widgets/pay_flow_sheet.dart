@@ -11,10 +11,10 @@ import '../../../../core/validation/bd_input.dart' show toAsciiDigits;
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/utils/image_compression.dart';
 import '../../../../shared/widgets/payment_method_widgets.dart';
-import '../../../registration/domain/registration_form.dart' show PaymentMethod, PaymentMethodX;
+import '../../../registration/domain/registration_form.dart' show PaymentMethod;
 import '../../data/payments_repository.dart';
 import '../../domain/merged_payment_entities.dart';
-import '../../domain/payment_entities.dart';
+import '../../domain/payment_entities.dart' show ProofFile;
 import '../bloc/pay_flow_cubit.dart';
 
 const double _sheetMaxWidth = 560;
@@ -34,12 +34,20 @@ Future<PayFlowOutcome> showPayFlowSheet(
   BuildContext context, {
   required PaymentSummary summary,
   required PaymentsRepository repository,
+  PaymentKind? preselectKind,
   String? preselectFee,
 }) async {
-  final cubit = PayFlowCubit(summary: summary, repository: repository, preselectFee: preselectFee);
+  final cubit = PayFlowCubit(
+    summary: summary,
+    repository: repository,
+    preselectKind: preselectKind,
+    preselectFee: preselectFee,
+  );
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    // A swipe skips PopScope and would drop the answer of a payment on its way.
+    enableDrag: false,
     useSafeArea: true,
     builder: (_) => BlocProvider.value(value: cubit, child: const PayFlowSheet()),
   );
@@ -59,15 +67,32 @@ class PayFlowSheet extends StatelessWidget {
     return BlocConsumer<PayFlowCubit, PayFlowState>(
       listenWhen: (a, b) => a.result != b.result && b.result?.allOk == true,
       listener: (context, state) => Navigator.of(context).pop(),
-      builder: (context, state) => Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
-          child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: state.step == 1 ? const _WhatStep() : const _HowStep(),
+      builder: (context, state) => PopScope(
+        canPop: !state.submitting,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
+            child: Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                        icon: const Icon(Icons.close),
+                        onPressed: state.submitting ? null : () => Navigator.of(context).maybePop(),
+                      ),
+                    ),
+                    if (state.step == 1) const _WhatStep() else const _HowStep(),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -192,9 +217,8 @@ class _FeeTile extends StatelessWidget {
                 IconButton(
                   key: Key('payExtraMinus_${fee.key}'),
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: selection.extraHeads > 0
-                      ? () => cubit.setExtraHeads(fee.key, selection.extraHeads - 1)
-                      : null,
+                  onPressed:
+                      selection.extraHeads > 0 ? () => cubit.setExtraHeads(fee.key, selection.extraHeads - 1) : null,
                 ),
                 Text(bnNumber(selection.extraHeads, locale: l10n.localeName),
                     style: Theme.of(context).textTheme.titleMedium),
@@ -219,7 +243,8 @@ class _HowStep extends StatefulWidget {
 }
 
 class _HowStepState extends State<_HowStep> {
-  late final TextEditingController _reference = TextEditingController(text: context.read<PayFlowCubit>().state.reference);
+  late final TextEditingController _reference =
+      TextEditingController(text: context.read<PayFlowCubit>().state.reference);
   String? _proofName;
   bool _proofTooLarge = false;
 
@@ -281,9 +306,6 @@ class _HowStepState extends State<_HowStep> {
     final cubit = context.read<PayFlowCubit>();
     final state = context.watch<PayFlowCubit>().state;
     final method = state.method;
-    final accounts = method == null
-        ? const <PaymentAccount>[]
-        : state.summary.accounts.where((a) => a.method == method.canonicalKey).toList();
     final result = state.result;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -300,9 +322,14 @@ class _HowStepState extends State<_HowStep> {
           ],
         ),
         const SizedBox(height: 8),
-        PaymentMethodCards(selected: method, onSelected: cubit.selectMethod),
-        if (accounts.isNotEmpty)
-          PaymentAccountsBox(accounts: [for (final a in accounts) PaymentAccountLine(number: a.details)]),
+        PaymentMethodPicker(
+          method: method,
+          accounts: state.summary.accounts,
+          selectedAccountId: state.accountId,
+          cashAllowed: state.cashAllowed,
+          onMethodSelected: cubit.selectMethod,
+          onAccountSelected: cubit.selectAccount,
+        ),
         const SizedBox(height: 12),
         TextField(
           key: const Key('payReferenceField'),

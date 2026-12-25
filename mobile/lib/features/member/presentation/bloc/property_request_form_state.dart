@@ -41,21 +41,8 @@ class FormDocRow extends Equatable {
   List<Object?> get props => [docType, filePath, localPath, keep, error];
 }
 
-class FormCoOwnerRow extends Equatable {
-  const FormCoOwnerRow({this.ownerName = '', this.ownerPhone = ''});
-
-  final String ownerName;
-  final String ownerPhone;
-
-  FormCoOwnerRow copyWith({String? ownerName, String? ownerPhone}) =>
-      FormCoOwnerRow(
-        ownerName: ownerName ?? this.ownerName,
-        ownerPhone: ownerPhone ?? this.ownerPhone,
-      );
-
-  @override
-  List<Object?> get props => [ownerName, ownerPhone];
-}
+/// Stored ownership value that asks for the number of owners.
+const jointOwnership = 'যৌথ';
 
 enum PropertyRequestFormStatus {
   loading,
@@ -80,6 +67,8 @@ class PropertyRequestFormState extends Equatable {
     this.landQuantity = '',
     this.myShareQuantity = '',
     this.ownership = '',
+    this.propertyTypes = defaultPropertyTypes,
+    this.jointOwnerCount,
     this.coOwners = const [],
     this.existingDocs = const [],
     this.newDocs = const [],
@@ -101,7 +90,14 @@ class PropertyRequestFormState extends Equatable {
   final String landQuantity;
   final String myShareQuantity;
   final String ownership;
-  final List<FormCoOwnerRow> coOwners;
+
+  /// Types the committee offers (config list `property_type`).
+  final List<String> propertyTypes;
+  final int? jointOwnerCount;
+
+  /// Named co-owners already stored for the property. The form does not edit
+  /// them, but approving an edit overwrites them, so they are sent back as is.
+  final List<PropertyRequestCoOwner> coOwners;
   final List<FormDocRow> existingDocs;
   final List<FormDocRow> newDocs;
   final bool submitAttempted;
@@ -124,24 +120,9 @@ class PropertyRequestFormState extends Equatable {
       myShareQuantity.trim().isNotEmpty &&
       !_positive(myShareQuantity);
   bool get ownershipMissing => submitAttempted && ownership.trim().isEmpty;
-  bool get coOwnersInvalid =>
-      submitAttempted &&
-      coOwners.any((c) =>
-          c.ownerName.trim().isEmpty ||
-          c.ownerPhone.trim().isEmpty ||
-          _isImpossiblePhone(c.ownerPhone));
-
-  /// True when row [index] holds a phone that cannot exist (possible-but-unknown
-  /// numbers only warn in the field and never block).
-  bool coOwnerPhoneInvalid(int index) =>
-      submitAttempted &&
-      index >= 0 &&
-      index < coOwners.length &&
-      coOwners[index].ownerPhone.trim().isNotEmpty &&
-      _isImpossiblePhone(coOwners[index].ownerPhone);
-
-  static bool _isImpossiblePhone(String phone) =>
-      phoneErrorKind(phone, required: false) == PhoneErrorKind.invalid;
+  bool get isJoint => ownership == jointOwnership;
+  bool get jointOwnerCountMissing => submitAttempted && !_jointOwnersValid;
+  bool get _jointOwnersValid => !isJoint || (jointOwnerCount ?? 0) >= 1;
 
   bool get docsInvalid =>
       submitAttempted && newDocs.any((d) => d.isIncomplete || d.error != null);
@@ -156,12 +137,13 @@ class PropertyRequestFormState extends Equatable {
       myShareQuantity.trim().isNotEmpty &&
       _positive(myShareQuantity) &&
       ownership.trim().isNotEmpty &&
-      !coOwnersInvalid &&
+      _jointOwnersValid &&
       !docsInvalid;
 
-  static bool _positive(String v) =>
-      RegExp(r'^\d+(\.\d+)?$').hasMatch(v.trim()) &&
-      num.tryParse(v.trim())! > 0;
+  static bool _positive(String v) {
+    final ascii = toAsciiDigits(v).trim();
+    return RegExp(r'^\d+(\.\d+)?$').hasMatch(ascii) && num.parse(ascii) > 0;
+  }
 
   PropertyRequestFormState copyWith({
     PropertyRequestFormStatus? status,
@@ -178,7 +160,9 @@ class PropertyRequestFormState extends Equatable {
     String? landQuantity,
     String? myShareQuantity,
     String? ownership,
-    List<FormCoOwnerRow>? coOwners,
+    List<String>? propertyTypes,
+    int? Function()? jointOwnerCount,
+    List<PropertyRequestCoOwner>? coOwners,
     List<FormDocRow>? existingDocs,
     List<FormDocRow>? newDocs,
     bool? submitAttempted,
@@ -199,6 +183,8 @@ class PropertyRequestFormState extends Equatable {
       landQuantity: landQuantity ?? this.landQuantity,
       myShareQuantity: myShareQuantity ?? this.myShareQuantity,
       ownership: ownership ?? this.ownership,
+      propertyTypes: propertyTypes ?? this.propertyTypes,
+      jointOwnerCount: jointOwnerCount == null ? this.jointOwnerCount : jointOwnerCount(),
       coOwners: coOwners ?? this.coOwners,
       existingDocs: existingDocs ?? this.existingDocs,
       newDocs: newDocs ?? this.newDocs,
@@ -222,6 +208,8 @@ class PropertyRequestFormState extends Equatable {
         landQuantity,
         myShareQuantity,
         ownership,
+        propertyTypes,
+        jointOwnerCount,
         coOwners,
         existingDocs,
         newDocs,

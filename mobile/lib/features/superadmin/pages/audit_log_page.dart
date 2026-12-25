@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
@@ -37,7 +37,6 @@ class AuditLogPage extends StatelessWidget {
 }
 
 const Duration _refreshTimeout = Duration(seconds: 20);
-final DateFormat _timeFmt = DateFormat('dd MMM yyyy, hh:mm a');
 
 bool _isLoading(AuditLogState s) =>
     s.status == AuditLogStatus.initial || s.status == AuditLogStatus.loading;
@@ -264,7 +263,7 @@ class _DateField extends StatelessWidget {
                 ),
         ),
         child: Text(
-          value == null ? '' : DateFormat('dd MMM yyyy').format(value!),
+          value == null ? '' : bnDate(value!, locale: AppLocalizations.of(context).localeName),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.bodyMedium,
@@ -350,7 +349,7 @@ class _EntryCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge(kind: _actionKind(entry.actionVerb), label: entry.action),
-                        Text(_timeFmt.format(entry.created), style: theme.textTheme.bodySmall),
+                        Text(bnDateTime(entry.created, locale: loc.localeName), style: theme.textTheme.bodySmall),
                       ],
                     ),
                     Text(
@@ -429,7 +428,7 @@ class _AuditTable extends StatelessWidget {
     return DataRow(
       onSelectChanged: hasDetail ? (_) => _showDetailSheet(context, e, state) : null,
       cells: [
-        DataCell(Text(_timeFmt.format(e.created))),
+        DataCell(Text(bnDateTime(e.created, locale: loc.localeName))),
         DataCell(StatusBadge(kind: _actionKind(e.actionVerb), label: e.action)),
         DataCell(Text(state.actorLabel(e.actorAdminId))),
         DataCell(Text('${e.entityType} #${e.entityId}')),
@@ -483,7 +482,7 @@ class _DetailSheet extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               StatusBadge(kind: _actionKind(entry.actionVerb), label: entry.action),
-              Text(_timeFmt.format(entry.created), style: theme.textTheme.bodySmall),
+              Text(bnDateTime(entry.created, locale: loc.localeName), style: theme.textTheme.bodySmall),
             ],
           ),
           DetailRow(
@@ -543,7 +542,9 @@ class _PaginationFooter extends StatelessWidget {
             children: [
               Text(
                 loc.adminAuditLogPaginationRange(
-                    state.rangeFrom, state.rangeTo, state.total),
+                    bnNumber(state.rangeFrom, locale: loc.localeName),
+                    bnNumber(state.rangeTo, locale: loc.localeName),
+                    bnNumber(state.total, locale: loc.localeName)),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               Row(
@@ -557,7 +558,7 @@ class _PaginationFooter extends StatelessWidget {
                     underline: const SizedBox.shrink(),
                     items: [
                       for (final size in kAuditPageSizes)
-                        DropdownMenuItem(value: size, child: Text('$size')),
+                        DropdownMenuItem(value: size, child: Text(bnNumber(size, locale: loc.localeName))),
                     ],
                     onChanged: (size) {
                       if (size != null) bloc.add(AuditLogPageSizeChanged(size));
@@ -577,7 +578,7 @@ class _PaginationFooter extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('${state.page} / ${state.totalPages}'),
+                    child: Text(bnNumber('${state.page} / ${state.totalPages}', locale: loc.localeName)),
                   ),
                   IconButton.outlined(
                     tooltip: loc.adminAuditLogPaginationNext,

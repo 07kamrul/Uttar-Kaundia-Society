@@ -23,9 +23,17 @@ FeeSetting? currentRate(List<FeeSetting> history, DateTime today) {
 }
 
 /// A version starting after [today] is already scheduled.
-bool hasFutureVersion(List<FeeSetting> history, DateTime today) {
+bool hasFutureVersion(List<FeeSetting> history, DateTime today) => scheduledRate(history, today) != null;
+
+/// The next version that has not started yet.
+FeeSetting? scheduledRate(List<FeeSetting> history, DateTime today) {
   final cutoff = isoDay(today);
-  return history.any((r) => r.startDate.compareTo(cutoff) > 0);
+  FeeSetting? next;
+  for (final row in history) {
+    if (row.startDate.compareTo(cutoff) <= 0) continue;
+    if (next == null || row.startDate.compareTo(next.startDate) < 0) next = row;
+  }
+  return next;
 }
 
 /// Effective date: today up to +365 days (backdating stays in Advanced).

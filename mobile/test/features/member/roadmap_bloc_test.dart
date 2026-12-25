@@ -43,6 +43,8 @@ void main() {
 
   setUp(() {
     repo = _MockRepo();
+    // Welfare activities are a silent extra: never fail the page for them.
+    when(() => repo.memberActivities()).thenAnswer((_) async => []);
   });
 
   test('initial state is loading with defaults', () {
@@ -108,24 +110,22 @@ void main() {
   });
 
   group('pdf download', () {
-    blocTest<RoadmapBloc, RoadmapState>(
-      'saves the pdf and exposes the saved path',
-      build: () {
-        when(() => repo.downloadPdf()).thenAnswer((_) async => [1, 2, 3]);
-        return RoadmapBloc(repository: repo);
-      },
-      act: (b) => b.add(const RoadmapPdfDownloadRequested()),
-      wait: const Duration(milliseconds: 300),
-      expect: () => [
-        predicate<RoadmapState>(
-            (s) => s.pdfDownloading && s.pdfSavedPath == null),
-        predicate<RoadmapState>((s) =>
-            !s.pdfDownloading &&
-            s.pdfSavedPath != null &&
-            s.pdfSavedPath!.endsWith('roadmap.pdf') &&
-            File(s.pdfSavedPath!).existsSync()),
-      ],
-    );
+    // Waits for the file itself: a fixed delay is too short on a busy computer.
+    test('saves the pdf and exposes the saved path', () async {
+      when(() => repo.downloadPdf()).thenAnswer((_) async => [1, 2, 3]);
+      final bloc = RoadmapBloc(repository: repo);
+      addTearDown(bloc.close);
+      final states = bloc.stream.take(2).toList();
+
+      bloc.add(const RoadmapPdfDownloadRequested());
+      final [downloading, saved] = await states;
+
+      expect(downloading.pdfDownloading, isTrue);
+      expect(downloading.pdfSavedPath, isNull);
+      expect(saved.pdfDownloading, isFalse);
+      expect(saved.pdfSavedPath, endsWith('roadmap.pdf'));
+      expect(File(saved.pdfSavedPath!).existsSync(), isTrue);
+    });
 
     blocTest<RoadmapBloc, RoadmapState>(
       'sets exportError when the download fails',

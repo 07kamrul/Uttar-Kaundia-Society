@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/auth/session.dart';
 import 'package:kaundia_app/core/di/injector.dart';
@@ -145,7 +146,12 @@ void main() {
         },
       );
 
+      when(() => tokens.writeSessionMeta(any())).thenAnswer((_) async {});
+
       await repo.changePassword(currentPassword: 'old', newPassword: 'new');
+
+      final meta = verify(() => tokens.writeSessionMeta(captureAny())).captured.single as String;
+      expect(jsonDecode(meta), {'permissions': ['p'], 'must_change_password': false});
 
       final body =
           verify(() => api.post('/member/change-password', captureAny()))
@@ -168,7 +174,7 @@ void main() {
                 'pending_installment_ids': [2],
                 'total_due': '100',
                 'accounts': [
-                  {'method': 'bKash', 'details': '017xx'},
+                  {'id': 11, 'type': 'mfs', 'method': 'bkash', 'label': 'bKash', 'mfs_number': '017'},
                 ],
                 'payments': [
                   {
@@ -194,7 +200,7 @@ void main() {
       expect(s.due.single.id, '1');
       expect(s.totalDue, 100);
       expect(s.pendingInstallmentIds, {'2'});
-      expect(s.accounts.single.method, 'bKash');
+      expect(s.accounts.single.method, 'bkash');
       expect(s.payments.single.status.name, 'approved');
     });
 

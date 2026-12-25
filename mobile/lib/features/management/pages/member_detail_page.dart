@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injector.dart';
+import '../../../core/enums/enums.dart';
 import '../../../core/layout/responsive.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
@@ -12,8 +13,7 @@ import '../domain/admin_entities.dart';
 import '../presentation/bloc/member_detail_bloc.dart';
 import '../presentation/widgets/management_widgets.dart';
 import '../presentation/widgets/member_detail_widgets.dart';
-import '../presentation/widgets/submission_detail_widgets.dart'
-    show DetailSectionsPadding;
+import '../presentation/widgets/submission_detail_widgets.dart' show DetailSectionsPadding;
 import 'submissions_list_page.dart';
 
 /// Read-only member record (Angular member-detail-drawer as a page).
@@ -22,19 +22,21 @@ class MemberDetailPage extends StatelessWidget {
   final String? propertyId;
   final String? returnUrl;
 
-  const MemberDetailPage({super.key, this.id, this.propertyId, this.returnUrl});
+  const MemberDetailPage({super.key, this.id, this.propertyId, this.returnUrl, this.repository});
+
+  /// Injected in tests; defaults to the app ApiClient.
+  final AdminRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final memberId = id;
     if (memberId == null) {
-      return EmptyState(
-          message: loc.commonNoData, icon: Icons.person_off_outlined);
+      return EmptyState(message: loc.commonNoData, icon: Icons.person_off_outlined);
     }
     return BlocProvider(
       create: (_) => MemberDetailBloc(
-        repository: AdminRepository(apiClient: sl<ApiClient>()),
+        repository: repository ?? AdminRepository(apiClient: sl<ApiClient>()),
         id: memberId,
       )..add(const MemberDetailLoadRequested()),
       child: const _MemberDetailView(),
@@ -59,20 +61,19 @@ class _MemberDetailView extends StatelessWidget {
         }
         final p = state.profile;
         if (p == null) {
-          return EmptyState(
-              message: loc.commonNoData, icon: Icons.person_off_outlined);
+          return EmptyState(message: loc.commonNoData, icon: Icons.person_off_outlined);
         }
         return PageBody(
-          onRefresh: () => reloadAndWait(
-              bloc, const MemberDetailLoadRequested(), (s) => s.loading),
+          onRefresh: () => reloadAndWait(bloc, const MemberDetailLoadRequested(), whileLoading: (s) => s.loading),
           children: _content(context, loc, p),
         );
       },
     );
   }
 
-  List<Widget> _content(
-      BuildContext context, AppLocalizations loc, MemberProfile p) {
+  List<Widget> _content(BuildContext context, AppLocalizations loc, MemberProfile p) {
+    final hasDues = p.status == SubmissionStatus.approved;
+    final canOpenDues = hasDues && (sl<SessionManager>().session?.can('manage_finance') ?? false);
     return [
       PageHeader(
         icon: Icons.badge_outlined,
@@ -98,22 +99,25 @@ class _MemberDetailView extends StatelessWidget {
             MemberFeesCard(profile: p),
             MemberInstallmentsCard(profile: p),
             MemberPicnicCard(profile: p),
+            MemberDocumentsCard(profile: p),
             MemberAuditCard(profile: p),
           ],
         ),
       ),
-      const SizedBox(height: 16),
-      ResponsiveCenter(
-        maxWidth: Breakpoints.formMaxWidth,
-        padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
-        child: AppButton(
-          label: loc.adminMemberDetailOpenInstallments,
-          icon: Icons.calendar_month_outlined,
-          variant: AppButtonVariant.secondary,
-          expanded: true,
-          onPressed: () => context.go('/installments-management'),
+      if (canOpenDues) ...[
+        const SizedBox(height: 16),
+        ResponsiveCenter(
+          maxWidth: Breakpoints.formMaxWidth,
+          padding: EdgeInsets.symmetric(horizontal: context.pageGutter),
+          child: AppButton(
+            label: loc.adminMemberDetailOpenInstallments,
+            icon: Icons.calendar_month_outlined,
+            variant: AppButtonVariant.secondary,
+            expanded: true,
+            onPressed: () => context.go('/installments-management?memberId=${p.id}'),
+          ),
         ),
-      ),
+      ],
     ];
   }
 }

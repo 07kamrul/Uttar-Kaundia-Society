@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/format/bn_format.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/payment_method_widgets.dart';
-import '../../domain/registration_form.dart';
 import '../../domain/registration_validators.dart';
 import '../bloc/registration_bloc.dart';
 import 'registration_inputs.dart';
@@ -26,8 +25,8 @@ class SimplePaymentStep extends StatelessWidget {
     final lang = l10n.localeName;
     final f = state.form;
     final method = f.paymentMethod;
-    final accounts = state.paymentAccounts.where((a) => a.method == method.canonicalKey).toList();
-    final err = findError(state.stepErrors, RegErrorKind.paymentMethodRequired);
+    final err = findError(state.stepErrors, RegErrorKind.paymentMethodRequired) ??
+        findError(state.stepErrors, RegErrorKind.paymentAccountRequired);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,17 +73,15 @@ class SimplePaymentStep extends StatelessWidget {
                 error: err == null ? null : regErrorMessage(l10n, err),
               ),
               const SizedBox(height: 8),
-              PaymentMethodCards(
-                selected: method,
-                onSelected: (m) => context.read<RegistrationBloc>().add(PaymentMethodSelected(m)),
+              PaymentMethodPicker(
+                method: method,
+                accounts: state.paymentAccounts,
+                selectedAccountId: f.paymentAccountId,
+                loadFailed: state.configFailed,
+                onMethodSelected: (m) => context.read<RegistrationBloc>().add(PaymentMethodSelected(m)),
+                onAccountSelected: (id) => context.read<RegistrationBloc>().add(PaymentAccountSelected(id)),
+                onRetry: () => context.read<RegistrationBloc>().add(const RegistrationConfigRetryRequested()),
               ),
-              if (accounts.isNotEmpty)
-                PaymentAccountsBox(
-                  accounts: [
-                    for (final a in accounts)
-                      PaymentAccountLine(accountName: a.accountName, label: a.label, number: a.number),
-                  ],
-                ),
             ],
           ),
         ),

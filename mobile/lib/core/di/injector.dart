@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get_it/get_it.dart';
 
 import '../auth/auth_repository.dart';
@@ -10,6 +12,7 @@ import '../accessibility/display_prefs.dart';
 import '../network/api_client.dart';
 import '../network/network_status.dart';
 import '../storage/app_preferences.dart';
+import '../storage/personal_data.dart';
 import '../storage/token_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../network/media_token.dart';
@@ -40,17 +43,27 @@ Future<void> configureDependencies() async {
     () => ApiClient(
       networkObserver: sl<NetworkStatusCubit>(),
       tokenProvider: () => sl<TokenStorage>().readAccess(),
+      refreshSession: () => sl<AuthRepository>().refreshSession(),
+      loginId: () => sl<AuthRepository>().loginId,
       onUnauthorized: () {
         sl<SessionManager>().clear();
         sl<TokenStorage>().clear();
         MediaTokenStore.clear();
+        unawaited(clearSessionData());
         routerNotifier.notifyUnauthorized();
       },
     ),
   );
 
   sl.registerLazySingleton(
-    () => AuthRepository(apiClient: sl<ApiClient>(), tokenStorage: sl<TokenStorage>()),
+    () => AuthRepository(
+      apiClient: sl<ApiClient>(),
+      tokenStorage: sl<TokenStorage>(),
+      onSessionRenewed: (session) => sl<SessionManager>().set(session),
+      onLoggedOut: () => clearPersonalData(sl<AppPreferences>()),
+      onSessionLost: clearSessionData,
+      onLoggedIn: (session) => rememberAccount(sl<AppPreferences>(), session),
+    ),
   );
 
   sl.registerLazySingleton<PublicStatsRepository>(

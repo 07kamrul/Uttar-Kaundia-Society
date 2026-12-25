@@ -160,80 +160,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Manage option lists used across the registration form and other screens';
 
   @override
-  String get adminConfigListsTableActions => 'Actions';
-
-  @override
-  String get adminConfigListsTableLabel => 'Label';
-
-  @override
-  String get adminConfigListsTableStatus => 'Status';
-
-  @override
-  String get adminConfigListsTableValue => 'Value';
-
-  @override
   String get adminConfigListsTitle => 'Config Lists';
-
-  @override
-  String get adminDashboardCostsOutstanding => 'Outstanding member dues';
-
-  @override
-  String get adminDashboardCostsQuarterTotal => 'This quarter\'s total';
-
-  @override
-  String get adminDashboardCostsTitle => 'Society costs this quarter';
-
-  @override
-  String get adminDashboardCostsViewAll => 'View all costs';
-
-  @override
-  String get adminDashboardDetailsLink => 'Details';
-
-  @override
-  String get adminDashboardErrorsLoadFailed =>
-      'Could not load application list.';
-
-  @override
-  String get adminDashboardFinanceBalance => 'Current balance';
-
-  @override
-  String get adminDashboardFinanceMonthNet => 'This month\'s net';
-
-  @override
-  String get adminDashboardFinancePending => 'Pending approvals';
-
-  @override
-  String get adminDashboardFinanceTitle => 'Fund Transparency';
-
-  @override
-  String get adminDashboardFinanceViewAll => 'View all';
-
-  @override
-  String get adminDashboardNoPending => 'No pending applications';
-
-  @override
-  String get adminDashboardPendingTitle => 'Pending Applications';
-
-  @override
-  String get adminDashboardPropertiesUnit => '';
-
-  @override
-  String get adminDashboardSubtitle => 'Review new membership applications';
-
-  @override
-  String get adminDashboardTableHeadersApplicant => 'Applicant';
-
-  @override
-  String get adminDashboardTableHeadersMobile => 'Mobile';
-
-  @override
-  String get adminDashboardTableHeadersProperties => 'Properties';
-
-  @override
-  String get adminDashboardTableHeadersReference => 'Reference';
-
-  @override
-  String get adminDashboardTableHeadersSubmittedDate => 'Submitted Date';
 
   @override
   String get adminEventsCreate => 'New Event';
@@ -254,9 +181,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminEventsEmptyHelper =>
       'Published and draft events will appear here.';
-
-  @override
-  String get adminEventsErrorsDeleteFailed => 'Could not delete the event.';
 
   @override
   String get adminEventsErrorsLoadFailed => 'Could not load events.';
@@ -344,24 +268,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Schedule the council\'s programme and publish it';
 
   @override
-  String get adminEventsTableCategory => 'Category';
-
-  @override
-  String get adminEventsTableLocation => 'Location';
-
-  @override
-  String get adminEventsTableStatus => 'Status';
-
-  @override
-  String get adminEventsTableTitle => 'Title';
-
-  @override
-  String get adminEventsTableUntil => 'until';
-
-  @override
-  String get adminEventsTableWhen => 'When';
-
-  @override
   String get adminEventsTitle => 'Events';
 
   @override
@@ -395,10 +301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminFeeSettingsErrorsLoadHistoryFailed =>
       'Could not load fee setting history.';
-
-  @override
-  String get adminFeeSettingsErrorsSaveFailed =>
-      'Could not save the new fee setting version.';
 
   @override
   String get adminFeeSettingsFormAdditionalRate =>
@@ -447,52 +349,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Monthly Subscription Rate';
 
   @override
-  String get adminFeeSettingsKeysMonthlySubscriptionAdditionalRate =>
-      'Monthly Subscription Additional Rate';
-
-  @override
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseAmount =>
-      'Monthly Subscription Base Amount';
-
-  @override
-  String get adminFeeSettingsKeysMonthlySubscriptionBaseThreshold =>
-      'Monthly Subscription Base Threshold';
-
-  @override
-  String get adminFeeSettingsKeysPicnicAdditionalHeadFee =>
-      'Picnic Fee - Additional Head';
-
-  @override
-  String get adminFeeSettingsKeysPicnicHeadFee => 'Picnic Fee - Member Head';
-
-  @override
   String get adminFeeSettingsNoSettings => 'No fee settings configured yet.';
-
-  @override
-  String get adminFeeSettingsPicnicNotConfigured =>
-      'Picnic fee is not configured yet - members cannot pay until both picnic rates have an active version.';
 
   @override
   String get adminFeeSettingsSubtitle =>
       'Manage versioned fee rates with effective date ranges';
 
   @override
-  String get adminFeeSettingsTableEndDate => 'End Date';
-
-  @override
-  String get adminFeeSettingsTableKey => 'Key';
-
-  @override
   String get adminFeeSettingsTableStartDate => 'Start Date';
 
   @override
-  String get adminFeeSettingsTableStatus => 'Status';
-
-  @override
   String get adminFeeSettingsTableUnit => 'Unit';
-
-  @override
-  String get adminFeeSettingsTableValue => 'Value';
 
   @override
   String adminFeeSettingsTieredSummary(
@@ -540,10 +407,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFinanceManagementEditTitle => 'Edit transaction';
 
   @override
-  String get adminFinanceManagementErrorsActionFailed =>
-      'The action failed. Please retry.';
-
-  @override
   String get adminFinanceManagementErrorsAmountRequired =>
       'Enter an amount greater than zero.';
 
@@ -560,9 +423,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select a category.';
 
   @override
-  String get adminFinanceManagementErrorsDateRequired => 'Pick a date.';
-
-  @override
   String get adminFinanceManagementErrorsDescriptionRequired =>
       'Enter a description.';
 
@@ -573,10 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminFinanceManagementErrorsReasonRequired =>
       'A reason is required.';
-
-  @override
-  String get adminFinanceManagementErrorsSaveFailed =>
-      'Could not save. Please retry.';
 
   @override
   String get adminFinanceManagementFiltersAllCategories => 'All categories';
@@ -611,14 +467,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminFinanceManagementFormCategory => 'Category';
 
   @override
-  String get adminFinanceManagementFormCategoryNoMatch =>
-      'No matching category';
-
-  @override
-  String get adminFinanceManagementFormCategorySearch =>
-      'Search or type a category…';
-
-  @override
   String get adminFinanceManagementFormDate => 'Date';
 
   @override
@@ -639,19 +487,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Leave empty to auto-generate';
 
   @override
-  String get adminFinanceManagementFormReferenceHint => 'FT-…';
-
-  @override
-  String get adminFinanceManagementFormType => 'Type';
-
-  @override
-  String get adminFinanceManagementLedgerAmount => 'Amount';
-
-  @override
   String get adminFinanceManagementLedgerApprovedBy => 'Approved by';
-
-  @override
-  String get adminFinanceManagementLedgerCategory => 'Category';
 
   @override
   String adminFinanceManagementLedgerCount(Object count) {
@@ -660,12 +496,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFinanceManagementLedgerCreatedBy => 'Created by';
-
-  @override
-  String get adminFinanceManagementLedgerDate => 'Date';
-
-  @override
-  String get adminFinanceManagementLedgerDescription => 'Description';
 
   @override
   String get adminFinanceManagementLedgerEditWindowClosed =>
@@ -702,9 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminFinanceManagementLedgerStatus => 'Status';
-
-  @override
-  String get adminFinanceManagementLedgerType => 'Type';
 
   @override
   String get adminFinanceManagementLedgerViewAttachment => 'View attachment';
@@ -848,47 +675,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load member list.';
 
   @override
-  String get adminInstallmentsErrorsMarkPaidFailed =>
-      'Could not mark installment as paid.';
-
-  @override
   String get adminInstallmentsMarkPaidButton => 'Mark as Paid';
-
-  @override
-  String get adminInstallmentsMonthsApril => 'April';
-
-  @override
-  String get adminInstallmentsMonthsAugust => 'August';
-
-  @override
-  String get adminInstallmentsMonthsDecember => 'December';
-
-  @override
-  String get adminInstallmentsMonthsFebruary => 'February';
-
-  @override
-  String get adminInstallmentsMonthsJanuary => 'January';
-
-  @override
-  String get adminInstallmentsMonthsJuly => 'July';
-
-  @override
-  String get adminInstallmentsMonthsJune => 'June';
-
-  @override
-  String get adminInstallmentsMonthsMarch => 'March';
-
-  @override
-  String get adminInstallmentsMonthsMay => 'May';
-
-  @override
-  String get adminInstallmentsMonthsNovember => 'November';
-
-  @override
-  String get adminInstallmentsMonthsOctober => 'October';
-
-  @override
-  String get adminInstallmentsMonthsSeptember => 'September';
 
   @override
   String get adminInstallmentsNoInstallments =>
@@ -914,19 +701,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminInstallmentsTitle => 'Subscription Management';
 
   @override
-  String get adminMemberDetailClose => 'Close';
-
-  @override
-  String get adminMemberDetailDocsNone => 'No documents uploaded.';
-
-  @override
   String get adminMemberDetailDue => 'Due';
 
   @override
   String get adminMemberDetailFAdmissionFee => 'Admission fee';
-
-  @override
-  String get adminMemberDetailFAmount => 'Amount';
 
   @override
   String get adminMemberDetailFApprovedBy => 'Reviewed by';
@@ -935,13 +713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMemberDetailFContribution => 'Contribution status';
 
   @override
-  String get adminMemberDetailFCreated => 'Created';
-
-  @override
   String get adminMemberDetailFDag => 'Dag no. (CS / RS)';
-
-  @override
-  String get adminMemberDetailFDate => 'Date';
 
   @override
   String get adminMemberDetailFDob => 'Date of birth';
@@ -974,16 +746,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMemberDetailFLandSize => 'Land size (decimal)';
 
   @override
-  String get adminMemberDetailFLastModifiedBy => 'Last modified by';
-
-  @override
   String get adminMemberDetailFMemberId => 'Member ID';
 
   @override
   String get adminMemberDetailFMobile => 'Mobile';
-
-  @override
-  String get adminMemberDetailFMonth => 'Month';
 
   @override
   String get adminMemberDetailFMonthly => 'Monthly subscription';
@@ -1001,12 +767,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMemberDetailFNid => 'NID / birth certificate';
 
   @override
-  String get adminMemberDetailFNomineeMobile => 'Mobile';
-
-  @override
-  String get adminMemberDetailFNomineeRelation => 'Relation';
-
-  @override
   String get adminMemberDetailFOccupation => 'Occupation';
 
   @override
@@ -1017,9 +777,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminMemberDetailFPaidTotal => 'Paid total';
-
-  @override
-  String get adminMemberDetailFPaymentMethod => 'Payment method';
 
   @override
   String get adminMemberDetailFPermanentAddress => 'Permanent address';
@@ -1035,12 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminMemberDetailFReviewedAt => 'Reviewed on';
-
-  @override
-  String get adminMemberDetailFStatus => 'Status';
-
-  @override
-  String get adminMemberDetailFTotal => 'Total';
 
   @override
   String get adminMemberDetailFUpdated => 'Last updated';
@@ -1083,9 +834,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminMemberDetailReceiptPhoto => 'Payment receipt';
-
-  @override
-  String get adminMemberDetailRetry => 'Retry';
 
   @override
   String get adminMemberDetailSectionsAudit => 'Audit trail';
@@ -1137,20 +885,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminMembersListDeleteModalTitle => 'Delete Record?';
 
   @override
-  String get adminMembersListErrorsDeleteFailed => 'Could not delete member.';
-
-  @override
   String get adminMembersListErrorsLoadFailed => 'Could not load member list.';
 
   @override
-  String get adminMembersListErrorsResetFailed =>
-      'Could not reset the password.';
-
-  @override
   String get adminMembersListFullyPaid => 'Fully Paid';
-
-  @override
-  String get adminMembersListMonthsOverdue => 'months overdue';
 
   @override
   String get adminMembersListNoMembers => 'No members found.';
@@ -1183,30 +921,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'View members\' information and subscription status';
 
   @override
-  String get adminMembersListTableHeadersActions => 'Actions';
-
-  @override
   String get adminMembersListTableHeadersContributionStatus =>
       'Contribution Status';
-
-  @override
-  String get adminMembersListTableHeadersMemberId => 'Member ID';
 
   @override
   String get adminMembersListTableHeadersMobile => 'Mobile';
 
   @override
-  String get adminMembersListTableHeadersName => 'Name';
-
-  @override
-  String get adminMembersListTableHeadersStatus => 'Status';
-
-  @override
   String get adminMembersListTitle => 'All Members';
-
-  @override
-  String get adminMembersListViewContributionsTitle =>
-      'View contribution status';
 
   @override
   String get adminMembersListViewDetailsTitle => 'View member details';
@@ -1230,9 +952,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminNoticesEmptyHelper =>
       'Published and draft notices will appear here.';
-
-  @override
-  String get adminNoticesErrorsDeleteFailed => 'Could not delete the notice.';
 
   @override
   String get adminNoticesErrorsLoadFailed => 'Could not load notices.';
@@ -1285,10 +1004,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional. A scheduled notice stays hidden until this time passes.';
 
   @override
-  String get adminNoticesFormPublishAtPast =>
-      'Publish date/time cannot be in the past.';
-
-  @override
   String get adminNoticesFormPublished => 'Published';
 
   @override
@@ -1317,35 +1032,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Write and publish bulletins to members and visitors';
 
   @override
-  String get adminNoticesTableCategory => 'Category';
-
-  @override
-  String get adminNoticesTablePublishAt => 'Publish at';
-
-  @override
-  String get adminNoticesTableStatus => 'Status';
-
-  @override
-  String get adminNoticesTableTitle => 'Title';
-
-  @override
   String get adminNoticesTitle => 'Notices';
 
   @override
   String get adminNoticesUnpublish => 'Unpublish';
 
   @override
-  String get adminPaymentVerificationsActionError =>
-      'Action failed. Please try again.';
-
-  @override
   String get adminPaymentVerificationsApprove => 'Approve';
-
-  @override
-  String get adminPaymentVerificationsCancel => 'Cancel';
-
-  @override
-  String get adminPaymentVerificationsEmpty => 'Nothing here — all caught up.';
 
   @override
   String get adminPaymentVerificationsLoadError => 'Failed to load payments.';
@@ -1362,9 +1055,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminPaymentVerificationsReasonPlaceholder =>
       'e.g. Transaction ID not found in bKash statement';
-
-  @override
-  String get adminPaymentVerificationsReference => 'Transaction ID';
 
   @override
   String get adminPaymentVerificationsReject => 'Reject';
@@ -1386,60 +1076,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminPaymentVerificationsViewProof => 'View receipt';
 
   @override
-  String get adminPicnicPaymentsApply => 'Apply';
-
-  @override
-  String get adminPicnicPaymentsCount => 'Payments';
-
-  @override
-  String get adminPicnicPaymentsDateColumn => 'Date';
-
-  @override
   String get adminPicnicPaymentsDateFrom => 'From';
-
-  @override
-  String get adminPicnicPaymentsDateRange => 'Date Range';
 
   @override
   String get adminPicnicPaymentsDateTo => 'To';
 
   @override
-  String get adminPicnicPaymentsEmptyState =>
-      'No picnic payments found for the selected filters.';
-
-  @override
   String get adminPicnicPaymentsHeadsColumn => 'Additional Heads';
 
   @override
-  String get adminPicnicPaymentsLoadError => 'Could not load picnic payments.';
-
-  @override
-  String get adminPicnicPaymentsMemberColumn => 'Member';
-
-  @override
-  String get adminPicnicPaymentsMemberFilter => 'Member ID (optional)';
-
-  @override
-  String get adminPicnicPaymentsMethodColumn => 'Method';
-
-  @override
   String get adminPicnicPaymentsReceiptColumn => 'Receipt No';
-
-  @override
-  String get adminPicnicPaymentsReset => 'Reset';
-
-  @override
-  String get adminPicnicPaymentsSubtitle =>
-      'All members\' picnic payments with filters and totals';
-
-  @override
-  String get adminPicnicPaymentsTitle => 'Picnic Payments';
-
-  @override
-  String get adminPicnicPaymentsTotalCollected => 'Total Collected';
-
-  @override
-  String get adminPicnicPaymentsTotalColumn => 'Total';
 
   @override
   String get adminPropertyRequestsActionsAdd => 'Add';
@@ -1488,14 +1134,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This member requested deletion of this property.';
 
   @override
-  String get adminPropertyRequestsErrorsApproveFailed =>
-      'Could not approve the request.';
-
-  @override
-  String get adminPropertyRequestsErrorsCancelFailed =>
-      'Could not cancel the request.';
-
-  @override
   String get adminPropertyRequestsErrorsLoadFailed => 'Could not load list.';
 
   @override
@@ -1525,22 +1163,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminPropertyRequestsTableHeadersAction => 'Action';
 
   @override
-  String get adminPropertyRequestsTableHeadersActions => 'Actions';
-
-  @override
   String get adminPropertyRequestsTableHeadersDate => 'Submitted';
-
-  @override
-  String get adminPropertyRequestsTableHeadersMember => 'Member';
 
   @override
   String get adminPropertyRequestsTableHeadersProperty => 'Property';
 
   @override
   String get adminPropertyRequestsTableHeadersReference => 'Reference';
-
-  @override
-  String get adminPropertyRequestsTableHeadersStatus => 'Status';
 
   @override
   String get adminPropertyRequestsTitle => 'Property Requests';
@@ -1550,10 +1179,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRoadmapAddHere => 'Add';
-
-  @override
-  String get adminRoadmapArchiveAll =>
-      'Archive everything and start a new cycle';
 
   @override
   String get adminRoadmapArchiveButton => 'Archive cycle';
@@ -1596,22 +1221,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The action could not be completed. Please try again.';
 
   @override
-  String get adminRoadmapErrorsNoteTooLong =>
-      'The note can be at most 1000 characters.';
-
-  @override
-  String get adminRoadmapErrorsOwnerTooLong =>
-      'The responsible person can be at most 120 characters.';
-
-  @override
   String get adminRoadmapErrorsTextRequired => 'Describe the plan.';
-
-  @override
-  String get adminRoadmapErrorsTextTooLong =>
-      'The plan can be at most 500 characters.';
-
-  @override
-  String get adminRoadmapErrorsTimeframe => 'Choose a timeframe.';
 
   @override
   String get adminRoadmapFormCreateTitle => 'Add roadmap item';
@@ -1629,9 +1239,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminRoadmapFormNotePlaceholder =>
       'e.g. Sand filling has started, expected to finish by November';
-
-  @override
-  String get adminRoadmapFormNotify => 'Notify members';
 
   @override
   String get adminRoadmapFormOwner => 'Responsible (optional)';
@@ -1680,10 +1287,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminRoadmapViewAsMember => 'Member view';
 
   @override
-  String get adminRoleManagementAllPermissionsAlways =>
-      'All Permissions — Always';
-
-  @override
   String get adminRoleManagementCreateAdminEmailLabel => 'Email';
 
   @override
@@ -1694,9 +1297,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRoleManagementCreateAdminPasswordLabel => 'Password';
-
-  @override
-  String get adminRoleManagementCreateAdminPasswordPlaceholder => 'Password';
 
   @override
   String get adminRoleManagementCreateAdminRoleLabel => 'Role';
@@ -1749,13 +1349,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save individual permissions.';
 
   @override
-  String get adminRoleManagementSubtitle => 'Set permissions for each role';
-
-  @override
   String get adminRoleManagementTitle => 'Role & Permission Management';
-
-  @override
-  String get adminRoleManagementUserOverridesActionLabel => 'Action';
 
   @override
   String get adminRoleManagementUserOverridesApplyButton => 'Apply';
@@ -1803,9 +1397,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSocietyCostsDeleteTitle => 'Delete cost';
 
   @override
-  String get adminSocietyCostsEdit => 'Edit';
-
-  @override
   String get adminSocietyCostsEditTitle => 'Edit cost';
 
   @override
@@ -1816,16 +1407,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter an amount greater than zero.';
 
   @override
-  String get adminSocietyCostsErrorsCategoryAddFailed =>
-      'Could not add the category.';
-
-  @override
   String get adminSocietyCostsErrorsDateRequired =>
       'The incurred date is required.';
-
-  @override
-  String get adminSocietyCostsErrorsDeleteFailed =>
-      'Could not delete the cost. It may already have payments recorded.';
 
   @override
   String get adminSocietyCostsErrorsLoadFailed =>
@@ -1842,10 +1425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminSocietyCostsErrorsSaveFailed =>
       'Could not save the cost. Please try again.';
-
-  @override
-  String get adminSocietyCostsErrorsSplitFailed =>
-      'Could not save the split. Please try again.';
 
   @override
   String get adminSocietyCostsErrorsSplitPreviewFailed =>
@@ -1876,9 +1455,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSocietyCostsFiltersCategory => 'Category';
 
   @override
-  String get adminSocietyCostsFiltersDateRange => 'Date range';
-
-  @override
   String get adminSocietyCostsFiltersReset => 'Reset';
 
   @override
@@ -1892,9 +1468,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSocietyCostsFiltersUnbilledOnly => 'Not billed';
-
-  @override
-  String get adminSocietyCostsFormAddCategory => 'Add category + Enter';
 
   @override
   String get adminSocietyCostsFormAmount => 'Amount (৳)';
@@ -1957,9 +1530,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSocietyCostsSplitConfirm => 'Confirm split';
 
   @override
-  String get adminSocietyCostsSplitMethod => 'Split method';
-
-  @override
   String get adminSocietyCostsSplitMismatchWarning =>
       'The amounts do not add up to the cost total. Adjust them, or confirm the override to save anyway.';
 
@@ -1968,15 +1538,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No active members to split across.';
 
   @override
-  String get adminSocietyCostsSplitOverride =>
-      'Save anyway with mismatched total';
-
-  @override
   String get adminSocietyCostsSplitRunningTotal => 'Running total';
 
   @override
   String adminSocietyCostsSplitSummaryLine(Object method, Object total) {
-    return 'Splitting ৳$total across active members ($method)';
+    return 'Splitting $total across active members ($method)';
   }
 
   @override
@@ -2044,24 +1610,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminStatusLabelsRejected => 'Rejected';
 
   @override
-  String get adminSubmissionDetailAlsoEmergency => 'Same as emergency contact';
-
-  @override
-  String get adminSubmissionDetailAlsoNominee => 'Also nominee';
-
-  @override
   String get adminSubmissionDetailApplicableDocs => 'Applicable Documents';
 
   @override
   String get adminSubmissionDetailApproveButton => 'Approve';
-
-  @override
-  String get adminSubmissionDetailApproveModalConfirmLabel =>
-      'Confirm and Approve';
-
-  @override
-  String get adminSubmissionDetailApproveModalMessageSuffix =>
-      'will be approved as a member; a member ID and login credentials will be created automatically.';
 
   @override
   String get adminSubmissionDetailApproveModalTitle => 'Approve Application';
@@ -2070,28 +1622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSubmissionDetailAttachments => 'Attachments';
 
   @override
-  String get adminSubmissionDetailCall => 'Call';
-
-  @override
-  String get adminSubmissionDetailCollapse => 'Collapse';
-
-  @override
-  String get adminSubmissionDetailCopied => 'Copied';
-
-  @override
-  String get adminSubmissionDetailCopyValue => 'Copy value';
-
-  @override
   String get adminSubmissionDetailCurrentAddress => 'Current Address';
-
-  @override
-  String get adminSubmissionDetailDecimalUnit => 'decimal';
-
-  @override
-  String get adminSubmissionDetailDownload => 'Download';
-
-  @override
-  String get adminSubmissionDetailErrorsApproveFailed => 'Approval failed.';
 
   @override
   String get adminSubmissionDetailErrorsDownloadFailed =>
@@ -2102,44 +1633,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load application details.';
 
   @override
-  String get adminSubmissionDetailErrorsReasonRequired =>
-      'Please enter a reason for rejection.';
-
-  @override
   String get adminSubmissionDetailErrorsRejectEmailFailed =>
       'Rejected, but the applicant could not be notified by email.';
-
-  @override
-  String get adminSubmissionDetailErrorsRejectFailed => 'Rejection failed.';
-
-  @override
-  String get adminSubmissionDetailErrorsResendFailed =>
-      'Could not resend the notification.';
-
-  @override
-  String get adminSubmissionDetailErrorsUploadFailed =>
-      'Upload failed. Please try again.';
-
-  @override
-  String get adminSubmissionDetailExpand => 'Expand';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsAddress => 'Address';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsArea => 'Area';
 
   @override
   String get adminSubmissionDetailFieldLabelsDagNoCs => 'Dag No. (CS)';
 
   @override
   String get adminSubmissionDetailFieldLabelsDagNoRs => 'Dag No. (RS)';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsDescription => 'Description';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsDob => 'Date of Birth';
 
   @override
   String get adminSubmissionDetailFieldLabelsHoldingNumber => 'Holding No.';
@@ -2152,14 +1653,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Total Land Quantity (Decimal)';
 
   @override
-  String get adminSubmissionDetailFieldLabelsMobile => 'Mobile';
-
-  @override
   String get adminSubmissionDetailFieldLabelsMyShareQuantity =>
       'My Share Quantity (Decimal)';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsName => 'Name';
 
   @override
   String get adminSubmissionDetailFieldLabelsNid => 'NID';
@@ -2171,25 +1666,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSubmissionDetailFieldLabelsPercentage => 'Percentage';
 
   @override
-  String get adminSubmissionDetailFieldLabelsRelation => 'Relation';
-
-  @override
   String get adminSubmissionDetailFieldLabelsType => 'Type';
-
-  @override
-  String get adminSubmissionDetailFieldLabelsValue => 'Value';
 
   @override
   String get adminSubmissionDetailFieldsAddress => 'Address';
 
   @override
   String get adminSubmissionDetailFieldsAdmissionFee => 'Admission Fee';
-
-  @override
-  String get adminSubmissionDetailFieldsDistrict => 'District';
-
-  @override
-  String get adminSubmissionDetailFieldsDivision => 'Division';
 
   @override
   String get adminSubmissionDetailFieldsDob => 'Date of Birth';
@@ -2202,9 +1685,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSubmissionDetailFieldsGender => 'Gender';
-
-  @override
-  String get adminSubmissionDetailFieldsHouse => 'House/Holding No.';
 
   @override
   String get adminSubmissionDetailFieldsMemberPhoto => 'Member Photo';
@@ -2231,9 +1711,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSubmissionDetailFieldsPaymentMethod => 'Payment Method';
 
   @override
-  String get adminSubmissionDetailFieldsPostOffice => 'Post Office';
-
-  @override
   String get adminSubmissionDetailFieldsReceiptNo => 'Receipt No.';
 
   @override
@@ -2246,16 +1723,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSubmissionDetailFieldsRelation => 'Relation';
 
   @override
-  String get adminSubmissionDetailFieldsRoad => 'Road/Village';
-
-  @override
-  String get adminSubmissionDetailFieldsStatus => 'Status';
-
-  @override
   String get adminSubmissionDetailFieldsSubscription => 'Subscription';
-
-  @override
-  String get adminSubmissionDetailFieldsUpazila => 'Upazila/Thana';
 
   @override
   String get adminSubmissionDetailFileMissing =>
@@ -2277,9 +1745,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminSubmissionDetailNoProperties =>
       'No property information provided.';
-
-  @override
-  String get adminSubmissionDetailNomineeCardTitle => 'Nominee';
 
   @override
   String adminSubmissionDetailNomineeCount(Object count) {
@@ -2317,40 +1782,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminSubmissionDetailRejectButton => 'Reject';
-
-  @override
-  String get adminSubmissionDetailRejectModalConfirmLabel =>
-      'Confirm Rejection';
-
-  @override
-  String get adminSubmissionDetailRejectModalMessageSuffix =>
-      '\'s application — enter the reason for rejection. This will be shown to the applicant.';
-
-  @override
   String get adminSubmissionDetailRejectModalPlaceholder =>
       'e.g., required documents are missing...';
-
-  @override
-  String get adminSubmissionDetailRejectModalTitle => 'Reject Application';
 
   @override
   String get adminSubmissionDetailReplaceFile => 'Replace file';
 
   @override
   String get adminSubmissionDetailResendButton => 'Resend notification';
-
-  @override
-  String get adminSubmissionDetailRoleApplicant => 'Applicant';
-
-  @override
-  String get adminSubmissionDetailRoleColumn => 'Role';
-
-  @override
-  String get adminSubmissionDetailRoleEmergency => 'Emergency';
-
-  @override
-  String get adminSubmissionDetailRoleNominee => 'Nominee';
 
   @override
   String adminSubmissionDetailShareTotal(Object value) {
@@ -2363,26 +1802,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminSubmissionDetailSharedMobileWarning =>
-      'This number is used by multiple co-owners';
-
-  @override
   String get adminSubmissionDetailTitle => 'Application Details';
 
   @override
   String get adminSubmissionDetailUploadAgain => 'Upload again';
 
   @override
-  String get adminSubmissionDetailUploading => 'Uploading…';
-
-  @override
   String get adminSubmissionDetailUrgentContact => 'Emergency Contact';
 
   @override
   String get adminSubmissionDetailView => 'View';
-
-  @override
-  String get adminSubmissionDetailViewFile => 'View file';
 
   @override
   String get adminSubmissionsListAllOption => 'All';
@@ -2408,15 +1837,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminSubmissionsListTableHeadersMobile => 'Mobile';
-
-  @override
-  String get adminSubmissionsListTableHeadersName => 'Name';
-
-  @override
-  String get adminSubmissionsListTableHeadersReference => 'Reference';
-
-  @override
-  String get adminSubmissionsListTableHeadersStatus => 'Status';
 
   @override
   String get adminSubmissionsListTitle => 'Applications';
@@ -2554,12 +1974,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password must be at least 8 characters and include a number.';
 
   @override
-  String get brandName => 'Uttar Kaundia Society';
-
-  @override
-  String get brandOrg => 'Uttar Kaundia Abashon Malik Kalyan Society';
-
-  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -2623,15 +2037,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSave => 'Save';
 
   @override
-  String get commonSelect => 'Select';
-
-  @override
-  String get commonSwitchToBangla => 'বাংলায় দেখুন';
-
-  @override
-  String get commonSwitchToEnglish => 'Switch to English';
-
-  @override
   String get eventsBackToList => 'All events';
 
   @override
@@ -2667,14 +2072,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventsUpcoming => 'Upcoming';
-
-  @override
-  String get footerPrototypeNotice =>
-      '© 2026 Uttar Kaundia Abashon Malik Kalyan Society. Developed by Anshin Tech.';
-
-  @override
-  String get footerPublicNotice =>
-      'This is a member management portal. © 2026 Uttar Kaundia Abashon Malik Kalyan Society. Developed by Anshin Tech.';
 
   @override
   String get forbiddenBackToDashboard => 'Back to Dashboard';
@@ -2736,101 +2133,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeStepsReviewTitle => 'Committee Review';
 
   @override
-  String get idcardAddress => 'Address';
-
-  @override
-  String get idcardAuthority => 'Authority';
-
-  @override
-  String get idcardBack => 'Back';
-
-  @override
-  String get idcardBackTitle => 'Member ID Card';
-
-  @override
-  String get idcardButton => 'ID Card';
-
-  @override
-  String get idcardCardTitleEn => 'Member ID Card';
-
-  @override
-  String get idcardDob => 'Date of Birth';
-
-  @override
-  String get idcardDownload => 'Download Card (PNG)';
-
-  @override
-  String get idcardDownloadError =>
-      'Could not generate the card. Please try again.';
-
-  @override
-  String get idcardEmergency => 'Emergency';
-
-  @override
-  String get idcardFather => 'Father/Husband';
-
-  @override
-  String get idcardFooter => 'Member ID Card · 2026';
-
-  @override
-  String get idcardFront => 'Front';
-
-  @override
-  String get idcardIssuedOn => 'Issued on';
-
-  @override
-  String get idcardLoadError => 'Could not load profile data.';
-
-  @override
-  String get idcardMobile => 'Mobile';
-
-  @override
-  String get idcardNid => 'NID';
-
-  @override
-  String get idcardPreparing => 'Preparing...';
-
-  @override
-  String get idcardReceiptNo => 'Receipt No.';
-
-  @override
-  String get idcardSectionContact => 'Contact';
-
-  @override
-  String get idcardSectionMembership => 'Membership';
-
-  @override
-  String get idcardSectionPersonal => 'Personal';
-
-  @override
-  String get idcardSocietyName => 'Uttar Kaundia Society';
-
-  @override
-  String get idcardSocietyOrg => 'Uttar Kaundia Abashon Malik Kalyan Society';
-
-  @override
-  String get idcardStatusApplicant => 'Applicant';
-
-  @override
-  String get idcardStatusApproved => 'Member';
-
-  @override
-  String get idcardStatusPending => 'Pending';
-
-  @override
-  String get idcardStatusRejected => 'Rejected';
-
-  @override
-  String get idcardTerms =>
-      'This card is the property of Uttar Kaundia Abashon Malik Kalyan Society. It must be shown on request and returned upon termination of membership. Report loss to the authority immediately.';
-
-  @override
-  String get idcardTitle => 'Member ID Card';
-
-  @override
-  String get idcardVerify => 'Verifiable via QR code';
-
-  @override
   String get memberChangePasswordChangeFailedError =>
       'Failed to change password.';
 
@@ -2870,7 +2172,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password changed successfully.';
 
   @override
-  String get memberChangePasswordTitle => 'Change password';
+  String get memberChangePasswordTitle => 'Change Password';
 
   @override
   String get memberCostSharesEmptyHint =>
@@ -2909,34 +2211,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberCostSharesTablePaid => 'Paid';
 
   @override
-  String get memberCostSharesTableStatus => 'Status';
-
-  @override
   String get memberCostSharesTitle => 'Cost Shares';
 
   @override
   String get memberCostSharesTotalOutstanding => 'Total outstanding';
-
-  @override
-  String get memberDashboardDueMonthsLabel => 'Due Months';
-
-  @override
-  String get memberDashboardLoadError => 'Failed to load data.';
-
-  @override
-  String get memberDashboardMemberIdLabel => 'Member ID';
-
-  @override
-  String get memberDashboardPaidMonthsLabel => 'Paid Months';
-
-  @override
-  String get memberDashboardRecentStatusTitle => 'Recent Subscription Status';
-
-  @override
-  String get memberDashboardStatusDue => 'Due';
-
-  @override
-  String get memberDashboardStatusPaid => 'Paid';
 
   @override
   String get memberFundTransparencyChartsEmpty =>
@@ -2946,13 +2224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberFundTransparencyChartsExpenseDonut => 'Expenses by category';
 
   @override
-  String get memberFundTransparencyChartsMonthly => 'Monthly';
-
-  @override
   String get memberFundTransparencyChartsTrend => 'Income vs expense trend';
-
-  @override
-  String get memberFundTransparencyChartsYearly => 'Yearly';
 
   @override
   String get memberFundTransparencyCurrentBalance => 'Current Balance';
@@ -2967,10 +2239,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get memberFundTransparencyEmptyTitle =>
       'No transactions published yet';
-
-  @override
-  String get memberFundTransparencyErrorsCustomRange =>
-      'Pick both start and end dates (start first).';
 
   @override
   String get memberFundTransparencyErrorsLoadFailed =>
@@ -2994,9 +2262,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberFundTransparencyFiltersAllTypes => 'All types';
 
   @override
-  String get memberFundTransparencyFiltersAmountRange => 'Amount range (৳)';
-
-  @override
   String get memberFundTransparencyFiltersApprovedBy => 'Approved by';
 
   @override
@@ -3016,9 +2281,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberFundTransparencyFiltersReference => 'Reference no.';
-
-  @override
-  String get memberFundTransparencyFiltersReset => 'Reset';
 
   @override
   String get memberFundTransparencyFiltersSearch => 'Search';
@@ -3051,9 +2313,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberFundTransparencyLastUpdated => 'Last updated';
 
   @override
-  String get memberFundTransparencyLedgerAmount => 'Amount';
-
-  @override
   String get memberFundTransparencyLedgerApprovedBy => 'Approved by';
 
   @override
@@ -3063,12 +2322,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberFundTransparencyLedgerCount(Object count) {
     return '$count transactions';
   }
-
-  @override
-  String get memberFundTransparencyLedgerDate => 'Date';
-
-  @override
-  String get memberFundTransparencyLedgerDescription => 'Description';
 
   @override
   String get memberFundTransparencyLedgerEmpty => 'No transactions found';
@@ -3102,9 +2355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberFundTransparencyPeriodAll => 'All time';
 
   @override
-  String get memberFundTransparencyPeriodApply => 'Apply';
-
-  @override
   String get memberFundTransparencyPeriodCustom => 'Custom range';
 
   @override
@@ -3112,13 +2362,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberFundTransparencyPeriodYear => 'This year';
-
-  @override
-  String get memberFundTransparencyPreviewMissing =>
-      'The attachment is missing. Please notify the committee.';
-
-  @override
-  String get memberFundTransparencyPreviewTitle => 'Attachment preview';
 
   @override
   String get memberFundTransparencySubtitle =>
@@ -3149,9 +2392,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberFundTransparencyTypeIncome => 'Income';
 
   @override
-  String get memberInstallmentsAmountColumn => 'Amount';
-
-  @override
   String get memberInstallmentsEmptyFiltered =>
       'No payments found for this year.';
 
@@ -3165,17 +2405,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberInstallmentsLoadError => 'Failed to load installment list.';
 
   @override
-  String get memberInstallmentsMonthColumn => 'Month';
-
-  @override
   String get memberInstallmentsPaidAtColumn => 'Paid On';
 
   @override
   String get memberInstallmentsPaymentNotice =>
       'Subscription payments are made directly at the office (cash/bKash/bank); the administration updates it here.';
-
-  @override
-  String get memberInstallmentsStatusColumn => 'Status';
 
   @override
   String get memberInstallmentsStatusDue => 'Due';
@@ -3200,9 +2434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberInstallmentsTitle => 'Subscription History';
 
   @override
-  String get memberPayDuesAmount => 'Amount';
-
-  @override
   String get memberPayDuesBack => 'Back';
 
   @override
@@ -3211,25 +2442,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memberPayDuesClearAll => 'Clear all';
-
-  @override
   String get memberPayDuesClose => 'Close';
 
   @override
   String get memberPayDuesContinue => 'Continue';
 
   @override
-  String get memberPayDuesCopied => 'Copied';
-
-  @override
-  String get memberPayDuesCopy => 'Copy';
-
-  @override
   String get memberPayDuesHistoryTitle => 'Recent online payments';
-
-  @override
-  String get memberPayDuesIHavePaid => 'I\'ve paid';
 
   @override
   String get memberPayDuesKeepReceipt =>
@@ -3240,17 +2459,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose how you will pay, then send the exact amount to this account.';
 
   @override
-  String get memberPayDuesMonths => 'month(s)';
-
-  @override
   String get memberPayDuesNote => 'Note (optional)';
 
   @override
   String get memberPayDuesNotice =>
       'Pay online with “Pay dues”. Each payment is verified by the committee before it is marked paid.';
-
-  @override
-  String get memberPayDuesOldest => 'Oldest';
 
   @override
   String get memberPayDuesPaidOn => 'Payment date';
@@ -3277,10 +2490,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberPayDuesProofSizeError => 'File must be 5 MB or smaller.';
 
   @override
-  String get memberPayDuesProofTypeError =>
-      'Only JPG, PNG or PDF files are allowed.';
-
-  @override
   String get memberPayDuesRejectedReason => 'Reason';
 
   @override
@@ -3298,15 +2507,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberPayDuesStatusPending => 'Verifying';
-
-  @override
-  String get memberPayDuesStep1 => 'Select months';
-
-  @override
-  String get memberPayDuesStep2 => 'Send payment';
-
-  @override
-  String get memberPayDuesStep3 => 'Confirm';
 
   @override
   String get memberPayDuesSubmit => 'Submit for verification';
@@ -3356,13 +2556,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberPicnicAdditionalHeadsLabel => 'Additional Heads';
 
   @override
-  String get memberPicnicDateColumn => 'Date';
-
-  @override
   String get memberPicnicDateLabel => 'Payment Date';
-
-  @override
-  String get memberPicnicEmptyState => 'No picnic payments yet.';
 
   @override
   String get memberPicnicFeeLoadFailed =>
@@ -3379,40 +2573,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memberPicnicHeadsColumn => 'Additional Heads';
-
-  @override
   String get memberPicnicHistoryLoadFailed => 'Could not load payment history.';
-
-  @override
-  String get memberPicnicHistoryTitle => 'Payment History';
-
-  @override
-  String get memberPicnicLoadError => 'Could not load payment history.';
 
   @override
   String get memberPicnicMemberHead => 'Member head';
 
   @override
-  String get memberPicnicMethodColumn => 'Method';
-
-  @override
   String get memberPicnicMethodLabel => 'Payment Method';
-
-  @override
-  String get memberPicnicMethodsBankTransfer => 'Bank Transfer';
-
-  @override
-  String get memberPicnicMethodsCash => 'Cash';
-
-  @override
-  String get memberPicnicMethodsNagad => 'Nagad';
-
-  @override
-  String get memberPicnicMethodsOther => 'Other';
-
-  @override
-  String get memberPicnicMethodsBKash => 'bKash';
 
   @override
   String get memberPicnicNotConfigured =>
@@ -3437,34 +2604,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberPicnicRetry => 'Retry';
 
   @override
-  String get memberPicnicSaveError => 'Could not record the payment.';
-
-  @override
-  String memberPicnicSaveSuccess(Object total) {
-    return 'Payment recorded. Total: ৳ $total';
-  }
-
-  @override
   String get memberPicnicSaving => 'Saving…';
 
   @override
   String get memberPicnicSubmit => 'Confirm Payment';
 
   @override
-  String get memberPicnicSubtitle =>
-      'Pay for your own seat plus seats for spouse, children or guests';
-
-  @override
-  String get memberPicnicTaka => 'Taka';
-
-  @override
-  String get memberPicnicTitle => 'Picnic Fee Payment';
-
-  @override
   String get memberPicnicTotal => 'Total';
-
-  @override
-  String get memberPicnicTotalColumn => 'Total';
 
   @override
   String get memberProfileAddressLabel => 'Address';
@@ -3497,9 +2643,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberProfileDagNoRsLabel => 'Dag No (RS)';
 
   @override
-  String get memberProfileDecimalUnit => 'decimal';
-
-  @override
   String get memberProfileDistrictLabel => 'District';
 
   @override
@@ -3510,9 +2653,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberProfileDocumentLabel => 'Document';
-
-  @override
-  String get memberProfileDownload => 'Download';
 
   @override
   String get memberProfileDownloadFailed =>
@@ -3529,10 +2669,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberProfileFatherOrHusbandLabel => 'Father/Husband';
-
-  @override
-  String get memberProfileFileMissing =>
-      'The file is missing on the server. Please upload it again.';
 
   @override
   String get memberProfileGenderLabel => 'Gender';
@@ -3553,9 +2689,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberProfileLoadError => 'Failed to load profile.';
 
   @override
-  String get memberProfileMemberIdLabel => 'Member ID';
-
-  @override
   String get memberProfileMobileLabel => 'Mobile';
 
   @override
@@ -3572,9 +2705,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberProfileNidLabel => 'NID';
-
-  @override
-  String get memberProfileNoNominees => 'No nominees provided.';
 
   @override
   String get memberProfileNoPropertyInfo => 'No property information provided.';
@@ -3606,13 +2736,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberProfilePhotoLabel => 'Member photo';
-
-  @override
-  String get memberProfilePhotoSizeError => 'Photo size must be less than 3 MB';
-
-  @override
-  String get memberProfilePhotoTypeError =>
-      'Please select an image file (JPG/PNG)';
 
   @override
   String get memberProfilePhotoUploadError =>
@@ -3647,16 +2770,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberProfileRoadLabel => 'Road';
 
   @override
-  String get memberProfileSameAsPermanentAddress => 'Same as permanent address';
-
-  @override
   String get memberProfileSaveButton => 'Save Changes';
 
   @override
   String get memberProfileSaveError => 'Failed to save profile changes.';
-
-  @override
-  String get memberProfileSignatureLabel => 'Signature';
 
   @override
   String get memberProfileStatusApproved => 'Approved';
@@ -3686,9 +2803,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberProfileViewFile => 'View file';
 
   @override
-  String get memberProfileVillageLabel => 'Village';
-
-  @override
   String get memberPropertyRequestsActionsAdd => 'Add';
 
   @override
@@ -3701,41 +2815,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberPropertyRequestsAddButton => 'Add property';
 
   @override
-  String get memberPropertyRequestsAddCoOwnerButton => 'Add co-owner';
-
-  @override
   String get memberPropertyRequestsAddDocButton => 'Add document';
 
   @override
   String get memberPropertyRequestsAddTitle => 'Request property addition';
-
-  @override
-  String get memberPropertyRequestsBackButton => 'Back';
-
-  @override
-  String get memberPropertyRequestsCancelReasonLabel => 'Cancel reason';
-
-  @override
-  String get memberPropertyRequestsCoOwnerNamePlaceholder => 'Co-owner name';
-
-  @override
-  String get memberPropertyRequestsCoOwnerNameRequired =>
-      'Each co-owner needs a name.';
-
-  @override
-  String get memberPropertyRequestsCoOwnersLabel => 'Co-owners';
-
-  @override
-  String get memberPropertyRequestsDeleteModalConfirmLabel =>
-      'Send removal request';
-
-  @override
-  String get memberPropertyRequestsDeleteModalMessage =>
-      'An admin will review your request to remove this property before it is deleted.';
-
-  @override
-  String get memberPropertyRequestsDeleteModalTitle =>
-      'Request property removal';
 
   @override
   String get memberPropertyRequestsDocDropped => 'Removed';
@@ -3746,12 +2829,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberPropertyRequestsDocKept => 'Kept';
-
-  @override
-  String get memberPropertyRequestsDocsLabel => 'Documents';
-
-  @override
-  String get memberPropertyRequestsDocumentsSectionTitle => 'Documents';
 
   @override
   String get memberPropertyRequestsEditTitle => 'Request property edit';
@@ -3793,9 +2870,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberPropertyRequestsNoRequests => 'No property requests yet.';
 
   @override
-  String get memberPropertyRequestsPendingPill => 'Request pending';
-
-  @override
   String get memberPropertyRequestsPropertySectionTitle => 'Property details';
 
   @override
@@ -3809,9 +2883,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberPropertyRequestsSubmitButton => 'Send request';
-
-  @override
-  String get memberPropertyRequestsSubmittedLabel => 'Submitted';
 
   @override
   String get memberPropertyRequestsSuccessSent =>
@@ -3873,15 +2944,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberRoadmapFilterPlanned => 'Planned';
 
   @override
-  String get memberRoadmapFilterAria => 'Filter by status';
-
-  @override
   String get memberRoadmapFocusNow => 'Current focus';
-
-  @override
-  String memberRoadmapItemCount(Object n) {
-    return '$n items';
-  }
 
   @override
   String memberRoadmapLastUpdated(Object date) {
@@ -3893,27 +2956,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not load the roadmap. Please try again.';
 
   @override
-  String memberRoadmapOverallAria(Object pct) {
-    return 'Overall progress $pct percent';
-  }
-
-  @override
   String get memberRoadmapOverallProgress => 'Overall progress';
-
-  @override
-  String memberRoadmapProgressLabel(
-      Object done, Object name, Object pct, Object total) {
-    return '$name: $done/$total done — $pct%';
-  }
 
   @override
   String memberRoadmapProgressShort(Object done, Object pct, Object total) {
     return '$done/$total done — $pct%';
   }
-
-  @override
-  String get memberRoadmapSlidesHint =>
-      'Use ← → keys or swipe to move · Esc to close';
 
   @override
   String get memberRoadmapSlidesNext => 'Next slide';
@@ -3929,9 +2977,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberRoadmapStatusPlanned => 'Planned';
-
-  @override
-  String get memberRoadmapStepperAria => 'Roadmap timeline';
 
   @override
   String get memberRoadmapSubtitle =>
@@ -3954,9 +2999,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get memberRoadmapWhereTitle => 'Where we are now';
-
-  @override
   String get navAdmin => 'Admin';
 
   @override
@@ -3966,19 +3008,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navChangePassword => 'Change Password';
 
   @override
-  String get navChangeTheme => 'Change theme';
-
-  @override
-  String get navCloseMenu => 'Close menu';
-
-  @override
   String get navConfigLists => 'Config Lists';
 
   @override
   String get navCostShares => 'Cost Shares';
-
-  @override
-  String get navDarkTheme => 'Dark theme';
 
   @override
   String get navDashboard => 'Dashboard';
@@ -4002,12 +3035,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navInstallments => 'Installments';
 
   @override
-  String get navInstallmentsManagement => 'Installments Management';
-
-  @override
-  String get navLightTheme => 'Light theme';
-
-  @override
   String get navLogin => 'Login';
 
   @override
@@ -4017,25 +3044,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMembersList => 'Members List';
 
   @override
-  String get navMoreOptions => 'More options';
-
-  @override
   String get navNotices => 'Notices';
 
   @override
   String get navNoticesManagement => 'Manage Notices';
 
   @override
-  String get navOpenMenu => 'Open menu';
-
-  @override
   String get navPaymentVerifications => 'Payment Verifications';
-
-  @override
-  String get navPicnicPayment => 'Picnic Fee';
-
-  @override
-  String get navPicnicPayments => 'Picnic Payments';
 
   @override
   String get navProfile => 'Profile';
@@ -4111,9 +3126,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rbDetailAttendanceTitle => 'Attendance';
 
   @override
-  String get rbDetailBack => 'Resolution Book';
-
-  @override
   String get rbDetailChair => 'Chair';
 
   @override
@@ -4147,18 +3159,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rbDetailResolutionStatus => 'Resolution status';
-
-  @override
-  String get rbDetailStatus => 'Status';
-
-  @override
   String get rbDetailSummary => 'Summary of discussion';
-
-  @override
-  String rbDetailVotesAria(Object against, Object for_val, Object neutral) {
-    return 'For $for_val, against $against, neutral $neutral';
-  }
 
   @override
   String get rbExportError => 'Could not generate the PDF. Please try again.';
@@ -4180,9 +3181,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rbFiltersDateTo => 'Date to';
-
-  @override
-  String get rbFiltersSearch => 'Search';
 
   @override
   String get rbFiltersSearchPlaceholder =>
@@ -4292,8 +3290,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rbFormSubmit => 'Save meeting record';
 
   @override
-  String get rbFormSubmitError =>
-      'Could not save the meeting. Please try again.';
+  String get rbFormSaved => 'Meeting record saved.';
+
+  @override
+  String get rbFormIncomplete =>
+      'Fill in the date, chairperson, agenda and every decision.';
 
   @override
   String get rbFormSubtitle =>
@@ -4313,10 +3314,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rbFormType => 'Meeting type';
-
-  @override
-  String get rbFormVotesExceed =>
-      'Total votes cannot exceed the number of members present.';
 
   @override
   String rbFormVotesExceedInline(Object present) {
@@ -4364,6 +3361,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rbRecordingsTitle => 'Recordings & attachments';
 
   @override
+  String get rbRecordingTypeVideo => 'Video';
+
+  @override
+  String get rbRecordingTypeAudio => 'Audio';
+
+  @override
+  String get rbRecordingTypeScreenshot => 'Screenshot';
+
+  @override
+  String get rbRecordingTypeChatLog => 'Chat Log';
+
+  @override
   String get rbRecordingsUpload => 'Upload file';
 
   @override
@@ -4400,9 +3409,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rbSummaryThisYear => 'Meetings this year';
-
-  @override
-  String get rbSummaryTitle => 'Summary';
 
   @override
   String get rbSummaryTotalMeetings => 'Total meetings';
@@ -4494,14 +3500,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Upazila/Thana is required';
 
   @override
-  String get registrationConfirmationApplicantLabel => 'Applicant:';
-
-  @override
   String get registrationConfirmationMessage =>
       'Your application has been submitted successfully. Please wait for verification and approval.';
-
-  @override
-  String get registrationConfirmationNewFormButton => 'Fill Out a New Form';
 
   @override
   String get registrationConfirmationOkButton => 'OK';
@@ -4576,29 +3576,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationMemberInfoDobLabel => 'Date of Birth';
 
   @override
-  String get registrationMemberInfoDobRequired => 'Date of birth is required';
-
-  @override
-  String get registrationMemberInfoEmailInvalid => 'Email is invalid';
-
-  @override
   String get registrationMemberInfoEmailLabel => 'Email';
-
-  @override
-  String get registrationMemberInfoEmailRequired => 'Email is required';
 
   @override
   String get registrationMemberInfoFatherOrHusbandLabel => 'Father/Husband';
 
   @override
-  String get registrationMemberInfoFatherOrHusbandRequired =>
-      'Father/Husband is required';
-
-  @override
   String get registrationMemberInfoFullNameLabel => 'Full Name';
-
-  @override
-  String get registrationMemberInfoFullNameRequired => 'Full name is required';
 
   @override
   String get registrationMemberInfoGenderFemale => 'Female';
@@ -4610,44 +3594,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationMemberInfoGenderMale => 'Male';
 
   @override
-  String get registrationMemberInfoGenderRequired => 'Please select gender';
-
-  @override
   String get registrationMemberInfoMemberPhotoRequired =>
       'Member\'s photo is required';
-
-  @override
-  String get registrationMemberInfoMobileInvalid =>
-      'This number is not valid. Check the country and the digits and type it again, or enter the full number starting with +.';
 
   @override
   String get registrationMemberInfoMobileLabel => 'Mobile (WhatsApp)';
 
   @override
-  String get registrationMemberInfoMobileRequired => 'Mobile is required';
-
-  @override
   String get registrationMemberInfoMotherLabel => 'Mother';
 
   @override
-  String get registrationMemberInfoMotherRequired =>
-      'Mother\'s name is required';
-
-  @override
   String get registrationMemberInfoNationalityLabel => 'Nationality';
-
-  @override
-  String get registrationMemberInfoNidInvalid =>
-      'NID number must be 10-17 digits';
 
   @override
   String get registrationMemberInfoNidLabel => 'NID No.';
 
   @override
   String get registrationMemberInfoNidPlaceholder => '10-17 digits';
-
-  @override
-  String get registrationMemberInfoNidRequired => 'NID number is required';
 
   @override
   String get registrationMemberInfoOccupationLabel => 'Occupation';
@@ -4657,14 +3620,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationMemberInfoPhotoPlaceholder => 'Member\'s photo';
-
-  @override
-  String get registrationMemberInfoPhotoSizeError =>
-      'Photo size must be less than 3 MB';
-
-  @override
-  String get registrationMemberInfoPhotoTypeError =>
-      'Please select an image file (JPG/PNG)';
 
   @override
   String get registrationNavNext => 'Next';
@@ -4682,27 +3637,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationNomineeAddMore => 'Add another nominee';
 
   @override
-  String get registrationNomineeAdditionalNomineesTitle =>
-      'Additional Nominees';
-
-  @override
   String get registrationNomineeAddressLabel => 'Address';
-
-  @override
-  String get registrationNomineeMobileInvalid =>
-      'This number is not valid. Check the country and the digits and type it again, or enter the full number starting with +.';
 
   @override
   String get registrationNomineeMobileLabel => 'Mobile';
 
   @override
-  String get registrationNomineeMobileRequired => 'Mobile is required';
-
-  @override
   String get registrationNomineeNameLabel => 'Name';
-
-  @override
-  String get registrationNomineeNameRequired => 'Name is required';
 
   @override
   String registrationNomineeNomineeNumberTitle(Object number) {
@@ -4713,20 +3654,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationNomineeRelationLabel => 'Father/Husband / Relation';
 
   @override
-  String get registrationNomineeRelationShortLabel => 'Relation';
-
-  @override
   String get registrationNomineeRemove => 'Remove';
 
   @override
   String get registrationNomineeSameAsUrgentContactLabel =>
       'Use the same information as urgent contact';
-
-  @override
-  String get registrationPaymentAccountNameLabel => 'Account Name';
-
-  @override
-  String get registrationPaymentAccountNumberLabel => 'Account Number';
 
   @override
   String get registrationPaymentAdmissionFeeHint =>
@@ -4754,12 +3686,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationPaymentAttachReceipt => 'Attach receipt image';
 
   @override
-  String get registrationPaymentBankNameLabel => 'Bank';
-
-  @override
-  String get registrationPaymentBranchLabel => 'Branch';
-
-  @override
   String registrationPaymentFileSizeError(Object maxMb) {
     return 'File size must not exceed $maxMb MB';
   }
@@ -4775,9 +3701,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationPaymentMethodLabel => 'Method';
-
-  @override
-  String get registrationPaymentMfsNumberLabel => 'MFS Number';
 
   @override
   String get registrationPaymentPaymentMethodRequired =>
@@ -4837,20 +3760,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationPropertyApplicableDocsLabel => 'Applicable Documents';
 
   @override
-  String get registrationPropertyApplicableDocsRequired =>
-      'Please select applicable documents';
-
-  @override
   String get registrationPropertyAttachFileButton => 'Attach file';
 
   @override
   String get registrationPropertyCountLabel => 'Number of Properties';
-
-  @override
-  String get registrationPropertyCountSelectPlaceholder => 'Select';
-
-  @override
-  String get registrationPropertyDagCsLabel => 'CS Dag No.';
 
   @override
   String get registrationPropertyDagNoCsRequired => 'CS dag no. is required';
@@ -4860,9 +3773,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationPropertyDagNoRsRequired => 'RS dag no. is required';
-
-  @override
-  String get registrationPropertyDagRsLabel => 'RS Dag No.';
 
   @override
   String get registrationPropertyDocFileMissing =>
@@ -4917,10 +3827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get registrationPropertyMyShareQuantityExceedsTotal =>
-      'My share quantity cannot exceed total land quantity';
-
-  @override
   String get registrationPropertyMyShareQuantityInvalid =>
       'My share quantity must be greater than zero';
 
@@ -4967,9 +3873,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationReviewEdit => 'Edit';
 
   @override
-  String get registrationReviewEmailLabel => 'Email';
-
-  @override
   String get registrationReviewFatherOrHusbandLabel => 'Father/Husband';
 
   @override
@@ -4989,9 +3892,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationReviewNameLabel => 'Name';
 
   @override
-  String get registrationReviewNomineeCountLabel => 'Number of nominees';
-
-  @override
   String registrationReviewNomineeCountSummary(Object count) {
     return '$count';
   }
@@ -5001,9 +3901,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationReviewPropertyInfoTitle => 'Property Information';
-
-  @override
-  String get registrationReviewSubscriptionLabel => 'Subscription';
 
   @override
   String registrationReviewTotalPropertiesSummary(Object count) {
@@ -5055,10 +3952,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationStepTitlesAddressInfo => '2. Address Information';
 
   @override
-  String get registrationStepTitlesContactAndNominee =>
-      'Urgent Contact & Nominee';
-
-  @override
   String get registrationStepTitlesDeclarationAndSignature =>
       'Declaration & Signature';
 
@@ -5077,18 +3970,11 @@ class AppLocalizationsEn extends AppLocalizations {
       '3. Housing / Property Ownership Information';
 
   @override
-  String get registrationStepTitlesReview => 'Review';
-
-  @override
   String get registrationStepTitlesUrgentContact => '4. Urgent Contact';
 
   @override
   String get registrationSubmitDuplicateApproved =>
       'You are already registered as a member. Please login.';
-
-  @override
-  String get registrationSubmitDuplicateGeneric =>
-      'An application with this information already exists.';
 
   @override
   String get registrationSubmitDuplicatePending =>
@@ -5214,20 +4100,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registrationUrgentContactAddressLabel => 'Address';
 
   @override
-  String get registrationUrgentContactMobileInvalid =>
-      'This number is not valid. Check the country and the digits and type it again, or enter the full number starting with +.';
-
-  @override
   String get registrationUrgentContactMobileLabel => 'Mobile';
 
   @override
-  String get registrationUrgentContactMobileRequired => 'Mobile is required';
-
-  @override
   String get registrationUrgentContactNameLabel => 'Name';
-
-  @override
-  String get registrationUrgentContactNameRequired => 'Name is required';
 
   @override
   String get registrationUrgentContactRelationLabel => 'Relation';
@@ -5274,7 +4150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationValidationMobileInvalid =>
-      'This number is not valid. Check the country and the digits and type it again, or enter the full number starting with +.';
+      'This number is not correct. Choose the country and enter the full number.';
 
   @override
   String get registrationValidationMobileRequired => 'Mobile is required';
@@ -5300,7 +4176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationValidationNidInvalid =>
-      'NID number must be 10-17 digits';
+      'National ID must have 10, 13 or 17 digits';
 
   @override
   String registrationValidationNomineeLabel(Object number) {
@@ -5328,11 +4204,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registrationValidationUrgentContactLabel => 'Urgent Contact';
-
-  @override
-  String welcome(Object name) {
-    return 'Welcome, $name';
-  }
 
   @override
   String get brandOrgName => 'Uttar Kaundia Abashon Malik Kalyan Society';
@@ -5363,9 +4234,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonServerError => 'Server error — please try again later';
-
-  @override
-  String get commonUnauthorized => 'Session expired — please log in again';
 
   @override
   String get commonConfirmAction => 'Confirm';
@@ -5420,7 +4288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberProfileMobileInvalid =>
-      'This number is not valid. Check the country and the digits and type it again, or enter the full number starting with +.';
+      'This number is not correct. Choose the country and enter the full number.';
 
   @override
   String get memberProfilePropertyTypesLabel => 'Property type';
@@ -5456,30 +4324,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminRoadmapStatusDone => 'Done';
-
-  @override
-  String get adminPropertyRequestsPayloadType => 'Property type';
-
-  @override
-  String get adminPropertyRequestsPayloadKhatianNo => 'Khatian no';
-
-  @override
-  String get adminPropertyRequestsPayloadDagNoCs => 'CS dag no';
-
-  @override
-  String get adminPropertyRequestsPayloadDagNoRs => 'RS dag no';
-
-  @override
-  String get adminPropertyRequestsPayloadHoldingNumber => 'Holding no';
-
-  @override
-  String get adminPropertyRequestsPayloadLandQuantity => 'Land quantity';
-
-  @override
-  String get adminPropertyRequestsPayloadMyShareQuantity => 'My share';
-
-  @override
-  String get adminPropertyRequestsPayloadOwnership => 'Ownership';
 
   @override
   String get adminPropertyRequestsPayloadCoOwners => 'Co-owners';
@@ -5521,9 +4365,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memberNeighboursOwnDag => 'Your dag';
 
   @override
-  String get memberNeighboursTableOwnerName => 'Owner name';
-
-  @override
   String get memberNeighboursTableMobile => 'Mobile number';
 
   @override
@@ -5534,12 +4375,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberNeighboursTableCsDag => 'CS dag';
-
-  @override
-  String get memberNeighboursTablePosition => 'Position';
-
-  @override
-  String get memberNeighboursTableContact => 'Contact';
 
   @override
   String get memberNeighboursPositionSameDag => 'On your dag';
@@ -5620,27 +4455,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'When off, neighbours see only your name, land quantity and dags.';
 
   @override
-  String get navPlotMap => 'Plot Boundaries';
-
-  @override
-  String get boundaryTitle => 'Plot Boundaries';
-
-  @override
-  String get boundarySubtitle =>
-      'View plot boundaries on the map and draw your own';
-
-  @override
-  String get boundaryViewOnMap => 'View on map';
-
-  @override
-  String get boundaryDraw => 'Draw boundary';
+  String get navPlotMap => 'Plot Boundary Map';
 
   @override
   String get boundaryDisclaimer =>
       'This is a member-marked approximate boundary; it is not a substitute for an official survey or legal documents.';
-
-  @override
-  String get boundaryStatusDraft => 'Draft';
 
   @override
   String get boundaryStatusPendingReview => 'Pending review';
@@ -5699,9 +4518,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boundarySearchDagHint => 'Search by dag number';
 
   @override
-  String get boundarySearchNoMatch => 'No boundary matches this dag number.';
-
-  @override
   String get boundaryMyLocation => 'My location';
 
   @override
@@ -5758,9 +4574,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Boundary submitted; it is now pending review.';
 
   @override
-  String get boundaryEditExisting => 'Edit boundary';
-
-  @override
   String get boundaryErrorTooFewPoints => 'At least 3 points are required.';
 
   @override
@@ -5799,13 +4612,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boundaryErrorGeneric => 'Could not save the boundary.';
 
   @override
-  String get boundaryReviewNote => 'Review note';
-
-  @override
   String get boundaryMobile => 'Mobile';
-
-  @override
-  String get plotMapTitle => 'Plot Boundary Map';
 
   @override
   String get plotMapLocationError => 'Could not determine your location.';
@@ -5819,9 +4626,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotMapStatusDraft => 'Draft';
-
-  @override
-  String get plotMapStatusPendingReview => 'Pending review';
 
   @override
   String get plotMapStatusApproved => 'Approved';
@@ -5848,9 +4652,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotMapStatusDeleted => 'Deleted';
 
   @override
-  String get plotMapDetailsTitle => 'Plot details';
-
-  @override
   String get plotMapDetailsLandQuantity => 'Declared land';
 
   @override
@@ -5858,9 +4659,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotMapDetailsShotangsho => 'শতাংশ';
-
-  @override
-  String get plotMapDetailsContactHidden => 'Contact hidden';
 
   @override
   String get plotMapOwnerRateLimited =>
@@ -5880,9 +4678,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotMapDrawTitle => 'Draw your plot boundary';
 
   @override
-  String get plotMapDrawEditTitle => 'Edit my boundary';
-
-  @override
   String get plotMapDrawPickHint =>
       'Choose one of your properties that has no boundary yet, then draw its outline on the map.';
 
@@ -5898,34 +4693,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotMapDrawEdit => 'Edit';
-
-  @override
-  String get plotMapDrawErrorsInvalidGeometry =>
-      'The drawn shape is not a valid polygon.';
-
-  @override
-  String get plotMapDrawErrorsSelfIntersecting =>
-      'The outline crosses itself - fix the overlapping part and try again.';
-
-  @override
-  String get plotMapDrawErrorsOutsideSocietyArea =>
-      'The outline goes outside the society area.';
-
-  @override
-  String get plotMapDrawErrorsZeroArea =>
-      'The drawn shape has no area - add more points.';
-
-  @override
-  String get plotMapDrawErrorsTooManyVertices =>
-      'Too many points - simplify the outline.';
-
-  @override
-  String get plotMapDrawErrorsNotYourProperty =>
-      'This property does not belong to your account.';
-
-  @override
-  String get plotMapDrawErrorsBoundaryExists =>
-      'This property already has a boundary.';
 
   @override
   String get plotMapDrawErrorsGeneric =>
@@ -5947,14 +4714,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plotMapDrawReplaceMessage =>
       'A submission is already awaiting review. Saving now replaces it with this shape.';
-
-  @override
-  String get plotMapValidationSelfIntersection =>
-      'The outline crosses itself - fix the highlighted overlap.';
-
-  @override
-  String get plotMapValidationOutsideSociety =>
-      'Part of the outline is outside the society area.';
 
   @override
   String get plotMapValidationAreaMismatch =>
@@ -6006,34 +4765,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotMapViewsDagNotFound => 'No plot found with this dag number.';
-
-  @override
-  String get plotMapViewsBdsInfoTitle => 'Dag / plot information';
-
-  @override
-  String get plotMapViewsDagNoLabel => 'Dag / plot no';
-
-  @override
-  String get plotMapViewsSurveyTypeLabel => 'Survey type';
-
-  @override
-  String get plotMapViewsSurveyTypeValue => 'BDS (2019) — Viti survey';
-
-  @override
-  String get plotMapViewsMouzaNameLabel => 'Mouza';
-
-  @override
-  String get plotMapViewsMouzaNameValue => 'Uttar Kaundia, Savar, Dhaka';
-
-  @override
-  String get plotMapViewsSheetNoLabel => 'Sheet no';
-
-  @override
-  String get plotMapViewsAreaLabel => 'Land area (hectare)';
-
-  @override
-  String get plotMapViewsKhatianNote =>
-      'Khatian and ownership details are not available in this app. Verify them on the official settlement portal.';
 
   @override
   String get plotMapViewsMouzaLabel => 'Mouza: Uttar Kaundia';
@@ -6210,9 +4941,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorUnknown => 'Something went wrong. Please try again.';
-
-  @override
-  String get phoneFieldSelectCountry => 'Select country';
 
   @override
   String get phoneFieldSearchCountry => 'Search by country name or code';
@@ -6487,11 +5215,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fill in the dag number first, then you can approve.';
 
   @override
-  String get registrationSubmitPhotoRequired => 'A member photo is required.';
+  String get registrationSubmitPhotoRequired =>
+      'A photo is required. Add your photo in step 1.';
 
   @override
   String get registrationSubmitProofRequired =>
-      'Attach at least one proof for every property.';
+      'Add at least one document photo for every property.';
 
   @override
   String get adminNeedsDagBadge => 'Dag needed';
@@ -6522,12 +5251,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regPickFile => 'Choose from gallery or files';
-
-  @override
-  String get regProofAttached => 'Attached';
-
-  @override
-  String get regChangeFile => 'Change';
 
   @override
   String get apiErrorAbroadAddressRequired =>
@@ -6577,9 +5300,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mpayLoadMore => 'Show more';
-
-  @override
-  String get mpayLoadError => 'Could not load payments';
 
   @override
   String get mpayStatusPending => 'Under verification';
@@ -6635,9 +5355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mpayRetryRest => 'Retry the rest';
 
   @override
-  String get mpayItemFailed => 'Not submitted';
-
-  @override
   String get navAreaHome => 'Home';
 
   @override
@@ -6682,24 +5399,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNextEvent => 'Next event';
 
   @override
-  String get homeStatusPending => 'The office is verifying';
+  String get homeStatusPending => 'The office is checking your application';
 
   @override
-  String get homeStatusNeedsDag => 'Give the plot (dag) number at the office';
+  String get homeStatusNeedsDag => 'Give your dag number to the office';
 
   @override
   String homeStatusDues(String amount) {
-    return 'Dues $amount — make a payment';
+    return '$amount due — make a payment';
   }
 
   @override
   String get homeStatusAllGood => 'Everything is in order';
 
   @override
-  String get homeNoNotice => 'No notices';
+  String get homeNoNotice => 'No notices right now';
 
   @override
-  String get homeNoEvent => 'No upcoming events';
+  String get homeNoEvent => 'No event planned';
 
   @override
   String get homeCardError => 'Could not load';
@@ -7060,9 +5777,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The new password cannot be the same as the old one';
 
   @override
-  String get settingsTextLarge => 'Larger text';
-
-  @override
   String get settingsDataSaver => 'Data saver';
 
   @override
@@ -7115,32 +5829,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navElections => 'Elections';
 
   @override
-  String get navWelfareFund => 'Welfare fund';
+  String get navWelfareFund => 'Welfare Fund';
 
   @override
-  String get navComplaints => 'Complaints and help';
+  String get navComplaints => 'Complaints';
 
   @override
   String get navLandProtection => 'Land protection complaint';
 
   @override
-  String get navServiceStandard => 'Service standard';
+  String get navServiceStandard => 'Service Standards';
 
   @override
-  String get navEmergencyHelp => 'Help desk';
+  String get navEmergencyHelp => 'Emergency Safe Steps';
 
   @override
-  String get navPetitions => 'Special meeting petition';
+  String get navPetitions => 'Petitions';
 
   @override
-  String get navAmendments => 'Constitution amendments';
+  String get navAmendments => 'Amendments';
 
   @override
   String get helpDeskTile => 'Help desk (emergency safety steps)';
-
-  @override
-  String get govLoadError =>
-      'Could not load this. Check your internet and try again.';
 
   @override
   String get govErrVoteForbidden =>
@@ -7408,9 +6118,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get govLandSubmit => 'Submit form';
 
   @override
-  String get govLandPickDate => 'Pick a date';
-
-  @override
   String get govStandardTitle => 'Service standard';
 
   @override
@@ -7442,9 +6149,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get govElectionsEmpty => 'No election has been announced yet.';
-
-  @override
-  String get govElectionsEligibility => 'Are you eligible?';
 
   @override
   String get govElectionsEligibleYes =>
@@ -7850,16 +6554,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCacheStats => 'Cache stats';
 
   @override
-  String get adminApplicationsTitle => 'Applications';
-
-  @override
   String get adminApplicationsTabRegistrations => 'New registrations';
 
   @override
   String get adminApplicationsTabMembership => 'Membership applications';
-
-  @override
-  String get noticesEventsTitle => 'Notices and events';
 
   @override
   String get noticesEventsTabNotices => 'Notices';
@@ -7868,37 +6566,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticesEventsTabEvents => 'Events';
 
   @override
-  String get maFilterReceived => 'New';
-
-  @override
-  String get maFilterUnderReview => 'Under review';
-
-  @override
-  String get maFilterApproved => 'Approved';
-
-  @override
-  String get maFilterRejected => 'Rejected';
-
-  @override
-  String get maFilterAll => 'All';
-
-  @override
   String get maEmpty => 'There are no applications in this list.';
 
   @override
   String get maLoadError => 'Could not load the applications. Try again.';
-
-  @override
-  String get maNumber => 'Application no.';
-
-  @override
-  String get maStartReview => 'Start review';
-
-  @override
-  String get maApprove => 'Approve';
-
-  @override
-  String get maReject => 'Reject';
 
   @override
   String get maRejectTitle => 'Reject this application?';
@@ -7990,11 +6661,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeWizardStepFee => 'Which fee rate to change?';
 
   @override
-  String feeWizardCurrent(String value) {
-    return 'Current rate: $value';
-  }
-
-  @override
   String get feeWizardNewAmount => 'New amount';
 
   @override
@@ -8031,19 +6697,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feeWizardAdvanced => 'Advanced';
 
   @override
-  String get feeWizardAdvancedHint =>
-      'Old form, history and back-dated changes';
-
-  @override
-  String get feeWizardTierBase => 'Monthly subscription — base amount';
-
-  @override
-  String get feeWizardTierRate => 'Monthly subscription — additional rate';
-
-  @override
-  String get feeWizardTierThreshold => 'Monthly subscription — threshold';
-
-  @override
   String get apiErrorFeeAlreadyPaid => 'This fee has already been paid.';
 
   @override
@@ -8052,4 +6705,3998 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorNotPending =>
       'This payment is no longer waiting for review.';
+
+  @override
+  String get applicationFieldsPersonalInfo => 'Personal information';
+
+  @override
+  String get applicationFieldsPhoto => 'Photo';
+
+  @override
+  String get applicationFieldsNid => 'NID';
+
+  @override
+  String get applicationFieldsContact => 'Mobile & email';
+
+  @override
+  String get applicationFieldsAddress => 'Address';
+
+  @override
+  String get applicationFieldsProperties => 'Land details';
+
+  @override
+  String get applicationFieldsDocuments => 'Documents';
+
+  @override
+  String get applicationFieldsNominees => 'Nominee';
+
+  @override
+  String get applicationFieldsUrgentContact => 'Emergency contact';
+
+  @override
+  String get applicationFieldsPayment => 'Payment';
+
+  @override
+  String get applicationFieldsSignature => 'Signature';
+
+  @override
+  String get applicationDecisionRejected => 'Returned for correction';
+
+  @override
+  String get applicationDecisionApproved => 'Approved';
+
+  @override
+  String get applicationPickerLegend => 'What must the applicant correct?';
+
+  @override
+  String get applicationPickerHint =>
+      'Optional. Ticked sections are highlighted for the applicant and listed in the e-mail.';
+
+  @override
+  String get applicationTimelineTitle => 'Review history';
+
+  @override
+  String get applicationTimelineEmpty => 'No review yet.';
+
+  @override
+  String applicationTimelineRound(Object n) {
+    return 'Round $n';
+  }
+
+  @override
+  String get applicationStatusKicker => 'Membership application';
+
+  @override
+  String get applicationStatusLoadFailed =>
+      'Your application could not be loaded. Check your connection and try again.';
+
+  @override
+  String get applicationStatusPending => 'Under review';
+
+  @override
+  String get applicationStatusRejected => 'Needs correction';
+
+  @override
+  String get applicationStatusApproved => 'Approved';
+
+  @override
+  String get applicationStatusReasonLabel => 'Reason';
+
+  @override
+  String get applicationStatusNeedsCorrection =>
+      'Your application needs a few corrections';
+
+  @override
+  String get applicationStatusCorrectCta => 'Correct and resubmit';
+
+  @override
+  String get applicationStatusUnderReviewTitle =>
+      'Your corrected application is under review';
+
+  @override
+  String get applicationStatusUnderReviewBody =>
+      'The committee will review it again. You will get an e-mail with the decision; once approved you will receive your member ID.';
+
+  @override
+  String get applicationStatusResubmittedNotice =>
+      'Thank you! Your corrected application has been sent for review.';
+
+  @override
+  String get applicationStatusChangePassword => 'Change password';
+
+  @override
+  String get applicationStatusLogout => 'Log out';
+
+  @override
+  String get applicationStatusReviewingTitle =>
+      'Your application is under review';
+
+  @override
+  String get applicationStatusReviewingBody =>
+      'The committee is checking your application. The decision will be emailed to you; once approved you will get a member ID.';
+
+  @override
+  String applicationStatusSubmittedOn(Object date) {
+    return 'Submitted: $date';
+  }
+
+  @override
+  String applicationEditBannerTitle(Object n) {
+    return 'Correction round $n — please fix the items below';
+  }
+
+  @override
+  String get applicationEditFixThese => 'Please correct:';
+
+  @override
+  String get applicationEditStepHint =>
+      'Steps marked in red contain items to fix. Review every step, then confirm the declaration and resubmit.';
+
+  @override
+  String get applicationEditResubmit => 'Save & resubmit';
+
+  @override
+  String get applicationEditResubmitting => 'Resubmitting…';
+
+  @override
+  String get applicationEditLoadFailed =>
+      'Your application could not be loaded. Please go back and try again.';
+
+  @override
+  String get applicationEditDuplicate =>
+      'This NID, mobile number or e-mail is already used by another application. Please check it.';
+
+  @override
+  String get applicationEditLocked =>
+      'This application is already under review and can no longer be changed.';
+
+  @override
+  String get applicationAdminHistoryTitle => 'Review history';
+
+  @override
+  String get applicationAdminHistoryLoadFailed =>
+      'Review history could not be loaded.';
+
+  @override
+  String applicationAdminResubmittedTimes(Object n) {
+    return 'Resubmitted ×$n';
+  }
+
+  @override
+  String get applicationAdminResendLogin => 'Resend login e-mail';
+
+  @override
+  String get applicationAdminResendingLogin => 'Sending…';
+
+  @override
+  String get applicationAdminLoginResent =>
+      'Login e-mail sent with a new temporary password.';
+
+  @override
+  String get applicationAdminLoginResendFailed =>
+      'The e-mail could not be sent. Try again later.';
+
+  @override
+  String get applicationAdminResendLoginHint =>
+      'Creates a new temporary password and e-mails it with the rejection reason and the website link.';
+
+  @override
+  String get applicationHistorySubmitted => 'Submitted';
+
+  @override
+  String get applicationHistoryReturned => 'Returned for correction';
+
+  @override
+  String get applicationHistoryResubmitted => 'Resubmitted';
+
+  @override
+  String get applicationHistoryApproved => 'Approved';
+
+  @override
+  String get applicationHistoryUpcoming => 'Not yet';
+
+  @override
+  String get applicationHelpTitle => 'Questions?';
+
+  @override
+  String get applicationHelpBody => 'Call the office and we will help.';
+
+  @override
+  String get paymentAccountsTitle => 'Payment Accounts';
+
+  @override
+  String get paymentAccountsSubtitle =>
+      'Society bank accounts and mobile-banking numbers members pay into';
+
+  @override
+  String get paymentAccountsNew => 'New Account';
+
+  @override
+  String get paymentAccountsEmpty =>
+      'No accounts yet. Add one so members can pay.';
+
+  @override
+  String get paymentAccountsTypeTabsAll => 'All';
+
+  @override
+  String get paymentAccountsTypeTabsBank => 'Bank';
+
+  @override
+  String get paymentAccountsTypeTabsMfs => 'Mobile Banking';
+
+  @override
+  String get paymentAccountsStatusFiltersAll => 'All';
+
+  @override
+  String get paymentAccountsStatusFiltersActive => 'Active';
+
+  @override
+  String get paymentAccountsStatusFiltersInactive => 'Inactive';
+
+  @override
+  String get paymentAccountsStatusActive => 'Active';
+
+  @override
+  String get paymentAccountsStatusInactive => 'Inactive';
+
+  @override
+  String get paymentAccountsActionsActivate => 'Activate';
+
+  @override
+  String get paymentAccountsActionsDeactivate => 'Deactivate';
+
+  @override
+  String get paymentAccountsProvidersBkash => 'bKash';
+
+  @override
+  String get paymentAccountsProvidersNagad => 'Nagad';
+
+  @override
+  String get paymentAccountsProvidersRocket => 'Rocket';
+
+  @override
+  String get paymentAccountsProvidersUpay => 'upay';
+
+  @override
+  String get paymentAccountsProvidersOther => 'Other';
+
+  @override
+  String get paymentAccountsKindsPersonal => 'Personal';
+
+  @override
+  String get paymentAccountsKindsAgent => 'Agent';
+
+  @override
+  String get paymentAccountsKindsMerchant => 'Merchant';
+
+  @override
+  String get paymentAccountsLoadFailed => 'Could not load payment accounts.';
+
+  @override
+  String get paymentAccountsRequired =>
+      'Please select which society account you paid into.';
+
+  @override
+  String get paymentAccountsConfirmActivateTitle => 'Activate account';
+
+  @override
+  String get paymentAccountsConfirmDeactivateTitle => 'Deactivate account';
+
+  @override
+  String paymentAccountsConfirmActivateMessage(Object label) {
+    return 'Make “$label” available to members for new payments?';
+  }
+
+  @override
+  String paymentAccountsConfirmDeactivateMessage(Object label) {
+    return 'Hide “$label” from all payment screens? Payment history keeps its record.';
+  }
+
+  @override
+  String paymentAccountsConfirmDeactivateLastWarning(Object label) {
+    return '“$label” is the last active account of its type. Deactivating it removes that payment option for everyone. Continue?';
+  }
+
+  @override
+  String get paymentAccountsFormCreateTitle => 'New payment account';
+
+  @override
+  String get paymentAccountsFormEditTitle => 'Edit payment account';
+
+  @override
+  String get paymentAccountsFormType => 'Account type';
+
+  @override
+  String get paymentAccountsFormLabel => 'Display name';
+
+  @override
+  String get paymentAccountsFormBankName => 'Bank name';
+
+  @override
+  String get paymentAccountsFormBranchName => 'Branch';
+
+  @override
+  String get paymentAccountsFormAccountName => 'Account holder name';
+
+  @override
+  String get paymentAccountsFormAccountNumber => 'Account number';
+
+  @override
+  String get paymentAccountsFormRoutingNumber => 'Routing number (9 digits)';
+
+  @override
+  String get paymentAccountsFormProvider => 'Provider';
+
+  @override
+  String get paymentAccountsFormMfsNumber => 'Mobile banking number';
+
+  @override
+  String get paymentAccountsFormMfsNumberHint => '11 digits, e.g. 01712345678';
+
+  @override
+  String get paymentAccountsFormAccountKind => 'Account type (MFS)';
+
+  @override
+  String get paymentAccountsFormAccountHolder => 'Account holder (optional)';
+
+  @override
+  String get paymentAccountsFormInstructions =>
+      'Instructions for payers (optional)';
+
+  @override
+  String get paymentAccountsFormQrImage => 'QR image (optional)';
+
+  @override
+  String get paymentAccountsErrorsLoadFailed =>
+      'Could not load payment accounts.';
+
+  @override
+  String get paymentAccountsErrorsSaveFailed => 'Could not save the account.';
+
+  @override
+  String get paymentAccountsErrorsTypeInvalid => 'Invalid account type.';
+
+  @override
+  String get paymentAccountsErrorsBankNameRequired =>
+      'Bank name is required for a bank account.';
+
+  @override
+  String get paymentAccountsErrorsAccountNumberInvalid =>
+      'Account number must contain digits only.';
+
+  @override
+  String get paymentAccountsErrorsRoutingNumberInvalid =>
+      'Routing number must be exactly 9 digits.';
+
+  @override
+  String get paymentAccountsErrorsMfsNumberInvalid =>
+      'Enter a valid Bangladeshi mobile number (e.g. 01712345678).';
+
+  @override
+  String get paymentAccountsErrorsDuplicate =>
+      'An active account with these details already exists.';
+
+  @override
+  String get paymentAccountsErrorsNotFound => 'This account no longer exists.';
+
+  @override
+  String get paymentAccountsErrorsTypeMismatch =>
+      'The account does not match the selected payment method.';
+
+  @override
+  String get paymentAccountsErrorsInactive =>
+      'This account is currently inactive.';
+
+  @override
+  String get registrationSimplifiedPaymentNoAccountsNote =>
+      'Bank and mobile payment details are not set up yet. Please pay in cash or contact the office.';
+
+  @override
+  String get registrationSimplifiedPaymentMethodsMfs => 'MFS';
+
+  @override
+  String get rbDetailNoticePublished => 'Notice published';
+
+  @override
+  String get rbDetailQuorumTitle => 'Quorum';
+
+  @override
+  String rbDetailQuorumRecorded(Object present, Object required) {
+    return 'Recorded quorum: present $present, required $required';
+  }
+
+  @override
+  String rbDetailQuorumCurrent(Object present, Object required) {
+    return 'Present now $present, quorum requires $required';
+  }
+
+  @override
+  String get rbDetailBelowQuorum =>
+      'Warning: attendance is below quorum - completing requires an acknowledgement.';
+
+  @override
+  String get rbDetailAcknowledgeNoQuorum =>
+      'I acknowledge completing below quorum';
+
+  @override
+  String get rbDetailCompleteMeeting => 'Complete meeting';
+
+  @override
+  String get rbDetailNoticeTitle => 'Sitting notice';
+
+  @override
+  String get rbDetailNoticeRule =>
+      'AGM sittings need at least 15 days notice, emergency sittings at least 3 days.';
+
+  @override
+  String get rbDetailNoticeOverride =>
+      'Publish anyway despite the short notice';
+
+  @override
+  String get rbDetailOverrideAuditWarning =>
+      'The notice-period override will be permanently audit-logged.';
+
+  @override
+  String get rbDetailPublishNotice => 'Publish notice';
+
+  @override
+  String get rbDetailCastingVoteRecorded => 'Casting vote recorded';
+
+  @override
+  String get rbDetailOpenChoices => 'Open vote: per-member results';
+
+  @override
+  String get rbDetailQuorumAcknowledged => 'Completed without quorum';
+
+  @override
+  String get rbDetailNoticeTooLate =>
+      'It is too late for a regular notice. Tick the box below to publish it anyway.';
+
+  @override
+  String get rbDetailNoticeNeedsStart =>
+      'Set the scheduled start time first, then publish the notice.';
+
+  @override
+  String get rbDetailSecretWarning =>
+      'Switching to a secret vote permanently deletes the list of who voted for what.';
+
+  @override
+  String get rbFormCouncilType => 'Council type';
+
+  @override
+  String get rbFormScheduledStart => 'Scheduled start';
+
+  @override
+  String get rbFormScheduledStartHint =>
+      'Used for notice publishing and the notice-period check.';
+
+  @override
+  String get rbFormNoticeAgm =>
+      'An AGM notice must be published at least 15 days ahead.';
+
+  @override
+  String get rbFormNoticeEmergency =>
+      'An emergency sitting notice must be published at least 3 days ahead.';
+
+  @override
+  String get rbFormNoticeLocked =>
+      'The notice is already published, so the sitting type and start time can no longer change.';
+
+  @override
+  String get rbFormPickMembersDone => 'Done';
+
+  @override
+  String get rbFormPickMembersEmpty => 'No members found.';
+
+  @override
+  String get rbFormPickMembersSearch => 'Type a name or member number';
+
+  @override
+  String get rbFormQuorumShortfall => 'Attendance does not meet the quorum.';
+
+  @override
+  String get rbFormQuorumRejected =>
+      'Quorum not met - acknowledging is required to submit.';
+
+  @override
+  String get rbFormAcknowledgeNoQuorum =>
+      'I acknowledge completing this meeting below quorum (a permanent warning will remain)';
+
+  @override
+  String get rbFormVoteMode => 'Vote mode';
+
+  @override
+  String get rbFormCastingVote => 'Chair\'s casting vote';
+
+  @override
+  String get rbFormCastingVoteHint =>
+      'A tied vote needs an explicit casting vote to be marked done.';
+
+  @override
+  String get rbFormCastingNote => 'Casting note (optional)';
+
+  @override
+  String get rbCouncilTypeExecutive => 'Executive';
+
+  @override
+  String get rbCouncilTypeStanding => 'Standing';
+
+  @override
+  String get rbCouncilTypeAgm => 'AGM';
+
+  @override
+  String get rbCouncilTypeEmergency => 'Emergency';
+
+  @override
+  String get rbVoteModePlain => 'Plain (recorded tally)';
+
+  @override
+  String get rbVoteModeOpen => 'Open';
+
+  @override
+  String get rbVoteModeSecret => 'Secret';
+
+  @override
+  String get rbCastingVoteNone => 'None';
+
+  @override
+  String get rbCastingVoteFor => 'For';
+
+  @override
+  String get rbCastingVoteAgainst => 'Against';
+
+  @override
+  String get rbCastingVoteNeutral => 'Neutral';
+
+  @override
+  String get rbChoiceFor => 'For';
+
+  @override
+  String get rbChoiceAgainst => 'Against';
+
+  @override
+  String get rbChoiceNeutral => 'Neutral';
+
+  @override
+  String get navFeesManagement => 'Fee Payments';
+
+  @override
+  String get navPaymentAccounts => 'Payment Accounts';
+
+  @override
+  String get navPlotBoundaries => 'Plot Boundaries';
+
+  @override
+  String get navMembership => 'Membership & Applications';
+
+  @override
+  String get navMembershipReview => 'Membership Review';
+
+  @override
+  String get navMembershipGovernance => 'Membership Governance';
+
+  @override
+  String get navComplaintsAdmin => 'Complaints Admin';
+
+  @override
+  String get navCommitteeRegistry => 'Elected Committee';
+
+  @override
+  String get navElectionsAdmin => 'Elections Admin';
+
+  @override
+  String get navFundControls => 'Fund Controls';
+
+  @override
+  String get navAmendmentsAdmin => 'Amendment Tracker';
+
+  @override
+  String get navAssetRegister => 'Asset Register';
+
+  @override
+  String get navWelfareActivities => 'Welfare Activities';
+
+  @override
+  String get navNewPropertyRequest => 'New property request';
+
+  @override
+  String get navMeetingDecisions => 'Meeting decisions';
+
+  @override
+  String get navAccounts => 'Income and expenses';
+
+  @override
+  String get navOurPlan => 'Our plan';
+
+  @override
+  String get navComplaintsHelp => 'Complaints / help';
+
+  @override
+  String get navMyMembership => 'My membership';
+
+  @override
+  String get navLanguage => 'Language';
+
+  @override
+  String get navLoginReadiness => 'Login readiness';
+
+  @override
+  String get navDescRoles => 'Decide who can do what';
+
+  @override
+  String get navDescConfigLists => 'Preset lists, including reject reasons';
+
+  @override
+  String get navDescAuditLog => 'The record of who changed what';
+
+  @override
+  String get navDescAmendments => 'Old versions of the constitution';
+
+  @override
+  String get navDescCacheStats => 'What the cache holds — read only';
+
+  @override
+  String get navDescLoginReadiness =>
+      'Checks to run before phone login goes on';
+
+  @override
+  String get loginReadinessTitle => 'Login readiness';
+
+  @override
+  String get loginReadinessSubtitle =>
+      'Clear these up before switching on login by phone number. Nothing can be changed here.';
+
+  @override
+  String get loginReadinessRefresh => 'Check again';
+
+  @override
+  String get loginReadinessLoadError =>
+      'Could not load the readiness report. Please try again.';
+
+  @override
+  String get loginReadinessOn => 'Login by phone is on.';
+
+  @override
+  String get loginReadinessOff => 'Login by phone is off.';
+
+  @override
+  String get loginReadinessWithLogin => 'Members with a login';
+
+  @override
+  String get loginReadinessOpenFixes => 'Phone numbers still to fix';
+
+  @override
+  String get loginReadinessClear =>
+      'All clear. Login by phone can be switched on.';
+
+  @override
+  String get loginReadinessSharedMobiles =>
+      'Mobile numbers shared by several members';
+
+  @override
+  String get loginReadinessSharedEmails =>
+      'E-mail addresses shared by several members';
+
+  @override
+  String get loginReadinessUnreadable => 'Numbers that cannot be read';
+
+  @override
+  String get loginReadinessHasLogin => 'Has a login';
+
+  @override
+  String get loginReadinessBlocking => 'Blocks login';
+
+  @override
+  String get adminSubmissionDetailFieldsPaymentAccount => 'Account';
+
+  @override
+  String get adminSubmissionDetailReturnButton => 'Return for correction';
+
+  @override
+  String get adminSubmissionDetailFeeTotal => 'Total';
+
+  @override
+  String get adminSubmissionDetailApproveSummaryOutcome =>
+      'Approving will create a new member ID and login details.';
+
+  @override
+  String get adminSubmissionDetailApproveSummaryConfirm => 'Confirm';
+
+  @override
+  String get adminSubmissionDetailReturnModalTitle => 'Return for correction';
+
+  @override
+  String adminSubmissionDetailReturnModalMessage(Object name) {
+    return '$name\'s application will be returned for correction. The reason is shown to the applicant and kept in the audit log.';
+  }
+
+  @override
+  String get adminSubmissionDetailReturnModalConfirm => 'Send back';
+
+  @override
+  String get adminSubmissionDetailReturnModalReasonRequired =>
+      'A reason is required to send it back.';
+
+  @override
+  String get adminRoleManagementRolesSuperAdmin => 'Super Admin';
+
+  @override
+  String get adminRoleManagementRolesAdministrator => 'Administrator';
+
+  @override
+  String get adminRoleManagementRolesExecutiveCommittee =>
+      'Executive Committee';
+
+  @override
+  String get adminRoleManagementRolesMember => 'Member';
+
+  @override
+  String get adminRoleManagementCategoriesAccess => 'Users & Access';
+
+  @override
+  String get adminRoleManagementCategoriesMembers => 'Members & Membership';
+
+  @override
+  String get adminRoleManagementCategoriesProperties => 'Properties & Land';
+
+  @override
+  String get adminRoleManagementCategoriesFeesFinance => 'Fees & Finance';
+
+  @override
+  String get adminRoleManagementCategoriesComplaints => 'Complaints & Requests';
+
+  @override
+  String get adminRoleManagementCategoriesContent => 'Content & Communication';
+
+  @override
+  String get adminRoleManagementCategoriesReports => 'Reports';
+
+  @override
+  String get adminRoleManagementCategoriesSelfService => 'Member Self-Service';
+
+  @override
+  String get adminRoleManagementCategoriesOther => 'Other';
+
+  @override
+  String get adminRoleManagementSearchPlaceholder => 'Search permissions…';
+
+  @override
+  String adminRoleManagementEnabledCount(Object total, Object enabled) {
+    return '$enabled of $total permissions enabled';
+  }
+
+  @override
+  String get adminRoleManagementNoSearchResults =>
+      'No permissions match your search.';
+
+  @override
+  String get adminRoleManagementSuperAdminNote =>
+      'Super Admin always has every permission — this role cannot be edited.';
+
+  @override
+  String get adminRoleManagementPageSubtitle => 'Decide who can do what';
+
+  @override
+  String get adminRoleManagementRoleListLabel => 'Roles';
+
+  @override
+  String adminRoleManagementRoleListMemberCount(Object count) {
+    return '$count people';
+  }
+
+  @override
+  String get adminRoleManagementRoleListLocked => 'Locked';
+
+  @override
+  String get adminRoleManagementGroupAllOn => 'Turn all on';
+
+  @override
+  String adminRoleManagementOverrideRoleNow(Object role) {
+    return 'Current role: $role';
+  }
+
+  @override
+  String adminRoleManagementUnsavedCount(Object count) {
+    return '$count unsaved changes';
+  }
+
+  @override
+  String get adminRoleManagementUnsavedSave => 'Save';
+
+  @override
+  String get adminRoleManagementUnsavedCancel => 'Cancel';
+
+  @override
+  String get adminRoleManagementConfirmTitle => 'Save these changes?';
+
+  @override
+  String get adminRoleManagementConfirmMessage =>
+      'The changes below take effect immediately.';
+
+  @override
+  String get adminRoleManagementConfirmEnabled => 'On';
+
+  @override
+  String get adminRoleManagementConfirmDisabled => 'Off';
+
+  @override
+  String get adminRoleManagementSaved => 'Changes saved.';
+
+  @override
+  String adminMembersListTotal(Object count) {
+    return 'Total $count';
+  }
+
+  @override
+  String adminMembersListDueMonths(Object count) {
+    return '$count months due';
+  }
+
+  @override
+  String get adminMembersListFiltersLabel => 'Filter members';
+
+  @override
+  String get adminMembersListFiltersAll => 'All';
+
+  @override
+  String get adminMembersListFiltersHasDues => 'Has dues';
+
+  @override
+  String adminMembersListPaginationRange(
+      Object start, Object end, Object total) {
+    return '$start–$end of $total';
+  }
+
+  @override
+  String get adminFeeSettingsKeysPicnicFee => 'Picnic Fee';
+
+  @override
+  String get adminFeeSettingsFormHeadFee => 'Head Fee';
+
+  @override
+  String get adminFeeSettingsFormAdditionalHeadFee => 'Additional Head Fee';
+
+  @override
+  String get adminFeeSettingsFormAdditionalHeadFeeHint =>
+      'Charged for each additional head (spouse, children, guests).';
+
+  @override
+  String get adminFeeSettingsFormBoundsHint =>
+      'Leave empty when there is no minimum.';
+
+  @override
+  String get adminFeeSettingsTableTitle => 'Configured Fees';
+
+  @override
+  String get adminFeeSettingsTableEdit => 'Edit';
+
+  @override
+  String get adminFeeSettingsTableSearchPlaceholder => 'Search by name or key…';
+
+  @override
+  String get adminFeeSettingsCalculatorAdditionalHeads => 'Additional Heads';
+
+  @override
+  String get adminFeeSettingsCalculatorAmount => 'Amount';
+
+  @override
+  String get adminFeeSettingsNewFeeButton => '+ New Fee Type';
+
+  @override
+  String get adminFeeSettingsNewFeeTitle => 'New Fee Type';
+
+  @override
+  String get adminFeeSettingsNewFeeSubtitle =>
+      'Define how the fee is calculated and grouped.';
+
+  @override
+  String get adminFeeSettingsNewFeeLabelBn => 'Label (Bangla)';
+
+  @override
+  String get adminFeeSettingsNewFeeLabelEn => 'Label (English)';
+
+  @override
+  String get adminFeeSettingsNewFeeKey => 'Key';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyHint =>
+      'Unique identifier, auto-filled from the English label. Lowercase letters, digits and underscores only.';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyTaken =>
+      'A fee type with this key already exists.';
+
+  @override
+  String get adminFeeSettingsNewFeeKeyInvalid =>
+      'Key must start with a letter and use only lowercase letters, digits and underscores.';
+
+  @override
+  String get adminFeeSettingsNewFeeCalcType => 'Calculation Type';
+
+  @override
+  String get adminFeeSettingsNewFeeGroup => 'Fee Group';
+
+  @override
+  String get adminFeeSettingsNewFeeRecurring => 'Recurring';
+
+  @override
+  String get adminFeeSettingsNewFeePayOnce => 'Pay once';
+
+  @override
+  String get adminFeeSettingsNewFeeSubmit => 'Create Fee Type';
+
+  @override
+  String get adminFeeSettingsEditFeeTitle => 'Edit Fee Type';
+
+  @override
+  String get adminFeeSettingsEditFeeSubmit => 'Save Changes';
+
+  @override
+  String get adminFeeSettingsCalcTypesFixed => 'Fixed amount';
+
+  @override
+  String get adminFeeSettingsCalcTypesTiered => 'Tiered by land size';
+
+  @override
+  String get adminFeeSettingsCalcTypesHeadAdditional =>
+      'Head + additional head';
+
+  @override
+  String get adminFeeSettingsCalcTypesVariable => 'Variable amount';
+
+  @override
+  String get adminFeeSettingsCalcTypesFixedHint =>
+      'A single amount per member.';
+
+  @override
+  String get adminFeeSettingsCalcTypesTieredHint =>
+      'Base amount up to a threshold, plus a rate per additional decimal - like the monthly subscription.';
+
+  @override
+  String get adminFeeSettingsCalcTypesHeadAdditionalHint =>
+      'A per-head fee with a separate rate for additional heads - like the picnic fee.';
+
+  @override
+  String get adminFeeSettingsCalcTypesVariableHint =>
+      'Members enter the amount themselves (e.g. donation); you may set optional minimum/maximum bounds.';
+
+  @override
+  String get adminFeeSettingsGroupsInstallment => 'Installment fees';
+
+  @override
+  String get adminFeeSettingsGroupsOther => 'Other fees';
+
+  @override
+  String adminFeeSettingsFixedSummary(Object value) {
+    return 'Fixed: ৳$value';
+  }
+
+  @override
+  String adminFeeSettingsHeadSummary(Object head, Object additional) {
+    return 'Head: $head, Additional: $additional';
+  }
+
+  @override
+  String adminFeeSettingsVariableRange(Object min, Object max) {
+    return 'Variable amount (৳$min – ৳$max)';
+  }
+
+  @override
+  String adminFeeSettingsVariableMin(Object min) {
+    return 'Variable amount (min ৳$min)';
+  }
+
+  @override
+  String adminFeeSettingsVariableMax(Object max) {
+    return 'Variable amount (max ৳$max)';
+  }
+
+  @override
+  String get adminFeeSettingsNoVersion => 'No version';
+
+  @override
+  String get adminFeeSettingsVersionSaved => 'New fee version saved.';
+
+  @override
+  String get adminFeeSettingsFeeTypeCreated =>
+      'New fee type created - set its first version below.';
+
+  @override
+  String get adminFeeSettingsFeeTypeUpdated => 'Fee type updated.';
+
+  @override
+  String get adminFeeSettingsFeeActivated => 'Fee type activated.';
+
+  @override
+  String get adminFeeSettingsFeeDeactivated => 'Fee type deactivated.';
+
+  @override
+  String get adminFeeSettingsDeactivateConfirmTitle => 'Deactivate Fee Type';
+
+  @override
+  String adminFeeSettingsDeactivateConfirmMessage(Object count) {
+    return 'This fee type has $count recorded payment(s). Deactivating it hides it from member payment pages, but its history is preserved. Continue?';
+  }
+
+  @override
+  String get adminFeeSettingsDeactivateConfirmButton => 'Deactivate';
+
+  @override
+  String get adminFeeSettingsCalcMin => 'Minimum (optional)';
+
+  @override
+  String get adminFeeSettingsCalcMax => 'Maximum (optional)';
+
+  @override
+  String get adminFeeSettingsCalcButton => 'Calculate';
+
+  @override
+  String get adminFeeSettingsCalcUnavailable =>
+      'This fee has no active version to calculate with yet.';
+
+  @override
+  String adminFeeSettingsWizardStep(Object current, Object total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get adminFeeSettingsWizardNoFees =>
+      'There is no active fee whose rate can be changed here.';
+
+  @override
+  String get adminFeeSettingsWizardOtherHint =>
+      'To change a tiered, per-head or variable fee, use “More options” below.';
+
+  @override
+  String adminFeeSettingsWizardCurrent(Object amount, Object date) {
+    return 'Current rate: $amount (since $date)';
+  }
+
+  @override
+  String get adminFeeSettingsWizardNoCurrent => 'This fee has no rate yet.';
+
+  @override
+  String adminFeeSettingsWizardScheduled(Object amount, Object date) {
+    return 'A new rate is already scheduled: $amount, effective $date. You can change it again after it starts.';
+  }
+
+  @override
+  String get adminFeeSettingsWizardSame =>
+      'The new rate is the same as the current rate. Enter a different amount.';
+
+  @override
+  String get adminFeeSettingsWizardDateLabel => 'Effective date';
+
+  @override
+  String adminFeeSettingsWizardSummaryNoOld(Object newValue, Object date) {
+    return 'New $newValue, effective $date';
+  }
+
+  @override
+  String adminFeeSettingsWizardDone(Object date) {
+    return 'The new rate is saved. It takes effect on $date.';
+  }
+
+  @override
+  String get adminFeeSettingsWizardAgain => 'Change another rate';
+
+  @override
+  String get adminFeeSettingsWizardHistoryError => 'Could not load the rates.';
+
+  @override
+  String get adminFeeSettingsWizardRetry => 'Try again';
+
+  @override
+  String get adminFeeSettingsWizardAdvancedHint =>
+      'Tiered and per-head fees and all the older tools are here.';
+
+  @override
+  String get adminFeeSettingsStatsActiveFees => 'Active fee heads';
+
+  @override
+  String get adminFinanceManagementFormSubtitle =>
+      'The transaction enters the ledger after approval.';
+
+  @override
+  String get adminFinanceManagementOverviewTitle => 'This month\'s finances';
+
+  @override
+  String get adminFinanceManagementOverviewMonthIncome => 'Income this month';
+
+  @override
+  String get adminFinanceManagementOverviewMonthExpense => 'Expense this month';
+
+  @override
+  String get adminFinanceManagementOverviewDeficit => 'Deficit';
+
+  @override
+  String get adminFinanceManagementOverviewViewPending => 'View';
+
+  @override
+  String get adminFinanceManagementOverviewLoadFailed =>
+      'Couldn\'t load the finance summary. Please try again.';
+
+  @override
+  String get adminFinanceManagementLedgerSecondApprover => 'Second approver';
+
+  @override
+  String get adminFinanceManagementLedgerIncomeSource => 'Income source';
+
+  @override
+  String get adminFinanceManagementLedgerForeignFunding => 'Foreign funding';
+
+  @override
+  String get adminFinanceManagementFormSectionDocs => 'Reference & attachment';
+
+  @override
+  String get adminFinanceManagementFormSectionIncome => 'Income classification';
+
+  @override
+  String get adminFinanceManagementActionsAwaitingSecondary =>
+      'Awaiting second approval';
+
+  @override
+  String get adminFinanceManagementActionsSecondaryApprove => 'Second approval';
+
+  @override
+  String get adminFinanceManagementModalsApproveReceiptRequired =>
+      'This expense has no receipt/voucher attached — upload one before approving.';
+
+  @override
+  String get adminFinanceManagementErrorsJustificationRequired =>
+      'The \'Other\' income source requires a written justification.';
+
+  @override
+  String get adminFinanceManagementErrorsGovRefRequired =>
+      'Foreign funding requires a government approval reference.';
+
+  @override
+  String get adminFinanceManagementIncomeSourceLabel => 'Income source';
+
+  @override
+  String get adminFinanceManagementIncomeSourceUnspecified => 'Unspecified';
+
+  @override
+  String get adminFinanceManagementIncomeSourceJustification =>
+      'Income-source justification (required)';
+
+  @override
+  String get adminFinanceManagementIncomeSourceForeign => 'Foreign funding';
+
+  @override
+  String get adminFinanceManagementIncomeSourceGovRef =>
+      'Government approval reference';
+
+  @override
+  String get adminFinanceManagementTopDuesTitle => 'Highest dues';
+
+  @override
+  String get adminFinanceManagementTopDuesNone => 'No one has dues.';
+
+  @override
+  String get adminPaymentVerificationsAccount => 'Account';
+
+  @override
+  String get adminPaymentVerificationsKindInstallment => 'Installments';
+
+  @override
+  String get adminPaymentVerificationsKindCostShare => 'Cost shares';
+
+  @override
+  String get adminPaymentVerificationsKindOtherFee => 'Other fees';
+
+  @override
+  String get adminPaymentVerificationsCostTitle => 'Cost';
+
+  @override
+  String get adminPaymentVerificationsRemaining => 'Remaining';
+
+  @override
+  String get adminPaymentVerificationsSearchPlaceholder =>
+      'Name / member ID / TrxID';
+
+  @override
+  String get adminPaymentVerificationsStatusLabel => 'Status';
+
+  @override
+  String get adminPaymentVerificationsMethodAll => 'All methods';
+
+  @override
+  String get adminPaymentVerificationsMethodsBkash => 'bKash';
+
+  @override
+  String get adminPaymentVerificationsMethodsNagad => 'Nagad';
+
+  @override
+  String get adminPaymentVerificationsMethodsRocket => 'Rocket';
+
+  @override
+  String get adminPaymentVerificationsMethodsBank => 'Bank';
+
+  @override
+  String get adminPaymentVerificationsMethodsCash => 'Cash';
+
+  @override
+  String get adminPaymentVerificationsMethodsOther => 'Other';
+
+  @override
+  String get adminPaymentVerificationsTrxId => 'TrxID';
+
+  @override
+  String get adminPaymentVerificationsSubmittedOn => 'Submitted on';
+
+  @override
+  String get adminPaymentVerificationsProof => 'Proof';
+
+  @override
+  String get adminPaymentVerificationsNoProof => 'No proof';
+
+  @override
+  String get adminPaymentVerificationsCopyTrx => 'Copy TrxID';
+
+  @override
+  String get adminPaymentVerificationsCopied => 'TrxID copied';
+
+  @override
+  String get adminPaymentVerificationsCopyFailed =>
+      'Couldn\'t copy — select and copy it yourself';
+
+  @override
+  String get adminPaymentVerificationsEmptyQueue => 'Nothing to verify';
+
+  @override
+  String get adminPaymentVerificationsEmptyStatus =>
+      'No payments with this status';
+
+  @override
+  String get adminPaymentVerificationsNoMatch =>
+      'No payments match the search or filters.';
+
+  @override
+  String get adminPaymentVerificationsClearFilters => 'Clear filters';
+
+  @override
+  String get adminPaymentVerificationsReview => 'Review';
+
+  @override
+  String get adminPaymentVerificationsDetails => 'Details';
+
+  @override
+  String get adminPaymentVerificationsClearSelection => 'Clear selection';
+
+  @override
+  String get adminPaymentVerificationsAcceptAction => 'Accept';
+
+  @override
+  String get adminPaymentVerificationsRejectAction => 'Reject';
+
+  @override
+  String get adminPaymentVerificationsRejectConfirm => 'Reject with reason';
+
+  @override
+  String get adminPaymentVerificationsDrawerTitle => 'Payment verification';
+
+  @override
+  String get adminPaymentVerificationsDrawerProof => 'Payment proof';
+
+  @override
+  String get adminPaymentVerificationsDrawerProofAlt =>
+      'Payment screenshot submitted by the member';
+
+  @override
+  String get adminPaymentVerificationsDrawerNoProof =>
+      'The member did not upload any proof';
+
+  @override
+  String get adminPaymentVerificationsDrawerZoomIn => 'Zoom in';
+
+  @override
+  String get adminPaymentVerificationsDrawerZoomOut => 'Zoom out';
+
+  @override
+  String get adminPaymentVerificationsDrawerRotate => 'Rotate';
+
+  @override
+  String get adminPaymentVerificationsDrawerItems => 'Paying for';
+
+  @override
+  String get adminPaymentVerificationsDrawerMemberNote => 'Member\'s note';
+
+  @override
+  String get adminPaymentVerificationsDrawerReasonRequired =>
+      'A reason is required to reject — the member will see it.';
+
+  @override
+  String get adminPaymentVerificationsChecklistTitle =>
+      'Check against statement';
+
+  @override
+  String get adminPaymentVerificationsChecklistAidNote =>
+      'A checklist aid for you only — it is not saved anywhere.';
+
+  @override
+  String get adminPaymentVerificationsChecklistAmount => 'Amount matches';
+
+  @override
+  String get adminPaymentVerificationsChecklistTrx =>
+      'TrxID found in statement';
+
+  @override
+  String get adminPaymentVerificationsChecklistDate => 'Date is correct';
+
+  @override
+  String get adminFeesManagementTitle => 'Fee Payments';
+
+  @override
+  String get adminFeesManagementSubtitle =>
+      'All member-recorded fee payments (installment, picnic, extra and more) in one ledger.';
+
+  @override
+  String get adminFeesManagementLoadError =>
+      'Could not load fee payments. Please try again.';
+
+  @override
+  String get adminFeesManagementFeeTypeFilter => 'Fee type';
+
+  @override
+  String get adminFeesManagementAllTypes => 'All fee types';
+
+  @override
+  String get adminFeesManagementDateRange => 'Date range';
+
+  @override
+  String get adminFeesManagementApply => 'Apply';
+
+  @override
+  String get adminFeesManagementReset => 'Reset';
+
+  @override
+  String get adminFeesManagementTotalCollected => 'Total collected';
+
+  @override
+  String get adminFeesManagementCount => 'Payments';
+
+  @override
+  String get adminFeesManagementDateColumn => 'Date';
+
+  @override
+  String get adminFeesManagementMethodColumn => 'Method';
+
+  @override
+  String get adminFeesManagementReceiptColumn => 'Receipt no.';
+
+  @override
+  String get adminFeesManagementNoteColumn => 'Note';
+
+  @override
+  String get adminFeesManagementEmptyState =>
+      'No fee payments found for this filter.';
+
+  @override
+  String get adminFeesManagementMemberFilter => 'Member ID';
+
+  @override
+  String get adminHelplineTitle => 'Helpline';
+
+  @override
+  String get adminHelplineHint =>
+      'Members see these numbers on the help button. Leave both empty to hide the button.';
+
+  @override
+  String get adminHelplinePhone => 'Phone number';
+
+  @override
+  String get adminHelplineWhatsapp => 'WhatsApp number';
+
+  @override
+  String get adminHelplineHours => 'Available hours';
+
+  @override
+  String get adminHelplineSave => 'Save';
+
+  @override
+  String get adminHelplineSaved => 'Saved';
+
+  @override
+  String get adminHelplineLoadError => 'Could not load the helpline.';
+
+  @override
+  String get idCardButton => 'ID Card';
+
+  @override
+  String get idCardTitle => 'Member ID Card';
+
+  @override
+  String get idCardSocietyName => 'Uttar Kaundia Society';
+
+  @override
+  String get idCardSocietyOrg => 'Uttar Kaundia Abashon Malik Kalyan Society';
+
+  @override
+  String get idCardCardTitleEn => 'Member ID Card';
+
+  @override
+  String get idCardFooter => 'Member ID Card · 2026';
+
+  @override
+  String get idCardVerify => 'Verifiable via QR code';
+
+  @override
+  String get idCardFront => 'Front';
+
+  @override
+  String get idCardBack => 'Back';
+
+  @override
+  String get idCardBackTitle => 'Member ID Card';
+
+  @override
+  String get idCardDob => 'Date of Birth';
+
+  @override
+  String get idCardMobile => 'Mobile';
+
+  @override
+  String get idCardAddress => 'Address';
+
+  @override
+  String get idCardSectionPersonal => 'Personal';
+
+  @override
+  String get idCardFather => 'Father/Husband';
+
+  @override
+  String get idCardNid => 'NID';
+
+  @override
+  String get idCardSectionContact => 'Contact';
+
+  @override
+  String get idCardEmergency => 'Emergency';
+
+  @override
+  String get idCardSectionMembership => 'Membership';
+
+  @override
+  String get idCardIssuedOn => 'Issued on';
+
+  @override
+  String get idCardReceiptNo => 'Receipt No.';
+
+  @override
+  String get idCardTerms =>
+      'This card is the property of Uttar Kaundia Abashon Malik Kalyan Society. It must be shown on request and returned upon termination of membership. Report loss to the authority immediately.';
+
+  @override
+  String get idCardAuthority => 'Authority';
+
+  @override
+  String get idCardDownload => 'Download Card (PNG)';
+
+  @override
+  String get idCardPreparing => 'Preparing...';
+
+  @override
+  String get idCardDownloadError =>
+      'Could not generate the card. Please try again.';
+
+  @override
+  String get idCardLoadError => 'Could not load profile data.';
+
+  @override
+  String get idCardStatusApproved => 'Member';
+
+  @override
+  String get idCardStatusApplicant => 'Applicant';
+
+  @override
+  String get idCardStatusPending => 'Pending';
+
+  @override
+  String get idCardStatusRejected => 'Rejected';
+
+  @override
+  String get idCardFlipHint => 'Tap the card to see the other side';
+
+  @override
+  String get idCardQrAlt => 'Verification QR code';
+
+  @override
+  String get membershipGovTitle => 'Membership & Applications';
+
+  @override
+  String get membershipGovSubtitle =>
+      'Your applications, appeals, fee waivers and notices — all in one place.';
+
+  @override
+  String get membershipGovMyApplications => 'My applications';
+
+  @override
+  String get membershipGovMyAppeals => 'My appeals';
+
+  @override
+  String get membershipGovMyWaivers => 'My waiver requests';
+
+  @override
+  String get membershipGovSubmittedAt => 'Submitted';
+
+  @override
+  String get membershipGovRejectionReason => 'Rejection reason';
+
+  @override
+  String get membershipGovAppealThis => 'Appeal this decision';
+
+  @override
+  String get membershipGovActionNo => 'Action';
+
+  @override
+  String get membershipGovTabsApplications => 'Applications';
+
+  @override
+  String get membershipGovTabsAppeals => 'Appeals';
+
+  @override
+  String get membershipGovTabsWaivers => 'Waivers';
+
+  @override
+  String get membershipGovTabsNotices => 'Notices';
+
+  @override
+  String get membershipGovApplyTitle => 'New application';
+
+  @override
+  String get membershipGovApplyFullName => 'Full name';
+
+  @override
+  String get membershipGovApplyFatherName => 'Father\'s/husband\'s name';
+
+  @override
+  String get membershipGovApplyMotherName => 'Mother\'s name';
+
+  @override
+  String get membershipGovApplyMobile => 'Mobile';
+
+  @override
+  String get membershipGovApplyEmail => 'Email';
+
+  @override
+  String get membershipGovApplyOwnershipType => 'Ownership type';
+
+  @override
+  String get membershipGovApplyAddress => 'Address (house/road)';
+
+  @override
+  String get membershipGovApplyNidDoc => 'NID document (image/PDF)';
+
+  @override
+  String get membershipGovApplyOwnershipDoc => 'Ownership document (image/PDF)';
+
+  @override
+  String get membershipGovApplyConsent =>
+      'I confirm the information is accurate and I agree to abide by the society constitution.';
+
+  @override
+  String get membershipGovApplySubmit => 'Submit application';
+
+  @override
+  String get membershipGovApplySuccess => 'Application submitted successfully.';
+
+  @override
+  String get membershipGovApplyDocumentsNotSent =>
+      'Your application was submitted, but the documents were not sent. Do not apply again; just resend the documents.';
+
+  @override
+  String get membershipGovApplyResendDocuments => 'Resend documents';
+
+  @override
+  String get membershipGovOwnershipOwner => 'Owner';
+
+  @override
+  String get membershipGovOwnershipCoOwner => 'Co-owner';
+
+  @override
+  String get membershipGovOwnershipInheritance => 'Inheritance';
+
+  @override
+  String get membershipGovOwnershipPurchased => 'Purchased';
+
+  @override
+  String get membershipGovOwnershipOther => 'Other';
+
+  @override
+  String get membershipGovStatusesReceived => 'Received';
+
+  @override
+  String get membershipGovStatusesUnderReview => 'Under review';
+
+  @override
+  String get membershipGovStatusesApproved => 'Approved';
+
+  @override
+  String get membershipGovStatusesRejected => 'Rejected';
+
+  @override
+  String get membershipGovStatusesDecided => 'Decided';
+
+  @override
+  String get membershipGovAppealStatusesSubmitted => 'Submitted';
+
+  @override
+  String get membershipGovAppealStatusesUnderReview => 'Under review';
+
+  @override
+  String get membershipGovAppealStatusesUpheld => 'Upheld';
+
+  @override
+  String get membershipGovAppealStatusesOverturned => 'Overturned';
+
+  @override
+  String get membershipGovWaiverStatusesPending => 'Pending';
+
+  @override
+  String get membershipGovWaiverStatusesApproved => 'Approved';
+
+  @override
+  String get membershipGovWaiverStatusesRejected => 'Rejected';
+
+  @override
+  String get membershipGovActionStatusesDraft => 'Draft';
+
+  @override
+  String get membershipGovActionStatusesNoticed => 'Noticed';
+
+  @override
+  String get membershipGovActionStatusesAwaitingResponse => 'Awaiting response';
+
+  @override
+  String get membershipGovActionStatusesDecided => 'Decided';
+
+  @override
+  String get membershipGovActionStatusesCancelled => 'Cancelled';
+
+  @override
+  String get membershipGovEventsSubmitted => 'Submitted';
+
+  @override
+  String get membershipGovEventsMembershipApplicationStartReview =>
+      'Review started';
+
+  @override
+  String get membershipGovEventsReviewedApproved => 'Approved';
+
+  @override
+  String get membershipGovEventsReviewedRejected => 'Rejected';
+
+  @override
+  String get membershipGovAppealsFile => 'File an appeal';
+
+  @override
+  String get membershipGovAppealsTarget => 'Decision to appeal';
+
+  @override
+  String get membershipGovAppealsSelectTarget => 'Select a decision';
+
+  @override
+  String get membershipGovAppealsGrounds => 'Grounds';
+
+  @override
+  String get membershipGovAppealsWindowNote =>
+      'An appeal must be filed within 30 days of the decision.';
+
+  @override
+  String get membershipGovAppealsWindow => 'Window expires';
+
+  @override
+  String get membershipGovAppealsDecision => 'Decision';
+
+  @override
+  String get membershipGovAppealsReviewer => 'Reviewer';
+
+  @override
+  String get membershipGovAppealsSubmit => 'Submit appeal';
+
+  @override
+  String get membershipGovAppealsWindowClosed =>
+      'The appeal window has closed.';
+
+  @override
+  String get membershipGovWaiversApply => 'Apply for waiver or installment';
+
+  @override
+  String get membershipGovWaiversType => 'Type';
+
+  @override
+  String get membershipGovWaiversTypewaiver => 'Waiver';
+
+  @override
+  String get membershipGovWaiversTypeinstallment => 'Installment';
+
+  @override
+  String get membershipGovWaiversReason => 'Reason (required)';
+
+  @override
+  String get membershipGovWaiversMonths => 'Months';
+
+  @override
+  String get membershipGovWaiversNote => 'Committee note';
+
+  @override
+  String get membershipGovWaiversSubmit => 'Submit';
+
+  @override
+  String get membershipGovWaiversReasonRequired => 'A reason is required.';
+
+  @override
+  String get membershipGovNoticesTitle => 'Suspension/termination notices';
+
+  @override
+  String get membershipGovNoticesTypesuspend => 'Suspension';
+
+  @override
+  String get membershipGovNoticesTypeterminate => 'Termination';
+
+  @override
+  String get membershipGovNoticesReason => 'Reason';
+
+  @override
+  String get membershipGovNoticesDeadline => 'Response deadline';
+
+  @override
+  String get membershipGovNoticesRespond => 'Your response';
+
+  @override
+  String get membershipGovNoticesSendResponse => 'Send response';
+
+  @override
+  String get membershipGovNoticesResponseClosed =>
+      'The response period has ended or this notice no longer accepts a response.';
+
+  @override
+  String get membershipGovEmptyApplications =>
+      'No applications yet. Apply using the form above.';
+
+  @override
+  String get membershipGovEmptyAppeals => 'No appeals yet.';
+
+  @override
+  String get membershipGovEmptyWaivers => 'No waiver requests yet.';
+
+  @override
+  String get membershipGovEmptyNotices => 'No notices against you.';
+
+  @override
+  String get complaintsModuleSlaAck => 'Ack deadline';
+
+  @override
+  String get complaintsModuleSlaUpdate => 'Update deadline';
+
+  @override
+  String get complaintsModuleResolution => 'Resolution';
+
+  @override
+  String get complaintsModuleDownloadFormCopy => 'Download form copy (PDF)';
+
+  @override
+  String get complaintsModuleNewCategory => 'Category';
+
+  @override
+  String get membershipReviewTitle => 'Membership Applications Review';
+
+  @override
+  String get membershipReviewNo => 'Application no.';
+
+  @override
+  String get membershipReviewDetails => 'Details';
+
+  @override
+  String get membershipReviewFather => 'Father';
+
+  @override
+  String get membershipReviewMother => 'Mother';
+
+  @override
+  String get membershipReviewEmail => 'Email';
+
+  @override
+  String get membershipReviewOwnership => 'Ownership';
+
+  @override
+  String get membershipReviewStartReview => 'Start review';
+
+  @override
+  String get membershipReviewApprove => 'Approve';
+
+  @override
+  String get membershipReviewReject => 'Reject';
+
+  @override
+  String get membershipReviewConfirmReject => 'Confirm rejection';
+
+  @override
+  String get membershipReviewRejectReason => 'Rejection reason (required)';
+
+  @override
+  String get membershipReviewPdf => 'Letter (PDF)';
+
+  @override
+  String get membershipReviewEmpty => 'No applications in this list.';
+
+  @override
+  String get membershipReviewFiltersReceived => 'New';
+
+  @override
+  String get membershipReviewFiltersUnderReview => 'Under review';
+
+  @override
+  String get membershipReviewFiltersApproved => 'Approved';
+
+  @override
+  String get membershipReviewFiltersRejected => 'Rejected';
+
+  @override
+  String get membershipReviewFiltersAll => 'All';
+
+  @override
+  String get membershipGovernanceTitle => 'Membership Governance';
+
+  @override
+  String get membershipGovernanceSubtitle =>
+      'Waivers, suspension, appeals, data corrections and arrears — every member-governance duty in one place.';
+
+  @override
+  String get membershipGovernanceMemberId => 'Member ID';
+
+  @override
+  String get membershipGovernanceApprove => 'Approve';
+
+  @override
+  String get membershipGovernanceReject => 'Reject';
+
+  @override
+  String get membershipGovernanceTabsWaivers => 'Waivers';
+
+  @override
+  String get membershipGovernanceTabsActions => 'Suspension/Termination';
+
+  @override
+  String get membershipGovernanceTabsAppeals => 'Appeals';
+
+  @override
+  String get membershipGovernanceTabsCorrections => 'Data corrections';
+
+  @override
+  String get membershipGovernanceTabsArrears => 'Arrears';
+
+  @override
+  String get membershipGovernanceWaiversTitle =>
+      'Waiver / installment requests';
+
+  @override
+  String get membershipGovernanceWaiversSub =>
+      'Review members\' waiver and installment requests and decide.';
+
+  @override
+  String get membershipGovernanceWaiversMonthsShort => 'months';
+
+  @override
+  String get membershipGovernanceActionsTitle =>
+      'Suspension / termination workflow';
+
+  @override
+  String get membershipGovernanceActionsIssueNotice => 'Issue written notice';
+
+  @override
+  String get membershipGovernanceActionsNoticeSub =>
+      'The first step of suspension/termination — send the member a written notice.';
+
+  @override
+  String get membershipGovernanceActionsNoticeSuccess =>
+      'Notice sent successfully.';
+
+  @override
+  String get membershipGovernanceActionsListSub =>
+      'Cases moving from written notice to final decision.';
+
+  @override
+  String get membershipGovernanceActionsSuspendConfirm =>
+      'Confirm suspension for this member? Once the decision takes effect, the member can file an appeal.';
+
+  @override
+  String get membershipGovernanceActionsReason => 'Reason';
+
+  @override
+  String get membershipGovernanceActionsSendNotice => 'Send notice';
+
+  @override
+  String get membershipGovernanceActionsConfirmSuspend => 'Confirm suspension';
+
+  @override
+  String get membershipGovernanceActionsDrop => 'Drop';
+
+  @override
+  String get membershipGovernanceActionsMarkNoticed => 'Mark noticed';
+
+  @override
+  String get membershipGovernanceActionsCancel => 'Cancel';
+
+  @override
+  String get membershipGovernanceAppealsTitle => 'Appeals';
+
+  @override
+  String get membershipGovernanceAppealsSub =>
+      'Assign a reviewer to each appeal and track decision status.';
+
+  @override
+  String get membershipGovernanceAppealsFiledAt => 'Filed on';
+
+  @override
+  String get membershipGovernanceAppealsReviewerRule =>
+      'Rule: the original decision-maker cannot review the appeal (also enforced server-side).';
+
+  @override
+  String get membershipGovernanceAppealsReviewerId => 'Reviewer ID';
+
+  @override
+  String get membershipGovernanceAppealsAssign => 'Assign';
+
+  @override
+  String get membershipGovernanceCorrectionsTitle => 'Data correction requests';
+
+  @override
+  String get membershipGovernanceCorrectionsSub =>
+      'Verify members\' data-correction requests, then apply or reject.';
+
+  @override
+  String get membershipGovernanceCorrectionsField => 'Field';
+
+  @override
+  String get membershipGovernanceCorrectionsApply => 'Apply';
+
+  @override
+  String get membershipGovernanceArrearsTitle => 'Subscription arrears';
+
+  @override
+  String get membershipGovernanceArrearsSub =>
+      'Members\' current subscription payment status and totals.';
+
+  @override
+  String get membershipGovernanceArrearsMonths => 'Months';
+
+  @override
+  String get membershipGovernanceArrearsExpected => 'Expected';
+
+  @override
+  String get membershipGovernanceArrearsPaid => 'Paid';
+
+  @override
+  String get membershipGovernanceArrearsDue => 'Due';
+
+  @override
+  String get membershipGovernanceArrearsTotalExpected => 'Total expected';
+
+  @override
+  String get membershipGovernanceArrearsTotalPaid => 'Total paid';
+
+  @override
+  String get membershipGovernanceArrearsTotalDue => 'Total due';
+
+  @override
+  String get membershipGovernanceEmptyWaivers => 'No requests.';
+
+  @override
+  String get membershipGovernanceEmptyActions => 'No actions.';
+
+  @override
+  String get membershipGovernanceEmptyAppeals => 'No appeals.';
+
+  @override
+  String get membershipGovernanceEmptyCorrections => 'No requests.';
+
+  @override
+  String get membershipGovernanceEmptyArrears => 'No data.';
+
+  @override
+  String get complaintsAdminTitle => 'Complaints Admin';
+
+  @override
+  String get complaintsAdminSubtitle =>
+      'Receive, assign and resolve member complaints — with SLA deadlines.';
+
+  @override
+  String complaintsAdminOverdueNotice(Object count) {
+    return '$count complaint(s) past the SLA deadline — action needed.';
+  }
+
+  @override
+  String get complaintsAdminAssignee => 'Assignee';
+
+  @override
+  String get complaintsAdminAssigneeId => 'Assignee ID (not the accused)';
+
+  @override
+  String get complaintsAdminAssign => 'Assign';
+
+  @override
+  String get complaintsAdminAcknowledge => 'Acknowledge';
+
+  @override
+  String get complaintsAdminWork => 'Work';
+
+  @override
+  String get complaintsAdminUpdateNote => 'Update note';
+
+  @override
+  String get complaintsAdminSendUpdate => 'Send update';
+
+  @override
+  String get complaintsAdminResolve => 'Resolve';
+
+  @override
+  String get complaintsAdminClose => 'Close';
+
+  @override
+  String get complaintsAdminDownloadEvidence => 'Download evidence';
+
+  @override
+  String get complaintsAdminEmpty => 'No complaints in this list.';
+
+  @override
+  String get complaintsAdminDetailsTitle => 'Complaint details & actions';
+
+  @override
+  String get complaintsAdminMetaSubmitted => 'Submitted';
+
+  @override
+  String get complaintsAdminMetaAcknowledged => 'Acknowledged';
+
+  @override
+  String get complaintsAdminFiltersSubmitted => 'New';
+
+  @override
+  String get complaintsAdminFiltersAcknowledged => 'Acknowledged';
+
+  @override
+  String get complaintsAdminFiltersInvestigating => 'Investigating';
+
+  @override
+  String get complaintsAdminFiltersResolved => 'Resolved';
+
+  @override
+  String get complaintsAdminFiltersClosed => 'Closed';
+
+  @override
+  String get complaintsAdminFiltersAll => 'All';
+
+  @override
+  String get myDataTitle => 'View my data / request correction';
+
+  @override
+  String get myDataDocuments => 'My uploaded documents';
+
+  @override
+  String get myDataNoDocuments => 'No documents uploaded.';
+
+  @override
+  String get myDataDocKindsPhoto => 'Member photo';
+
+  @override
+  String get myDataDocKindsReceipt => 'Payment receipt';
+
+  @override
+  String get myDataDocKindsNid => 'National ID';
+
+  @override
+  String get myDataDocKindsOwnership => 'Ownership paper';
+
+  @override
+  String get myDataDownloadError => 'Download failed.';
+
+  @override
+  String get myDataRequestCorrection => 'Request a correction';
+
+  @override
+  String get myDataField => 'Field (e.g. mobile)';
+
+  @override
+  String get myDataRequestedValue => 'Correct value';
+
+  @override
+  String get myDataReason => 'Reason';
+
+  @override
+  String get myDataSubmit => 'Send request';
+
+  @override
+  String get myDataSubmitSuccess =>
+      'Your correction request has been submitted — the committee will review it soon.';
+
+  @override
+  String get myDataMyRequests => 'My requests';
+
+  @override
+  String get myDataNoRequests => 'No correction requests.';
+
+  @override
+  String get myDataStatusesPending => 'Pending';
+
+  @override
+  String get myDataStatusesApplied => 'Applied';
+
+  @override
+  String get myDataStatusesRejected => 'Rejected';
+
+  @override
+  String get electionsAdminTitle => 'Election management';
+
+  @override
+  String get electionsAdminSubtitle =>
+      'Schedules, nominations, voting and results.';
+
+  @override
+  String get electionsAdminCreateSub =>
+      'Set the election title and schedule the nomination and voting windows.';
+
+  @override
+  String get electionsAdminCreated => 'Election created successfully.';
+
+  @override
+  String get electionsAdminProcessLabel => 'Election stages';
+
+  @override
+  String get electionsAdminLeading => 'Leading';
+
+  @override
+  String electionsAdminListSub(Object count) {
+    return '$count election(s) in total';
+  }
+
+  @override
+  String get electionsAdminCreateTitle => 'New election';
+
+  @override
+  String get electionsAdminElectionTitle => 'Election title';
+
+  @override
+  String get electionsAdminWindowOrderHint =>
+      'Keep the order: nomination end <= voting start <= voting end.';
+
+  @override
+  String get electionsAdminCreate => 'Create election';
+
+  @override
+  String get electionsAdminListTitle => 'All elections';
+
+  @override
+  String get electionsAdminEmpty => 'No elections have been created yet.';
+
+  @override
+  String get electionsAdminManage => 'Manage';
+
+  @override
+  String electionsAdminEligibleVoters(Object count) {
+    return 'Eligible members in the frozen voter list: $count';
+  }
+
+  @override
+  String get electionsAdminOpenNominations => 'Open nominations';
+
+  @override
+  String get electionsAdminCloseNominations => 'Close nominations';
+
+  @override
+  String get electionsAdminCloseNominationsHint =>
+      'Closing nominations freezes the voter list - it can no longer change.';
+
+  @override
+  String get electionsAdminOpenVoting => 'Open voting';
+
+  @override
+  String get electionsAdminOpenVotingHint =>
+      'At least one approved candidate is required.';
+
+  @override
+  String get electionsAdminTabulate => 'Tabulate votes';
+
+  @override
+  String get electionsAdminConfirmResults => 'Confirm results';
+
+  @override
+  String electionsAdminConfirmedAt(Object date) {
+    return 'Confirmed at: $date';
+  }
+
+  @override
+  String get electionsAdminCancelledNote => 'This election was cancelled.';
+
+  @override
+  String get electionsAdminResultSheet => 'Result sheet (PDF)';
+
+  @override
+  String get electionsAdminCancel => 'Cancel';
+
+  @override
+  String get electionsAdminNominationsTitle => 'Nominations';
+
+  @override
+  String get electionsAdminApprove => 'Approve';
+
+  @override
+  String get electionsAdminReject => 'Reject';
+
+  @override
+  String get electionsAdminCountsTitle => 'Per-post vote counts';
+
+  @override
+  String get electionsAdminComplaintsTitle => 'Election complaints';
+
+  @override
+  String get electionsAdminEmptyComplaints => 'No election complaints.';
+
+  @override
+  String get electionsAdminComplaintSubject => 'Subject';
+
+  @override
+  String get electionsAdminAgainst => 'Against';
+
+  @override
+  String get electionsAdminResolution => 'Resolution';
+
+  @override
+  String get electionsAdminResolve => 'Resolve';
+
+  @override
+  String get electionsAdminPost => 'Post';
+
+  @override
+  String get electionsAdminFreezeWarning =>
+      'Closing nominations freezes the voter list from currently eligible members, permanently. Continue?';
+
+  @override
+  String get electionsAdminConfirmWarning =>
+      'Confirming writes the winners into the committee registry and publishes a public notice. Continue?';
+
+  @override
+  String get electionsAdminCancelWarning =>
+      'A cancelled election cannot be resumed. Continue?';
+
+  @override
+  String get electionsAdminPdfError => 'Failed to download the result sheet.';
+
+  @override
+  String get electionsMemberComplaintTitle => 'Election complaint';
+
+  @override
+  String get electionsMemberAgainstOptional => 'Against (optional)';
+
+  @override
+  String get electionsMemberComplaintDetails => 'Details';
+
+  @override
+  String get electionsMemberFileComplaint => 'File complaint';
+
+  @override
+  String get electionsMemberComplaintFiled => 'The complaint has been filed.';
+
+  @override
+  String get electionsWindowsNominationStart => 'Nominations open';
+
+  @override
+  String get electionsWindowsNominationEnd => 'Nominations close';
+
+  @override
+  String get electionsWindowsVotingStart => 'Voting opens';
+
+  @override
+  String get electionsWindowsVotingEnd => 'Voting closes';
+
+  @override
+  String get electionsStatusesDraft => 'Draft';
+
+  @override
+  String get electionsStatusesCancelled => 'Cancelled';
+
+  @override
+  String get electionsPostsPresident => 'President';
+
+  @override
+  String get electionsPostsVicePresident => 'Vice President';
+
+  @override
+  String get electionsPostsGeneralSecretary => 'General Secretary';
+
+  @override
+  String get electionsPostsJointSecretary => 'Joint Secretary';
+
+  @override
+  String get electionsPostsOrganizingSecretary => 'Organizing Secretary';
+
+  @override
+  String get electionsPostsTreasurer => 'Treasurer';
+
+  @override
+  String get electionsPostsSportsCultureSecretary =>
+      'Sports & Cultural Secretary';
+
+  @override
+  String get electionsPostsReligionWelfareSecretary =>
+      'Religious & Social Welfare Secretary';
+
+  @override
+  String get electionsPostsPublicitySecretary => 'Publicity Secretary';
+
+  @override
+  String get electionsPostsExecutiveMember => 'Executive Member';
+
+  @override
+  String get electionsPostsStandingCouncilMember => 'Standing Council Member';
+
+  @override
+  String get amendmentsAdminTitle => 'Constitution Amendment Tracker';
+
+  @override
+  String get amendmentsAdminSubtitle =>
+      'Proposal → properly-noticed meeting → vote → new version.';
+
+  @override
+  String get amendmentsProposedText => 'Proposed text';
+
+  @override
+  String get amendmentsDissolutionNotice =>
+      'The dissolution process will be completed manually with legal advice; this system never dissolves the society automatically.';
+
+  @override
+  String get amendmentsNoProposals => 'No proposals yet.';
+
+  @override
+  String get amendmentsStatusesAll => 'All statuses';
+
+  @override
+  String get amendmentsMajoritySimple => 'Simple majority';
+
+  @override
+  String get amendmentsMajorityFourFifths => 'Four-fifths';
+
+  @override
+  String get amendmentsDecisionNote => 'Decision note';
+
+  @override
+  String get amendmentsVersionsTitle => 'Constitution versions';
+
+  @override
+  String get amendmentsVersionsAdminHint =>
+      'The version register only grows — it cannot be edited. New versions come only from adopted amendments.';
+
+  @override
+  String get amendmentsLoadError => 'Could not load data.';
+
+  @override
+  String get amendmentsAdminCreate => 'Create proposal';
+
+  @override
+  String amendmentsProposedBy(Object name) {
+    return 'Proposed by $name';
+  }
+
+  @override
+  String amendmentsMeetingRef(Object meeting) {
+    return 'Meeting: $meeting';
+  }
+
+  @override
+  String get amendmentsPickMeeting => 'Pick a meeting';
+
+  @override
+  String get amendmentsMeetingNotNoticed => 'notice not published';
+
+  @override
+  String get amendmentsSchedule => 'Schedule in meeting';
+
+  @override
+  String get amendmentsRecordVotes => 'Record votes';
+
+  @override
+  String get amendmentsVotesFor => 'For';
+
+  @override
+  String get amendmentsVotesAgainst => 'Against';
+
+  @override
+  String get amendmentsVotesAbstain => 'Abstain';
+
+  @override
+  String amendmentsVotesLine(Object votesFor, Object against, Object abstain) {
+    return 'Votes — for $votesFor, against $against, abstain $abstain';
+  }
+
+  @override
+  String get amendmentsDecide => 'Apply votes';
+
+  @override
+  String get amendmentsSimpleHint =>
+      'Simple majority: for > against AND for at least half + 1.';
+
+  @override
+  String get amendmentsFourFifthsHint =>
+      'Dissolution proposals need four-fifths: for at least 80% of (for + against).';
+
+  @override
+  String get amendmentsReject => 'Reject';
+
+  @override
+  String get amendmentsRejectReason => 'Rejection reason';
+
+  @override
+  String get amendmentsCertificate => 'Certificate (PDF)';
+
+  @override
+  String get amendmentsSeedHint =>
+      'Add the first (v1) text of the constitution here. Later versions come only from adopted amendments.';
+
+  @override
+  String get amendmentsSeedText => 'Original constitution text';
+
+  @override
+  String get amendmentsSeed => 'Create version 1';
+
+  @override
+  String get amendmentsSubmitSuccess => 'Proposal submitted successfully.';
+
+  @override
+  String get adminConsoleBulkConfirmYes => 'Yes, approve';
+
+  @override
+  String get adminConsoleBulkConfirmNo => 'No, go back';
+
+  @override
+  String get adminConsoleBulkSelectAll => 'Select all';
+
+  @override
+  String get commonPreviousPage => 'Previous page';
+
+  @override
+  String get commonNextPage => 'Next page';
+
+  @override
+  String get commonLoadFailed => 'Could not load data. Please try again.';
+
+  @override
+  String get commonSaveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get profileSecurityTitle => 'Security';
+
+  @override
+  String get profileAccountTitle => 'My membership';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeMemberIdLabel => 'Member ID';
+
+  @override
+  String get homeAllPayments => 'See all payments';
+
+  @override
+  String get homeDetails => 'Details';
+
+  @override
+  String get homeTilesTitle => 'Quick services';
+
+  @override
+  String get homeTilesComplaints => 'Complaints / Help';
+
+  @override
+  String get homeTilesResolutions => 'Meeting decisions';
+
+  @override
+  String get memberFundTransparencyFiltersTitle => 'Filter transactions';
+
+  @override
+  String get memberFundTransparencyFiltersShowAdvanced => 'More filters';
+
+  @override
+  String get memberFundTransparencyFiltersHideAdvanced => 'Fewer filters';
+
+  @override
+  String get memberFundTransparencyReadOnlyNote =>
+      'View only — nothing can be changed here';
+
+  @override
+  String get memberFundTransparencyVsPrevious => 'vs previous period';
+
+  @override
+  String get welfareFundDecisionLetter => 'Decision letter (PDF)';
+
+  @override
+  String get welfareFundLetterError =>
+      'Could not download the decision letter.';
+
+  @override
+  String auditReportsFyLabel(Object fy) {
+    return 'FY $fy';
+  }
+
+  @override
+  String get auditReportsPublished => 'Published';
+
+  @override
+  String get auditReportsNoSummary => 'No summary written yet.';
+
+  @override
+  String get auditReportsDownload => 'Download file';
+
+  @override
+  String get auditReportsMemberTitle => 'Annual audit summaries';
+
+  @override
+  String get auditReportsMemberHint =>
+      'Summaries of published audit reports appear here.';
+
+  @override
+  String get auditReportsMemberEmpty =>
+      'No audit summary has been published yet.';
+
+  @override
+  String get auditReportsMemberEmptyHint =>
+      'Summaries and files will appear here once the committee publishes an annual audit.';
+
+  @override
+  String auditReportsMemberCount(Object count) {
+    return '$count report(s)';
+  }
+
+  @override
+  String get auditReportsNoFile => 'No file attached';
+
+  @override
+  String get auditReportsLoadError => 'Could not load audit reports.';
+
+  @override
+  String get auditReportsDownloadError => 'Could not download the file.';
+
+  @override
+  String welfareActivitiesParticipants(Object count) {
+    return 'Participants: $count';
+  }
+
+  @override
+  String get welfareActivitiesTypesTraining => 'Training';
+
+  @override
+  String get welfareActivitiesTypesWelfare => 'Welfare';
+
+  @override
+  String get welfareActivitiesTypesOther => 'Other';
+
+  @override
+  String get welfareActivitiesMemberTitle => 'Recent welfare activities';
+
+  @override
+  String get welfareActivitiesMemberHint =>
+      'Recent activities organised by the committee.';
+
+  @override
+  String get memberNeighboursSearchPlaceholder =>
+      'Search by name or dag number';
+
+  @override
+  String get memberNeighboursNoSearchResults => 'No owners match your search.';
+
+  @override
+  String get registrationPropertyTypeOptionsLand => 'Land';
+
+  @override
+  String get registrationPropertyTypeOptionsHouse => 'House';
+
+  @override
+  String get registrationPropertyTypeOptionsFlat => 'Flat';
+
+  @override
+  String get registrationPropertyTypeOptionsPlot => 'Plot';
+
+  @override
+  String get registrationPropertyTypeOptionsOther => 'Other';
+
+  @override
+  String get registrationPropertyOwnershipOptionsSingle => 'Single';
+
+  @override
+  String get registrationPropertyOwnershipOptionsJoint => 'Joint';
+
+  @override
+  String get hubMyLandPropertiesTitle => 'My properties';
+
+  @override
+  String get hubMyLandEmpty => 'No properties added yet';
+
+  @override
+  String get hubMyLandEmptyHint =>
+      'Send a new property request to add your land details.';
+
+  @override
+  String get hubMyLandKhatian => 'Khatian no.';
+
+  @override
+  String get hubMyLandCoOwners => 'Co-owners';
+
+  @override
+  String hubMyLandCoOwnersCount(Object count) {
+    return '$count';
+  }
+
+  @override
+  String get hubMyLandStatusPending => 'Under verification';
+
+  @override
+  String get hubMyLandStatusNeedsDag => 'Dag number needed';
+
+  @override
+  String get hubMyLandRequestEdit => 'Request edit';
+
+  @override
+  String get hubMyLandDocsTitle => 'Documents';
+
+  @override
+  String get hubMyLandDocUploaded => 'Uploaded';
+
+  @override
+  String get hubMyLandDocMissing => 'Missing';
+
+  @override
+  String get hubMyLandUpload => 'Upload';
+
+  @override
+  String hubMyLandDocProperty(Object n) {
+    return 'Property $n';
+  }
+
+  @override
+  String hubMyLandPropertyLabel(Object n) {
+    return 'Property $n';
+  }
+
+  @override
+  String get hubComplaintsHelp => 'Complaints / help';
+
+  @override
+  String get hubMore => 'More';
+
+  @override
+  String get hubElectionActive => 'Election in progress';
+
+  @override
+  String hubElectionNominationsClose(Object date) {
+    return 'Nominations close: $date';
+  }
+
+  @override
+  String hubElectionVotingClose(Object date) {
+    return 'Voting closes: $date';
+  }
+
+  @override
+  String get hubElectionViewDetails => 'View details';
+
+  @override
+  String get hubTileDescNotices => 'Latest society announcements';
+
+  @override
+  String get hubTileDescEvents => 'Upcoming meetings and events';
+
+  @override
+  String get hubTileDescResolutionBook => 'Meeting decisions and attendance';
+
+  @override
+  String get hubTileDescAccounts => 'Published income and expense reports';
+
+  @override
+  String get hubTileDescRoadmap => 'The society\'s development plan';
+
+  @override
+  String get hubTileDescCommitteeRegistry => 'List of committee members';
+
+  @override
+  String get hubTileDescElections => 'Nominate and vote';
+
+  @override
+  String get hubTileDescWelfareFund => 'Apply for support';
+
+  @override
+  String get hubTileDescComplaints => 'Report a problem and track it';
+
+  @override
+  String get hubTileDescLandProtection => 'Report land encroachment or damage';
+
+  @override
+  String get hubTileDescServiceStandard => 'How long each service takes';
+
+  @override
+  String get hubTileDescEmergencyHelp => 'Emergency contact numbers';
+
+  @override
+  String get hubTileDescPetitions => 'Joint requests from members';
+
+  @override
+  String get hubTileDescAmendments => 'Proposals to amend the constitution';
+
+  @override
+  String get hubTileDescNeighbours => 'Owners of the neighbouring dags';
+
+  @override
+  String get hubTileDescPlotMap => 'See your plot boundary on the map';
+
+  @override
+  String get plotMapValidationAreaExceeds =>
+      'The drawn area is larger than your declared land quantity. It cannot exceed it - adjust the outline to fit within your plot.';
+
+  @override
+  String get memberOtherFeesTitle => 'Other Fees';
+
+  @override
+  String get memberOtherFeesSubtitle =>
+      'Pay any non-installment fee - admission, picnic, development, donation and more - in one place.';
+
+  @override
+  String get memberOtherFeesTypeLabel => 'Fee Type';
+
+  @override
+  String get memberOtherFeesPaidSuffix => 'Paid';
+
+  @override
+  String memberOtherFeesAlreadyPaid(Object type) {
+    return '$type was already paid - no further payment is needed.';
+  }
+
+  @override
+  String get memberOtherFeesAmountLabel => 'Amount';
+
+  @override
+  String get memberOtherFeesAmountInvalid =>
+      'Enter a valid amount greater than zero.';
+
+  @override
+  String get memberOtherFeesNoTypes => 'No fee is payable right now.';
+
+  @override
+  String get memberOtherFeesFixedAmountHint =>
+      'The amount is fixed by the committee\'s rate - read-only.';
+
+  @override
+  String get memberOtherFeesVariableAmountHint =>
+      'Enter the amount you are paying (must be greater than zero).';
+
+  @override
+  String get memberOtherFeesNoteLabel => 'Note / Purpose (optional)';
+
+  @override
+  String memberOtherFeesSaveSuccess(Object total) {
+    return 'Payment of ৳ $total recorded. Thank you!';
+  }
+
+  @override
+  String get memberOtherFeesHistoryTitle => 'Payment History';
+
+  @override
+  String get memberOtherFeesFilterAll => 'All fee types';
+
+  @override
+  String get memberOtherFeesFilterApply => 'Apply';
+
+  @override
+  String get memberOtherFeesFilterReset => 'Reset';
+
+  @override
+  String get memberOtherFeesSummaryTotal => 'Total paid';
+
+  @override
+  String memberOtherFeesDetailsHeads(Object n) {
+    return '+$n additional heads';
+  }
+
+  @override
+  String get memberOtherFeesDetailsAdmission => 'Recorded at registration';
+
+  @override
+  String get memberOtherFeesEmptyState => 'No other-fee payments yet.';
+
+  @override
+  String get memberOtherFeesEmptyStateFiltered =>
+      'No payments match the selected filters.';
+
+  @override
+  String get memberOtherFeesPrevPage => 'Previous';
+
+  @override
+  String get memberOtherFeesNextPage => 'Next';
+
+  @override
+  String get memberOtherFeesMethodsCash => 'Cash';
+
+  @override
+  String get memberOtherFeesMethodsBKash => 'bKash';
+
+  @override
+  String get memberOtherFeesMethodsNagad => 'Nagad';
+
+  @override
+  String get memberOtherFeesMethodsBankTransfer => 'Bank Transfer';
+
+  @override
+  String get memberOtherFeesMethodsOther => 'Other';
+
+  @override
+  String get membershipGovEventsDocumentsUploaded => 'Documents uploaded';
+
+  @override
+  String get membershipReviewDocumentProvided => 'Provided';
+
+  @override
+  String get membershipReviewApproveConfirmTitle => 'Approve this application?';
+
+  @override
+  String membershipReviewApproveConfirmMessage(Object name, Object no) {
+    return '$name (application no. $no) will be approved as a general member.';
+  }
+
+  @override
+  String membershipGovernanceDecideTitle(Object action) {
+    return '$action?';
+  }
+
+  @override
+  String membershipGovernanceDecideMessage(Object member) {
+    return 'This decision on the request from $member cannot be changed later.';
+  }
+
+  @override
+  String get membershipGovernanceActionsNoticeNoEmail =>
+      'The notice is recorded, but the email could not be sent. Tell the member another way.';
+
+  @override
+  String get membershipGovernanceActionsTerminateConfirm =>
+      'Confirm termination for this member? The decision is recorded and emailed to the member, who can file an appeal.';
+
+  @override
+  String membershipGovernanceActionsNoticeConfirm(Object member) {
+    return 'A written notice will be emailed to $member and the response period will start.';
+  }
+
+  @override
+  String get membershipGovernanceActionsConfirmTerminate =>
+      'Confirm termination';
+
+  @override
+  String membershipGovernanceActionsDropConfirm(Object member) {
+    return 'The case against $member will be closed and the member will be told by email.';
+  }
+
+  @override
+  String membershipGovernanceActionsCancelConfirm(Object member) {
+    return 'The draft action against $member will be cancelled. This cannot be undone.';
+  }
+
+  @override
+  String membershipGovernanceCorrectionsApplyConfirm(Object member) {
+    return 'The request from $member will be marked as applied. The member\'s record is not changed automatically.';
+  }
+
+  @override
+  String get adminFinanceManagementErrorsSecondApproverSame =>
+      'The first approver cannot give the second approval as well — another committee member must approve.';
+
+  @override
+  String get paymentAccountsFormQrNotKept =>
+      'The account was saved, but the server did not attach the QR image.';
+
+  @override
+  String get paymentAccountsErrorsAccountNumberLength =>
+      'Account number must be 6 to 24 digits.';
+
+  @override
+  String get memberFeesTypesInstallmentLabel => 'Installment fee';
+
+  @override
+  String get memberFeesTypesPicnicLabel => 'Picnic fee';
+
+  @override
+  String get memberFeesTypesMaintenanceLabel => 'Maintenance fee';
+
+  @override
+  String get memberFeesTypesDevelopmentLabel => 'Development fee';
+
+  @override
+  String get memberFeesTypesDonationLabel => 'Donation';
+
+  @override
+  String get memberFeesTypesExtraLabel => 'Extra fee';
+
+  @override
+  String get plotBoundariesSubtitle => 'Review member-drawn plot boundaries';
+
+  @override
+  String get plotBoundariesDisputesSubtitle =>
+      'Disputes over overlapping boundaries';
+
+  @override
+  String get plotBoundariesTabQueue => 'Review queue';
+
+  @override
+  String get plotBoundariesTabDisputes => 'Disputes';
+
+  @override
+  String get plotBoundariesSearch => 'Search by dag or member name';
+
+  @override
+  String plotBoundariesCount(String count) {
+    return '$count found';
+  }
+
+  @override
+  String get plotBoundariesEmpty => 'No boundaries found for this filter.';
+
+  @override
+  String get plotBoundariesLoadFailed => 'Could not load boundaries.';
+
+  @override
+  String plotBoundariesVersionNo(String version) {
+    return 'version $version';
+  }
+
+  @override
+  String plotBoundariesSqm(String area) {
+    return '$area m²';
+  }
+
+  @override
+  String get plotBoundariesBackToList => 'Back to list';
+
+  @override
+  String get plotBoundariesPreviewTitle => 'Boundary';
+
+  @override
+  String get plotBoundariesNoGeometry =>
+      'No shape has been drawn for this boundary yet.';
+
+  @override
+  String get plotBoundariesPendingNotice =>
+      'A member submission is awaiting review; the approved shape stays live for others until you decide.';
+
+  @override
+  String get plotBoundariesRejectionNote => 'Rejection note';
+
+  @override
+  String get plotBoundariesDeletedReason => 'Reason for deletion';
+
+  @override
+  String get plotBoundariesMember => 'Member';
+
+  @override
+  String get plotBoundariesKhatian => 'Khatian';
+
+  @override
+  String get plotBoundariesDag => 'Dag';
+
+  @override
+  String get plotBoundariesProperty => 'Property';
+
+  @override
+  String get plotBoundariesRsMatch => 'RS dag match';
+
+  @override
+  String plotBoundariesRsMatchValue(String dag, String percent) {
+    return 'RS dag No. $dag · $percent% overlap';
+  }
+
+  @override
+  String get plotBoundariesRsNoMatch => 'No RS dag overlaps this shape';
+
+  @override
+  String get plotBoundariesApprove => 'Approve';
+
+  @override
+  String get plotBoundariesReject => 'Reject';
+
+  @override
+  String get plotBoundariesAdd => 'Add boundary';
+
+  @override
+  String get plotBoundariesEdit => 'Edit shape';
+
+  @override
+  String get plotBoundariesDelete => 'Delete boundary';
+
+  @override
+  String get plotBoundariesVersions => 'Version history';
+
+  @override
+  String get plotBoundariesVersionsEmpty => 'No versions recorded yet.';
+
+  @override
+  String get plotBoundariesEvidence => 'Evidence export';
+
+  @override
+  String get plotBoundariesChangeCreate => 'Drawn';
+
+  @override
+  String get plotBoundariesChangeEdit => 'Edited';
+
+  @override
+  String get plotBoundariesChangeDelete => 'Deleted';
+
+  @override
+  String plotBoundariesByAdmin(String id) {
+    return 'Committee #$id';
+  }
+
+  @override
+  String plotBoundariesByMember(String id) {
+    return 'Member #$id';
+  }
+
+  @override
+  String get plotBoundariesNoteOptional => 'Note (optional)';
+
+  @override
+  String get plotBoundariesNoteRequired => 'Note (required)';
+
+  @override
+  String get plotBoundariesNoteNeeded => 'A note is required to reject.';
+
+  @override
+  String get plotBoundariesNoteShort =>
+      'Write a note of at least 5 characters.';
+
+  @override
+  String get plotBoundariesReasonRequired => 'Reason (required)';
+
+  @override
+  String get plotBoundariesReasonShort =>
+      'Write a reason of at least 3 characters.';
+
+  @override
+  String get plotBoundariesDeleteWarning =>
+      'The member loses this boundary immediately, but the version history is kept as evidence.';
+
+  @override
+  String get plotBoundariesApproved => 'Boundary approved.';
+
+  @override
+  String get plotBoundariesRejected => 'Boundary rejected.';
+
+  @override
+  String get plotBoundariesDeleted => 'Boundary deleted.';
+
+  @override
+  String get plotBoundariesSaved => 'Boundary saved.';
+
+  @override
+  String get plotBoundariesDisputeClosed => 'The dispute decision was saved.';
+
+  @override
+  String get plotBoundariesActionFailed =>
+      'Could not complete the action. Please try again.';
+
+  @override
+  String get plotBoundariesForbidden =>
+      'You do not have permission for this action.';
+
+  @override
+  String get plotBoundariesNotFound =>
+      'This boundary, member or property was not found.';
+
+  @override
+  String get plotBoundariesAlreadyDecided =>
+      'Someone else has already decided this. The list has been refreshed.';
+
+  @override
+  String get plotBoundariesWrongProperty =>
+      'That property does not belong to this member.';
+
+  @override
+  String get plotBoundariesOverlapConfirm =>
+      'This shape overlaps approved boundaries. Confirm below to save it and open disputes.';
+
+  @override
+  String get plotBoundariesOverlapAccept => 'Save anyway and open disputes';
+
+  @override
+  String get plotBoundariesOverlapArea => 'Overlap';
+
+  @override
+  String get plotBoundariesMemberId => 'Member ID (number)';
+
+  @override
+  String get plotBoundariesPropertyId => 'Property ID (number)';
+
+  @override
+  String get plotBoundariesDrawHint =>
+      'Tap the map to place points, drag to move them, press and hold to remove.';
+
+  @override
+  String get plotBoundariesDrawAgain => 'Draw again';
+
+  @override
+  String get plotBoundariesDisputesEmpty =>
+      'No disputes found for this filter.';
+
+  @override
+  String get plotBoundariesDisputeOpen => 'Open';
+
+  @override
+  String get plotBoundariesDisputeResolved => 'Resolved';
+
+  @override
+  String get plotBoundariesDisputeDismissed => 'Dismissed';
+
+  @override
+  String get plotBoundariesResolve => 'Resolve';
+
+  @override
+  String get plotBoundariesDismiss => 'Dismiss';
+
+  @override
+  String get plotBoundariesResolutionNote => 'Decision';
+
+  @override
+  String get complaintsAdminAssigneeNotFound =>
+      'No admin has this ID. Check the ID and try again.';
+
+  @override
+  String get complaintsAdminAssigneeAccused =>
+      'The person the complaint is about cannot be given this duty.';
+
+  @override
+  String get complaintsAdminResolveWarning =>
+      'The complainant will see this text. After this, no more updates can be sent.';
+
+  @override
+  String get complaintsAdminCloseWarning =>
+      'A closed complaint cannot be opened again. Close it?';
+
+  @override
+  String get electionsAdminDecisionWarning =>
+      'This decision cannot be changed later.';
+
+  @override
+  String get electionsAdminStepWarning =>
+      'Once this stage starts, you cannot go back to the one before. Continue?';
+
+  @override
+  String get electionsAdminTabulateWarning =>
+      'Counting ends the voting at once: nobody can vote after this. Continue?';
+
+  @override
+  String get amendmentsMeetingsUnavailable =>
+      'The list of meetings could not be loaded, or there are no meetings. Pull down to refresh.';
+
+  @override
+  String get amendmentsDecideWarning =>
+      'If the vote passes, a new version of the constitution is made and a notice is published at once. This cannot be undone.';
+
+  @override
+  String get amendmentsRejectWarning =>
+      'A rejected proposal cannot be opened again.';
+
+  @override
+  String get registersRetry => 'Try again';
+
+  @override
+  String get registersLoadFailed => 'Could not load. Please try again.';
+
+  @override
+  String get registersRequired => 'This field is required';
+
+  @override
+  String get registersSaved => 'Saved';
+
+  @override
+  String get registersReasonLabel => 'Reason';
+
+  @override
+  String get registersAssetTitle => 'Asset register';
+
+  @override
+  String get registersAssetSubtitle =>
+      'Every movable and immovable society asset.';
+
+  @override
+  String get registersAssetPdf => 'Register (PDF)';
+
+  @override
+  String get registersAssetAdd => 'New asset';
+
+  @override
+  String get registersAssetAddTitle => 'Add asset';
+
+  @override
+  String get registersAssetEditTitle => 'Edit asset';
+
+  @override
+  String get registersAssetSearch => 'Search by name/code/category…';
+
+  @override
+  String get registersAssetIncludeInactive => 'Show removed assets too';
+
+  @override
+  String get registersAssetEmpty => 'The asset register is empty.';
+
+  @override
+  String get registersAssetCode => 'Code';
+
+  @override
+  String get registersAssetName => 'Asset name';
+
+  @override
+  String get registersAssetCategory => 'Category';
+
+  @override
+  String get registersAssetAcquired => 'Acquired on';
+
+  @override
+  String get registersAssetValue => 'Value (Tk)';
+
+  @override
+  String get registersAssetCondition => 'Condition';
+
+  @override
+  String get registersAssetInactive => 'Removed';
+
+  @override
+  String get registersAssetLocation => 'Location';
+
+  @override
+  String get registersAssetDescription => 'Description';
+
+  @override
+  String get registersAssetDeactivateReason =>
+      'Reason for removing from the register:';
+
+  @override
+  String get registersAssetLoadError => 'Could not load assets.';
+
+  @override
+  String get registersAssetFormSubtitle => 'Fill in the asset details.';
+
+  @override
+  String get registersAssetValueInvalid => 'Enter a valid value';
+
+  @override
+  String get registersConditionGood => 'Good';
+
+  @override
+  String get registersConditionFair => 'Fair';
+
+  @override
+  String get registersConditionPoor => 'Poor';
+
+  @override
+  String get registersConditionLost => 'Lost';
+
+  @override
+  String get registersActTitle => 'Welfare activities';
+
+  @override
+  String get registersActSubtitle =>
+      'Record of training, welfare and other activities.';
+
+  @override
+  String get registersActPdf => 'List (PDF)';
+
+  @override
+  String get registersActAdd => 'New activity';
+
+  @override
+  String get registersActAddTitle => 'Add activity';
+
+  @override
+  String get registersActEditTitle => 'Edit activity';
+
+  @override
+  String get registersActFormHint =>
+      'The activity will appear in the welfare record.';
+
+  @override
+  String get registersActAllTypes => 'All types';
+
+  @override
+  String get registersActType => 'Type';
+
+  @override
+  String get registersActTitleLabel => 'Activity title';
+
+  @override
+  String get registersActDate => 'Date';
+
+  @override
+  String get registersActParticipantsLabel => 'Number of participants';
+
+  @override
+  String registersActParticipants(String count) {
+    return 'Participants: $count';
+  }
+
+  @override
+  String get registersActOrganizer => 'Organiser';
+
+  @override
+  String get registersActOutcome => 'Outcome';
+
+  @override
+  String get registersActEmpty => 'No activity recorded yet.';
+
+  @override
+  String get registersActLoadError => 'Could not load activities.';
+
+  @override
+  String get registersActDeleteConfirm => 'Delete this activity?';
+
+  @override
+  String get registersActCountInvalid => 'Enter 0 or more';
+
+  @override
+  String get registersActivityTypeTraining => 'Training';
+
+  @override
+  String get registersActivityTypeWelfare => 'Welfare';
+
+  @override
+  String get registersActivityTypeOther => 'Other';
+
+  @override
+  String get fundControlsTitle => 'Fund Controls & Audit';
+
+  @override
+  String get fundControlsSubtitle =>
+      'Income sources, two-person approval on large expenses, bank signatories and the annual audit — all in one place.';
+
+  @override
+  String get fundControlsTabIncomePolicy => 'Income policy';
+
+  @override
+  String get fundControlsTabThreshold => 'Two-person threshold';
+
+  @override
+  String get fundControlsTabSignatories => 'Bank signatories';
+
+  @override
+  String get fundControlsTabAudit => 'Annual audit';
+
+  @override
+  String get fundControlsTabWelfare => 'Welfare requests';
+
+  @override
+  String fundControlsReminderTitle(String fy) {
+    return 'Prepare the annual audit report (FY $fy)';
+  }
+
+  @override
+  String get fundControlsReminderBody =>
+      'The fiscal year has ended but this year\'s audit report is not in yet. This reminder shows from June.';
+
+  @override
+  String get fundControlsIncomeTitle => 'Income source policy';
+
+  @override
+  String get fundControlsIncomeHint =>
+      'Under the constitution income may only come from these sources. \'Other\' needs a written justification.';
+
+  @override
+  String get fundControlsNeedsJustification => 'Justification needed';
+
+  @override
+  String get fundControlsForeignTitle => 'Foreign funding';
+
+  @override
+  String get fundControlsForeignBody =>
+      'Foreign funding is not accepted without government approval; the system rejects it without an approval reference.';
+
+  @override
+  String get fundControlsThresholdTitle =>
+      'Second-approval threshold for expenses';
+
+  @override
+  String get fundControlsThresholdHint =>
+      'Expenses above this amount need two signatures — the second from another fund.approve_secondary holder who is not the first approver.';
+
+  @override
+  String get fundControlsDefaultTag => 'Policy default';
+
+  @override
+  String get fundControlsNewThreshold => 'New threshold (Tk)';
+
+  @override
+  String get fundControlsThresholdSave => 'Save';
+
+  @override
+  String get fundControlsAmountInvalid => 'Enter a valid amount';
+
+  @override
+  String get fundControlsSgTitle => 'Bank signatories';
+
+  @override
+  String get fundControlsSgBankLetter => 'Bank letter (PDF)';
+
+  @override
+  String get fundControlsSgAdd => 'New signatory';
+
+  @override
+  String get fundControlsSgEmpty => 'No signatory registered.';
+
+  @override
+  String get fundControlsSgMember => 'Member';
+
+  @override
+  String get fundControlsSgBank => 'Bank';
+
+  @override
+  String get fundControlsSgBranch => 'Branch';
+
+  @override
+  String get fundControlsSgAccountName => 'Account name';
+
+  @override
+  String get fundControlsSgValidity => 'Validity';
+
+  @override
+  String get fundControlsSgInactive => 'Inactive';
+
+  @override
+  String get fundControlsSgAddTitle => 'Add signatory';
+
+  @override
+  String get fundControlsSgEditTitle => 'Edit signatory';
+
+  @override
+  String get fundControlsSgLast4 => 'Last 4 digits of the account';
+
+  @override
+  String get fundControlsSgLast4Hint =>
+      'The full account number is never stored, only the last 4 digits.';
+
+  @override
+  String get fundControlsSgLast4Invalid => 'Enter exactly 4 digits';
+
+  @override
+  String get fundControlsSgScope => 'Signing authority (joint/single etc.)';
+
+  @override
+  String get fundControlsSgTermId => 'Committee term id (optional)';
+
+  @override
+  String get fundControlsSgValidFrom => 'Valid from';
+
+  @override
+  String get fundControlsSgValidTo => 'Valid to (optional)';
+
+  @override
+  String get fundControlsSgMemberRequired => 'Choose a member.';
+
+  @override
+  String get fundControlsSgDeactivateReason => 'Reason for deactivating:';
+
+  @override
+  String get fundControlsAuUploadTitle => 'Upload audit report';
+
+  @override
+  String get fundControlsAuFiscalYear => 'Fiscal year (e.g. 2025-26)';
+
+  @override
+  String get fundControlsAuReportDate => 'Report date';
+
+  @override
+  String get fundControlsAuFile => 'File (PDF/image)';
+
+  @override
+  String get fundControlsAuPickFile => 'Choose file';
+
+  @override
+  String get fundControlsAuSummary => 'Summary';
+
+  @override
+  String get fundControlsAuUpload => 'Upload';
+
+  @override
+  String get fundControlsAuListTitle => 'Audit reports';
+
+  @override
+  String get fundControlsAuEmpty => 'No audit report submitted.';
+
+  @override
+  String fundControlsAuFyLabel(String fy) {
+    return 'FY $fy';
+  }
+
+  @override
+  String get fundControlsAuPublished => 'Published';
+
+  @override
+  String get fundControlsAuUnpublished => 'Not published';
+
+  @override
+  String get fundControlsAuNoSummary => 'No summary yet.';
+
+  @override
+  String get fundControlsAuEditSummary => 'Edit summary';
+
+  @override
+  String get fundControlsAuDownload => 'Download file';
+
+  @override
+  String get fundControlsAuPublish => 'Publish to members';
+
+  @override
+  String get fundControlsWfAdminTitle => 'Welfare fund requests';
+
+  @override
+  String get fundControlsWfNoAutoApproval =>
+      'No request is approved automatically; the committee\'s written decision is final.';
+
+  @override
+  String get fundControlsWfStatusLabel => 'Status';
+
+  @override
+  String get fundControlsWfAllStatuses => 'All statuses';
+
+  @override
+  String get fundControlsWfEmpty => 'No requests.';
+
+  @override
+  String get fundControlsWfStartReview => 'Start review';
+
+  @override
+  String get fundControlsWfDecide => 'Decide';
+
+  @override
+  String get fundControlsWfDisburse => 'Mark disbursed';
+
+  @override
+  String fundControlsWfDecideTitle(String no) {
+    return 'Decision: $no';
+  }
+
+  @override
+  String fundControlsWfRequested(String amount) {
+    return 'Requested: $amount';
+  }
+
+  @override
+  String fundControlsWfApproved(String amount) {
+    return 'Approved: $amount';
+  }
+
+  @override
+  String get fundControlsWfApprovedAmount => 'Approved amount (Tk)';
+
+  @override
+  String get fundControlsWfCommitteeReason =>
+      'Committee reason (required for approval and rejection)';
+
+  @override
+  String get fundControlsWfReasonRequired => 'A reason is required.';
+
+  @override
+  String get fundControlsWfAmountRequired => 'Enter the approved amount.';
+
+  @override
+  String get fundControlsWfRequestedReason => 'Reason given';
+
+  @override
+  String get fundControlsWfStatusSubmitted => 'Submitted';
+
+  @override
+  String get fundControlsWfStatusUnderReview => 'Under review';
+
+  @override
+  String get fundControlsWfStatusDisbursed => 'Disbursed';
+
+  @override
+  String get fundControlsWfTypeMedical => 'Medical';
+
+  @override
+  String get fundControlsWfTypeEmergency => 'Emergency';
+
+  @override
+  String get fundControlsWfTypeEducation => 'Education';
+
+  @override
+  String get fundControlsWfTypeOther => 'Other';
+
+  @override
+  String get committeeRegistryTitle => 'Elected Committee';
+
+  @override
+  String get committeeRegistrySubtitle =>
+      'Current holders, terms and vacancies across the 11 council posts.';
+
+  @override
+  String get committeeRegistryExpiredWarning =>
+      'An expired council may only handle routine work';
+
+  @override
+  String get committeeRegistryHolder => 'Holder';
+
+  @override
+  String get committeeRegistryTermStart => 'Term start';
+
+  @override
+  String get committeeRegistryTermEnd => 'Term end';
+
+  @override
+  String get committeeRegistryTermEndHint =>
+      'Leave empty to default to 3 years from the start date.';
+
+  @override
+  String get committeeRegistryHistory => 'History';
+
+  @override
+  String get committeeRegistryOngoing => 'Ongoing';
+
+  @override
+  String get committeeRegistryEmptyHistory =>
+      'No term records for this post yet.';
+
+  @override
+  String get committeeRegistryEmptyVacancies =>
+      'No vacancies or resignation cases.';
+
+  @override
+  String get committeeRegistryEmptyVacanciesHint =>
+      'When a resignation or removal is recorded from the registry above, the case and its response deadline will appear here.';
+
+  @override
+  String get committeeRegistryFilterNoMatch => 'No case matches this filter.';
+
+  @override
+  String get committeeRegistryEditTerm => 'Edit term';
+
+  @override
+  String get committeeRegistryCreateTermTitle => 'New term';
+
+  @override
+  String get committeeRegistrySaveTerm => 'Save term';
+
+  @override
+  String get committeeRegistryMember => 'Member';
+
+  @override
+  String get committeeRegistryMemberRequired => 'Choose a member.';
+
+  @override
+  String get committeeRegistryCaretaker => 'Caretaker term';
+
+  @override
+  String get committeeRegistryNotes => 'Notes (optional)';
+
+  @override
+  String get committeeRegistryVacanciesTitle =>
+      'Vacancies, resignations and removals';
+
+  @override
+  String get committeeRegistryVacanciesSubtitle =>
+      'Resignation and removal cases with response deadlines, member replies and final decisions.';
+
+  @override
+  String get committeeRegistryResponseDeadline => 'Response deadline';
+
+  @override
+  String get committeeRegistryMemberResponse => 'Member response';
+
+  @override
+  String get committeeRegistryAcknowledge => 'Acknowledge resignation';
+
+  @override
+  String get committeeRegistryRemovalNotice => 'Removal notice';
+
+  @override
+  String get committeeRegistryInvestigationNote => 'Investigation note';
+
+  @override
+  String get committeeRegistryRemovalWindowHint =>
+      'The member gets 15 working days to respond in writing.';
+
+  @override
+  String get committeeRegistryIssueRemoval => 'Start removal';
+
+  @override
+  String get committeeRegistryDecisionNote => 'Decision note';
+
+  @override
+  String get committeeRegistryDecideTitle => 'Final decision';
+
+  @override
+  String get committeeRegistryDecideRemoved => 'Remove from post';
+
+  @override
+  String get committeeRegistryDecideRetained => 'Retain';
+
+  @override
+  String committeeRegistryDecideRemovedConfirm(String m) {
+    return '$m will be removed from the post and the term ended. Confirm?';
+  }
+
+  @override
+  String committeeRegistryDecideRetainedConfirm(String m) {
+    return '$m will be retained in the post. Confirm?';
+  }
+
+  @override
+  String get committeeRegistryRecordResignation => 'Record resignation';
+
+  @override
+  String committeeRegistryResignConfirm(String post) {
+    return 'A resignation will be recorded for the holder of $post (pending acknowledgement).';
+  }
+
+  @override
+  String get committeeRegistryOpenVacancy => 'Vacancy open';
+
+  @override
+  String get committeeRegistryLoadError =>
+      'Failed to load the committee registry.';
+
+  @override
+  String get committeeRegistryActionError =>
+      'The action failed. Please try again.';
+
+  @override
+  String get committeeRegistryVacant => 'Vacant';
+
+  @override
+  String committeeRegistryDaysLeft(String n) {
+    return '$n day(s) left';
+  }
+
+  @override
+  String committeeRegistryDaysOverdue(String n) {
+    return '$n day(s) overdue';
+  }
+
+  @override
+  String get committeeRegistryFilterAll => 'All';
+
+  @override
+  String get committeeRegistryFilterPending => 'Pending';
+
+  @override
+  String get committeeRegistryFilterProgress => 'In progress';
+
+  @override
+  String get committeeRegistryFilterDecided => 'Decided';
+
+  @override
+  String get committeeRegistryTermStatusActive => 'Active';
+
+  @override
+  String get committeeRegistryTermStatusExpired => 'Expired';
+
+  @override
+  String get committeeRegistryTermStatusCaretaker => 'Caretaker';
+
+  @override
+  String get committeeRegistryTermStatusVacant => 'Vacant';
+
+  @override
+  String get committeeRegistryVacancyTypeResignation => 'Resignation';
+
+  @override
+  String get committeeRegistryVacancyTypeRemoval => 'Removal';
+
+  @override
+  String get committeeRegistryVacancyStatusPendingAcknowledgement =>
+      'Pending acknowledgement';
+
+  @override
+  String get committeeRegistryVacancyStatusInvestigation =>
+      'Under investigation';
+
+  @override
+  String get committeeRegistryVacancyStatusAcknowledged => 'Acknowledged';
+
+  @override
+  String get committeeRegistryVacancyStatusDecided => 'Decided';
+
+  @override
+  String get committeeRegistrySlaOnTrack => 'On track';
+
+  @override
+  String get committeeRegistrySlaDueSoon => 'Due soon';
+
+  @override
+  String get committeeRegistrySlaOverdue => 'Overdue';
+
+  @override
+  String get committeeRegistrySlaMet => 'Met';
+
+  @override
+  String get profileDisplayTheme => 'Screen colours';
+
+  @override
+  String get profileDisplayTextSizeLabel => 'Text size';
+
+  @override
+  String get profileDisplayTextSizeSm => 'Small';
+
+  @override
+  String get profileDisplayTextSizeMd => 'Medium';
+
+  @override
+  String get profileDisplayTextSizeLg => 'Large';
+
+  @override
+  String get langBn => 'বাংলা';
+
+  @override
+  String get langEn => 'English';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSystem => 'As phone';
+
+  @override
+  String get rbFormSavedFilesLeft =>
+      'The meeting is saved. Only the files below still have to be sent.';
+
+  @override
+  String get rbFormOpenMeeting => 'Open the meeting';
+
+  @override
+  String get regPayAccountQr => 'QR code of this account';
+
+  @override
+  String get plotBoundariesDiscardTitle => 'Discard the drawing?';
+
+  @override
+  String get plotBoundariesDiscardConfirm => 'Discard';
+
+  @override
+  String get plotBoundariesDiscardMessage =>
+      'Corners that are not saved will be lost.';
+
+  @override
+  String get noticesSearchLabel => 'Search';
+
+  @override
+  String get noticesSearchPlaceholder => 'Search notices…';
+
+  @override
+  String get noticesNoMatch => 'No notices match your search';
+
+  @override
+  String get noticesLoadMore => 'Show more';
+
+  @override
+  String get noticesReadMore => 'Details';
+
+  @override
+  String get noticesCopyLink => 'Copy link';
+
+  @override
+  String get noticesLinkCopied => 'Link copied';
+
+  @override
+  String get noticesCopyFailed => 'Could not copy the link';
+
+  @override
+  String get noticesMoreNotices => 'More notices';
+
+  @override
+  String get eventsDone => 'Done';
+
+  @override
+  String get homeLandingHowTitle => 'How it works';
+
+  @override
+  String get homeLandingLatestNotices => 'Latest notices';
+
+  @override
+  String get homeLandingAllNotices => 'See all notices';
+
+  @override
+  String get homeLandingUpcomingEvents => 'Upcoming events';
+
+  @override
+  String get homeLandingAllEvents => 'See all events';
+
+  @override
+  String get homeLandingHelpSubtitle =>
+      'Talk to the office by phone or WhatsApp';
+
+  @override
+  String get authPasswordRulesTitle => 'Password rules';
+
+  @override
+  String get authPasswordRulesMinLength => 'At least 8 characters';
+
+  @override
+  String get authPasswordRulesHasDigit => 'At least one number';
+
+  @override
+  String get authPasswordRulesMatches => 'Both passwords match';
+
+  @override
+  String get authPasswordRulesMet => 'done';
+
+  @override
+  String get authPasswordRulesUnmet => 'not yet';
+
+  @override
+  String regRemovePropertyConfirm(Object n) {
+    return 'Property #$n has information entered. Remove it anyway?';
+  }
+
+  @override
+  String regPropertyAdded(Object n) {
+    return 'Property #$n added';
+  }
+
+  @override
+  String regPropertyRemoved(Object n) {
+    return 'Property #$n removed';
+  }
+
+  @override
+  String regPropertyMax(Object max) {
+    return 'You can add up to $max properties.';
+  }
+
+  @override
+  String get mpayDuesTitle => 'Dues';
+
+  @override
+  String mpayDueBy(Object date) {
+    return 'Due $date';
+  }
+
+  @override
+  String memberRoadmapImageMore(Object n) {
+    return '+ $n more';
+  }
+
+  @override
+  String get committeeBoardTitle => 'Executive Committee';
+
+  @override
+  String get committeeBoardStandingCouncil => 'Standing Council';
+
+  @override
+  String get committeeBoardMemberId => 'Member ID';
+
+  @override
+  String get committeeBoardStatPosts => 'Posts';
+
+  @override
+  String get committeeBoardStatFilled => 'Filled';
+
+  @override
+  String get committeeBoardStatVacant => 'Vacant';
+
+  @override
+  String get committeeBoardStatAttention => 'Needs attention';
+
+  @override
+  String get committeeBoardFilterFilled => 'Filled';
+
+  @override
+  String get committeeBoardFilterVacant => 'Vacant';
+
+  @override
+  String get committeeBoardSearchPlaceholder => 'Search name or post…';
+
+  @override
+  String get committeeBoardNoMatch => 'No posts match this filter.';
+
+  @override
+  String get committeeBoardAssignMember => 'Add member';
 }

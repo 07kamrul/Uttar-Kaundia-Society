@@ -3,6 +3,8 @@
 /// parsing lives in the repository.
 library;
 
+export 'amendment_entities.dart';
+
 class SlaInfo {
   const SlaInfo({required this.state, required this.daysRemaining});
 
@@ -12,10 +14,12 @@ class SlaInfo {
 }
 
 class TimelineEvent {
-  const TimelineEvent({required this.event, required this.at});
+  const TimelineEvent({required this.event, required this.at, this.actor, this.note});
 
   final String event;
   final String at;
+  final String? actor;
+  final String? note;
 }
 
 class Complaint {
@@ -31,6 +35,12 @@ class Complaint {
     required this.slaUpdate,
     required this.resolutionNote,
     required this.timeline,
+    this.complainantName,
+    this.assignedAdminName,
+    this.hasEvidence = false,
+    this.submittedAt,
+    this.acknowledgedAt,
+    this.firstUpdateAt,
   });
 
   final int id;
@@ -44,6 +54,24 @@ class Complaint {
   final SlaInfo slaUpdate;
   final String? resolutionNote;
   final List<TimelineEvent> timeline;
+  final String? complainantName;
+  final String? assignedAdminName;
+  final bool hasEvidence;
+  final String? submittedAt;
+  final String? acknowledgedAt;
+  final String? firstUpdateAt;
+
+  /// Past a deadline: not acknowledged in time, or still without a first update.
+  bool get isOverdue => slaAck.state == 'overdue' || (firstUpdateAt == null && slaUpdate.state == 'overdue');
+
+  bool get isFinal => const {'resolved', 'closed', 'rejected'}.contains(status);
+
+  /// Acknowledging puts the complaint back to "acknowledged", so a finished one
+  /// that never was acknowledged must not offer it.
+  bool get canAcknowledge => acknowledgedAt == null && !isFinal;
+  bool get canUpdate => !isFinal;
+  bool get canResolve => status != 'resolved' && status != 'closed';
+  bool get canClose => status == 'resolved';
 }
 
 class EmergencyContact {
@@ -304,55 +332,7 @@ class WelfareRequest {
   final String status;
   final num? approvedAmount;
   final String? committeeReason;
-}
 
-class ConstitutionVersion {
-  const ConstitutionVersion({
-    required this.id,
-    required this.versionNo,
-    required this.fullText,
-    required this.changesSummary,
-    required this.isCurrent,
-  });
-
-  final int id;
-  final int versionNo;
-  final String fullText;
-  final String? changesSummary;
-  final bool isCurrent;
-}
-
-class AmendmentProposal {
-  const AmendmentProposal({
-    required this.id,
-    required this.proposalNo,
-    required this.title,
-    required this.rationale,
-    required this.proposedText,
-    required this.status,
-    required this.isDissolution,
-    required this.adoptedVersionNo,
-    required this.decisionNote,
-  });
-
-  final int id;
-  final String proposalNo;
-  final String title;
-  final String rationale;
-  final String proposedText;
-  final String status;
-  final bool isDissolution;
-  final int? adoptedVersionNo;
-  final String? decisionNote;
-
-  bool get canWithdraw => status == 'submitted' || status == 'scheduled';
-}
-
-class AmendmentsData {
-  const AmendmentsData({required this.proposals, required this.versions});
-
-  final List<AmendmentProposal> proposals;
-  final List<ConstitutionVersion> versions;
-
-  int get currentVersionNo => versions.where((v) => v.isCurrent).map((v) => v.versionNo).firstOrNull ?? 1;
+  /// The committee has decided, so its letter can be downloaded.
+  bool get isDecided => const {'approved', 'rejected', 'disbursed'}.contains(status);
 }

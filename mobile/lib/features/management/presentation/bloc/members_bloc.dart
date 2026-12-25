@@ -27,16 +27,22 @@ class MembersBloc extends Bloc<MembersEvent, MembersState> {
 
   final AdminRepository _repository;
 
+  /// The latest list asked for; answers to earlier ones are ignored.
+  int _request = 0;
+
   Future<void> _onLoad(
     MembersLoadRequested e,
     Emitter<MembersState> emit,
   ) async {
+    final request = ++_request;
     emit(state.copyWith(loading: true, error: () => null));
     try {
       final items = await _repository.listMembers(
           search: state.search.isEmpty ? null : state.search);
+      if (request != _request) return;
       emit(state.copyWith(items: items, loading: false));
     } catch (err) {
+      if (request != _request) return;
       emit(state.copyWith(loading: false, error: () => err));
     }
   }

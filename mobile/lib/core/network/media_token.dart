@@ -14,6 +14,9 @@ class MediaTokenStore {
   static String? _current;
   static Timer? _timer;
 
+  /// Changes at sign-out, so a token still on its way is not kept.
+  static int _generation = 0;
+
   /// Read synchronously by [AppConfig.fileUrl]; null when logged out.
   static String? get current => _current;
 
@@ -28,12 +31,15 @@ class MediaTokenStore {
   static void clear() {
     _timer?.cancel();
     _timer = null;
+    _generation++;
     _current = null;
   }
 
   static Future<void> _fetch(ApiClient api) async {
+    final generation = _generation;
     try {
       final data = await api.getUri('/media-token') as Map<String, dynamic>;
+      if (generation != _generation) return;
       _current = data['media_token'] as String?;
     } catch (_) {
       // Keep the previous token (if any); the next tick retries.

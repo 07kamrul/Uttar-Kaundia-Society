@@ -1,7 +1,5 @@
-import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
-import '../../../core/network/api_exception.dart';
 import '../domain/committee_registry_entities.dart';
 
 /// Lenient JSON readers shared by the registers repositories (same idiom as
@@ -36,12 +34,5 @@ Future<List<MemberOption>> fetchApprovedMembers(ApiClient api) async {
 }
 
 /// DELETE with a `{reason}` body (Angular HttpClient.request('DELETE')).
-/// [ApiClient.delete] has no body parameter, so this goes through dio and
-/// maps failures to [ApiException] like every other call.
-Future<void> deleteWithReason(ApiClient api, String path, String reason) async {
-  try {
-    await api.dio.delete<dynamic>(path, data: {'reason': reason});
-  } on DioException catch (e) {
-    throw ApiException.fromDio(e);
-  }
-}
+Future<void> deleteWithReason(ApiClient api, String path, String reason) =>
+    api.delete(path, {'reason': reason});

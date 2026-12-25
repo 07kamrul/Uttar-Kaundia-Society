@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/enums/enums.dart';
+import '../../../../core/format/bn_format.dart';
 import '../../../../core/layout/responsive.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/data_url.dart';
 import '../../../../shared/widgets/phone_display.dart';
 import '../../../../shared/widgets/widgets.dart';
+import '../../../governance/pages/governance_widgets.dart' show govDate, govNumber;
 import '../../domain/admin_entities.dart';
 import 'management_widgets.dart';
-import 'submission_detail_widgets.dart' show joinAddress;
+import 'submission_detail_widgets.dart' show SignatureImage, joinAddress;
 
 /// Section cards for the read-only member record page.
 
@@ -49,7 +53,7 @@ class MemberIdentityCard extends StatelessWidget {
             value: p.fatherOrHusband),
         InfoRow(label: loc.adminMemberDetailFMother, value: p.mother),
         InfoRow(label: loc.adminMemberDetailFNid, value: p.nid),
-        InfoRow(label: loc.adminMemberDetailFDob, value: p.dob),
+        InfoRow(label: loc.adminMemberDetailFDob, value: govDate(context, p.dob)),
         InfoRow(label: loc.adminMemberDetailFGender, value: p.gender),
         InfoRow(label: loc.adminMemberDetailFOccupation, value: p.occupation),
       ],
@@ -169,16 +173,12 @@ class MemberMembershipCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InfoRow(label: loc.adminMemberDetailFJoined, value: p.createdAt),
-          InfoRow(label: loc.adminMemberDetailFUpdated, value: p.updatedAt),
-          if (p.reviewedAt != null)
-            InfoRow(
-                label: loc.adminMemberDetailFReviewedAt,
-                value: p.reviewedByName ?? p.reviewedAt!),
-          InfoRow(
-            label: loc.adminMemberDetailFAdmissionFee,
-            value: '${p.admissionFee} (${p.receiptNo})',
-          ),
+          InfoRow(label: loc.adminMemberDetailFJoined, value: govDate(context, p.createdAt)),
+          InfoRow(label: loc.adminMemberDetailFUpdated, value: govDate(context, p.updatedAt)),
+          InfoRow(label: loc.adminMemberDetailFApprovedBy, value: p.reviewedByName ?? ''),
+          InfoRow(label: loc.adminMemberDetailFReviewedAt, value: govDate(context, p.reviewedAt)),
+          if (p.status == SubmissionStatus.rejected && (p.rejectionReason ?? '').isNotEmpty)
+            InfoRow(label: loc.adminMemberDetailFRejectionReason, value: p.rejectionReason!),
         ],
       ),
     );
@@ -193,38 +193,77 @@ class MemberFeesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    final fee = profile.feeSummary;
-    final overdue = fee.dueCount > 0;
+    final p = profile;
+    final fee = p.feeSummary;
+    String money(Object? amount) => taka(amount, locale: loc.localeName);
     return ManagementSectionCard(
       title: loc.adminMemberDetailSectionsFees,
       icon: Icons.account_balance_wallet_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InfoRow(
-            label: loc.adminMemberDetailFPaidTotal,
-            value: '${fee.paidCount} · ${formatTaka(fee.paidTotal)}',
-          ),
-          InfoRow(
-            label: loc.adminMemberDetailFDueTotal,
-            value: '${fee.dueCount} · ${formatTaka(fee.dueTotal)}',
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(loc.adminMemberDetailFContribution,
-                  style: Theme.of(context).textTheme.bodySmall),
-              StatusBadge(
-                kind: overdue ? StatusKind.pending : StatusKind.approved,
-                label: overdue
-                    ? '${fee.dueCount} ${loc.adminMemberDetailMonthsOverdue}'
+          // Only members pay dues; an applicant has none yet.
+          if (p.status == SubmissionStatus.approved)
+            InfoRow(
+              label: loc.adminMemberDetailFContribution,
+              value: '',
+              valueWidget: StatusBadge(
+                kind: fee.dueCount > 0 ? StatusKind.pending : StatusKind.approved,
+                label: fee.dueCount > 0
+                    ? '${govNumber(context, fee.dueCount)} ${loc.adminMemberDetailMonthsOverdue}'
                     : loc.adminMemberDetailFullyPaid,
               ),
-            ],
+            ),
+          InfoRow(label: loc.adminMemberDetailFMonthly, value: money(p.subscription)),
+          InfoRow(label: loc.adminMemberDetailFAdmissionFee, value: money(p.admissionFee)),
+          InfoRow(
+            label: loc.adminMemberDetailFReceiptNo,
+            value: [p.receiptNo, p.paymentMethod].where((v) => v.isNotEmpty).join(' · '),
           ),
+          InfoRow(label: loc.adminMemberDetailFDueTotal, value: money(fee.dueTotal)),
+          InfoRow(label: loc.adminMemberDetailFPaidTotal, value: money(fee.paidTotal)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Photo, receipt and signature; property papers are listed per property.
+class MemberDocumentsCard extends StatelessWidget {
+  const MemberDocumentsCard({super.key, required this.profile});
+
+  final MemberProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
+    final signature = imageDataUrlBytes(profile.memberSignature);
+    final files = [
+      (loc.adminMemberDetailMemberPhoto, profile.memberPhotoUrl),
+      (loc.adminMemberDetailReceiptPhoto, profile.receiptPhotoUrl),
+    ];
+    if (signature == null && files.every((f) => f.$2 == null)) return const SizedBox.shrink();
+    return ManagementSectionCard(
+      title: loc.adminMemberDetailSectionsDocuments,
+      icon: Icons.attach_file,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (label, url) in files)
+            if (url != null)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.description_outlined),
+                title: Text(label),
+                trailing: const Icon(Icons.visibility_outlined, size: 18),
+                onTap: () => showImagePreview(context, url, label),
+              ),
+          if (signature != null)
+            InfoRow(
+              label: loc.adminMemberDetailSignature,
+              value: '',
+              valueWidget: SignatureImage(bytes: signature, label: loc.adminMemberDetailSignature),
+            ),
         ],
       ),
     );
@@ -276,11 +315,14 @@ class _InstallmentChip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${memberMonthLabel(loc, item.month)} ${item.year}',
+                Text('${memberMonthLabel(loc, item.month)} ${govNumber(context, item.year)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall),
-                Text(formatTaka(item.amount), style: theme.textTheme.bodySmall),
+                Text(taka(item.amount, locale: loc.localeName), style: theme.textTheme.bodySmall),
+                if (item.paidAt != null)
+                  Text('${loc.adminMemberDetailFPaidOn}: ${govDate(context, item.paidAt)}',
+                      style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -318,12 +360,14 @@ class MemberPicnicCard extends StatelessWidget {
                     dense: true,
                     leading: const Icon(Icons.receipt_outlined),
                     title: Text(
-                      '${pay.paymentDate} — ${formatTaka(pay.total)} (+${pay.additionalCount})',
+                      '${govDate(context, pay.paymentDate)} — ${taka(pay.total, locale: loc.localeName)}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    subtitle:
-                        pay.receiptNo != null ? Text(pay.receiptNo!) : null,
+                    subtitle: Text([
+                      '${loc.adminMemberDetailFExtraHeads}: ${govNumber(context, pay.additionalCount)}',
+                      if (pay.receiptNo != null) '${loc.adminMemberDetailFReceiptNo}: ${pay.receiptNo}',
+                    ].join(' · ')),
                   ),
               ],
             ),
@@ -415,6 +459,9 @@ class _PropertyBlock extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.w600)),
         if (prop.khatianNo != null)
           InfoRow(label: loc.adminMemberDetailFKhatian, value: prop.khatianNo!),
+        InfoRow(
+            label: loc.adminMemberDetailFDag,
+            value: [prop.dagNoCs, prop.dagNoRs].map((d) => (d ?? '').isEmpty ? '—' : d).join(' / ')),
         if (prop.holdingNumber != null)
           InfoRow(
               label: loc.adminMemberDetailFHolding, value: prop.holdingNumber!),
@@ -473,7 +520,11 @@ class MemberAuditCard extends StatelessWidget {
                     title: Text(entry.action,
                         maxLines: 2, overflow: TextOverflow.ellipsis),
                     subtitle:
-                        Text('${entry.actorName ?? ''} · ${entry.createdAt}'),
+                        Text([
+                      entry.actorName ?? '—',
+                      govDate(context, entry.createdAt),
+                      if ((entry.detail ?? '').isNotEmpty) entry.detail!,
+                    ].join(' · ')),
                   ),
               ],
             ),

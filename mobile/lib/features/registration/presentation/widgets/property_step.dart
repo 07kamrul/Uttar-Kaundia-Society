@@ -2,21 +2,35 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../core/enums/enums.dart';
+import '../../../../core/format/bn_format.dart';
+import '../../../../shared/widgets/plain_confirm.dart';
+import '../../domain/registration_form.dart';
 import '../../domain/registration_validators.dart';
 import '../bloc/registration_bloc.dart';
 import 'dag_help_sheet.dart';
 import 'registration_inputs.dart';
 import 'registration_l10n.dart';
 
+/// Screen readers do not notice a card that appears or goes away.
+void _announce(BuildContext context, String message) => SemanticsService.sendAnnouncement(
+    View.of(context), message, Directionality.of(context));
+
 /// Step 2: property count + N serially-numbered property blocks
 /// (property-list/property-item components).
 class PropertyStep extends StatelessWidget {
   const PropertyStep({super.key});
+
+  void _add(BuildContext context, RegistrationBloc bloc, int number) {
+    final l10n = AppLocalizations.of(context);
+    bloc.add(const PropertyAdded());
+    _announce(context, l10n.regPropertyAdded(bnNumber(number, locale: l10n.localeName)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +38,7 @@ class PropertyStep extends StatelessWidget {
     final bloc = context.read<RegistrationBloc>();
     final l10n = AppLocalizations.of(context);
     final f = state.form;
+    final isFull = f.properties.length >= maxProperties;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,8 +65,16 @@ class PropertyStep extends StatelessWidget {
               key: const Key('addPropertyButton'),
               style: OutlinedButton.styleFrom(minimumSize: const Size(48, 52)),
               icon: const Icon(Icons.add),
-              onPressed: f.properties.length >= maxProperties ? null : () => bloc.add(const PropertyAdded()),
+              onPressed: isFull ? null : () => _add(context, bloc, f.properties.length + 1),
               label: Text(l10n.regAddProperty),
+            ),
+          ),
+        if (state.flags.addPropertyButton && isFull)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.regPropertyMax(bnNumber(maxProperties, locale: l10n.localeName)),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
         if (state.fileError != null && state.fileError!.propertyIndex != null)
@@ -101,6 +124,24 @@ class _PropertyCard extends StatelessWidget {
 
   final int index;
 
+  /// Asks first when something was filled in; an empty card just goes.
+  Future<void> _remove(BuildContext context, RegistrationBloc bloc, PropertyItem property) async {
+    final l10n = AppLocalizations.of(context);
+    final number = bnNumber(index + 1, locale: l10n.localeName);
+    if (property.hasData) {
+      final isSure = await showPlainConfirm(
+        context,
+        title: '${l10n.registrationPropertyItemTitle} #$number',
+        consequence: l10n.regRemovePropertyConfirm(number),
+        action: l10n.regRemoveProperty,
+        destructive: true,
+      );
+      if (!isSure || !context.mounted) return;
+    }
+    bloc.add(PropertyRemoved(index));
+    _announce(context, l10n.regPropertyRemoved(number));
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<RegistrationBloc>().state;
@@ -120,7 +161,7 @@ class _PropertyCard extends StatelessWidget {
     void change(PropertyField field, String v) => bloc.add(PropertyFieldChanged(index, field, v));
 
     return RegSectionCard(
-      title: '${l10n.registrationPropertyItemTitle} #${index + 1}',
+      title: '${l10n.registrationPropertyItemTitle} #${bnNumber(index + 1, locale: l10n.localeName)}',
       icon: Icons.home_work_outlined,
       trailing: flags.addPropertyButton && state.form.properties.length > 1
           ? IconButton(
@@ -128,7 +169,7 @@ class _PropertyCard extends StatelessWidget {
               tooltip: l10n.regRemoveProperty,
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => bloc.add(PropertyRemoved(index)),
+              onPressed: () => _remove(context, bloc, p),
             )
           : null,
       child: Column(
@@ -262,6 +303,7 @@ class _PropertyCard extends StatelessWidget {
                 value: p.jointOwnerCount?.toString() ?? '',
                 prefixIcon: Icons.groups_outlined,
                 keyboardType: TextInputType.number,
+                inputFormatters: const [AsciiDigitsFormatter()],
                 error: propErr(RegErrorKind.jointOwnerCountRequired),
                 onChanged: (v) => bloc.add(JointOwnerCountChanged(index, int.tryParse(v))),
               ),
@@ -275,7 +317,7 @@ class _PropertyCard extends StatelessWidget {
               text: l10n.registrationPropertyApplicableDocsLabel,
               error: propErr(RegErrorKind.applicableDocsRequired),
             ),
-            for (final docType in state.documentOptions) _DocSection(index: index, docType: docType),
+            for (final docType in state.documentTypesFor(state.form.properties[index])) _DocSection(index: index, docType: docType),
           ],
         ],
       ),
@@ -314,7 +356,7 @@ class _OwnershipField extends StatelessWidget {
             child: RegRadioRow<OwnershipType>(
               value: OwnershipType.single,
               groupValue: group,
-              label: 'একক',
+              label: l10n.registrationPropertyOwnershipOptionsSingle,
               onChanged: (o) => bloc.add(OwnershipSelected(index, o)),
             ),
           ),
@@ -322,7 +364,7 @@ class _OwnershipField extends StatelessWidget {
             child: RegRadioRow<OwnershipType>(
               value: OwnershipType.joint,
               groupValue: group,
-              label: 'যৌথ',
+              label: l10n.registrationPropertyOwnershipOptionsJoint,
               onChanged: (o) => bloc.add(OwnershipSelected(index, o)),
             ),
           ),
@@ -402,7 +444,7 @@ class _DocSection extends StatelessWidget {
                   ),
                   if (missing && !doc.hasFile)
                     Text(l10n.registrationPropertyDocFileMissing, style: errorStyle),
-                  if (doc.hasFile && !File(doc.path!).existsSync())
+                  if (doc.hasUpload && !File(doc.path!).existsSync())
                     Text(l10n.registrationDraftReattachFilesNotice, style: errorStyle),
                 ],
               ),
@@ -470,7 +512,7 @@ class _ProofSection extends StatelessWidget {
         RegLabel(required: true, text: l10n.regProofTitle, error: error),
         const SizedBox(height: 2),
         Text(l10n.regProofHelp, style: theme.textTheme.bodySmall),
-        for (final docType in state.documentOptions)
+        for (final docType in state.documentTypesFor(p))
           Builder(builder: (context) {
             final doc = p.applicableDocs.where((d) => d.type == docType).firstOrNull;
             final attached = doc?.hasFile ?? false;

@@ -95,11 +95,11 @@ class ReviewStep extends StatelessWidget {
           icon: Icons.home_work_outlined,
           step: 2,
           rows: [
-            (l10n.registrationPropertyCountLabel, f.propertyCount?.toString() ?? ''),
-            (l10n.registrationReviewTotalPropertiesSummary(f.properties.length), ''),
+            (l10n.registrationPropertyCountLabel, f.propertyCount == null ? '' : bnNumber(f.propertyCount!, locale: l10n.localeName)),
+            (l10n.registrationReviewTotalPropertiesSummary(bnNumber(f.properties.length, locale: l10n.localeName)), ''),
             for (var i = 0; i < f.properties.length; i++)
               (
-                '${l10n.registrationPropertyItemTitle} #${i + 1}',
+                '${l10n.registrationPropertyItemTitle} #${bnNumber(i + 1, locale: l10n.localeName)}',
                 _propertySummary(f.properties[i], l10n, state.flags.dagUnknown),
               ),
           ],
@@ -111,7 +111,7 @@ class ReviewStep extends StatelessWidget {
           rows: [
             (l10n.registrationReviewUrgentContactLabel, f.urgentContactName),
             (l10n.registrationUrgentContactMobileLabel, f.urgentContactMobile),
-            (l10n.registrationReviewNomineeCountSummary(f.nominees.length), ''),
+            (l10n.registrationReviewNomineeCountSummary(bnNumber(f.nominees.length, locale: l10n.localeName)), ''),
             for (final n in f.nominees) (l10n.registrationNomineeNameLabel, n.name),
           ],
         ),
@@ -151,7 +151,7 @@ class ReviewStep extends StatelessWidget {
           'CS ${p.dagNoCs} / RS ${p.dagNoRs}',
         p.landQuantity,
         p.myShareQuantity,
-        p.ownership == OwnershipType.joint ? 'যৌথ' : 'একক',
+        p.ownership == OwnershipType.joint ? l10n.registrationPropertyOwnershipOptionsJoint : l10n.registrationPropertyOwnershipOptionsSingle,
       ].where((s) => s.isNotEmpty).join(' · ');
 }
 

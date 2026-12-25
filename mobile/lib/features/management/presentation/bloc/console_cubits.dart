@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../data/console_repository.dart';
 import '../../domain/console_entities.dart';
 
@@ -48,7 +51,8 @@ class PhoneFixesCubit extends Cubit<LoadState<PhoneFix>> {
   Future<void> load() async {
     emit(state.copyWith(loading: true, loadFailed: false));
     try {
-      emit(state.copyWith(items: await _repository.list(), loading: false));
+      final items = await _repository.list();
+      emit(state.copyWith(items: items, loading: false));
     } catch (_) {
       emit(state.copyWith(loading: false, loadFailed: true));
     }
@@ -81,18 +85,24 @@ class MembershipApplicationsCubit extends Cubit<LoadState<MembershipApplication>
   String? status;
   String search = '';
 
+  /// Counts the loads, so a slow older answer never replaces a newer one.
+  int _loadNo = 0;
+
   Future<void> load() async {
-    emit(state.copyWith(loading: true, loadFailed: false));
+    final no = ++_loadNo;
+    _emit(state.copyWith(loading: true, loadFailed: false));
     try {
       final rows = await _repository.list(status: status, search: search.length >= 2 ? search : null);
-      emit(state.copyWith(items: rows, loading: false));
+      if (no == _loadNo) _emit(state.copyWith(items: rows, loading: false));
     } catch (_) {
-      emit(state.copyWith(loading: false, loadFailed: true));
+      if (no == _loadNo) _emit(state.copyWith(loading: false, loadFailed: true));
     }
   }
 
+  /// The rows of the old filter go at once: they do not match the new one.
   Future<void> setStatus(String? value) {
     status = value;
+    _emit(state.copyWith(items: const []));
     return load();
   }
 
@@ -101,22 +111,42 @@ class MembershipApplicationsCubit extends Cubit<LoadState<MembershipApplication>
     return load();
   }
 
-  Future<void> startReview(MembershipApplication a) => _act(a, () => _repository.startReview(a.id));
+  Future<bool> startReview(MembershipApplication a) => _act(a, () => _repository.startReview(a.id));
 
-  Future<void> approve(MembershipApplication a) => _act(a, () => _repository.approve(a.id));
+  Future<bool> approve(MembershipApplication a) => _act(a, () => _repository.approve(a.id));
 
-  Future<void> reject(MembershipApplication a, String reason) => _act(a, () => _repository.reject(a.id, reason));
+  Future<bool> reject(MembershipApplication a, String reason) => _act(a, () => _repository.reject(a.id, reason));
 
-  Future<void> _act(MembershipApplication a, Future<void> Function() run) async {
-    if (state.busyId != null) return;
-    emit(state.copyWith(busyId: () => a.id, actionError: () => null));
+  /// The PDF letter; null when it could not be fetched ([LoadState.actionError]
+  /// says why).
+  Future<List<int>?> letter(MembershipApplication a) async {
+    List<int>? bytes;
+    await _act(a, () async => bytes = await _repository.letter(a.id), changesList: false);
+    return bytes;
+  }
+
+  /// Runs one action at a time. False when another one is still running or
+  /// this one failed ([LoadState.actionError]).
+  Future<bool> _act(MembershipApplication a, Future<void> Function() run, {bool changesList = true}) async {
+    if (state.busyId != null) return false;
+    _emit(state.copyWith(busyId: () => a.id, actionError: () => null));
     try {
       await run();
-      emit(state.copyWith(busyId: () => null));
     } catch (e) {
-      emit(state.copyWith(busyId: () => null, actionError: () => e));
+      _emit(state.copyWith(busyId: () => null, actionError: () => e));
+      if (changesList && _changedByOthers(e)) unawaited(load());
+      return false;
     }
-    await load();
+    _emit(state.copyWith(busyId: () => null));
+    if (changesList) unawaited(load());
+    return true;
+  }
+
+  /// Somebody else decided or removed the application: the row is out of date.
+  static bool _changedByOthers(Object e) => e is ApiException && (e.statusCode == 409 || e.statusCode == 404);
+
+  void _emit(LoadState<MembershipApplication> next) {
+    if (!isClosed) emit(next);
   }
 }
 

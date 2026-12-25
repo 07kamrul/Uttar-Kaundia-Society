@@ -260,8 +260,8 @@ void main() {
           isFalse);
     });
 
-    test('flags off keeps the legacy Bangla payment_method', () {
-      expect(build(_form().copyWith(paymentMethod: PaymentMethod.cash))['payment_method'], 'ক্যাশ');
+    test('flags off still sends the canonical payment_method the account check needs', () {
+      expect(build(_form().copyWith(paymentMethod: PaymentMethod.cash))['payment_method'], 'cash');
     });
 
     test('hide-nationality defaults a blank nationality to বাংলাদেশী', () {

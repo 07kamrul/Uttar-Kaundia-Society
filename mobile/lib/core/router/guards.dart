@@ -9,22 +9,24 @@ import '../navigation/nav_items.dart';
 
 /// go_router redirect guard, mirroring Angular authGuard + permissionGuard:
 /// - unauthenticated access to guarded routes -> /login (remembering returnUrl)
+/// - applicant -> their own /application area only
 /// - member with must_change_password -> /change-password
 /// - insufficient permission -> /403
 String? appRedirect(BuildContext context, GoRouterState state) {
   final session = sl<SessionManager>().session;
   final loc = state.uri.toString();
-  final isPublic = _publicPrefixes.any((p) => loc == p || loc.startsWith('$p/'));
+  // Path only: `/login?returnUrl=...` must count as public, or it redirects
+  // to itself for ever.
+  final path = state.uri.path;
+  final isPublic = _publicPrefixes.any((p) => path == p || path.startsWith('$p/'));
 
   if (session == null) {
     if (isPublic) return null;
     return '/login?returnUrl=${Uri.encodeComponent(loc)}';
   }
-  if (session.mustChangePassword && loc != '/change-password' && !isPublic) {
-    return '/change-password';
-  }
-  if (isPublic) {
-    if (loc == '/login' || loc == '/register') return null;
+  if (!isPublic) {
+    final redirect = sessionRedirect(session, loc);
+    if (redirect != null) return redirect;
   }
 
   if (flagEnabled(FeatureFlag.payMergedPage)) {
@@ -40,19 +42,46 @@ String? appRedirect(BuildContext context, GoRouterState state) {
   return null;
 }
 
+const applicantHome = '/application';
+const applicantEdit = '/application/edit';
+const applicantChangePassword = '/application/change-password';
+
+/// Role-based redirect for signed-in pages (Angular authGuard + the applicant
+/// roleGuard); null when the account may continue to the permission check.
+@visibleForTesting
+String? sessionRedirect(Session session, String loc) {
+  final path = loc.split('?').first;
+  final inApplicantArea = path == applicantHome || path.startsWith('$applicantHome/');
+  if (session.isApplicant) {
+    if (session.mustChangePassword) {
+      return path == applicantChangePassword ? null : applicantChangePassword;
+    }
+    return inApplicantArea ? null : applicantHome;
+  }
+  if (inApplicantArea) return landingRoute(session);
+  // Admins are exempt: the backend has no admin change-password endpoint, so
+  // blocking them would lock the account.
+  if (session.mustChangePassword && session.isMemberTier && path != '/change-password') {
+    return '/change-password';
+  }
+  return null;
+}
+
 /// With pay_merged_page on, the three old payment routes land on /payments.
 /// Mirrors Angular `payMergedRedirect(kind)` (`?type=picnic` becomes
 /// `?kind=other_fee&fee=picnic`). Null for every other route.
 @visibleForTesting
 String? mergedPaymentsRedirect(String loc) {
   final path = loc.split('?').first;
-  return switch (path) {
+  final target = switch (path) {
     '/installments' => '/payments?kind=installment',
     '/cost-shares' => '/payments?kind=cost_share',
     '/picnic-payment' => '/payments?kind=other_fee&fee=picnic',
     '/other-fees' => _otherFeesMergedRedirect(loc),
     _ => null,
   };
+  final isPayLink = Uri.tryParse(loc)?.queryParameters['pay'] == '1';
+  return target != null && isPayLink ? '$target&pay=1' : target;
 }
 
 /// `/other-fees?type=x` keeps the preselected fee as `fee=x`.
@@ -75,8 +104,10 @@ const _publicPrefixes = [
 
 const _areaPermissions = <String, List<String>>{
   '/installments-management': ['manage_finance'],
+  '/fees-management': ['manage_finance'],
   '/picnic-payments': ['manage_finance'],
   '/fee-settings': ['manage_fee_settings'],
+  '/payment-accounts': ['manage_payment_accounts'],
   '/society-costs': ['manage_costs'],
   '/finance-management': ['manage_finance'],
   '/payment-verifications': ['manage_finance'],
@@ -85,9 +116,19 @@ const _areaPermissions = <String, List<String>>{
   '/notices-management': ['manage_notices'],
   // Batch 5 console pages (same permissions as the Angular routes).
   '/applications': ['membership.review', 'membership_application.manage'],
+  '/membership-review': ['membership_application.manage'],
+  '/membership-governance': [
+    'member_waiver.manage',
+    'member_suspension.manage',
+    'membership_appeal.manage',
+  ],
+  '/complaints-admin': ['complaint.manage', 'complaint.investigate'],
+  '/elections-admin': ['election.manage'],
+  '/amendments-admin': ['amendment.manage'],
   '/notices-events': ['manage_notices'],
   '/phone-fixes': ['member.manage'],
   '/advanced/cache': ['manage_system_config'],
+  '/advanced/login-readiness': ['manage_system_config'],
   '/events-management': ['manage_notices'],
   '/roles': ['manage_roles', 'manage_users'],
   '/audit-log': ['view_audit_log'],
@@ -101,8 +142,8 @@ const _areaPermissions = <String, List<String>>{
   '/service-standard': ['service_standard.view'],
   '/complaints/land-protection': ['land_complaint.create'],
   // Governance registers (same permissions as the Angular route guards).
-  '/committee-registry': ['committee_registry.manage'],
   '/fund-controls': ['fund.manage', 'signatory.manage', 'audit_report.manage', 'welfare_fund.review'],
+  '/plot-boundaries': ['boundary.review'],
   '/asset-register': ['asset_register.manage'],
   '/welfare-activities': ['welfare_activity.manage'],
 };
@@ -120,6 +161,7 @@ const _areaPrefixPermissions = <String, List<String>>{
 /// Member-area pages require profile.view_own (permissionGuard in Angular).
 const _memberPages = [
   '/profile',
+  AppNav.membershipRoute,
   '/installments',
   '/cost-shares',
   '/payments',

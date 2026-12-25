@@ -30,6 +30,15 @@ Future<void> refreshRbac(RbacBloc bloc) async {
   }
 }
 
+/// The name of a role as people say it; a role the app does not know keeps its own.
+String roleNameLabel(AppLocalizations loc, String name) => switch (name) {
+      'super_admin' => loc.adminRoleManagementRolesSuperAdmin,
+      'administrator' => loc.adminRoleManagementRolesAdministrator,
+      'executive_committee' => loc.adminRoleManagementRolesExecutiveCommittee,
+      'member' => loc.adminRoleManagementRolesMember,
+      _ => name,
+    };
+
 String adminRoleLabel(AppLocalizations loc, AdminRoleName role) => switch (role) {
       AdminRoleName.administrator => loc.superadminRoleAdministrator,
       AdminRoleName.executiveCommittee => loc.superadminRoleExecutiveCommittee,
@@ -246,7 +255,7 @@ class _UserOverridesCard extends StatelessWidget {
               for (final u in state.users)
                 DropdownMenuItem(
                   value: u.id,
-                  child: Text('${u.name} (${u.role})', overflow: TextOverflow.ellipsis),
+                  child: Text('${u.name} (${u.email})', overflow: TextOverflow.ellipsis),
                 ),
             ],
             onChanged: (value) {
@@ -294,9 +303,19 @@ class _RoleAssignRow extends StatelessWidget {
       label: loc.adminRoleManagementUserOverridesSaveRoleButton,
       variant: AppButtonVariant.secondary,
       loading: state.savingRoleAssign,
-      onPressed: () => bloc.add(const RbacRoleAssignSubmitted()),
+      onPressed: draft == null || draft == state.selectedUser?.role
+          ? null
+          : () => bloc.add(const RbacRoleAssignSubmitted()),
     );
-    return _FieldWithAction(field: dropdown, action: button);
+    final role = state.selectedUser?.role;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+      _FieldWithAction(field: dropdown, action: button),
+      if (role != null)
+        Text(
+          loc.adminRoleManagementOverrideRoleNow(roleNameLabel(loc, role)),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+    ]);
   }
 }
 

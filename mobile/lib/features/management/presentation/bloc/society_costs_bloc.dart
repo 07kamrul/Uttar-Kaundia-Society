@@ -10,6 +10,12 @@ import '../../domain/finance_entities.dart';
 part 'society_costs_event.dart';
 part 'society_costs_state.dart';
 
+/// The cost was saved, its receipt was not.
+class ReceiptUploadFailure {
+  const ReceiptUploadFailure(this.cause);
+  final Object cause;
+}
+
 class SocietyCostsBloc extends Bloc<SocietyCostsEvent, SocietyCostsState> {
   SocietyCostsBloc(
       {required AdminRepository adminRepository,
@@ -163,15 +169,23 @@ class SocietyCostsBloc extends Bloc<SocietyCostsEvent, SocietyCostsState> {
       final cost = editingId == null
           ? await _costs.createCost(input)
           : await _costs.updateCost(editingId, input);
-      if (receiptPath != null) {
-        await _costs.uploadReceipt(cost.id, receiptPath);
-      }
-      emit(state.copyWith(busy: false));
+      // The cost is saved now: a lost receipt must not invite saving it again.
+      final receiptError = receiptPath == null ? null : await _uploadReceipt(cost.id, receiptPath);
+      emit(state.copyWith(busy: false, actionError: () => receiptError));
       await _refresh(emit);
       return true;
     } catch (e) {
       emit(state.copyWith(busy: false, actionError: () => e));
       return false;
+    }
+  }
+
+  Future<ReceiptUploadFailure?> _uploadReceipt(int costId, String path) async {
+    try {
+      await _costs.uploadReceipt(costId, path);
+      return null;
+    } catch (e) {
+      return ReceiptUploadFailure(e);
     }
   }
 
@@ -264,8 +278,9 @@ class SocietyCostsBloc extends Bloc<SocietyCostsEvent, SocietyCostsState> {
         if (state.splitMethod == CostSplitMethod.manual && manual.isNotEmpty) {
           emit(state.copyWith(splitPreview: result, splitLoading: false));
         } else {
+          // The members come with it, ready for typing amounts by hand.
           emit(state.copyWith(
-            splitPreview: const [],
+            splitPreview: result,
             manualAmounts: [
               for (final row in result)
                 ManualAmount(

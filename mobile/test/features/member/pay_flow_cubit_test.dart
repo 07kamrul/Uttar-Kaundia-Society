@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaundia_app/core/network/api_exception.dart';
 import 'package:kaundia_app/features/member/domain/merged_payment_entities.dart';
@@ -23,11 +25,12 @@ void main() {
         .thenAnswer((_) async => historyItem());
   });
 
-  PayFlowCubit make({PaymentSummary? summary, String? preselectFee}) =>
+  PayFlowCubit make({PaymentSummary? summary, PaymentKind? preselectKind, String? preselectFee}) =>
       PayFlowCubit(
         summary: summary ?? sampleSummary(),
         repository: repo,
         now: () => today,
+        preselectKind: preselectKind,
         preselectFee: preselectFee,
       );
 
@@ -99,6 +102,17 @@ void main() {
       expect(c.state.total, 300);
     });
 
+    test('a link for one kind of due ticks only that kind', () {
+      expect(make(preselectKind: PaymentKind.costShare).state.selectedDues, {'cost_share:7'});
+      expect(make(preselectKind: PaymentKind.installment).state.selectedDues, {'installment:41', 'installment:42'});
+    });
+
+    test('a link for other fees ticks no dues', () {
+      final state = make(preselectKind: PaymentKind.otherFee).state;
+      expect(state.selectedDues, isEmpty);
+      expect(state.selectedFees, isNotEmpty);
+    });
+
     test('next moves to step 2 only when something valid is selected', () {
       final c = make(summary: sampleSummary(dues: const []));
       c.next();
@@ -112,6 +126,32 @@ void main() {
   });
 
   group('step 2: how did you pay', () {
+    test('cash is dropped again when an installment is ticked afterwards', () {
+      final c = make();
+      final installments = c.state.summary.dues.where((d) => d.kind == PaymentKind.installment).toList();
+      installments.forEach(c.toggleDue);
+      c.next();
+      c.selectMethod(PaymentMethod.cash);
+      expect(c.state.method, PaymentMethod.cash);
+      c.back();
+      c.toggleDue(installments.first);
+      expect(c.state.method, isNull);
+    });
+
+    test('closing while a payment is on its way does not fail', () async {
+      final sending = Completer<void>();
+      when(() => repo.submitInstallments(any())).thenAnswer((_) => sending.future);
+      final c = make()..next();
+      c.selectMethod(PaymentMethod.bkash);
+      c.setReference('ABCD1234');
+      expect(c.state.canSubmit, isTrue);
+      final done = c.submit();
+      await c.close();
+      sending.complete();
+      await expectLater(done, completes);
+      expect(c.anySucceeded, isTrue);
+    });
+
     PayFlowCubit atStep2() {
       final c = make()..next();
       return c;

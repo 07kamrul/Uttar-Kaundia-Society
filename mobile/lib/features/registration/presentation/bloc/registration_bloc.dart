@@ -18,6 +18,9 @@ import '../../data/geo_repository.dart';
 import '../../data/registration_config_repository.dart';
 import '../../data/registration_draft_service.dart';
 import '../../data/registration_repository.dart';
+import '../../../../shared/widgets/payment_method_widgets.dart' show accountsFor, firstAccountId;
+import '../../../applicant/domain/application_review.dart';
+import '../../domain/correction_start.dart';
 import '../../domain/reg_flags.dart';
 import '../../domain/registration_form.dart';
 import '../../domain/registration_validators.dart';
@@ -56,7 +59,9 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     FeatureFlagsService? flagsService,
     RegistrationConfigRepository? registrationConfigRepository,
     ImageShrinker shrinkImage = _defaultShrink,
-  })  : _registrationRepository = registrationRepository,
+    Future<CorrectionStart?> Function()? loadCorrection,
+  })  : _loadCorrection = loadCorrection,
+        _registrationRepository = registrationRepository,
         _flagsService = flagsService,
         _registrationConfigRepository = registrationConfigRepository,
         _shrinkImage = shrinkImage,
@@ -94,6 +99,8 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     on<ReceiptFileRemoved>(_onReceiptFileRemoved);
     on<PaymentMethodSelected>(_onPaymentMethod);
     on<FeeRetryRequested>(_onFeeRetry);
+    on<PaymentAccountSelected>(_onPaymentAccount);
+    on<RegistrationConfigRetryRequested>((e, emit) => _loadRegistrationConfig(emit));
     on<SubscriptionRetryRequested>(_onSubscriptionRetry);
     on<SubmissionDateChanged>(_onSubmissionDate);
     on<DeclarationToggled>(_onDeclaration);
@@ -128,6 +135,15 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
   final RegistrationConfigRepository? _registrationConfigRepository;
   final ImageShrinker _shrinkImage;
 
+  /// Set when an applicant corrects a returned application: the form comes from
+  /// the server (null = locked) and the public draft is never touched.
+  final Future<CorrectionStart?> Function()? _loadCorrection;
+
+  bool get _isCorrection => _loadCorrection != null;
+
+  /// Payment of the application being corrected.
+  ({PaymentMethod method, int? accountId})? _storedPayment;
+
   RegFlags get _flags => state.flags;
 
   /// ASCII digits under regSimplifiedUi (members type Bangla digits); as typed otherwise.
@@ -144,6 +160,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       await flagsService.load().timeout(_flagsLoadTimeout, onTimeout: () {});
     }
     final flags = flagsService == null ? state.flags : RegFlags.from(flagsService.isEnabled);
+    if (_isCorrection) return _startCorrection(flags, emit);
     final today = DateTime.now();
     final submissionDate = '${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
@@ -180,10 +197,39 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       draftLastSaved: draftLastSaved,
     ));
 
+    await _loadReferenceData(flags, form, emit);
+  }
+
+  Future<void> _startCorrection(RegFlags flags, Emitter<RegistrationState> emit) async {
+    emit(state.copyWith(flags: flags, status: RegistrationStatus.loading));
+    final CorrectionStart? start;
+    try {
+      start = await _loadCorrection!();
+    } catch (_) {
+      // Never fall back to an empty form: saving it would overwrite the record.
+      emit(state.copyWith(status: RegistrationStatus.loadFailed));
+      return;
+    }
+    if (start == null) {
+      emit(state.copyWith(status: RegistrationStatus.locked));
+      return;
+    }
+    _storedPayment = (method: start.form.paymentMethod, accountId: start.form.paymentAccountId);
+    emit(state.copyWith(
+      status: RegistrationStatus.ready,
+      form: start.form,
+      currentStep: firstStepToCorrect(start.context.fields) ?? 1,
+      correction: start.context,
+    ));
+    await _loadReferenceData(flags, start.form, emit);
+  }
+
+  Future<void> _loadReferenceData(
+      RegFlags flags, RegistrationForm form, Emitter<RegistrationState> emit) async {
     await _loadFee(emit);
     await _loadConfigLists(emit);
     await _loadGeo(emit);
-    if (flags.simplifiedUi) await _loadRegistrationConfig(emit);
+    await _loadRegistrationConfig(emit);
     if (form.totalShareQuantity > 0) {
       await _refreshQuote(emit, form.totalShareQuantity);
     }
@@ -197,6 +243,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       consentVersion: config.consentVersion,
       paymentAccounts: config.paymentAccounts,
       configLoaded: true,
+      configFailed: config.loadFailed,
     ));
   }
 
@@ -239,7 +286,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       ),
       currentStep: 1,
       draftRestored: false,
-      draftLastSaved: null,
+      clearDraftLastSaved: true,
       submitAttempted: false,
       stepErrors: const [],
     ));
@@ -253,9 +300,11 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
 
   void _scheduleAutosave(RegistrationState nextState) {
     _autosaveTimer?.cancel();
-    _autosaveTimer = Timer(_autosaveDebounce, () {
-      _draftService.save(nextState.form, nextState.currentStep);
-    });
+    _autosaveTimer = Timer(_autosaveDebounce, () => _saveDraft(nextState.form, nextState.currentStep));
+  }
+
+  void _saveDraft(RegistrationForm form, int step) {
+    if (!_isCorrection) _draftService.save(form, step);
   }
 
   /// Emits a form change, reschedules autosave, and (for property inputs)
@@ -606,7 +655,29 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       _emitFormChange(emit, state.form.copyWith(clearReceiptFile: true));
 
   void _onPaymentMethod(PaymentMethodSelected e, Emitter<RegistrationState> emit) =>
-      _emitFormChange(emit, state.form.copyWith(paymentMethod: e.method));
+      _emitFormChange(
+        emit,
+        state.form.copyWith(paymentMethod: e.method, paymentAccountId: () => _accountFor(e.method)),
+      );
+
+  /// The form names an account on offer for its method. An application being
+  /// corrected may keep its stored payment even when that account was closed.
+  bool _isAccountValid(RegistrationForm form) =>
+      _storedPayment == (method: form.paymentMethod, accountId: form.paymentAccountId) ||
+      accountsFor(form.paymentMethod, state.paymentAccounts).any((a) => a.id == form.paymentAccountId);
+
+  /// First active account of a newly chosen method. Going back to the method an
+  /// application was stored with restores its account, so the server keeps the
+  /// original payment details.
+  int? _accountFor(PaymentMethod method) {
+    if (method == state.form.paymentMethod && _isAccountValid(state.form)) return state.form.paymentAccountId;
+    final stored = _storedPayment;
+    if (stored != null && stored.method == method) return stored.accountId;
+    return firstAccountId(method, state.paymentAccounts);
+  }
+
+  void _onPaymentAccount(PaymentAccountSelected e, Emitter<RegistrationState> emit) =>
+      _emitFormChange(emit, state.form.copyWith(paymentAccountId: () => e.accountId));
 
   // -- step 5 ---------------------------------------------------------------
 
@@ -647,11 +718,21 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
     if (state.currentStep > 1) _goToStep(state.currentStep - 1, emit, validate: false);
   }
 
+  /// Step errors judged with the live fee, quote and society accounts.
+  List<RegError> _errorsOf(int step, RegistrationForm form) => validateStep(
+        step,
+        form,
+        hasAdmissionFee: state.hasAdmissionFee,
+        hasSubscription: state.hasSubscription,
+        isAccountValid: _isAccountValid(form),
+        flags: _flags,
+      );
+
   void _goToStep(int target, Emitter<RegistrationState> emit, {bool validate = true}) {
     if (target < 1 || target > wizardStepCount) return;
     if (validate && target > state.currentStep) {
       for (var s = state.currentStep; s < target; s++) {
-        final errors = validateStep(s, state.form, flags: _flags);
+        final errors = _errorsOf(s, state.form);
         if (errors.isNotEmpty) {
           // Stay on the offending step and surface the messages (mirrors the
           // Angular goToStep early return).
@@ -672,21 +753,20 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       submitErrors: const [],
     );
     emit(next);
-    _draftService.save(next.form, next.currentStep);
+    _saveDraft(next.form, next.currentStep);
   }
 
   // -- submit ---------------------------------------------------------------
 
   Future<void> _onSubmit(SubmitRequested e, Emitter<RegistrationState> emit) async {
+    if (state.status != RegistrationStatus.ready && _isCorrection) return;
     final f = state.form.consentVersion.isEmpty && state.consentVersion.isNotEmpty
         ? state.form.copyWith(consentVersion: state.consentVersion)
         : state.form;
-    final clientErrors = [
-      ...validateAllSteps(f,
-          hasAdmissionFee: state.hasAdmissionFee, hasSubscription: state.hasSubscription, flags: _flags),
-    ];
+    final errorsByStep = {for (var step = 1; step < wizardStepCount; step++) step: _errorsOf(step, f)};
+    final clientErrors = [for (final errors in errorsByStep.values) ...errors];
     if (clientErrors.isNotEmpty) {
-      final invalid = firstInvalidStep(f, flags: _flags) ?? 1;
+      final invalid = errorsByStep.entries.firstWhere((e) => e.value.isNotEmpty).key;
       emit(state.copyWith(
         stepErrors: clientErrors,
         submitAttempted: true,
@@ -724,7 +804,11 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
       emit(next);
       if (mapped.step != null) {
         emit(next.copyWith(currentStep: mapped.step, stepErrors: const []));
-        _draftService.save(next.form, mapped.step!);
+        _saveDraft(next.form, mapped.step!);
+      }
+      // The chosen account was closed meanwhile: offer the current ones.
+      if (mapped.items.any((i) => i.kind == SubmitErrorKind.paymentAccountUnavailable)) {
+        await _loadRegistrationConfig(emit);
       }
     } catch (_) {
       emit(state.copyWith(
@@ -738,7 +822,7 @@ class RegistrationBloc extends Bloc<RegistrationEvent, RegistrationState> {
 
   Future<void> _onSubmitAcknowledged(SubmitSuccessAcknowledged e, Emitter<RegistrationState> emit) async {
     // Draft is cleared only after a confirmed 201 submission.
-    await _draftService.clear();
+    if (!_isCorrection) await _draftService.clear();
   }
 
   /// JPG/PNG/PDF ≤5MB guard mirroring the Angular doc checks.

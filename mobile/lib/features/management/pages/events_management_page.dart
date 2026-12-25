@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/format/bn_format.dart';
 import '../../../core/di/injector.dart';
 import '../../../core/network/api_client.dart';
 import '../../../l10n/app_localizations.dart';
@@ -61,7 +62,7 @@ class _EventsManagementPageState extends State<EventsManagementPage> {
         onRefresh: () => reloadAndWait<EventsEvent, ContentListState<EventItem>>(
           bloc,
           const EventsLoadRequested(),
-          (s) => s.loading,
+          whileLoading: (s) => s.loading,
         ),
         children: [
           PageHeader(
@@ -125,11 +126,10 @@ class _EventsManagementPageState extends State<EventsManagementPage> {
   Widget _card(BuildContext context, ContentListState<EventItem> state,
       EventsBloc bloc, EventItem e) {
     final loc = AppLocalizations.of(context);
-    final (startDate, startTime) = datetimeParts(e.startAt);
-    final (endDate, endTime) = datetimeParts(e.endAt);
-    final when = endDate.isEmpty
-        ? '$startDate $startTime'
-        : '$startDate $startTime → $endDate $endTime';
+    final when = [
+      for (final iso in [e.startAt, e.endAt])
+        if (DateTime.tryParse(iso ?? '') case final time?) bnDateTime(time.toLocal(), locale: loc.localeName),
+    ].join(' → ');
     return ContentItemCard(
       key: ValueKey(e.id),
       title: e.title,
@@ -199,6 +199,7 @@ class _EventFormState extends State<_EventForm> {
   late bool _published = widget.editing?.isPublished ?? false;
   late bool _membersOnly = widget.editing?.isMembersOnly ?? false;
   bool _saving = false;
+  bool _isSaveFailed = false;
   String? _error;
 
   @override
@@ -214,6 +215,7 @@ class _EventFormState extends State<_EventForm> {
     final loc = AppLocalizations.of(context);
     final categories = widget.bloc.state.categories;
     return FormSheet(
+      error: _isSaveFailed ? loc.adminEventsErrorsSaveFailed : null,
       icon: Icons.event_outlined,
       title: widget.editing == null
           ? loc.adminEventsFormCreateTitle
@@ -319,7 +321,10 @@ class _EventFormState extends State<_EventForm> {
     }
     String? optional(TextEditingController c) =>
         c.text.trim().isEmpty ? null : c.text.trim();
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _isSaveFailed = false;
+    });
     final ok = await dispatchForBool(
       widget.bloc,
       (c) => EventSaveRequested(
@@ -338,7 +343,10 @@ class _EventFormState extends State<_EventForm> {
       ),
     );
     if (!mounted) return;
-    setState(() => _saving = false);
+    setState(() {
+      _saving = false;
+      _isSaveFailed = !ok;
+    });
     if (ok) Navigator.of(context).pop(true);
   }
 }

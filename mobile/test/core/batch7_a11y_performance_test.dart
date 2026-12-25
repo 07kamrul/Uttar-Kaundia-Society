@@ -89,11 +89,13 @@ void main() {
       await prefs.setMapTourDone(true);
       final again = AppPreferences(await SharedPreferences.getInstance());
       expect(again.textScale, 1.15);
+      await prefs.setTextScale(AppPreferences.textScaleSmall);
+      expect(again.textScale, 0.9375);
       expect(again.dataSaver, isTrue);
       expect(again.mapTourDone, isTrue);
     });
 
-    test('only the two supported text scales are accepted', () async {
+    test('only the three supported text scales are accepted', () async {
       SharedPreferences.setMockInitialValues({'krmf_text_size': 3.0});
       final prefs = AppPreferences(await SharedPreferences.getInstance());
       expect(prefs.textScale, 1.0);
@@ -126,10 +128,10 @@ void main() {
   });
 
   group('theme', () {
-    test('no unbundled font names remain (the system font is used)', () {
+    test('only the bundled font is named', () {
       for (final t in [AppTheme.light(), AppTheme.dark(), AppTheme.light(a11yV2: true)]) {
-        expect(t.textTheme.bodyMedium?.fontFamily, isNot('Inter'));
-        expect(t.appBarTheme.titleTextStyle?.fontFamily, isNull);
+        expect(t.textTheme.bodyMedium?.fontFamily, 'HindSiliguri');
+        expect(t.appBarTheme.titleTextStyle?.fontFamily, 'HindSiliguri');
       }
     });
 
@@ -382,22 +384,29 @@ void main() {
           BlocProvider(create: (_) => SettingsBloc(), child: const DisplaySettingsCard()));
     }
 
-    testWidgets('both flags off: only the theme row, as before', (tester) async {
+    testWidgets('both flags off: theme and language only', (tester) async {
       await open(tester, {});
-      expect(find.byKey(const Key('themeToggle')), findsOneWidget);
-      expect(find.byKey(const Key('textLargeSwitch')), findsNothing);
+      expect(find.text(bn.profileDisplayTheme), findsOneWidget);
+      expect(find.text(bn.navLanguage), findsOneWidget);
+      expect(find.text(bn.profileDisplayTextSizeLabel), findsNothing);
       expect(find.byKey(const Key('dataSaverSwitch')), findsNothing);
     });
 
-    testWidgets('ui_a11y_v2: "লেখা বড় করুন" switch persists', (tester) async {
+    testWidgets('ui_a11y_v2: small, medium and large text; the choice persists', (tester) async {
       await open(tester, {'ui_a11y_v2': true});
-      expect(find.text(bn.settingsTextLarge), findsOneWidget);
       expect(find.byKey(const Key('dataSaverSwitch')), findsNothing);
-      await tester.tap(find.byKey(const Key('textLargeSwitch')));
+      SegmentedButton<double> sizes() => tester.widget(find.byType(SegmentedButton<double>));
+      expect(sizes().selected, {1.0});
+
+      await tester.tap(find.text(bn.profileDisplayTextSizeLg));
       await tester.pumpAndSettle();
       verify(() => prefs.setTextScale(1.15)).called(1);
-      expect(sl<DisplayPrefs>().textScale, 1.15);
-      expect(tester.widget<Switch>(find.byKey(const Key('textLargeSwitch'))).value, isTrue);
+      expect(sizes().selected, {1.15});
+
+      await tester.tap(find.text(bn.profileDisplayTextSizeSm));
+      await tester.pumpAndSettle();
+      verify(() => prefs.setTextScale(AppPreferences.textScaleSmall)).called(1);
+      expect(sl<DisplayPrefs>().textScale, AppPreferences.textScaleSmall);
     });
 
     testWidgets('data_saver: "ডেটা সাশ্রয়" switch persists', (tester) async {

@@ -21,15 +21,18 @@ final class SubmissionDetailApproveRequested extends SubmissionDetailEvent {
 }
 
 final class SubmissionDetailRejectRequested extends SubmissionDetailEvent {
-  const SubmissionDetailRejectRequested(this.reason, {this.completer});
+  const SubmissionDetailRejectRequested(this.reason, {this.fields = const [], this.completer});
 
   /// Optional result channel: true when the rejection email was sent.
   final Completer<bool>? completer;
 
   final String reason;
 
+  /// Sections the applicant must correct.
+  final List<CorrectionField> fields;
+
   @override
-  List<Object?> get props => [reason];
+  List<Object?> get props => [reason, fields];
 }
 
 final class SubmissionDetailResendNotificationRequested

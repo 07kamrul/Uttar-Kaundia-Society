@@ -62,7 +62,7 @@ void main() {
             },
           ],
           'accounts': [
-            {'method': 'bkash', 'details': '01711111111'},
+            {'id': 11, 'type': 'mfs', 'method': 'bkash', 'label': 'bKash', 'mfs_number': '01711111111'},
           ],
         });
 
@@ -80,7 +80,7 @@ void main() {
     expect(s.payableFeeTypes.single.calculation, 'picnic');
     expect(s.payableFeeTypes.single.headFee, 300);
     expect(s.accounts.single,
-        const PaymentAccount(method: 'bkash', details: '01711111111'));
+        const PaymentAccount(id: 11, method: 'bkash', label: 'bKash', number: '01711111111'));
   });
 
   test(
@@ -267,7 +267,7 @@ void main() {
               'pending_installment_ids': [6],
               'total_due': 1000,
               'accounts': [
-                {'method': 'bkash', 'details': '017'},
+                {'id': 11, 'type': 'mfs', 'method': 'bkash', 'label': 'bKash', 'mfs_number': '017'},
               ],
               'payments': [],
             });

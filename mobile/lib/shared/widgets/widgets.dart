@@ -155,7 +155,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.danger => FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: theme.colorScheme.error,
-            foregroundColor: Colors.white,
+            foregroundColor: theme.colorScheme.onError,
           ),
           onPressed: action,
           child: _child(),
@@ -198,32 +198,33 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final (Color bg, Color fg, String text) = switch (kind) {
+    final tones = AppTones.of(context);
+    final (Color fill, Color ink, IconData icon, String text) = switch (kind) {
       StatusKind.pending => (
-          const Color(0xFFF1E4C3),
-          const Color(0xFF8A611A),
+          tones.warning.container,
+          tones.warning.onContainer,
+          Icons.schedule,
           label ?? loc.commonStatusPending,
         ),
       StatusKind.approved => (
-          const Color(0xFFE5EDE1),
-          const Color(0xFF2E5138),
+          tones.success.container,
+          tones.success.onContainer,
+          Icons.check_circle_outline,
           label ?? loc.commonStatusApproved,
         ),
       StatusKind.rejected => (
-          const Color(0xFFF7E2DE),
-          const Color(0xFF9C3A2C),
+          tones.danger.container,
+          tones.danger.onContainer,
+          Icons.error_outline,
           label ?? loc.commonStatusRejected,
         ),
       StatusKind.neutral => (
           theme.colorScheme.surfaceContainerHighest,
           theme.colorScheme.onSurfaceVariant,
+          Icons.schedule,
           label ?? '',
         ),
     };
-    // In dark mode the pale fills glare; invert to a tinted fill + light text.
-    final fill = isDark && kind != StatusKind.neutral ? fg.withValues(alpha: 0.35) : bg;
-    final ink = isDark && kind != StatusKind.neutral ? bg : fg;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -233,15 +234,14 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
+          // Icon + text: a status is never shown by colour alone.
+          Icon(icon, size: 14, color: ink),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -413,8 +413,8 @@ class AppTabs extends StatelessWidget {
   }
 }
 
-/// Checkbox with the Angular look: white fill, black 1.5px border, black check
-/// in both states/themes. Falls back to theme styling in dark mode via onSurface.
+/// Checkbox row whose whole width is one labelled tap target, for touch and
+/// for screen readers alike.
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({super.key, required this.label, required this.value, this.onChanged});
 
@@ -425,31 +425,38 @@ class AppCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black, width: 1.5),
-                borderRadius: BorderRadius.circular(3),
+    final scheme = theme.colorScheme;
+    final isEnabled = onChanged != null;
+    final tone = isEnabled ? scheme.primary : theme.disabledColor;
+    return MergeSemantics(
+      child: Semantics(
+        checked: value,
+        enabled: isEnabled,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(4),
+          onTap: isEnabled ? () => onChanged!(!value) : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      color: value ? tone : scheme.surface,
+                      border: Border.all(color: value ? tone : scheme.outline, width: 1.5),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: value ? Icon(Icons.check, size: 16, color: scheme.onPrimary) : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+                ],
               ),
-              child: value
-                  ? const Icon(Icons.check, size: 16, color: Colors.black)
-                  : null,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(label, style: theme.textTheme.bodyMedium),
-            ),
-          ],
+          ),
         ),
       ),
     );

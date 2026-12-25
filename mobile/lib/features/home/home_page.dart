@@ -4,19 +4,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
+import '../../core/format/bn_format.dart';
 import '../../core/di/injector.dart';
 import '../../core/layout/responsive.dart';
+import '../../core/network/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/widgets.dart';
 import '../dashboard/data/public_stats_repository.dart';
+import '../public_content/bloc/events_bloc.dart';
+import '../public_content/bloc/notices_bloc.dart';
+import '../public_content/content_feed_widgets.dart';
+import '../public_content/data/content_repository.dart';
 import 'bloc/stats_bloc.dart';
+import 'widgets/landing_sections.dart';
 
 /// Public landing page, port of Angular `home.component.*` (hero, apply/login
 /// actions, live public stats, how-it-works steps) plus the registration
-/// header idiom (bismillah line, org name, logo) and notices/events teasers.
+/// header idiom (bismillah line, org name, logo), latest notices, upcoming
+/// events and the helpline.
 class HomePage extends StatelessWidget {
   final String? id;
   final String? propertyId;
@@ -25,9 +32,18 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<StatsBloc>(
-      create: (_) =>
-          StatsBloc(repository: sl<PublicStatsRepository>())..add(const StatsLoadRequested()),
+    final content = ContentRepository(apiClient: sl<ApiClient>());
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              StatsBloc(repository: sl<PublicStatsRepository>())..add(const StatsLoadRequested()),
+        ),
+        BlocProvider(
+          create: (_) => NoticesBloc(repository: content)..add(const NoticesRequested()),
+        ),
+        BlocProvider(create: (_) => EventsBloc(repository: content)..add(const EventsRequested())),
+      ],
       child: const _HomeView(),
     );
   }
@@ -37,9 +53,14 @@ class _HomeView extends StatelessWidget {
   const _HomeView();
 
   Future<void> _refresh(BuildContext context) async {
-    final bloc = context.read<StatsBloc>();
-    bloc.add(const StatsLoadRequested());
-    await bloc.stream.firstWhere((s) => s is! StatsLoading);
+    final stats = context.read<StatsBloc>()..add(const StatsLoadRequested());
+    final notices = context.read<NoticesBloc>()..add(const NoticesRequested());
+    final events = context.read<EventsBloc>()..add(const EventsRequested());
+    await (
+      stats.stream.firstWhere((s) => s is! StatsLoading),
+      notices.stream.firstWhere((s) => s is NoticesLoaded || s is NoticesFailure),
+      events.stream.firstWhere((s) => s is EventsLoaded || s is EventsFailure),
+    ).wait;
   }
 
   @override
@@ -64,11 +85,20 @@ class _HomeView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _HomeSection(title: loc.homeHeroStatCardTitle, child: const _StatsGrid()),
-                      const _HomeSection(child: _StepsGrid()),
+                      _HomeSection(title: loc.homeLandingHowTitle, child: const _StepsGrid()),
                       _HomeSection(
-                        title: '${loc.noticesTitle} · ${loc.eventsTitle}',
-                        child: const _TeaserGrid(),
+                        title: loc.homeLandingLatestNotices,
+                        linkLabel: loc.homeLandingAllNotices,
+                        route: '/notices',
+                        child: const LandingNotices(),
                       ),
+                      _HomeSection(
+                        title: loc.homeLandingUpcomingEvents,
+                        linkLabel: loc.homeLandingAllEvents,
+                        route: '/events',
+                        child: const LandingEvents(),
+                      ),
+                      const LandingHelp(),
                     ],
                   ),
                 ),
@@ -81,12 +111,16 @@ class _HomeView extends StatelessWidget {
   }
 }
 
-/// Section spacing with an optional muted heading (content is already inside
+/// Section spacing with a muted heading (content is already inside
 /// the page gutter, so [SectionTitle]'s own gutter is not wanted here).
 class _HomeSection extends StatelessWidget {
-  const _HomeSection({required this.child, this.title});
+  const _HomeSection({required this.child, required this.title, this.linkLabel, this.route});
 
-  final String? title;
+  final String title;
+
+  /// "See all" link beside the heading, opening [route].
+  final String? linkLabel;
+  final String? route;
   final Widget child;
 
   @override
@@ -97,16 +131,25 @@ class _HomeSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (title != null) ...[
-            Text(
-              title!,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                letterSpacing: 0.4,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  letterSpacing: 0.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-          ],
+              if (linkLabel != null)
+                TextButton(
+                  onPressed: () => context.go(route!),
+                  child: ReadMore(label: linkLabel!),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
           child,
         ],
       ),
@@ -325,10 +368,11 @@ class _StatsGrid extends StatelessWidget {
     return BlocBuilder<StatsBloc, StatsState>(
       builder: (context, state) {
         final stats = state is StatsLoaded ? state.stats : null;
-        String count(int Function() pick) => stats == null ? '—' : pick().toString();
+        String count(int Function() pick) => 
+            stats == null ? '—' : bnNumber(pick(), locale: loc.localeName);
         final subscription = stats == null
             ? '—'
-            : '৳ ${NumberFormat.decimalPattern().format(stats.monthlySubscriptionTotal)}';
+            : taka(stats.monthlySubscriptionTotal, locale: loc.localeName);
         return ResponsiveGrid(
           minItemWidth: 220,
           maxColumns: 3,
@@ -337,7 +381,7 @@ class _StatsGrid extends StatelessWidget {
               label: loc.homeHeroApplicationReviewLabel,
               value: count(() => stats!.pendingCount),
               icon: Icons.hourglass_top_rounded,
-              accent: AppColors.goldStrong,
+              accent: AppTones.of(context).warning.color,
             ),
             StatTile(
               label: loc.homeHeroMemberIdLabel,
@@ -348,7 +392,7 @@ class _StatsGrid extends StatelessWidget {
               label: loc.homeHeroMonthlySubscriptionLabel,
               value: subscription,
               icon: Icons.payments_outlined,
-              accent: AppColors.emerald600,
+              accent: AppTones.of(context).success.color,
             ),
           ],
         );
@@ -426,7 +470,7 @@ class _StepCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$number. $title',
+                  '${bnNumber(number, locale: AppLocalizations.of(context).localeName)}. $title',
                   style: theme.textTheme.titleSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -436,87 +480,6 @@ class _StepCard extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TeaserGrid extends StatelessWidget {
-  const _TeaserGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    final loc = AppLocalizations.of(context);
-    return ResponsiveGrid(
-      minItemWidth: 300,
-      maxColumns: 2,
-      children: [
-        _TeaserCard(
-          icon: Icons.campaign_outlined,
-          title: loc.noticesTitle,
-          subtitle: loc.noticesSubtitle,
-          onTap: () => context.go('/notices'),
-        ),
-        _TeaserCard(
-          icon: Icons.event_outlined,
-          title: loc.eventsTitle,
-          subtitle: loc.eventsSubtitle,
-          onTap: () => context.go('/events'),
-        ),
-      ],
-    );
-  }
-}
-
-class _TeaserCard extends StatelessWidget {
-  const _TeaserCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AppCard(
-      margin: EdgeInsets.zero,
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Icon(icon, color: theme.colorScheme.onSecondaryContainer),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
         ],
       ),
     );
